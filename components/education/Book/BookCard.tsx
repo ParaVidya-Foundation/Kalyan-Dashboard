@@ -3,6 +3,7 @@
 import React from "react";
 import Image from "next/image";
 import BookButton from "./BookButton";
+import { PLACEHOLDER_IMAGE, fallbackTo } from "@/lib/image-fallback";
 
 interface BookCardProps {
   image: string;
@@ -36,12 +37,7 @@ const BookCard: React.FC<BookCardProps> = ({
           loading="lazy"
           placeholder="blur"
           blurDataURL="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMSIgaGVpZ2h0PSIxIiB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciPjxyZWN0IHdpZHRoPSIxMDAlIiBoZWlnaHQ9IjEwMCUiIGZpbGw9IiNmNWY1ZjUiLz48L3N2Zz4="
-          onError={(e) => {
-            const target = e.target as HTMLImageElement;
-            if (target.src !== "/books/placeholder.webp") {
-              target.src = "/books/placeholder.webp";
-            }
-          }}
+          onError={fallbackTo("/books/placeholder.webp", PLACEHOLDER_IMAGE)}
         />
         <div className="absolute inset-0 bg-gradient-to-t from-orange-50/40 via-transparent to-transparent pointer-events-none" />
       </div>

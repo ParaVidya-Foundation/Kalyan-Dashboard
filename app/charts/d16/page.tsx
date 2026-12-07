@@ -18,22 +18,7 @@ export default function D16ChartPage() {
           subtitle="Spiritual Path and Inner Peace. A divisional chart focusing on spirituality, meditation, inner peace, spiritual practices, and connection with higher consciousness."
         />
 
-        <ChartSwitcher 
-          chart={{
-            chartType: "D16 - Kalamsa",
-            planets: [
-              { name: "Rahu", house: 1, abbreviation: "Ra" },
-              { name: "Sun", house: 2, abbreviation: "Su" },
-              { name: "Mercury", house: 3, abbreviation: "Me" },
-              { name: "Venus", house: 3, abbreviation: "Ve" },
-              { name: "Saturn", house: 4, abbreviation: "Sa" },
-              { name: "Mars", house: 5, abbreviation: "Ma" },
-              { name: "Ketu", house: 7, abbreviation: "Ke" },
-              { name: "Jupiter", house: 9, abbreviation: "Ju" },
-              { name: "Moon", house: 11, abbreviation: "Mo" },
-            ]
-          }}
-        />
+        <ChartSwitcher division={16} />
 
         <ChartSection title="What This Chart Represents">
           <ul className="space-y-3 list-disc list-inside text-gray-700">

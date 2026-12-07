@@ -4,6 +4,7 @@ import React from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { Playfair_Display, Inter } from "next/font/google";
+import { fallbackTo } from "@/lib/image-fallback";
 
 const playfair = Playfair_Display({
   subsets: ["latin"],
@@ -42,19 +43,13 @@ export default function HeroGemContact({
           src={imageSrc || "/Gems/Gems-confused.webp"}
           alt={typeof title === "string" ? title : "Hero background"}
           fill
-          priority
           sizes="100vw"
           quality={85}
           loading="eager"
           className="object-cover object-center w-full h-full"
           placeholder="blur"
           blurDataURL="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMSIgaGVpZ2h0PSIxIiB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciPjxyZWN0IHdpZHRoPSIxMDAlIiBoZWlnaHQ9IjEwMCUiIGZpbGw9IiNmNWY1ZjUiLz48L3N2Zz4="
-          onError={(e) => {
-            const target = e.target as HTMLImageElement;
-            if (target.src !== "/Gems/Gems-confused.webp") {
-              target.src = "/Gems/Gems-confused.webp";
-            }
-          }}
+          onError={fallbackTo("/Gems/Gems-confused.webp")}
         />
         {/* Overlay gradient for text contrast */}
         <div className="absolute inset-0 bg-gradient-to-b from-white/20 via-white/10 to-white/40 mix-blend-normal" />

@@ -1,7 +1,5 @@
 import { Metadata } from "next";
 
-// Force dynamic rendering to prevent SSR issues with client-only components
-export const dynamic = "force-dynamic";
 import { DivisionalChartHeader } from "@/components/charts/divisional-chart-header";
 import { ChartSwitcher } from "@/components/charts/ChartSwitcher";
 import { ChartSection } from "@/components/charts/chart-section";
@@ -21,22 +19,7 @@ export default function D3ChartPage() {
           subtitle="Siblings, Courage, and Communication. A divisional chart focusing on sibling relationships, courage, valor, communication skills, and short journeys."
         />
 
-        <ChartSwitcher 
-          chart={{
-            chartType: "D3 - Drekkana",
-            planets: [
-              { name: "Rahu", house: 1, abbreviation: "Ra" },
-              { name: "Sun", house: 2, abbreviation: "Su" },
-              { name: "Mercury", house: 3, abbreviation: "Me" },
-              { name: "Venus", house: 3, abbreviation: "Ve" },
-              { name: "Saturn", house: 4, abbreviation: "Sa" },
-              { name: "Mars", house: 5, abbreviation: "Ma" },
-              { name: "Ketu", house: 7, abbreviation: "Ke" },
-              { name: "Jupiter", house: 9, abbreviation: "Ju" },
-              { name: "Moon", house: 11, abbreviation: "Mo" },
-            ]
-          }}
-        />
+        <ChartSwitcher division={3} />
 
         <ChartSection title="What This Chart Represents">
           <ul className="space-y-3 list-disc list-inside text-gray-700">

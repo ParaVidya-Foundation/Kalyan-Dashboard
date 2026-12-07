@@ -8,6 +8,11 @@ const nextConfig = {
   compress: true,
   productionBrowserSourceMaps: false,
 
+  experimental: {
+    // Loaded with fs at runtime (GeoNames city database); keep it out of the webpack bundle.
+    serverComponentsExternalPackages: ["all-the-cities"],
+  },
+
   eslint: {
     ignoreDuringBuilds: false,
   },
@@ -155,7 +160,11 @@ const nextConfig = {
 
   // Redirects for SEO
   async redirects() {
-    return []
+    return [
+      // The perfume store moved to its own site.
+      { source: "/store/perfume", destination: "https://anandrasa.com", permanent: true },
+      { source: "/store/perfume/:path*", destination: "https://anandrasa.com", permanent: true },
+    ]
   },
 }
 

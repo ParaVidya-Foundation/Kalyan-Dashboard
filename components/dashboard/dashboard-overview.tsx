@@ -1,8 +1,9 @@
 "use client";
 
 import * as React from "react";
-import { motion } from "framer-motion";
-import { useKundliStore } from "@/lib/store";
+import { m as motion } from "framer-motion";
+import { useCurrentChart } from "@/lib/store";
+import { KeyFacts } from "@/components/astro/key-facts";
 
 // ✅ Static, safe imports (no dynamic/lazy Promise issues)
 import { KundliProfile } from "@/components/dashboard/info";
@@ -19,7 +20,7 @@ type SectionWrapperProps = {
 };
 
 export function DashboardOverview() {
-  const { currentKundli } = useKundliStore();
+  const { chart: currentKundli } = useCurrentChart();
 
   if (!currentKundli) {
     return (
@@ -44,12 +45,15 @@ export function DashboardOverview() {
       {/* PROFILE */}
       <section className="px-6 py-8 sm:px-8 sm:py-10">
       <KundliProfile
-        name={currentKundli.name ?? "Unknown"}
-        dateOfBirth={currentKundli.dateOfBirth ?? "N/A"}
-        timeOfBirth={currentKundli.personalInfo?.timeOfBirth ?? "N/A"}
-        placeOfBirth={currentKundli.placeOfBirth ?? "N/A"}
-        lagna={currentKundli.lagna}
+        name={currentKundli.input.name}
+        dateOfBirth={currentKundli.input.date}
+        timeOfBirth={currentKundli.input.time}
+        placeOfBirth={currentKundli.input.place.name}
+        lagna={`${currentKundli.ascendant.signName} ${currentKundli.ascendant.degree.toFixed(2)}°`}
       />
+      <div className="mt-8">
+        <KeyFacts chart={currentKundli} />
+      </div>
 
       </section>
 

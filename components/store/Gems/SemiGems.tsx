@@ -2,6 +2,7 @@
 import React from "react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
+import { fallbackTo } from "@/lib/image-fallback";
 
 interface GemData {
   name: string;
@@ -245,15 +246,16 @@ export default function SemiGems() {
           box-shadow: none;
         }
       `}</style>
+      {/* eslint-disable-next-line @next/next/no-page-custom-font */}
       <link
         rel="stylesheet"
-        href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0"
+        href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0&display=optional"
       />
       <section>
         <h2>Semi Precious Gems Collection</h2>
         <div className="container">
           {SemiStone.map((gem, i) => (
-            <div key={i} className="card">
+            <div key={gem.name} className="card">
               <div
                 className="card-inner"
                 style={{ "--clr": gem.iconBg } as React.CSSProperties}
@@ -271,12 +273,7 @@ export default function SemiGems() {
                       loading={i < 3 ? "eager" : "lazy"}
                       placeholder="blur"
                       blurDataURL="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMSIgaGVpZ2h0PSIxIiB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciPjxyZWN0IHdpZHRoPSIxMDAlIiBoZWlnaHQ9IjEwMCUiIGZpbGw9IiNmNWY1ZjUiLz48L3N2Zz4="
-                      onError={(e) => {
-                        const target = e.target as HTMLImageElement;
-                        if (target.src !== "/Gems/center.webp") {
-                          target.src = "/Gems/center.webp";
-                        }
-                      }}
+                      onError={fallbackTo("/Gems/center.webp")}
                     />
                   </div>
                   <div className="icon">

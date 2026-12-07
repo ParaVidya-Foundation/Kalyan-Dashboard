@@ -2,12 +2,13 @@
 
 import Image from "next/image";
 import {
-  motion,
+  m as motion,
   useMotionValue,
   useSpring,
   useTransform,
 } from "framer-motion";
 import * as React from "react";
+import { fallbackTo } from "@/lib/image-fallback";
 
 type HeroProps = {
   posters?: string[];
@@ -201,12 +202,7 @@ export default function PosterHero({
                 loading="eager"
                 placeholder="blur"
                 blurDataURL="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMSIgaGVpZ2h0PSIxIiB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciPjxyZWN0IHdpZHRoPSIxMDAlIiBoZWlnaHQ9IjEwMCUiIGZpbGw9IiNmNWY1ZjUiLz48L3N2Zz4="
-                onError={(e) => {
-                  const target = e.target as HTMLImageElement;
-                  if (posters[0] && target.src !== posters[0]) {
-                    target.src = posters[0];
-                  }
-                }}
+                onError={fallbackTo(posters[0])}
                 style={{
                   filter:
                     "drop-shadow(0 40px 60px rgba(0,0,0,0.25)) drop-shadow(0 8px 14px rgba(0,0,0,0.18))",

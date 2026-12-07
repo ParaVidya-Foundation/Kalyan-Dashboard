@@ -15,7 +15,7 @@ export default function DashboardLayout({
       <Sidebar />
 
       <main
-        className="flex-1 transition-all duration-300 ease-[cubic-bezier(0.19,1,0.22,1)]"
+        className="flex-1 min-w-0 transition-all duration-300 ease-[cubic-bezier(0.19,1,0.22,1)]"
         
       >
         <div className="w-full px-4 sm:px-6 lg:px-8 py-8">

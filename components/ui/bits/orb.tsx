@@ -1,6 +1,6 @@
- "use client";
+"use client";
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Renderer, Program, Mesh, Triangle, Vec3 } from 'ogl';
 
 interface OrbProps {
@@ -17,6 +17,8 @@ export default function Orb({
   forceHoverState = false
 }: OrbProps) {
   const ctnDom = useRef<HTMLDivElement>(null);
+  const initializedRef = useRef(false);
+  const [webglUnavailable, setWebglUnavailable] = useState(false);
 
   const vert = /* glsl */ `
     precision highp float;
@@ -179,10 +181,38 @@ export default function Orb({
 
   useEffect(() => {
     const container = ctnDom.current;
-    if (!container) return;
+    if (!container || initializedRef.current) return;
 
-    const renderer = new Renderer({ alpha: true, premultipliedAlpha: false });
-    const gl = renderer.gl;
+    const testCanvas = document.createElement('canvas');
+    const testGl =
+      testCanvas.getContext('webgl') ||
+      testCanvas.getContext('experimental-webgl');
+
+    if (!testGl) {
+      console.warn('WebGL not supported');
+      setWebglUnavailable(true);
+      return;
+    }
+
+    let renderer: Renderer | null = null;
+    try {
+      renderer = new Renderer({ alpha: true, premultipliedAlpha: false });
+    } catch {
+      console.warn('Unable to create WebGL renderer');
+      setWebglUnavailable(true);
+      return;
+    }
+
+    if (!renderer?.gl) {
+      console.warn('Unable to create WebGL context');
+      setWebglUnavailable(true);
+      return;
+    }
+
+    initializedRef.current = true;
+    setWebglUnavailable(false);
+    const rendererInstance = renderer;
+    const gl = rendererInstance.gl;
     gl.clearColor(0, 0, 0, 0);
     container.appendChild(gl.canvas);
 
@@ -215,7 +245,7 @@ export default function Orb({
       const dpr = window.devicePixelRatio || 1;
       const width = container.clientWidth || 1;
       const height = container.clientHeight || 1;
-      renderer.setSize(width * dpr, height * dpr);
+      rendererInstance.setSize(width * dpr, height * dpr);
       gl.canvas.style.width = width + 'px';
       gl.canvas.style.height = height + 'px';
       const canvasWidth = gl.canvas.width || 1;
@@ -271,12 +301,13 @@ export default function Orb({
       }
       program.uniforms.rot.value = currentRot;
 
-      renderer.render({ scene: mesh });
+      rendererInstance.render({ scene: mesh });
     };
     rafId = requestAnimationFrame(update);
 
     return () => {
       isMounted = false;
+      initializedRef.current = false;
       if (rafId) {
         cancelAnimationFrame(rafId);
       }
@@ -288,21 +319,23 @@ export default function Orb({
         if (gl.canvas && gl.canvas.parentNode === container) {
           try {
             container.removeChild(gl.canvas);
-          } catch (e) {
+          } catch {
             // Canvas already removed or container detached
-            console.debug('Canvas cleanup:', e);
           }
         }
       }
       // Safely lose WebGL context
       try {
         gl.getExtension('WEBGL_lose_context')?.loseContext();
-      } catch (e) {
+      } catch {
         // Context already lost
-        console.debug('WebGL context cleanup:', e);
       }
     };
   }, [frag, forceHoverState, hue, hoverIntensity, rotateOnHover, vert]);
+
+  if (webglUnavailable) {
+    return <div ref={ctnDom} className="w-full h-full" aria-hidden="true" />;
+  }
 
   return <div ref={ctnDom} className="w-full h-full" />;
 }

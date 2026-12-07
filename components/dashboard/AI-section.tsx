@@ -1,7 +1,7 @@
 "use client";
 
-import { motion } from "framer-motion";
-import { Brain, HeartHandshake, Orbit, Sparkles, MessageSquare, FileText } from "lucide-react";
+import { m as motion } from "framer-motion";
+import { Orbit, Sparkles, MessageSquare, FileText } from "lucide-react";
 import KundliButton from "./KundliButton";
 
 export default function AISection() {

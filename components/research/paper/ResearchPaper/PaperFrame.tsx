@@ -103,7 +103,6 @@ export default function PaperFrame({
 
   /** Toolbar <-> PDF.js bindings (same-origin only) */
   const iframeRef = useRef<HTMLIFrameElement | null>(null);
-  const [pdfReady, setPdfReady] = useState(false);
   const [page, setPage] = useState(1);
   const [pages, setPages] = useState<number | null>(null);
   const [isFullscreen, setIsFullscreen] = useState(false);
@@ -121,7 +120,6 @@ export default function PaperFrame({
             if (total) {
               setPages(total);
               setPage(app.pdfViewer.currentPageNumber || 1);
-              setPdfReady(true);
               app.eventBus?.on?.("pageNumberChanged", (n: number) => setPage(n));
               app.eventBus?.on?.("pagesloaded", (e: any) => {
                 setPages(e?.pagesCount || app.pdfViewer?.pagesCount || null);
@@ -135,7 +133,6 @@ export default function PaperFrame({
       }
     } catch {
       // cross-origin or blocked — still usable with native toolbar
-      setPdfReady(false);
     }
   };
 

@@ -18,22 +18,7 @@ export default function D12ChartPage() {
           subtitle="Parents, Ancestors, and Lineage. A divisional chart analyzing parents, ancestors, lineage, past life karma, and inherited traits from family lineage."
         />
 
-        <ChartSwitcher 
-          chart={{
-            chartType: "D12 - Dwadashamsa",
-            planets: [
-              { name: "Rahu", house: 1, abbreviation: "Ra" },
-              { name: "Sun", house: 2, abbreviation: "Su" },
-              { name: "Mercury", house: 3, abbreviation: "Me" },
-              { name: "Venus", house: 3, abbreviation: "Ve" },
-              { name: "Saturn", house: 4, abbreviation: "Sa" },
-              { name: "Mars", house: 5, abbreviation: "Ma" },
-              { name: "Ketu", house: 7, abbreviation: "Ke" },
-              { name: "Jupiter", house: 9, abbreviation: "Ju" },
-              { name: "Moon", house: 11, abbreviation: "Mo" },
-            ]
-          }}
-        />
+        <ChartSwitcher division={12} />
 
         <ChartSection title="What This Chart Represents">
           <ul className="space-y-3 list-disc list-inside text-gray-700">

@@ -1,7 +1,5 @@
 import { Metadata } from "next";
 
-// Force dynamic rendering to prevent SSR issues with client-only components
-export const dynamic = "force-dynamic";
 import { DivisionalChartHeader } from "@/components/charts/divisional-chart-header";
 import { ChartSwitcher } from "@/components/charts/ChartSwitcher";
 import { ChartSection } from "@/components/charts/chart-section";
@@ -21,22 +19,7 @@ export default function D30ChartPage() {
           subtitle="Evils, Problems, and Challenges. A divisional chart revealing hidden problems, evils, challenges, obstacles, and malefic influences that may cause difficulties in life."
         />
 
-        <ChartSwitcher 
-          chart={{
-            chartType: "D30 - Trimshamsa",
-            planets: [
-              { name: "Rahu", house: 1, abbreviation: "Ra" },
-              { name: "Sun", house: 2, abbreviation: "Su" },
-              { name: "Mercury", house: 3, abbreviation: "Me" },
-              { name: "Venus", house: 3, abbreviation: "Ve" },
-              { name: "Saturn", house: 4, abbreviation: "Sa" },
-              { name: "Mars", house: 5, abbreviation: "Ma" },
-              { name: "Ketu", house: 7, abbreviation: "Ke" },
-              { name: "Jupiter", house: 9, abbreviation: "Ju" },
-              { name: "Moon", house: 11, abbreviation: "Mo" },
-            ]
-          }}
-        />
+        <ChartSwitcher division={30} />
 
         <ChartSection title="What This Chart Represents">
           <ul className="space-y-3 list-disc list-inside text-gray-700">

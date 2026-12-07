@@ -9,7 +9,7 @@ import type { Book } from "@/components/education/Book/BookGrid";
 const books: Book[] = [
   {
     id: 1,
-    image: "/books/Pitra-Book.png",
+    image: "/books/Pitra-Book.webp",
     title: "Pitra Tumhe Pukarte H",
     author: "Sunil Vashist",
     description: "Understand Pitra Dosha and perform remedies with ease.",
@@ -18,7 +18,7 @@ const books: Book[] = [
   },
   {
     id: 2,
-    image: "/books/Pitra-Book.png",
+    image: "/books/Pitra-Book.webp",
     title: "Pitra Dosh: Complete Guide",
     author: "Dr. Radha Sharma",
     description: "Explore deep karmic and ancestral astrology with practical solutions.",
@@ -27,7 +27,7 @@ const books: Book[] = [
   },
   {
     id: 3,
-    image: "/books/Jyotish-Book.png",
+    image: "/books/Jyotish-Book.webp",
     title: "Jyotish: The Science of Soul & Karmic Mathematics",
     author: "Sunil Vashist",
     description: "Discover the mathematical essence of the soul and destiny.",
@@ -36,7 +36,7 @@ const books: Book[] = [
   },
   {
     id: 4,
-    image: "/books/Pitra-Book.png",
+    image: "/books/Pitra-Book.webp",
     title: "Vastu Shastra Made Simple",
     author: "Dr. Anil Kumar",
     description: "Learn Vastu principles for a harmonious living space.",
@@ -45,7 +45,7 @@ const books: Book[] = [
   },
   {
     id: 5,
-    image: "/books/Jyotish-Book.png",
+    image: "/books/Jyotish-Book.webp",
     title: "Planetary Remedies Guide",
     author: "Swami Prakash",
     description: "Effective remedies for planetary afflictions and doshas.",
@@ -54,7 +54,7 @@ const books: Book[] = [
   },
   {
     id: 6,
-    image: "/books/Pitra-Book.png",
+    image: "/books/Pitra-Book.webp",
     title: "Nakshatra Secrets Unveiled",
     author: "Prof. Leela Devi",
     description: "Deep insights into Nakshatras and their influence on life.",

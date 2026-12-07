@@ -1,8 +1,7 @@
 "use client"
 
 import { FileText, MoveRight } from "lucide-react"
-import { motion } from "framer-motion"
-import Link from "next/link"
+import { m as motion } from "framer-motion"
 
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"

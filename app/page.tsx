@@ -1,5 +1,5 @@
 import { KundliForm } from "@/components/forms/kundli-form"
-import MovingGradient from "@/components/store/Perfume/MovingGradient"
+import MovingGradient from "@/components/common/MovingGradient"
 
 export default function HomePage() {
   return (

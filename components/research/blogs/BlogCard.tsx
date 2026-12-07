@@ -3,8 +3,9 @@
 import React from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { motion } from "framer-motion";
+import { m as motion } from "framer-motion";
 import { format } from "date-fns";
+import { PLACEHOLDER_IMAGE, fallbackTo } from "@/lib/image-fallback";
 
 export interface BlogCardProps {
   id: string;
@@ -58,7 +59,7 @@ export const BlogCard: React.FC<BlogCardProps> = ({
             transition={{ duration: 0.5 }}
           >
             <Image
-              src={image || "/placeholder.png"}
+              src={image || "/placeholder.svg"}
               alt={imageAlt || title}
               fill
               quality={90}
@@ -68,12 +69,7 @@ export const BlogCard: React.FC<BlogCardProps> = ({
               priority={false}
               placeholder="blur"
               blurDataURL="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMSIgaGVpZ2h0PSIxIiB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciPjxyZWN0IHdpZHRoPSIxMDAlIiBoZWlnaHQ9IjEwMCUiIGZpbGw9IiNmNWY1ZjUiLz48L3N2Zz4="
-              onError={(e) => {
-                const target = e.target as HTMLImageElement;
-                if (target.src !== "/placeholder.png") {
-                  target.src = "/placeholder.png";
-                }
-              }}
+              onError={fallbackTo(PLACEHOLDER_IMAGE)}
             />
           </motion.div>
         </Link>

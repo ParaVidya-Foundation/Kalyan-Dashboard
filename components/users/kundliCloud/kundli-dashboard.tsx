@@ -1,57 +1,44 @@
 "use client";
 
 import React, { useMemo, useState } from "react";
-import { motion } from "framer-motion";
+import { m as motion } from "framer-motion";
 import { Search } from "lucide-react";
 import { DashboardShell } from "@/components/dashboard/dashboard-shell";
 
 import AstroProfileCard, { AstroProfileProps } from "../../cards/AstroProfileCard";
 import EditKundli from "./EditKundli";
+import { useRouter } from "next/navigation";
+import { astroAPI } from "@/lib/api";
+import type { SavedChart } from "@/lib/store";
+import { useKundliStore, useStoreHydrated } from "@/lib/store";
 
-const initialData: AstroProfileProps[] = [
-  {
-    id: "k1",
-    name: "John Doe",
-    dob: "1990-01-01",
-    tob: "12:00 PM",
-    place: "New York, USA",
-    gender: "Male",
-    rashi: "Capricorn",
-    nakshatra: "Ashwini",
-    lagna: "Leo",
-    createdAt: "2024-07-01T10:00:00Z",
-    tags: ["client", "family"],
-  },
-  {
-    id: "k2",
-    name: "Priya Sharma",
-    dob: "1996-05-18",
-    tob: "06:45 AM",
-    place: "Delhi, India",
-    gender: "Female",
-    rashi: "Taurus",
-    nakshatra: "Rohini",
-    lagna: "Virgo",
-    createdAt: "2024-09-15T14:30:00Z",
-    tags: ["vip"],
-  },
-  {
-    id: "k3",
-    name: "Arjun Patel",
-    dob: "1988-11-09",
-    tob: "02:20 AM",
-    place: "Ahmedabad, India",
-    gender: "Male",
-    rashi: "Scorpio",
-    nakshatra: "Anuradha",
-    lagna: "Libra",
-    createdAt: "2023-12-25T07:15:00Z",
-    tags: ["research"],
-  },
-];
+function toProfile(s: SavedChart): AstroProfileProps {
+  const c = s.chart;
+  const moon = c.planets.find((p) => p.id === "Moon")!;
+  return {
+    id: s.id,
+    name: c.input.name,
+    dob: c.input.date,
+    tob: c.input.time,
+    place: c.input.place.name,
+    gender: c.input.gender,
+    rashi: moon.signName,
+    nakshatra: moon.nakshatra,
+    lagna: c.ascendant.signName,
+    createdAt: s.savedAt,
+    tags: s.tags,
+  };
+}
 
 export function KundliDashboard() {
-  const [data, setData] = useState<AstroProfileProps[]>(initialData);
+  const router = useRouter();
+  const hydrated = useStoreHydrated();
+  const savedCharts = useKundliStore((st) => st.savedCharts);
+  const updateChartTags = useKundliStore((st) => st.updateChartTags);
+  const saveChart = useKundliStore((st) => st.saveChart);
+  const removeChart = useKundliStore((st) => st.removeChart);
+  const setCurrentKundli = useKundliStore((st) => st.setCurrentKundli);
+  const data = useMemo(() => (hydrated ? savedCharts.map(toProfile) : []), [hydrated, savedCharts]);
   const [query, setQuery] = useState("");
   const [selectedTag, setSelectedTag] = useState<string | null>(null);
   const [sortBy, setSortBy] = useState<"date" | "name" | "rashi">("date");
@@ -65,18 +52,24 @@ export function KundliDashboard() {
     return Array.from(t);
   }, [data]);
 
-  function onSave(updated: Record<string, any>) {
-    setData((prev) =>
-      prev.map((d) =>
-        d.id === updated.id
-          ? {
-              ...d,
-              ...updated,
-              tags: typeof updated.tags === "string" ? updated.tags.split(",").map((s: string) => s.trim()) : updated.tags,
-            }
-          : d
-      )
-    );
+  async function onSave(updated: Record<string, string>) {
+    const saved = savedCharts.find((x) => x.id === updated.id);
+    if (!saved) return;
+    const tags = (updated.tags ?? "").split(",").map((t) => t.trim()).filter(Boolean);
+    const i = saved.chart.input;
+    const gender = (["male", "female", "other"] as const).find((g) => g === (updated.gender ?? "").toLowerCase()) ?? i.gender;
+    const next = { ...i, name: (updated.name ?? i.name).trim() || i.name, date: (updated.dob ?? i.date).trim(), time: (updated.tob ?? i.time).trim(), gender };
+    if (next.name === i.name && next.date === i.date && next.time === i.time && next.gender === i.gender) {
+      updateChartTags(saved.id, tags);
+      return;
+    }
+    try {
+      const chart = await astroAPI.generateChart(next, { ayanamsa: saved.chart.meta.ayanamsa, nodeType: saved.chart.meta.nodeType });
+      removeChart(saved.id);
+      saveChart(chart, tags);
+    } catch (e) {
+      alert(e instanceof Error ? e.message : "Could not recalculate this chart");
+    }
   }
 
   // FILTER + SORT (fully optimized)
@@ -216,14 +209,17 @@ export function KundliDashboard() {
               <AstroProfileCard
                 {...k}
                 onView={(id) => {
-                  // Navigate to view kundli details
-                  if (process.env.NODE_ENV === "development") {
-                    console.log("View", id);
-                  }
+                  const saved = savedCharts.find((x) => x.id === id);
+                  if (!saved) return;
+                  setCurrentKundli(saved.chart);
+                  router.push("/dashboard");
                 }}
                 onEdit={(id) => {
                   const payload = data.find((d) => d.id === id)!;
-                  const { onView, onEdit, ...rest } = payload;
+                  const { onView: _onView, onEdit: _onEdit, ...rest } = payload as AstroProfileProps & {
+                    onView?: (id: string) => void;
+                    onEdit?: (id: string) => void;
+                  };
 
                   setEditing({
                     id,

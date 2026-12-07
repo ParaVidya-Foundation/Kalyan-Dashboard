@@ -186,11 +186,11 @@ export default function PosterPage() {
 
     <div className="w-full flex justify-center">
   <Image
-    src="/Poster/Bento/Banner.png"
+    sizes="100vw"
+    src="/Poster/Bento/Banner.webp"
     alt="Accessories"
     width={2000}         // big enough to remain HD
     height={700}         // EXACT height you want
-    priority
     className="max-h-[700px] w-auto object-cover"
   />
 </div>

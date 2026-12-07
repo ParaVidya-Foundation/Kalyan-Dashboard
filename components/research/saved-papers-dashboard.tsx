@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { motion } from "framer-motion";
+import { m as motion } from "framer-motion";
 import { Download, Tag, Wand2, Search } from "lucide-react";
 
 import { DashboardShell } from "@/components/dashboard/dashboard-shell";

@@ -1,9 +1,9 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import AIChatBox from "@/components/Chatbot/AIChatBox";
-import { motion, AnimatePresence } from "framer-motion";
-import Orb from "../ui/bits/orb";
+import { m as motion, AnimatePresence } from "framer-motion";
+import Orb from "../ui/bits/LazyOrb";
 
 export default function AIChatBot({
   onSend,
@@ -11,14 +11,17 @@ export default function AIChatBot({
   onSend?: (text: string) => void;
 }) {
   const [messages, setMessages] = useState<
-    { role: "user" | "ai"; text: string }[]
+    { id: string; role: "user" | "ai"; text: string }[]
   >([]);
   const [started, setStarted] = useState(false);
 
-  const handleSend = (text: string) => {
-    if (!started) setStarted(true);
+  const createMessageId = () =>
+    `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
 
-    setMessages((prev) => [...prev, { role: "user", text }]);
+  const handleSend = (text: string) => {
+    setStarted(true);
+
+    setMessages((prev) => [...prev, { id: createMessageId(), role: "user", text }]);
 
     // Call optional onSend callback if provided
     onSend?.(text);
@@ -27,6 +30,7 @@ export default function AIChatBot({
       setMessages((prev) => [
         ...prev,
         {
+          id: createMessageId(),
           role: "ai",
           text:
             "✨ This is a demo reply. Soon this will read your kundli & respond with spiritual clarity.",
@@ -34,24 +38,6 @@ export default function AIChatBot({
       ]);
     }, 600);
   };
-
-  const orbRef = useRef<{
-    setHoverState?: (s: boolean) => void;
-    setIntensity?: (v: number) => void;
-  } | null>(null);
-
-  const [hovered, setHovered] = useState(false);
-
-  const handleHover = useCallback((state: boolean) => {
-    setHovered(state);
-    orbRef.current?.setHoverState?.(state);
-  }, []);
-
-  useEffect(() => {
-    if (!orbRef.current) return;
-    const intensity = hovered ? 1.2 : 0.5;
-    orbRef.current.setIntensity?.(intensity);
-  }, [hovered]);
 
   return (
     <div
@@ -91,8 +77,7 @@ export default function AIChatBot({
             className="flex flex-col items-center justify-center py-10 px-6 pointer-events-none"
           >
             <div className="relative h-40 w-40 flex items-center justify-center">
-                  <Orb hoverIntensity={0.8} rotateOnHover hue={220} forceHoverState={hovered} />
-
+              <Orb hoverIntensity={0.8} rotateOnHover hue={220} />
             </div>
 
             <p className="text-center text-[13px] mt-4 text-gray-600 leading-relaxed">
@@ -117,9 +102,9 @@ export default function AIChatBot({
         "
       >
         <AnimatePresence initial={false}>
-          {messages.map((msg, i) => (
+          {messages.map((msg) => (
             <motion.div
-              key={i}
+              key={msg.id}
               initial={{ opacity: 0, y: 6 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0 }}

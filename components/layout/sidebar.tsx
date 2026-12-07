@@ -3,7 +3,7 @@
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { motion } from "framer-motion";
+import { m as motion } from "framer-motion";
 import {
   Search,
   Home,
@@ -28,11 +28,6 @@ import {
   Menu,
 } from "lucide-react";
 import clsx from "clsx";
-
-/* Utility classnames helper */
-function cn(...args: Array<string | false | null | undefined>) {
-  return args.filter(Boolean).join(" ");
-}
 
 /* Icon registry */
 const Icons: Record<string, React.ComponentType<any>> = {
@@ -161,9 +156,9 @@ const SIDEBAR_SECTIONS: { title?: string; items: NavItem[] }[] = [
       { name: "All Products", href: "/store" },
       { name: "Gemstones", href: "/store/gems" },
       { name: "Accessories", href: "/store/accessories" },
-      { name: "Perfume", href: "/store/perfume" },
+      { name: "Perfume", href: "https://anandrasa.com" },
       { name: "Poster", href: "/store/poster" },
-      { name: "Bracelet", href: "/store/bracelet" },
+      { name: "Bracelet", href: "/store/accessories" },
       { name: "Cart", href: "/Cart" },
     ],
   },
@@ -246,10 +241,11 @@ export default function Sidebar({ className }: { className?: string }) {
         }}
         transition={{ duration: 0.3, ease: [0.19, 1, 0.22, 1] }}
         className={clsx(
-          "sticky top-0 left-0 z-40 flex flex-col h-screen",
+          "fixed md:sticky top-0 left-0 z-40 flex flex-col h-screen",
           "bg-white/95 backdrop-blur-xl border-r border-gray-100/80",
           "shadow-[0_0_24px_rgba(255,244,194,0.08)]",
-          isMobile && !mobileOpen && "-translate-x-full",
+          // Off-canvas drawer below md (CSS-driven so the first paint is already correct).
+          !mobileOpen && "-translate-x-full md:translate-x-0",
           className
         )}
       >

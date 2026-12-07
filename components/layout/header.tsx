@@ -4,7 +4,7 @@ import React, { useEffect, useState, JSX } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
-import { motion, AnimatePresence } from "framer-motion";
+import { m as motion, AnimatePresence } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { GeistSans } from "geist/font/sans";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -30,7 +30,6 @@ import {
   Image as ImageIcon,
   Gem,
   Package,
-  CircleDot,
   BookOpenCheck,
   Orbit,
   ShoppingCart,
@@ -64,7 +63,7 @@ const NAV: NavItem[] = [
     href: "/store",
     icon: StoreIcon,
     dropdown: [
-      { name: "Perfume", href: "/store/perfume", icon: Sparkles },
+      { name: "Perfume", href: "https://anandrasa.com", icon: Sparkles },
       { name: "Poster", href: "/store/poster", icon: ImageIcon },
       { name: "Gems", href: "/store/gems", icon: Gem },
       { name: "Accessories", href: "/store/accessories", icon: Package },
@@ -259,7 +258,7 @@ export function Header(): JSX.Element {
                 </DropdownMenuItem>
 
                 <DropdownMenuItem asChild>
-                  <Link href="/EducationTest" className="flex items-center gap-2">
+                  <Link href="/education/test" className="flex items-center gap-2">
                     <ClipboardCheck className="h-4 w-4" />
                     Tests
                   </Link>

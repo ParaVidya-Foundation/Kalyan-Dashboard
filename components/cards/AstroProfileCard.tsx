@@ -1,7 +1,8 @@
 "use client";
 
 import React from "react";
-import { motion } from "framer-motion";
+import { m as motion } from "framer-motion";
+import Image from "next/image";
 
 export type AstroProfileProps = {
   id: string;
@@ -25,7 +26,7 @@ export default function AstroProfileCard({
   dob,
   tob,
   place,
-  gender,
+  gender: _gender,
   rashi,
   nakshatra,
   lagna,
@@ -44,10 +45,11 @@ export default function AstroProfileCard({
       {/* Avatar - using local uploaded image path (transform to URL in your build) */}
       <div className="flex items-center gap-4">
         <div className="h-14 w-14 shrink-0 overflow-hidden rounded-full bg-yellow-50 ring-1 ring-yellow-100">
-          {/* dev: local file path - your system will transform this path to a URL */}
-          <img
-            src="/mnt/data/f84134c0-8298-491e-8734-35d8f54d2d8b.png"
+          <Image
+            src="/placeholder-user.jpg"
             alt={`${name} avatar`}
+            width={56}
+            height={56}
             className="h-full w-full object-cover"
           />
         </div>

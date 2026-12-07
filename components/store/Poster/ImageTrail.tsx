@@ -21,7 +21,7 @@ export default function ImageTrail({
   maxSprites = 18,
   spriteSize = 140,
   lifeMs = 2300,
-  spawnEveryPx = 85,
+  spawnEveryPx: _spawnEveryPx = 85,
   inertia = 0.07,
   headline = "Where Elegance Follows You.",
   subline = "Every move paints a whisper of luxury — calm, subtle, and alive.",
@@ -154,9 +154,8 @@ export default function ImageTrail({
       if (container && container.parentNode) {
         try {
           container.remove();
-        } catch (e) {
+        } catch {
           // Container already removed
-          console.debug('ImageTrail container cleanup:', e);
         }
       }
     };

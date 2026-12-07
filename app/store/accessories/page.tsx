@@ -6,21 +6,6 @@ import AccessoriesIdols from "@/components/store/Accessories/Idols";
 import AccessoriesPoojaKit from "@/components/store/Accessories/PoojaKit";
 import AccessoriesRashi from "@/components/store/Accessories/Rashi";
 import Image from "next/image";
-// Gems images as placeholders
-const gemsImages = [
-  "/Gems/Blue-Sapphire.webp",
-  "/Gems/Yellow-Sapphire.webp",
-  "/Gems/Ruby.webp",
-  "/Gems/Green-Emerald.webp",
-  "/Gems/Pearl.webp",
-  "/Gems/Red-Coral.webp",
-  "/Gems/Hessonite.webp",
-  "/Gems/Cats-Eye.webp",
-  "/Gems/White-Sapphire.webp",
-  "/Gems/Amethyst.webp",
-  "/Gems/Moonstone.webp",
-  "/Gems/Peridot.webp",
-];
 
 export default function AccessoriesPage() {
 
@@ -28,7 +13,8 @@ export default function AccessoriesPage() {
   <>
 <div className="w-full flex justify-center">
   <Image
-    src="/Accessories/Acc_main.png"
+    sizes="100vw"
+    src="/Accessories/Acc_main.webp"
     alt="Accessories"
     width={2000}         // big enough to remain HD
     height={700}         // EXACT height you want
@@ -78,11 +64,11 @@ export default function AccessoriesPage() {
 
     <div className="w-full flex justify-center">
   <Image
-    src="/Accessories/Acc_idols.png"
+    sizes="100vw"
+    src="/Accessories/Acc_idols.webp"
     alt="Accessories"
     width={2000}         // big enough to remain HD
     height={700}         // EXACT height you want
-    priority
     className="max-h-[700px] w-auto object-cover"
   />
 </div>
@@ -101,11 +87,11 @@ export default function AccessoriesPage() {
 
     <div className="w-full flex justify-center">
   <Image
-    src="/Accessories/acc_zodiac.png"
+    sizes="100vw"
+    src="/Accessories/acc_zodiac.webp"
     alt="Accessories"
     width={2000}         // big enough to remain HD
     height={700}         // EXACT height you want
-    priority
     className="max-h-[700px] w-auto object-cover"
   />
 </div>

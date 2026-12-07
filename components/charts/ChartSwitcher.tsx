@@ -1,84 +1,111 @@
-"use client";
+"use client"
 
-import { useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
-import { ChartStyleToggle } from "./ChartStyleToggle";
-import OptimizedImage from "@/components/common/OptimizedImage";
-
-interface Planet {
-  name: string;
-  house: number;
-  abbreviation: string;
-}
+import { useState } from "react"
+import { AnimatePresence, m as motion } from "framer-motion"
+import { ChartStyleToggle } from "./ChartStyleToggle"
+import { NorthIndianChart } from "./north/NorthIndianChart"
+import { SouthIndianChart } from "./south/SouthIndianChart"
+import { chartPlanets } from "./chart-types"
+import { BirthSummary, WithChart } from "@/components/astro/chart-guard"
+import { SIGNS } from "@/lib/astro/constants"
+import { VARGA_NAMES, type VargaDivision } from "@/lib/astro/varga"
+import type { BirthChart } from "@/lib/astro/types"
 
 interface ChartSwitcherProps {
-  chart?: {
-    planets?: Planet[];
-    chartType?: string;
-  };
+  /** Divisional chart number: 1 = Rashi, 9 = Navamsa, … */
+  division?: VargaDivision
+  /** Legacy prop: only `chartType` is used, as a label. */
+  chart?: { chartType?: string }
 }
 
-export function ChartSwitcher({ chart }: ChartSwitcherProps) {
-  const [chartStyle, setChartStyle] = useState<"north" | "south">("north");
-  const chartType = chart?.chartType || "D1";
+export function ChartDiagram({ chart, division = 1, style }: { chart: BirthChart; division?: number; style: "north" | "south" }) {
+  const { ascendantSign, planets } = chartPlanets(chart, division)
+  const title = division === 1 ? "Rashi" : `D${division}`
+  return style === "north" ? (
+    <NorthIndianChart ascendantSign={ascendantSign} planets={planets} title={title} />
+  ) : (
+    <SouthIndianChart ascendantSign={ascendantSign} planets={planets} title={title} />
+  )
+}
 
-  const chartImages: Record<"north" | "south", { src: string; alt: string }> = {
-    north: {
-      src: "/North.png",
-      alt: `${chartType} North Indian chart`,
-    },
-    south: {
-      src: "/South.jpg",
-      alt: `${chartType} South Indian chart`,
-    },
-  };
+export function ChartSwitcher({ division = 1, chart: legacy }: ChartSwitcherProps) {
+  const [chartStyle, setChartStyle] = useState<"north" | "south">("north")
+  const label = legacy?.chartType ?? `D${division} - ${VARGA_NAMES[division].name}`
 
   return (
     <div className="mb-16">
-      {/* Header with Toggle */}
-      <div className="flex items-center justify-between mb-8">
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h3 className="text-lg font-semibold text-gray-900 mb-1 font-['Inter',system-ui,sans-serif]">
-            Vedic Chart
-          </h3>
-          <p className="text-sm text-gray-500 font-['Inter',system-ui,sans-serif]">
-            {chartStyle === "north" ? "North Indian Style" : "South Indian Style"}
-          </p>
+          <h3 className="mb-1 text-lg font-semibold text-gray-900">{label}</h3>
+          <p className="text-sm text-gray-500">{chartStyle === "north" ? "North Indian Style" : "South Indian Style"}</p>
         </div>
         <ChartStyleToggle currentStyle={chartStyle} onToggle={setChartStyle} />
       </div>
 
-      {/* Animated Chart Container */}
-      <div className="relative bg-gradient-to-br from-yellow-50/30 via-white to-yellow-50/20 rounded-3xl border border-yellow-100/80 p-6 sm:p-12 shadow-[0_8px_32px_rgba(255,244,194,0.12)] min-h-[500px] flex items-center justify-center overflow-hidden">
-        <AnimatePresence mode="wait" initial={false}>
-          <motion.div
-            key={chartStyle}
-            initial={{ opacity: 0, scale: 0.98 }}
-            animate={{ opacity: 1, scale: 1 }}
-            exit={{ opacity: 0, scale: 0.98 }}
-            transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
-            className="w-full flex justify-center"
-          >
-            <OptimizedImage
-              src={chartImages[chartStyle].src}
-              alt={chartImages[chartStyle].alt}
-              width={900}
-              height={900}
-              className="max-w-[520px] w-full rounded-2xl border border-yellow-100/80 shadow-[0_12px_45px_rgba(15,23,42,0.08)]"
-              quality={90}
-              priority={chartStyle === "north"}
-            />
-          </motion.div>
-        </AnimatePresence>
-      </div>
+      <WithChart>
+        {(chart) => {
+          const { ascendantSign, planets } = chartPlanets(chart, division)
+          return (
+            <>
+              <div className="mb-4">
+                <BirthSummary chart={chart} />
+              </div>
+              <div className="relative flex min-h-[420px] items-center justify-center overflow-hidden rounded-3xl border border-yellow-100/80 bg-gradient-to-br from-yellow-50/30 via-white to-yellow-50/20 p-4 shadow-[0_8px_32px_rgba(255,244,194,0.12)] sm:p-10">
+                <AnimatePresence mode="wait" initial={false}>
+                  <motion.div
+                    key={chartStyle}
+                    initial={{ opacity: 0, scale: 0.98 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    exit={{ opacity: 0, scale: 0.98 }}
+                    transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
+                    className="flex w-full justify-center"
+                  >
+                    <ChartDiagram chart={chart} division={division} style={chartStyle} />
+                  </motion.div>
+                </AnimatePresence>
+              </div>
 
-      {/* Footer note */}
-      <p className="text-xs text-gray-500 text-center mt-6 font-medium tracking-wide font-['Inter',system-ui,sans-serif]">
-        {chartStyle === "north" 
-          ? "North Indian Style • Lahiri Ayanamsha" 
-          : "South Indian Style • Lahiri Ayanamsha"}
+              <div className="mt-6 overflow-x-auto rounded-2xl border border-gray-100">
+                <table className="w-full text-sm">
+                  <thead className="bg-gray-50 text-left text-gray-600">
+                    <tr>
+                      <th className="px-4 py-2 font-medium">Point</th>
+                      <th className="px-4 py-2 font-medium">D{division} sign</th>
+                      <th className="px-4 py-2 font-medium">House</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr className="border-t border-gray-100">
+                      <td className="px-4 py-2 font-medium">Ascendant</td>
+                      <td className="px-4 py-2">{SIGNS[ascendantSign].name}</td>
+                      <td className="px-4 py-2">1</td>
+                    </tr>
+                    {planets.map((p) => (
+                      <tr key={p.id} className="border-t border-gray-100">
+                        <td className="px-4 py-2 font-medium">
+                          {p.id}
+                          {p.retrograde && p.id !== "Rahu" && p.id !== "Ketu" ? " (R)" : ""}
+                        </td>
+                        <td className="px-4 py-2">
+                          {SIGNS[p.sign].name}
+                          {division !== 1 && chart.planets.find((x) => x.id === p.id)?.sign === p.sign ? (
+                            <span className="ml-2 rounded bg-yellow-100 px-1.5 py-0.5 text-xs text-yellow-800">Vargottama</span>
+                          ) : null}
+                        </td>
+                        <td className="px-4 py-2">{((p.sign - ascendantSign + 12) % 12) + 1}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </>
+          )
+        }}
+      </WithChart>
+
+      <p className="mt-6 text-center text-xs font-medium tracking-wide text-gray-500">
+        Sidereal zodiac · whole-sign houses · {chartStyle === "north" ? "North" : "South"} Indian style
       </p>
     </div>
-  );
+  )
 }
-

@@ -1,8 +1,8 @@
 "use client";
 
-import { motion } from "framer-motion";
+import { m as motion } from "framer-motion";
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import Orb from "@/components/ui/bits/orb";
+import Orb from "@/components/ui/bits/LazyOrb";
 
 export default function TestHero() {
   // Loose typing because Orb is an external component with optional imperative API

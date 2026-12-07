@@ -1,76 +1,25 @@
-export interface KundliFormData {
-  name: string
-  dateOfBirth: string
-  timeOfBirth: string
-  placeOfBirth: string
-  gender: "male" | "female"
+/**
+ * Typed browser client for the astrology API.
+ *
+ * A facade over the per-domain service clients in `lib/services/`; existing callers
+ * keep using `astroAPI`. New code can import a single service client directly.
+ */
+import type { BirthChart, BirthInput, ChartOptions } from "./astro/types"
+import { chartService } from "./services/chart-service"
+import { matchingService, type MatchResponse } from "./services/matching-service"
+import { placesService, type PlaceResult } from "./services/places-service"
+import { predictiveService } from "./services/predictive-service"
+
+export { ApiError } from "./services/http"
+export type { BirthChart, BirthInput, ChartOptions, MatchResponse, PlaceResult }
+
+/** @deprecated Use BirthChart. Kept so older imports keep compiling. */
+export type KundliData = BirthChart
+
+export const astroAPI = {
+  generateChart: (input: BirthInput, options?: ChartOptions) => chartService.generate(input, options),
+  searchPlaces: (q: string, signal?: AbortSignal) => placesService.search(q, signal),
+  match: (boy: BirthInput, girl: BirthInput, options?: ChartOptions) => matchingService.match(boy, girl, options),
+  transits: (input: BirthInput, options?: ChartOptions, at?: Date) => predictiveService.transits(input, options, at),
+  varshaphala: (input: BirthInput, year: number, options?: ChartOptions) => predictiveService.varshaphala(input, year, options),
 }
-
-export interface KundliData {
-  placeOfBirth: string
-  name: string
-  dateOfBirth: string
-  id: string
-  personalInfo: KundliFormData
-  charts: {
-    birthChart: number[][]
-    navamsa: number[][]
-    dashamsa: number[][]
-  }
-  planetaryPositions: {
-    planet: string
-    sign: string
-    degree: string
-    house: number
-  }[]
-  predictions: {
-    category: string
-    description: string
-    strength: "high" | "medium" | "low"
-  }[]
-  generatedAt: string
-  lagna?: string
-}
-
-class KundliAPI {
-  private baseUrl = "/api/kundli"
-
-  async generateKundli(formData: KundliFormData): Promise<KundliData> {
-    const response = await fetch(`${this.baseUrl}/generate`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify(formData),
-    })
-
-    if (!response.ok) {
-      const errorData = await response.json().catch(() => ({}))
-      throw new Error(errorData.error || "Failed to generate Kundli")
-    }
-
-    return response.json()
-  }
-
-  async getKundli(id: string): Promise<KundliData> {
-    const response = await fetch(`${this.baseUrl}/${id}`)
-
-    if (!response.ok) {
-      throw new Error("Failed to fetch Kundli")
-    }
-
-    return response.json()
-  }
-
-  async getUserKundlis(): Promise<KundliData[]> {
-    const response = await fetch(`${this.baseUrl}/user`)
-
-    if (!response.ok) {
-      throw new Error("Failed to fetch user Kundlis")
-    }
-
-    return response.json()
-  }
-}
-
-export const kundliAPI = new KundliAPI()

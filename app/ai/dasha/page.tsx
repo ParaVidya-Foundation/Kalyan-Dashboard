@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { motion } from "framer-motion";
+import { m as motion } from "framer-motion";
+import Image from "next/image";
 import {
   Select,
   SelectContent,
@@ -129,9 +130,12 @@ export default function AIDashaPage() {
               </div>
 
               <div className="relative flex justify-center">
-                <img
+                <Image
                   src="/showcase.svg"
                   alt="Dasha SVG Output"
+                  width={1600}
+                  height={900}
+                  unoptimized
                   className="w-full max-w-3xl h-auto drop-shadow-sm"
                 />
               </div>
@@ -154,9 +158,12 @@ export default function AIDashaPage() {
                 your Dasha into a simple visual rhythm you can read in seconds.
               </p>
 
-              <img
+              <Image
+                sizes="(max-width: 1024px) 100vw, 60vw"
                 src="/life-predictor-image.jpg"
                 alt="Dasha Chart"
+                width={1200}
+                height={675}
                 className="w-full rounded-xl shadow-sm border border-gray-200"
               />
 
@@ -175,15 +182,21 @@ export default function AIDashaPage() {
                 </h2>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
                   {["/1.jpg", "/2.jpg", "/3.jpg", "/4.jpg"].map((src, i) => (
-                    <motion.img
+                    <motion.div
                       key={src}
                       initial={{ opacity: 0 }}
                       animate={{ opacity: 1 }}
                       transition={{ duration: 0.4, delay: 0.1 * i }}
-                      src={src}
-                      alt="Perfect Predictions"
-                      className="w-full rounded-xl shadow-sm border border-gray-200"
-                    />
+                    >
+                      <Image
+                        sizes="(max-width: 1024px) 100vw, 60vw"
+                        src={src}
+                        alt="Perfect Predictions"
+                        width={1200}
+                        height={675}
+                        className="w-full rounded-xl shadow-sm border border-gray-200"
+                      />
+                    </motion.div>
                   ))}
                 </div>
               </div>
@@ -207,9 +220,12 @@ export default function AIDashaPage() {
                   choices and karma.
                 </p>
 
-                <img
+                <Image
+                  sizes="(max-width: 1024px) 100vw, 60vw"
                   src="/life-predictor-connection.jpg"
                   alt="Smart Summary"
+                  width={1200}
+                  height={675}
                   className="w-full rounded-xl shadow-sm border border-gray-200"
                 />
 

@@ -9,6 +9,7 @@ import {
   useState,
 } from "react";
 import { Maximize2, Volume2, VolumeX } from "lucide-react";
+import { PLACEHOLDER_IMAGE, fallbackTo } from "@/lib/image-fallback";
 
 type Media =
   | { kind: "image"; src: string; alt?: string }
@@ -84,7 +85,7 @@ export default function ProductCarousel({
       m.kind === "image" ? (
         <Image
           key={m.src}
-          src={m.src || "/placeholder.png"}
+          src={m.src || "/placeholder.svg"}
           alt={m.alt || "Product image"}
           fill
           quality={90}
@@ -94,12 +95,7 @@ export default function ProductCarousel({
           className="h-full w-full object-contain md:object-cover transition-transform duration-500 ease-out group-hover:scale-[1.02]"
           placeholder="blur"
           blurDataURL="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMSIgaGVpZ2h0PSIxIiB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciPjxyZWN0IHdpZHRoPSIxMDAlIiBoZWlnaHQ9IjEwMCUiIGZpbGw9IiNmNWY1ZjUiLz48L3N2Zz4="
-          onError={(e) => {
-            const target = e.target as HTMLImageElement;
-            if (target.src !== "/placeholder.png") {
-              target.src = "/placeholder.png";
-            }
-          }}
+          onError={fallbackTo(PLACEHOLDER_IMAGE)}
         />
       ) : (
         <video

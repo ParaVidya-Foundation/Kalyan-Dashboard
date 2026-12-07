@@ -1,24 +1,20 @@
 import type { MetadataRoute } from "next"
+import { IS_PRODUCTION_DEPLOYMENT, SITE_URL } from "@/lib/site"
 
 export default function robots(): MetadataRoute.Robots {
-	const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://www.kalyan.example"
-	const isProd = process.env.NODE_ENV === "production"
-	if (!isProd) {
-		return {
-			rules: [{ userAgent: "*", disallow: "/" }],
-			sitemap: [`${baseUrl}/sitemap.xml`],
-			host: baseUrl,
-		}
-	}
-	return {
-		rules: [
-			{
-				userAgent: "*",
-				allow: "/",
-				disallow: ["/api/", "/_next/", "/dashboard", "/settings"],
-			},
-		],
-		sitemap: [`${baseUrl}/sitemap.xml`],
-		host: baseUrl,
-	}
+  if (!IS_PRODUCTION_DEPLOYMENT) {
+    // Keep preview and local deployments out of search indexes.
+    return { rules: [{ userAgent: "*", disallow: "/" }] }
+  }
+  return {
+    rules: [
+      {
+        userAgent: "*",
+        allow: "/",
+        disallow: ["/api/", "/dashboard", "/settings", "/profile", "/KundliCloud", "/Cart", "/paper-view", "/SavedPaper"],
+      },
+    ],
+    sitemap: [`${SITE_URL}/sitemap.xml`],
+    host: SITE_URL,
+  }
 }

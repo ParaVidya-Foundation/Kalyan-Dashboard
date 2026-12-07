@@ -14,7 +14,7 @@ export const dashboardNavLinks: DashboardNavLink[] = [
   { label: "Profile", href: "/profile", icon: "User" },
   { label: "Cart", href: "/Cart", icon: "ShoppingBag" },
   { label: "Settings", href: "/settings", icon: "Settings" },
-  { label: "Tests", href: "/EducationTest", icon: "ScrollText" },
+  { label: "Tests", href: "/education/test", icon: "ScrollText" },
   { label: "Kundlis", href: "/KundliCloud", icon: "Layers" },
   { label: "Saved Papers", href: "/SavedPaper", icon: "BookMarked" },
 ]
@@ -132,17 +132,6 @@ export const cartItems: CartItem[] = [
     price: 129,
     quantity: 1,
     accent: "from-indigo-200/80 to-indigo-100/20",
-  },
-  {
-    id: "perfume_calm",
-    name: "Calm Aura Perfume",
-    description: "Lavender • Mysore sandalwood • Neroli",
-    category: "Perfume",
-    deliveryEstimate: "Arrives Dec 02",
-    thumbnail: "/Perfume/perfume-03.png",
-    price: 89,
-    quantity: 2,
-    accent: "from-rose-100/80 to-rose-50/40",
   },
   {
     id: "gem_moonstone",

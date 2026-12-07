@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, m as motion } from "framer-motion";
 import { cn } from "@/lib/utils";
 
 /** Inline SVG noise (light pastel grain, zero network hit) */
@@ -38,7 +38,7 @@ export function HoverEffect({
     >
       {items.map((item, idx) => (
         <motion.div
-          key={item.href}
+          key={`${item.href}-${idx}`}
           onMouseEnter={() => setHoveredIndex(idx)}
           onMouseLeave={() => setHoveredIndex(null)}
           initial={false}

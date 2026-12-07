@@ -26,13 +26,13 @@ const TestSection: React.FC<Props> = ({ onSubmitEmail }) => {
     "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR4nGNgYAAAAAMAASsJTYQAAAAASUVORK5CYII=";
 
   const [avatarSrcs, setAvatarSrcs] = useState<string[]>([
-    "/avatars/avatar1.png",
-    "/avatars/avatar2.png",
-    "/avatars/avatar3.png",
-    "/avatars/avatar4.png",
+    "/placeholder-user.jpg",
+    "/placeholder-user.jpg",
+    "/placeholder-user.jpg",
+    "/placeholder-user.jpg",
   ]);
 
-  const [heroSrc, setHeroSrc] = useState<string>("/images/testsection.png");
+  const [heroSrc, setHeroSrc] = useState<string>("/indian-man-profile.webp");
 
   return (
     <section
@@ -112,7 +112,7 @@ const TestSection: React.FC<Props> = ({ onSubmitEmail }) => {
           <div className="mt-6 flex items-center gap-3">
             <div className="flex -ml-1">
               {avatarSrcs.map((src, i) => (
-                <div key={i} className="-ml-2 h-9 w-9 rounded-full ring-2 ring-white overflow-hidden">
+                <div key={`${src}-${i}`} className="-ml-2 h-9 w-9 rounded-full ring-2 ring-white overflow-hidden">
                   <Image
                     src={src || transparentPng}
                     alt={`Student ${i + 1}`}
@@ -122,8 +122,6 @@ const TestSection: React.FC<Props> = ({ onSubmitEmail }) => {
                     className="object-cover"
                     priority={false}
                     loading="lazy"
-                    placeholder="blur"
-                    blurDataURL={transparentPng}
                     onError={() => {
                       setAvatarSrcs((prev) => {
                         const copy = [...prev];

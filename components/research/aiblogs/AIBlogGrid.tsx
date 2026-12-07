@@ -2,7 +2,7 @@
 
 import React from "react";
 import AIBlogCard, { type AIBlogCardProps } from "./AIBlogCard";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, m as motion } from "framer-motion";
 
 export default function AIBlogGrid({ posts }: { posts: AIBlogCardProps[] }) {
   const safePosts = Array.isArray(posts) ? posts.filter(Boolean) : [];

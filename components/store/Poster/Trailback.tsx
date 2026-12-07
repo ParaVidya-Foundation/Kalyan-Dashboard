@@ -12,6 +12,12 @@ const ImageTrail = dynamic(() => import("@/components/ui/bits/ImageTrail"), {
   loading: () => <div className="absolute inset-0 z-[2]" />,
 });
 
+// The trail sprites are at most 240 CSS px wide, so serve 640 px copies through the image
+// optimizer instead of the 2550 px originals (up to 1 MB each).
+const TRAIL_ITEMS = [1, 2, 3, 4, 5, 6].map(
+  (n) => `/_next/image?url=${encodeURIComponent(`/Poster/Posters/pos${n}.webp`)}&w=640&q=75`,
+);
+
 export default function Trailback() {
   const [isClient, setIsClient] = useState(false);
 
@@ -36,14 +42,7 @@ export default function Trailback() {
           style={{ transform: "translateZ(0)", willChange: "transform" }}
         >
           <ImageTrail
-            items={[
-              "/Poster/Posters/pos1.webp",
-              "/Poster/Posters/pos2.webp",
-              "/Poster/Posters/pos3.webp",
-              "/Poster/Posters/pos4.webp",
-              "/Poster/Posters/pos5.webp",
-              "/Poster/Posters/pos6.webp",
-            ]}
+            items={TRAIL_ITEMS}
             variant={1}
           />
         </div>
@@ -57,7 +56,6 @@ export default function Trailback() {
             alt="Poster"
             fill
             quality={90}
-            priority
             loading="eager"
             sizes="(max-width: 640px) 100vw, (max-width: 1200px) 80vw, 70vw"
             className="object-cover"

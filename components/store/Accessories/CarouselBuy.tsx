@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { motion, useReducedMotion } from "framer-motion";
+import { m as motion, useReducedMotion } from "framer-motion";
 
 /* -------------------------------------------------------
    SLIDE TYPE
@@ -93,10 +93,10 @@ export default function Workshop({ slides }: GitaHomeProps) {
           className="absolute inset-0"
         >
           <Image
+            sizes="(max-width: 1280px) 100vw, 1280px"
             src={s.image}
             alt="Slide"
             fill
-            priority
             quality={95}
             className="object-cover brightness-[0.88]"
           />

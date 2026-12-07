@@ -25,7 +25,7 @@ export default function BlogHero() {
       setSubmitStatus("success");
       setEmail("");
       setTimeout(() => setSubmitStatus("idle"), 3000);
-    } catch (error) {
+    } catch {
       setSubmitStatus("error");
       setTimeout(() => setSubmitStatus("idle"), 3000);
     } finally {

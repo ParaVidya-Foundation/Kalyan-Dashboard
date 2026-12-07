@@ -3,7 +3,7 @@
 import React, { useRef } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { motion } from "framer-motion";
+import { m as motion } from "framer-motion";
 import { ChevronRight } from "lucide-react";
 import type { AIBlogCardProps } from "@/components/research/aiblogs/AIBlogCard";
 

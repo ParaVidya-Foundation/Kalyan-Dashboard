@@ -1,15 +1,15 @@
 "use client";
 
 import React from "react";
-import { motion } from "framer-motion";
-import { KundliChart } from "@/components/charts/kundli-chart";
-import { useKundliStore } from "@/lib/store";
+import { m as motion } from "framer-motion";
+import { ChartDiagram } from "@/components/charts/ChartSwitcher";
+import { useCurrentChart } from "@/lib/store";
 import { GlowCard } from "@/components/ui/glow-card";
 import type { LucideIcon } from "lucide-react";
 import { Compass, Home, Share2, Sparkles, Sun } from "lucide-react";
 import KundliButton from "./KundliButton";
 
-type ChartKey = "birthChart" | "navamsa" | "dashamsa";
+type ChartKey = 1 | 9 | 10;
 
 interface ChartTool {
   name: string;
@@ -27,13 +27,13 @@ interface ChartItem {
  * Features animated grid layouts with premium button components.
  */
 export function ChartSection() {
-  const { currentKundli } = useKundliStore();
+  const { chart: currentKundli } = useCurrentChart();
 
   // Chart definitions
   const charts: ChartItem[] = [
-    { key: "birthChart", title: "Birth Chart" },
-    { key: "navamsa", title: "Navamsa Chart" },
-    { key: "dashamsa", title: "Dashamsa Chart" },
+    { key: 1, title: "D1 · Rashi (Birth Chart)" },
+    { key: 9, title: "D9 · Navamsa" },
+    { key: 10, title: "D10 · Dashamsa" },
   ];
 
   // Chart tools
@@ -66,11 +66,8 @@ export function ChartSection() {
           >
             <GlowCard glowIntensity="subtle" className="overflow-hidden">
               <div className="p-4 sm:p-6">
-                <KundliChart
-                  chartData={currentKundli.charts[chart.key]}
-                  title={chart.title}
-                  size="medium"
-                />
+                <p className="mb-3 text-center text-sm font-semibold text-gray-800">{chart.title}</p>
+                <ChartDiagram chart={currentKundli} division={chart.key} style="north" />
               </div>
             </GlowCard>
           </motion.div>
