@@ -114,6 +114,49 @@ export function formatOffset(minutes: number): string {
   return `UTC${sign}${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`
 }
 
+/** Offset with seconds when it has them, e.g. "UTC+05:21:10". */
+export function formatOffsetPrecise(minutes: number): string {
+  const sign = minutes < 0 ? "-" : "+"
+  const totalSeconds = Math.round(Math.abs(minutes) * 60)
+  const h = Math.floor(totalSeconds / 3600)
+  const m = Math.floor((totalSeconds % 3600) / 60)
+  const s = totalSeconds % 60
+  const hm = `UTC${sign}${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`
+  return s ? `${hm}:${String(s).padStart(2, "0")}` : hm
+}
+
+/** Local mean (solar) time offset of a longitude, in minutes east of UTC: 4 minutes per degree. */
+export function localMeanTimeOffsetMinutes(longitude: number): number {
+  return longitude * 4
+}
+
+const INDIA_ZONES = new Set(["Asia/Kolkata", "Asia/Calcutta"])
+/** Until roughly this year some Indian cities kept their own clocks (see historicalIndiaTimeNote). */
+export const INDIA_LOCAL_TIME_UNTIL_YEAR = 1955
+
+/**
+ * Warning for Indian births whose clock time may not have been IST.
+ *
+ * The IANA database (the runtime's `Intl` data) applies railway time to all of India:
+ * Madras time (UTC+05:21:10) from 1870 and IST from 1906. Its own notes (file `asia`,
+ * zone Asia/Kolkata) record that Bombay and Calcutta kept their own city times for
+ * civil purposes, a dispute that "lasted nearly half a century" after 1906. No exact
+ * dates or offsets for those city times are in the database, so the engine does not
+ * guess one: it warns and shows the local mean time of the birth longitude for reference.
+ * Returns null when a fixed offset was given or the date is after the transition period.
+ */
+export function historicalIndiaTimeNote(timeZone: string, year: number, longitude: number, appliedOffsetMinutes: number): string | null {
+  if (!INDIA_ZONES.has(timeZone) || year >= INDIA_LOCAL_TIME_UNTIL_YEAR) return null
+  const lmt = formatOffsetPrecise(localMeanTimeOffsetMinutes(longitude))
+  return (
+    `Before about ${INDIA_LOCAL_TIME_UNTIL_YEAR}, clocks in parts of India did not follow Indian Standard Time: ` +
+    `Bombay and Calcutta kept their own city times for decades after 1906, and before 1906 railway (Madras) time was UTC+05:21:10. ` +
+    `This chart used ${formatOffsetPrecise(appliedOffsetMinutes)} from the time-zone database. ` +
+    `If the birth time was recorded in a city or local time, enter its UTC offset explicitly. ` +
+    `Local mean time at this longitude is ${lmt}.`
+  )
+}
+
 /** Julian Day (UT) of a JS Date. */
 export function julianDay(date: Date): number {
   return date.getTime() / 86400000 + 2440587.5

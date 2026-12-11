@@ -176,7 +176,11 @@ export const NAKSHATRAS: NakshatraInfo[] = NAK_DATA.map(([name, deity, gana, yon
   nadi: NADI_PATTERN[index % 6],
 }))
 
-/** Exaltation sign index and exact degree within that sign. Debilitation is the opposite sign. */
+/**
+ * Exaltation sign index and exact (deepest) degree within that sign. Debilitation is the
+ * opposite sign. The whole sign counts as exalted except where
+ * {@link EXALTATION_RANGE_END} limits it.
+ */
 export const EXALTATION: Record<PlanetId, { sign: number; degree: number }> = {
   Sun: { sign: 0, degree: 10 },
   Moon: { sign: 1, degree: 3 },
@@ -187,6 +191,16 @@ export const EXALTATION: Record<PlanetId, { sign: number; degree: number }> = {
   Saturn: { sign: 6, degree: 20 },
   Rahu: { sign: 1, degree: 20 },
   Ketu: { sign: 7, degree: 20 },
+}
+
+/**
+ * Where the exaltation sign also holds the moolatrikona (and own sign), BPHS limits the
+ * exalted portion: Moon exalted in Taurus 0–3° (moolatrikona after); Mercury exalted in
+ * Virgo 0–15° (moolatrikona 15–20°, own sign 20–30°). Value: end of the exalted range, [0, end).
+ */
+export const EXALTATION_RANGE_END: Partial<Record<PlanetId, number>> = {
+  Moon: 3,
+  Mercury: 15,
 }
 
 /** Moolatrikona sign and degree range [from, to). */

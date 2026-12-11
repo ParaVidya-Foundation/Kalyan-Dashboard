@@ -272,7 +272,7 @@ export function Footer() {
                     { href: "/store/accessories", label: "Accessories" },
                     { href: "/store/accessories", label: "Bracelets" },
                   ].map((s) => (
-                    <li key={s.href}>
+                    <li key={s.label}>
                       <Link href={s.href} className="pl-2 text-xs text-gray-500 hover:text-[#FFF000]">
                         {s.label}
                       </Link>

@@ -42,6 +42,33 @@ export default function MatchTable({ result }: { result: MatchResponse }) {
         })}
       </div>
 
+      {result.match.southIndian && (
+        <>
+          <h2 className="pt-2 text-lg font-semibold text-gray-900">South Indian checks</h2>
+          <p className="text-xs text-gray-500">Reported beside the 36 points, not added to them.</p>
+          <div className="overflow-hidden rounded-2xl border border-gray-100 bg-white">
+            {result.match.southIndian.map((k) => (
+              <div key={k.id} className="grid grid-cols-1 gap-2 border-t border-gray-100 px-5 py-4 first:border-t-0 sm:grid-cols-[1.2fr_0.6fr_1.6fr]">
+                <div>
+                  <p className="font-semibold text-gray-900">{k.name}</p>
+                  <p className="text-xs text-gray-500">{k.source ?? "Requires validation: no source checked"}</p>
+                </div>
+                <div>
+                  <span
+                    className={`inline-block rounded-full border px-3 py-1 text-sm font-semibold ${k.agrees ? "border-emerald-200 bg-emerald-50 text-emerald-600" : "border-red-200 bg-red-50 text-[#FF4D67]"}`}
+                  >
+                    {k.agrees ? "Agrees" : "Does not agree"}
+                  </span>
+                </div>
+                <p className="text-sm text-gray-600" title={k.rule}>
+                  {k.detail}
+                </p>
+              </div>
+            ))}
+          </div>
+        </>
+      )}
+
       <div className="grid gap-4 sm:grid-cols-2">
         {[result.boy, result.girl].map((p) => (
           <div key={p.name} className="rounded-2xl border border-gray-100 bg-white p-5 text-sm">
@@ -73,6 +100,11 @@ export default function MatchTable({ result }: { result: MatchResponse }) {
             <b>Gana dosha:</b> temperaments are incompatible.
           </p>
         )}
+        {result.match.notes?.map((n) => (
+          <p key={n}>
+            <b>Note:</b> {n}
+          </p>
+        ))}
       </div>
     </div>
   )

@@ -26,6 +26,31 @@ export function houseFrom(fromSign: number, sign: number): number {
   return ((sign - fromSign + 12) % 12) + 1
 }
 
+/**
+ * Root of a continuous function by bisection on [lo, hi], where f(lo) and f(hi) have
+ * opposite signs (or one is zero). Returns x with |hi − lo| ≤ tolerance around the root.
+ * Bisection is slower than secant methods but cannot diverge, which matters more here.
+ */
+export function bisectRoot(f: (x: number) => number, lo: number, hi: number, tolerance: number): number {
+  let flo = f(lo)
+  const fhi = f(hi)
+  if (flo === 0) return lo
+  if (fhi === 0) return hi
+  if (Math.sign(flo) === Math.sign(fhi)) throw new RangeError("bisectRoot: the interval does not bracket a root")
+  for (let i = 0; i < 200 && hi - lo > tolerance; i++) {
+    const mid = (lo + hi) / 2
+    const fm = f(mid)
+    if (fm === 0) return mid
+    if (Math.sign(fm) === Math.sign(flo)) {
+      lo = mid
+      flo = fm
+    } else {
+      hi = mid
+    }
+  }
+  return (lo + hi) / 2
+}
+
 /** Format decimal degrees as D°MM'SS". */
 export function formatDms(value: number, withSeconds = true): string {
   const sign = value < 0 ? "-" : ""

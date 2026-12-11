@@ -9,47 +9,22 @@ import { angleDiff } from "../math"
 import { computeVarshaphala } from "../predictive"
 import { tzOffsetMinutes, zonedTimeToUtc } from "../time"
 import { vargaSign } from "../varga"
-
-/** Reference positions from Swiss Ephemeris 2.10 (Lahiri, mean node, apparent). */
-const SWISS_REFERENCE = [
-  {
-    iso: "1947-08-14T18:30:00Z",
-    lat: 28.6139,
-    lon: 77.209,
-    planets: { Sun: 117.98902, Moon: 93.98354, Mercury: 103.67428, Venus: 112.56121, Mars: 67.45623, Jupiter: 205.8777, Saturn: 110.47301, Rahu: 35.06972 },
-    asc: 37.73227,
-    ayanamsa: 23.121821,
-  },
-  {
-    iso: "1990-06-15T04:20:00Z",
-    lat: 19.076,
-    lon: 72.8777,
-    planets: { Sun: 60.09717, Moon: 317.3803, Mercury: 41.41761, Venus: 24.67471, Mars: 347.0843, Jupiter: 82.09297, Saturn: 270.32335, Rahu: 285.98751 },
-    asc: 110.75593,
-    ayanamsa: 23.72729,
-  },
-  {
-    iso: "2024-01-22T07:00:00Z",
-    lat: 26.7922,
-    lon: 82.1998,
-    planets: { Sun: 277.54109, Moon: 57.93753, Mercury: 255.77225, Venus: 244.48367, Mars: 259.06468, Jupiter: 12.22751, Saturn: 311.16414, Rahu: 355.55776 },
-    asc: 25.89983,
-    ayanamsa: 24.19192,
-  },
-] as const
+import SWISS from "./fixtures/ephemeris-swiss-ephemeris.json"
 
 const arcsec = (a: number, b: number) => Math.abs(angleDiff(a, b)) * 3600
 
-describe("ephemeris vs Swiss Ephemeris", () => {
-  for (const ref of SWISS_REFERENCE) {
-    it(`matches within 20" at ${ref.iso}`, () => {
-      const ctx = makeContext(new Date(ref.iso))
-      expect(arcsec(ctx.trueAyanamsa, ref.ayanamsa)).toBeLessThan(2)
-      for (const [id, lon] of Object.entries(ref.planets)) {
+describe(`ephemeris vs Swiss Ephemeris (${SWISS.source.split(" via")[0]})`, () => {
+  for (const ref of SWISS.cases) {
+    it(`matches at ${ref.input.utc}`, () => {
+      const ctx = makeContext(new Date(ref.input.utc))
+      expect(arcsec(ctx.trueAyanamsa, ref.expected.ayanamsa), "ayanamsa").toBeLessThan(SWISS.tolerance.ayanamsa_arcsec)
+      for (const [id, lon] of Object.entries(ref.expected.planets)) {
         const mine = planetPosition(ctx, id as (typeof PLANET_IDS)[number], "mean").lon
-        expect(arcsec(mine, lon), id).toBeLessThan(20)
+        expect(arcsec(mine, lon), id).toBeLessThan(SWISS.tolerance.longitude_arcsec)
       }
-      expect(arcsec(angles(ctx, ref.lat, ref.lon).ascendant, ref.asc)).toBeLessThan(10)
+      expect(arcsec(angles(ctx, ref.input.latitude, ref.input.longitude).ascendant, ref.expected.ascendant), "ascendant").toBeLessThan(
+        SWISS.tolerance.ascendant_arcsec,
+      )
     })
   }
 })

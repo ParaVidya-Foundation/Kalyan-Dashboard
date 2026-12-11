@@ -22,6 +22,14 @@ function summary(chart: ReturnType<typeof computeBirthChart>) {
   }
 }
 
+function manglikNote(boy: boolean, girl: boolean): string {
+  if (boy && girl) {
+    return "Both charts have Mangal dosha (from the Lagna or the Moon). Many traditions regard this as balancing the dosha between the partners; it is not a full cancellation, and other cancellation rules are not checked here."
+  }
+  if (!boy && !girl) return "Neither chart has Mangal dosha from the Lagna or the Moon."
+  return "Only one chart has Mangal dosha (from the Lagna or the Moon). Traditional cancellation rules are not checked here."
+}
+
 /** POST /api/match — Ashtakoota guna milan plus Mangal dosha for two birth charts. */
 export async function POST(request: Request) {
   const parsed = await parseJson(request, schema)
@@ -34,6 +42,9 @@ export async function POST(request: Request) {
       { moonLon: b.planets.find((p) => p.id === "Moon")!.longitude },
       { moonLon: g.planets.find((p) => p.id === "Moon")!.longitude },
     )
+    // Convention: Manglik = Mars in 1, 2, 4, 7, 8 or 12 from the Lagna or the Moon. The Venus
+    // check is reported per person (`boy.manglik.fromVenus`) but not counted here.
+    // Cancellation rules (Mars in own sign, aspects, age) are not yet evaluated.
     const bm = b.manglik.fromLagna || b.manglik.fromMoon
     const gm = g.manglik.fromLagna || g.manglik.fromMoon
     return NextResponse.json(
@@ -45,7 +56,7 @@ export async function POST(request: Request) {
           boy: bm,
           girl: gm,
           compatible: bm === gm,
-          note: bm === gm ? (bm ? "Both are Manglik: the dosha is mutually cancelled." : "Neither chart has Mangal dosha.") : "Only one partner is Manglik: consult remedies.",
+          note: manglikNote(bm, gm),
         },
       },
       { headers: { "Cache-Control": "no-store" } },

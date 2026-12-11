@@ -25,6 +25,76 @@ export interface MatchResult {
   kootas: KootaResult[]
   verdict: string
   doshas: { nadi: boolean; bhakoot: boolean; gana: boolean }
+  /** South Indian checks, reported beside the 36 points and not added to them (engine 1.7.0+). */
+  southIndian?: SouthKoota[]
+  /** Exceptions and remarks that do not change the score (engine 1.7.0+). */
+  notes?: string[]
+}
+
+export interface SouthKoota {
+  id: "mahendra" | "stree-deergha" | "rajju" | "vedha"
+  name: string
+  agrees: boolean
+  detail: string
+  rule: string
+  source: string | null
+  status: "checked" | "requires-validation"
+}
+
+/** Inclusive count from one nakshatra (0–26) to another, 1–27. */
+const countStars = (from: number, to: number) => ((to - from + 27) % 27) + 1
+
+/** Rajju groups by nakshatra index 0–26 (foot, waist, stomach, neck, head), in the common South Indian layout. */
+const RAJJU = ["Pada (foot)", "Kati (waist)", "Nabhi (stomach)", "Kantha (neck)", "Siro (head)"] as const
+const RAJJU_OF = [0, 1, 2, 3, 4, 3, 2, 1, 0, 0, 1, 2, 3, 4, 3, 2, 1, 0, 0, 1, 2, 3, 4, 3, 2, 1, 0]
+
+/**
+ * Mahendra, Stree Deergha, Rajju and Vedha from the two birth nakshatras (indexes 0–26).
+ * Counts run from the girl's nakshatra to the boy's.
+ */
+export function southIndianKootas(boyNak: number, girlNak: number): SouthKoota[] {
+  const c = countStars(girlNak, boyNak)
+  const grade = c <= 9 ? "first nine: highly inauspicious" : c <= 18 ? "second nine: middling" : "third nine: excellent"
+  const sum = boyNak + 1 + girlNak + 1
+  const vedha = [19, 28, 37].includes(sum)
+  return [
+    {
+      id: "mahendra",
+      name: "Mahendra",
+      agrees: [4, 7, 10, 13, 16, 19, 22, 25].includes(c),
+      detail: `Boy's nakshatra is ${c} from the girl's`,
+      rule: "The boy's nakshatra is the 4th, 7th, 10th, 13th, 16th, 19th, 22nd or 25th from the girl's",
+      source: null,
+      status: "requires-validation",
+    },
+    {
+      id: "stree-deergha",
+      name: "Stree Deergha",
+      agrees: c > 9,
+      detail: `Boy's nakshatra is ${c} from the girl's (${grade})`,
+      rule: "Count from the girl's nakshatra to the boy's: within the first nine highly inauspicious, the second nine middling, the third nine excellent. Agrees when beyond nine (other software uses 7, 13 or 15)",
+      source: "Narada Purana 56.34.498–499",
+      status: "checked",
+    },
+    {
+      id: "rajju",
+      name: "Rajju",
+      agrees: RAJJU_OF[boyNak] !== RAJJU_OF[girlNak],
+      detail: `Boy: ${RAJJU[RAJJU_OF[boyNak]]}; girl: ${RAJJU[RAJJU_OF[girlNak]]}`,
+      rule: "The two nakshatras must not belong to the same of the five rajjus (foot, waist, stomach, neck, head). The ascending/descending refinement is not applied",
+      source: null,
+      status: "requires-validation",
+    },
+    {
+      id: "vedha",
+      name: "Vedha",
+      agrees: !vedha,
+      detail: vedha ? `${NAKSHATRAS[boyNak].name} and ${NAKSHATRAS[girlNak].name} obstruct each other` : "No vedha between the nakshatras",
+      rule: "Pairs that obstruct each other: nakshatra numbers (1–27) summing to 19, 28 or 37 (Ashwini–Jyeshtha, Bharani–Anuradha, …, Mrigashira–Chitra–Dhanishta, Magha–Revati)",
+      source: null,
+      status: "requires-validation",
+    },
+  ]
 }
 
 const VARNA = ["Kshatriya", "Vaishya", "Shudra", "Brahmin"] as const
@@ -171,11 +241,26 @@ export function ashtakoota(boy: MoonPlacement, girl: MoonPlacement): MatchResult
   const verdict =
     total >= 32 ? "Excellent match" : total >= 25 ? "Very good match" : total >= 18 ? "Acceptable match" : "Not recommended without remedies"
 
+  const notes: string[] = []
+  if (badBhakoot) {
+    const pair = [dist, 14 - dist].sort((a, b) => a - b).join("/")
+    const friendly = bLord === gLord || (NATURAL_RELATIONS[bLord][gLord] === "friend" && NATURAL_RELATIONS[gLord][bLord] === "friend")
+    if (pair === "6/8") notes.push("Bhakoot 6/8: Narada Purana 56.34.503–504 allows no exception for this placement.")
+    else if (friendly)
+      notes.push(
+        `Bhakoot ${pair} with ${bLord === gLord ? "the same" : "mutually friendly"} sign lords: Narada Purana 56.34.504 treats this as acceptable. The score is not changed (requires validation).`,
+      )
+  }
+  if (bSign === gSign && bNak.index !== gNak.index) notes.push("Same Moon sign, different nakshatras: called excellent in Narada Purana 56.34.497.")
+  if (bNak.index === gNak.index) notes.push("Same birth nakshatra: Narada Purana 56.34.497–498 and 502 disagree (inauspicious in the same sign, pleasing elsewhere).")
+
   return {
     total,
     max: 36,
     kootas,
     verdict,
     doshas: { nadi: sameNadi, bhakoot: badBhakoot, gana: gana === 0 },
+    southIndian: southIndianKootas(bNak.index, gNak.index),
+    notes,
   }
 }

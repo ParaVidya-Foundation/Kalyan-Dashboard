@@ -1,0 +1,625 @@
+{
+ "source": "NASA/JPL Horizons API (https://ssd.jpl.nasa.gov/api/horizons.api), ephemeris DE441, retrieved 2026-12-08",
+ "method": "OBSERVER ephemeris, CENTER 500@399 (geocentre), TIME_TYPE UT, QUANTITIES 2 (apparent RA/Dec of date, airless) and 31 (apparent ecliptic-of-date longitude/latitude, IAU76/80), plus 30 (TDB-UT) for deltaT. ANG_FORMAT DEG, EXTRA_PREC YES.",
+ "convention": "Tropical, true equinox of date, apparent (light-time, deflection, aberration). Horizons input times before 1962 are UT1. Horizons holds deltaT constant (about 69.18 s) for future dates, so tests compare positions at Horizons' TT, not at the same UT.",
+ "tolerance": {
+  "longitude_arcsec": 15,
+  "latitude_arcsec": 20,
+  "rightAscension_arcsec": 20,
+  "declination_arcsec": 20
+ },
+ "cases": [
+  {
+   "id": "1800-01-01",
+   "input": {
+    "utc": "1800-01-01T12:00:00Z",
+    "horizonsDeltaTSeconds": 18.621954
+   },
+   "expected": {
+    "Sun": {
+     "rightAscension": 281.898375427,
+     "declination": -23.016063435,
+     "longitude": 280.9390014,
+     "latitude": 0.000042
+    },
+    "Moon": {
+     "rightAscension": 356.4236959,
+     "declination": -5.075653297,
+     "longitude": 354.69989,
+     "latitude": -3.2337918
+    },
+    "Mercury": {
+     "rightAscension": 267.809489141,
+     "declination": -20.218757913,
+     "longitude": 267.9412507,
+     "latitude": 3.2328773
+    },
+    "Venus": {
+     "rightAscension": 232.609190115,
+     "declination": -15.660312953,
+     "longitude": 234.1503457,
+     "latitude": 3.270129
+    },
+    "Mars": {
+     "rightAscension": 242.741887839,
+     "declination": -20.983437422,
+     "longitude": 244.6828818,
+     "latitude": 0.1173813
+    },
+    "Jupiter": {
+     "rightAscension": 83.982269181,
+     "declination": 23.04962828,
+     "longitude": 84.4641775,
+     "latitude": -0.3019818
+    },
+    "Saturn": {
+     "rightAscension": 131.384308217,
+     "declination": 18.730177703,
+     "longitude": 128.7656969,
+     "latitude": 0.6640467
+    }
+   }
+  },
+  {
+   "id": "1850-07-15",
+   "input": {
+    "utc": "1850-07-15T06:00:00Z",
+    "horizonsDeltaTSeconds": 9.631869
+   },
+   "expected": {
+    "Sun": {
+     "rightAscension": 114.119714613,
+     "declination": 21.605305707,
+     "longitude": 112.3296033,
+     "latitude": 0.0001234
+    },
+    "Moon": {
+     "rightAscension": 190.407025211,
+     "declination": 0.182447775,
+     "longitude": 189.4917544,
+     "latitude": 4.2912143
+    },
+    "Mercury": {
+     "rightAscension": 95.799192891,
+     "declination": 22.728204278,
+     "longitude": 95.3478211,
+     "latitude": -0.6209347
+    },
+    "Venus": {
+     "rightAscension": 149.113475779,
+     "declination": 14.255340352,
+     "longitude": 146.3133187,
+     "latitude": 1.5957507
+    },
+    "Mars": {
+     "rightAscension": 157.726476213,
+     "declination": 10.428348129,
+     "longitude": 155.5387482,
+     "latitude": 1.0121519
+    },
+    "Jupiter": {
+     "rightAscension": 170.283479823,
+     "declination": 5.472550741,
+     "longitude": 168.9232573,
+     "latitude": 1.1810774
+    },
+    "Saturn": {
+     "rightAscension": 20.067133633,
+     "declination": 5.780697245,
+     "longitude": 20.7071914,
+     "latitude": -2.4925667
+    }
+   }
+  },
+  {
+   "id": "1900-03-21",
+   "input": {
+    "utc": "1900-03-21T00:00:00Z",
+    "horizonsDeltaTSeconds": -1.692989
+   },
+   "expected": {
+    "Sun": {
+     "rightAscension": 359.937352325,
+     "declination": -0.027170575,
+     "longitude": 359.9317141,
+     "latitude": 0.0000062
+    },
+    "Moon": {
+     "rightAscension": 228.704953928,
+     "declination": -20.021014353,
+     "longitude": 231.6549631,
+     "latitude": -1.899426
+    },
+    "Mercury": {
+     "rightAscension": 5.280431305,
+     "declination": 6.115800208,
+     "longitude": 7.2723458,
+     "latitude": 3.5155904
+    },
+    "Venus": {
+     "rightAscension": 38.986125255,
+     "declination": 16.686472194,
+     "longitude": 41.8603425,
+     "latitude": 1.3511
+    },
+    "Mars": {
+     "rightAscension": 347.341903291,
+     "declination": -6.571613195,
+     "longitude": 345.8005398,
+     "latitude": -1.0516944
+    },
+    "Jupiter": {
+     "rightAscension": 249.342240812,
+     "declination": -21.196726625,
+     "longitude": 250.794536,
+     "latitude": 0.8875995
+    },
+    "Saturn": {
+     "rightAscension": 274.925081742,
+     "declination": -22.366969935,
+     "longitude": 274.5544366,
+     "latitude": 1.0069387
+    }
+   }
+  },
+  {
+   "id": "1947-08-14",
+   "input": {
+    "utc": "1947-08-14T18:30:00Z",
+    "horizonsDeltaTSeconds": 28.109207
+   },
+   "expected": {
+    "Sun": {
+     "rightAscension": 143.499193827,
+     "declination": 14.466471648,
+     "longitude": 141.1108147,
+     "latitude": 0.0000146
+    },
+    "Moon": {
+     "rightAscension": 120.069207342,
+     "declination": 24.928584661,
+     "longitude": 117.1053658,
+     "latitude": 4.2672352
+    },
+    "Mercury": {
+     "rightAscension": 129.396870786,
+     "declination": 19.328727342,
+     "longitude": 126.7960746,
+     "latitude": 0.7733571
+    },
+    "Venus": {
+     "rightAscension": 138.491494494,
+     "declination": 17.204448652,
+     "longitude": 135.6829928,
+     "latitude": 1.114549
+    },
+    "Mars": {
+     "rightAscension": 90.631243905,
+     "declination": 23.694347802,
+     "longitude": 90.578035,
+     "latitude": 0.2481407
+    },
+    "Jupiter": {
+     "rightAscension": 226.785887341,
+     "declination": -16.657170354,
+     "longitude": 228.9994832,
+     "latitude": 0.850963
+    },
+    "Saturn": {
+     "rightAscension": 136.288723171,
+     "declination": 17.468678119,
+     "longitude": 133.594841,
+     "latitude": 0.7513629
+    }
+   }
+  },
+  {
+   "id": "1975-11-05",
+   "input": {
+    "utc": "1975-11-05T09:15:00Z",
+    "horizonsDeltaTSeconds": 46.182572
+   },
+   "expected": {
+    "Sun": {
+     "rightAscension": 219.888607307,
+     "declination": -15.538781717,
+     "longitude": 222.3326351,
+     "latitude": 0.0001858
+    },
+    "Moon": {
+     "rightAscension": 245.629456638,
+     "declination": -20.121507384,
+     "longitude": 247.1967128,
+     "latitude": 1.4107061
+    },
+    "Mercury": {
+     "rightAscension": 207.064034123,
+     "declination": -9.229472965,
+     "longitude": 208.4291506,
+     "latitude": 1.8050655
+    },
+    "Venus": {
+     "rightAscension": 176.348713324,
+     "declination": 2.186935515,
+     "longitude": 175.7809884,
+     "latitude": 0.5555212
+    },
+    "Mars": {
+     "rightAscension": 92.914815161,
+     "declination": 24.342382426,
+     "longitude": 92.6558382,
+     "latitude": 0.9283844
+    },
+    "Jupiter": {
+     "rightAscension": 16.073094275,
+     "declination": 5.148177528,
+     "longitude": 16.7857203,
+     "latitude": -1.5681704
+    },
+    "Saturn": {
+     "rightAscension": 125.215515965,
+     "declination": 19.652912675,
+     "longitude": 122.8924376,
+     "latitude": 0.1430812
+    }
+   }
+  },
+  {
+   "id": "1990-06-15",
+   "input": {
+    "utc": "1990-06-15T04:20:00Z",
+    "horizonsDeltaTSeconds": 57.184543
+   },
+   "expected": {
+    "Sun": {
+     "rightAscension": 83.273745392,
+     "declination": 23.298054378,
+     "longitude": 83.8244353,
+     "latitude": 0.0001009
+    },
+    "Moon": {
+     "rightAscension": 341.496217962,
+     "declination": -4.793715219,
+     "longitude": 341.1076718,
+     "latitude": 2.8168081
+    },
+    "Mercury": {
+     "rightAscension": 63.537557856,
+     "declination": 19.467501416,
+     "longitude": 65.1448811,
+     "latitude": -1.7199965
+    },
+    "Venus": {
+     "rightAscension": 46.502012555,
+     "declination": 15.431170431,
+     "longitude": 48.4019694,
+     "latitude": -1.9516927
+    },
+    "Mars": {
+     "rightAscension": 10.715581831,
+     "declination": 2.454411272,
+     "longitude": 10.811576,
+     "latitude": -1.9834447
+    },
+    "Jupiter": {
+     "rightAscension": 107.186624261,
+     "declination": 22.688167131,
+     "longitude": 105.8203011,
+     "latitude": 0.1851725
+    },
+    "Saturn": {
+     "rightAscension": 295.918143206,
+     "declination": -21.186828085,
+     "longitude": 294.0506103,
+     "latitude": 0.1170176
+    }
+   }
+  },
+  {
+   "id": "2000-01-01",
+   "input": {
+    "utc": "2000-01-01T12:00:00Z",
+    "horizonsDeltaTSeconds": 64.183903
+   },
+   "expected": {
+    "Sun": {
+     "rightAscension": 281.278375239,
+     "declination": -23.03243013,
+     "longitude": 280.3689092,
+     "latitude": 0.0002381
+    },
+    "Moon": {
+     "rightAscension": 222.452200851,
+     "declination": -10.90065378,
+     "longitude": 223.323786,
+     "latitude": 5.1707422
+    },
+    "Mercury": {
+     "rightAscension": 272.074637466,
+     "declination": -24.418901716,
+     "longitude": 271.8892699,
+     "latitude": -0.994819
+    },
+    "Venus": {
+     "rightAscension": 239.892759465,
+     "declination": -18.448919196,
+     "longitude": 241.5657794,
+     "latitude": 2.0663548
+    },
+    "Mars": {
+     "rightAscension": 330.516799463,
+     "declination": -13.182481236,
+     "longitude": 327.9632921,
+     "latitude": -1.0677752
+    },
+    "Jupiter": {
+     "rightAscension": 23.867836618,
+     "declination": 8.594261973,
+     "longitude": 25.2530685,
+     "latitude": -1.2621868
+    },
+    "Saturn": {
+     "rightAscension": 38.765386155,
+     "declination": 12.614763512,
+     "longitude": 40.3956366,
+     "latitude": -2.4448533
+    }
+   }
+  },
+  {
+   "id": "2024-01-22",
+   "input": {
+    "utc": "2024-01-22T07:00:00Z",
+    "horizonsDeltaTSeconds": 69.184492
+   },
+   "expected": {
+    "Sun": {
+     "rightAscension": 303.980869847,
+     "declination": -19.773253325,
+     "longitude": 301.7330073,
+     "latitude": 0.0001629
+    },
+    "Moon": {
+     "rightAscension": 81.133407674,
+     "declination": 27.661571056,
+     "longitude": 82.1295808,
+     "latitude": 4.4650353
+    },
+    "Mercury": {
+     "rightAscension": 280.828154676,
+     "declination": -22.920331081,
+     "longitude": 279.964162,
+     "latitude": 0.1443695
+    },
+    "Venus": {
+     "rightAscension": 268.56850666,
+     "declination": -22.32381984,
+     "longitude": 268.6755666,
+     "latitude": 1.1080475
+    },
+    "Mars": {
+     "rightAscension": 284.482221067,
+     "declination": -23.526252864,
+     "longitude": 283.2565707,
+     "latitude": -0.7517843
+    },
+    "Jupiter": {
+     "rightAscension": 34.458499076,
+     "declination": 12.640867144,
+     "longitude": 36.4194054,
+     "latitude": -1.0784115
+    },
+    "Saturn": {
+     "rightAscension": 337.776549835,
+     "declination": -11.04943316,
+     "longitude": 335.3560204,
+     "latitude": -1.6153096
+    }
+   }
+  },
+  {
+   "id": "2050-09-10",
+   "input": {
+    "utc": "2050-09-10T20:45:00Z",
+    "horizonsDeltaTSeconds": 69.18251
+   },
+   "expected": {
+    "Sun": {
+     "rightAscension": 169.285608859,
+     "declination": 4.606341703,
+     "longitude": 168.348024,
+     "latitude": -0.0000997
+    },
+    "Moon": {
+     "rightAscension": 111.127722963,
+     "declination": 17.277123327,
+     "longitude": 110.2024507,
+     "latitude": -4.6848641
+    },
+    "Mercury": {
+     "rightAscension": 152.568214849,
+     "declination": 11.616286677,
+     "longitude": 150.3882092,
+     "latitude": 0.3044045
+    },
+    "Venus": {
+     "rightAscension": 203.543518002,
+     "declination": -15.600137883,
+     "longitude": 207.5146982,
+     "latitude": -5.3799934
+    },
+    "Mars": {
+     "rightAscension": 321.061105269,
+     "declination": -21.280828766,
+     "longitude": 316.7558416,
+     "latitude": -5.7470229
+    },
+    "Jupiter": {
+     "rightAscension": 145.424530859,
+     "declination": 14.530014234,
+     "longitude": 142.8540411,
+     "latitude": 0.6736151
+    },
+    "Saturn": {
+     "rightAscension": 305.232858144,
+     "declination": -20.107574931,
+     "longitude": 302.8040428,
+     "latitude": -0.5976452
+    }
+   }
+  },
+  {
+   "id": "2100-02-28",
+   "input": {
+    "utc": "2100-02-28T23:59:00Z",
+    "horizonsDeltaTSeconds": 69.185369
+   },
+   "expected": {
+    "Sun": {
+     "rightAscension": 341.960835185,
+     "declination": -7.643059307,
+     "longitude": 340.4581858,
+     "latitude": -0.0001723
+    },
+    "Moon": {
+     "rightAscension": 216.998785914,
+     "declination": -19.102770806,
+     "longitude": 220.8211339,
+     "latitude": -4.2539675
+    },
+    "Mercury": {
+     "rightAscension": 316.205707738,
+     "declination": -16.199413191,
+     "longitude": 313.8834574,
+     "latitude": 0.4737692
+    },
+    "Venus": {
+     "rightAscension": 24.197414554,
+     "declination": 12.290713563,
+     "longitude": 26.8980086,
+     "latitude": 2.0678967
+    },
+    "Mars": {
+     "rightAscension": 56.987422093,
+     "declination": 21.499039235,
+     "longitude": 59.5299118,
+     "latitude": 1.4928345
+    },
+    "Jupiter": {
+     "rightAscension": 201.319044903,
+     "declination": -7.326394763,
+     "longitude": 202.4390255,
+     "latitude": 1.5109162
+    },
+    "Saturn": {
+     "rightAscension": 205.198528911,
+     "declination": -7.582798077,
+     "longitude": 206.1158198,
+     "latitude": 2.6781337
+    }
+   }
+  },
+  {
+   "id": "2150-05-05",
+   "input": {
+    "utc": "2150-05-05T05:05:00Z",
+    "horizonsDeltaTSeconds": 69.185462
+   },
+   "expected": {
+    "Sun": {
+     "rightAscension": 42.275712892,
+     "declination": 16.244944403,
+     "longitude": 44.7345806,
+     "latitude": 0.000189
+    },
+    "Moon": {
+     "rightAscension": 153.346203341,
+     "declination": 15.428372727,
+     "longitude": 149.7441067,
+     "latitude": 4.1428392
+    },
+    "Mercury": {
+     "rightAscension": 20.347437627,
+     "declination": 5.545537253,
+     "longitude": 20.8798449,
+     "latitude": -2.8016605
+    },
+    "Venus": {
+     "rightAscension": 9.92712253,
+     "declination": 2.447585482,
+     "longitude": 10.0843505,
+     "latitude": -1.6773048
+    },
+    "Mars": {
+     "rightAscension": 1.731265468,
+     "declination": -0.670001809,
+     "longitude": 1.3224599,
+     "latitude": -1.3028611
+    },
+    "Jupiter": {
+     "rightAscension": 283.848713087,
+     "declination": -22.588382996,
+     "longitude": 282.7677145,
+     "latitude": 0.2198391
+    },
+    "Saturn": {
+     "rightAscension": 84.915950145,
+     "declination": 22.348998201,
+     "longitude": 85.2980337,
+     "latitude": -0.9875723
+    }
+   }
+  },
+  {
+   "id": "2199-12-31",
+   "input": {
+    "utc": "2199-12-31T12:00:00Z",
+    "horizonsDeltaTSeconds": 69.183785
+   },
+   "expected": {
+    "Sun": {
+     "rightAscension": 280.678245576,
+     "declination": -23.048510704,
+     "longitude": 279.8170206,
+     "latitude": -0.0002059
+    },
+    "Moon": {
+     "rightAscension": 90.535204737,
+     "declination": 19.417852526,
+     "longitude": 90.5059888,
+     "latitude": -3.9922641
+    },
+    "Mercury": {
+     "rightAscension": 301.787377303,
+     "declination": -21.719690478,
+     "longitude": 299.3099848,
+     "latitude": -1.4811876
+    },
+    "Venus": {
+     "rightAscension": 252.943980675,
+     "declination": -21.393812203,
+     "longitude": 254.1484846,
+     "latitude": 1.0846397
+    },
+    "Mars": {
+     "rightAscension": 156.466067324,
+     "declination": 13.481606184,
+     "longitude": 153.271993,
+     "latitude": 3.4205303
+    },
+    "Jupiter": {
+     "rightAscension": 336.510407556,
+     "declination": -10.892466208,
+     "longitude": 334.2572623,
+     "latitude": -1.0254582
+    },
+    "Saturn": {
+     "rightAscension": 330.671055794,
+     "declination": -13.467205912,
+     "longitude": 328.0059697,
+     "latitude": -1.4009859
+    }
+   }
+  }
+ ]
+}

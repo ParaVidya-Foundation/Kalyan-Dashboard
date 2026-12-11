@@ -21,13 +21,16 @@ export const birthInputSchema = z.object({
     }, "Year must be between 1800 and 2200"),
   time: z.string().refine((s) => parseTime(s) !== null, "Time must be HH:mm (24-hour)"),
   place: placeSchema,
-  utcOffsetMinutes: z.number().int().min(-14 * 60).max(14 * 60).optional(),
+  // Minutes east of UTC; fractions allowed for local mean time (e.g. 291.25 = +04:51:15).
+  utcOffsetMinutes: z.number().finite().min(-14 * 60).max(14 * 60).optional(),
 })
 
 export const chartOptionsSchema = z
   .object({
     ayanamsa: z.enum(["lahiri", "raman", "krishnamurti", "fagan_bradley"]).optional(),
     nodeType: z.enum(["mean", "true"]).optional(),
+    sunrise: z.enum(["upper-limb-refracted", "centre-refracted", "centre-geometric"]).optional(),
+    dashaYear: z.enum(["julian", "sidereal", "tropical", "savana"]).optional(),
   })
   .optional()
 

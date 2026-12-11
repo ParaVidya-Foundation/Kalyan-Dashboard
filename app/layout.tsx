@@ -9,6 +9,7 @@ import Header from "@/components/layout/header"
 import StructuredData from "@/components/seo/structured-data"
 import { Providers } from "@/components/providers"
 import { SITE_URL as siteUrl } from "@/lib/site"
+import { ToolShellGate } from "@/components/layout/tool-shell"
 
 const playfairDisplay = Playfair_Display({
   subsets: ["latin"],
@@ -108,12 +109,14 @@ export default function RootLayout({
   children: React.ReactNode
 }>) {
   return (
-    <html lang="en" className={`${playfairDisplay.variable} ${poppins.variable}`}>
+    <html lang="en" className={`${playfairDisplay.variable} ${poppins.variable}`} suppressHydrationWarning>
       <body className="min-h-screen bg-gray-50 flex flex-col">
         <Providers>
           <StructuredData />
           <Header />
-          <main className="flex-1">{children}</main>
+          <main className="flex-1">
+            <ToolShellGate>{children}</ToolShellGate>
+          </main>
           <Footer />
         </Providers>
       </body>

@@ -1,8 +1,9 @@
 "use client"
 
-import { Fragment, useState } from "react"
+import { Fragment, useMemo, useState } from "react"
 import { ChevronRight } from "lucide-react"
-import { SEVEN_PLANETS, SIGNS } from "@/lib/astro/constants"
+import { ashtakavargaSigns, computePrastaraka, CONTRIBUTORS, reduceAshtakavarga } from "@/lib/astro/ashtakavarga"
+import { SEVEN_PLANETS, SIGNS, type SevenPlanet } from "@/lib/astro/constants"
 import { activePeriods, type DashaPeriod } from "@/lib/astro/dasha"
 import { formatDms } from "@/lib/astro/math"
 import type { BirthChart } from "@/lib/astro/types"
@@ -106,17 +107,46 @@ export function HouseTable({ chart }: { chart: BirthChart }) {
   )
 }
 
-function fmtDate(iso: string) {
-  return iso.slice(0, 10)
+const DAY_MS = 86400000
+
+/** Date, optionally with the UTC time (for levels with short periods). */
+function fmtDate(iso: string, withTime: boolean) {
+  return withTime ? `${iso.slice(0, 10)} ${iso.slice(11, 16)}` : iso.slice(0, 10)
 }
 
-function DashaRows({ periods, depth, activeChain }: { periods: DashaPeriod[]; depth: number; activeChain: DashaPeriod[] }) {
+function fmtLength(p: DashaPeriod) {
+  if (p.years >= 1) return `${p.years.toFixed(2)} y`
+  const days = (Date.parse(p.end) - Date.parse(p.start)) / DAY_MS
+  if (days >= 1) return `${Math.round(days)} d`
+  const hours = days * 24
+  return hours >= 1 ? `${hours.toFixed(1)} h` : `${Math.round(hours * 60)} min`
+}
+
+const sameP = (a: DashaPeriod | undefined, b: DashaPeriod) => !!a && a.start === b.start && a.lord === b.lord
+
+interface DashaRowsProps {
+  periods: DashaPeriod[]
+  depth: number
+  activeChain: DashaPeriod[]
+  /** Derives sub-periods that are not stored, for levels below `maxDepth`. */
+  getChildren?: (p: DashaPeriod) => DashaPeriod[]
+  maxDepth: number
+}
+
+function childrenOf(p: DashaPeriod, depth: number, getChildren: DashaRowsProps["getChildren"], maxDepth: number): DashaPeriod[] | undefined {
+  if (p.sub?.length) return p.sub
+  return getChildren && depth + 1 < maxDepth ? getChildren(p) : undefined
+}
+
+function DashaRows({ periods, depth, activeChain, getChildren, maxDepth }: DashaRowsProps) {
   const [open, setOpen] = useState<string | null>(() => activeChain[depth]?.start ?? null)
+  // Show times for the whole level when any of its periods is shorter than about a month.
+  const withTime = periods.some((p) => Date.parse(p.end) - Date.parse(p.start) < 31 * DAY_MS)
   return (
     <>
       {periods.map((p) => {
-        const isActive = activeChain[depth] === p
-        const expandable = !!p.sub?.length
+        const isActive = sameP(activeChain[depth], p)
+        const expandable = !!p.sub?.length || (!!getChildren && depth + 1 < maxDepth)
         const isOpen = open === p.start
         return (
           <Fragment key={p.start}>
@@ -132,11 +162,13 @@ function DashaRows({ periods, depth, activeChain }: { periods: DashaPeriod[]; de
                 )}
                 {isActive && <span className="ml-2 rounded bg-yellow-200 px-1.5 py-0.5 text-[10px] font-semibold uppercase text-yellow-900">Now</span>}
               </td>
-              <td className={`${td} tabular-nums`}>{fmtDate(p.start)}</td>
-              <td className={`${td} tabular-nums`}>{fmtDate(p.end)}</td>
-              <td className={`${td} tabular-nums text-gray-600`}>{p.years >= 1 ? `${p.years.toFixed(2)} y` : `${Math.round(p.years * 365.25)} d`}</td>
+              <td className={`${td} tabular-nums`}>{fmtDate(p.start, withTime)}</td>
+              <td className={`${td} tabular-nums`}>{fmtDate(p.end, withTime)}</td>
+              <td className={`${td} tabular-nums text-gray-600`}>{fmtLength(p)}</td>
             </tr>
-            {expandable && isOpen && <DashaRows periods={p.sub!} depth={depth + 1} activeChain={activeChain} />}
+            {expandable && isOpen && (
+              <DashaRows periods={childrenOf(p, depth, getChildren, maxDepth) ?? []} depth={depth + 1} activeChain={activeChain} getChildren={getChildren} maxDepth={maxDepth} />
+            )}
           </Fragment>
         )
       })}
@@ -144,8 +176,23 @@ function DashaRows({ periods, depth, activeChain }: { periods: DashaPeriod[]; de
   )
 }
 
-export function DashaTable({ periods }: { periods: DashaPeriod[] }) {
-  const chain = activePeriods(periods, new Date())
+/**
+ * Expandable dasha table. Stored levels come from `periods`; with `getChildren`, levels
+ * below the stored ones are derived only when a row is opened, down to `maxDepth` levels.
+ * Times shown for short periods are UTC.
+ */
+export function DashaTable({ periods, getChildren, maxDepth = 1 }: { periods: DashaPeriod[]; getChildren?: (p: DashaPeriod) => DashaPeriod[]; maxDepth?: number }) {
+  const chain = useMemo(() => {
+    const now = new Date()
+    const c = activePeriods(periods, now)
+    const t = now.toISOString()
+    while (getChildren && c.length > 0 && c.length < maxDepth) {
+      const next = childrenOf(c[c.length - 1], c.length - 1, getChildren, maxDepth)?.find((x) => x.start <= t && t < x.end)
+      if (!next) break
+      c.push(next)
+    }
+    return c
+  }, [periods, getChildren, maxDepth])
   return (
     <TableShell>
       <thead className="bg-gray-50">
@@ -157,7 +204,7 @@ export function DashaTable({ periods }: { periods: DashaPeriod[] }) {
         </tr>
       </thead>
       <tbody>
-        <DashaRows periods={periods} depth={0} activeChain={chain} />
+        <DashaRows periods={periods} depth={0} activeChain={chain} getChildren={getChildren} maxDepth={maxDepth} />
       </tbody>
     </TableShell>
   )
@@ -207,17 +254,125 @@ export function AshtakavargaTable({ chart }: { chart: BirthChart }) {
   )
 }
 
+/** Bindus left after Trikona and Ekadhipatya Shodhana, with Rasi, Graha and Shodhya Pinda. */
+export function ShodhanaTable({ chart }: { chart: BirthChart }) {
+  const { reduced, pinda } = useMemo(() => {
+    const signs = ashtakavargaSigns(chart.ascendant.sign, chart.planets)
+    return reduceAshtakavarga(chart.ashtakavarga, signs)
+  }, [chart])
+  const pindaRows: [string, "rasi" | "graha" | "shodhya"][] = [
+    ["Rasi Pinda", "rasi"],
+    ["Graha Pinda", "graha"],
+    ["Shodhya Pinda", "shodhya"],
+  ]
+  return (
+    <TableShell>
+      <thead className="bg-gray-50">
+        <tr>
+          <th className={th}>Sign</th>
+          {SEVEN_PLANETS.map((p) => (
+            <th key={p} className={th}>
+              {p.slice(0, 3)}
+            </th>
+          ))}
+        </tr>
+      </thead>
+      <tbody>
+        {SIGNS.map((s) => (
+          <tr key={s.index} className="border-t border-gray-100">
+            <td className={`${td} font-medium`}>{s.name}</td>
+            {SEVEN_PLANETS.map((p) => (
+              <td key={p} className={`${td} tabular-nums ${reduced[p][s.index] === 0 ? "text-gray-400" : ""}`}>
+                {reduced[p][s.index]}
+              </td>
+            ))}
+          </tr>
+        ))}
+        {pindaRows.map(([label, key], i) => (
+          <tr key={key} className={`${i === 0 ? "border-t-2 border-gray-200" : "border-t border-gray-100"} bg-gray-50`}>
+            <td className={`${td} font-medium`}>{label}</td>
+            {SEVEN_PLANETS.map((p) => (
+              <td key={p} className={`${td} tabular-nums ${key === "shodhya" ? "font-semibold" : ""}`}>
+                {pinda[p][key]}
+              </td>
+            ))}
+          </tr>
+        ))}
+      </tbody>
+    </TableShell>
+  )
+}
+
+/** Prastaraka: which contributor gave each bindu in one planet’s BAV. */
+export function PrastarakaTable({ chart }: { chart: BirthChart }) {
+  const [planet, setPlanet] = useState<SevenPlanet>("Sun")
+  const table = useMemo(() => computePrastaraka(ashtakavargaSigns(chart.ascendant.sign, chart.planets)), [chart])
+  const rows = table[planet]
+  return (
+    <div className="space-y-3">
+      <div className="flex flex-wrap gap-2" role="group" aria-label="Planet">
+        {SEVEN_PLANETS.map((p) => (
+          <button
+            key={p}
+            type="button"
+            onClick={() => setPlanet(p)}
+            aria-pressed={p === planet}
+            className={`rounded-full px-3 py-1 text-sm ${p === planet ? "bg-gray-900 text-white" : "bg-gray-100 text-gray-700 hover:bg-gray-200"}`}
+          >
+            {p}
+          </button>
+        ))}
+      </div>
+      <TableShell>
+        <thead className="bg-gray-50">
+          <tr>
+            <th className={th}>From</th>
+            {SIGNS.map((s) => (
+              <th key={s.index} className={`${th} text-center`} title={s.name}>
+                {s.name.slice(0, 3)}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {CONTRIBUTORS.map((c) => (
+            <tr key={c} className="border-t border-gray-100">
+              <td className={`${td} font-medium`}>{c}</td>
+              {rows[c].map((v, i) => (
+                <td key={i} className={`${td} text-center tabular-nums ${v ? "text-gray-900" : "text-gray-300"}`}>
+                  {v ? "1" : "·"}
+                </td>
+              ))}
+            </tr>
+          ))}
+          <tr className="border-t-2 border-gray-200 bg-gray-50">
+            <td className={`${td} font-medium`}>BAV</td>
+            {chart.ashtakavarga.bav[planet].map((v, i) => (
+              <td key={i} className={`${td} text-center font-semibold tabular-nums`}>
+                {v}
+              </td>
+            ))}
+          </tr>
+        </tbody>
+      </TableShell>
+    </div>
+  )
+}
+
 export function PanchangCard({ chart }: { chart: BirthChart }) {
   const p = chart.panchang
   const tz = chart.input.place.timezone
   const fmt = (iso: string | null) =>
     iso ? new Intl.DateTimeFormat("en-IN", { timeZone: tz, hour: "2-digit", minute: "2-digit", hour12: false }).format(new Date(iso)) : "—"
+  const day = (iso: string) =>
+    new Intl.DateTimeFormat("en-IN", { timeZone: tz, day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit", hour12: false }).format(new Date(iso))
+  const until = (l: { start?: string; end?: string }) => (l.start && l.end ? ` · ${day(l.start)} to ${day(l.end)}` : "")
   const rows: [string, string][] = [
     ["Vara", `${p.vara.name} (${p.vara.lord})`],
-    ["Tithi", `${p.tithi.paksha} ${p.tithi.name} (${Math.round(p.tithi.elapsed * 100)}% elapsed)`],
-    ["Nakshatra", `${p.nakshatra.name} pada ${p.nakshatra.pada} · lord ${p.nakshatra.lord}`],
-    ["Yoga", p.yoga.name],
-    ["Karana", p.karana.name],
+    ["Tithi", `${p.tithi.paksha} ${p.tithi.name} (${Math.round(p.tithi.elapsed * 100)}% elapsed)${until(p.tithi)}`],
+    ["Nakshatra", `${p.nakshatra.name} pada ${p.nakshatra.pada} · lord ${p.nakshatra.lord}${until(p.nakshatra)}`],
+    ["Yoga", `${p.yoga.name}${until(p.yoga)}`],
+    ["Karana", `${p.karana.name}${until(p.karana)}`],
     ["Sunrise / Sunset", `${fmt(p.sunrise)} / ${fmt(p.sunset)}`],
   ]
   return (

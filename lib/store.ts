@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react"
+import { useEffect, useSyncExternalStore } from "react"
 import { create } from "zustand"
 import { createJSONStorage, persist, type StateStorage } from "zustand/middleware"
 import type { BirthChart } from "./astro/types"
@@ -90,7 +90,7 @@ const safeLocalStorage: StateStorage = {
 
 function chartKey(c: BirthChart): string {
   const i = c.input
-  return [i.name.trim().toLowerCase(), i.date, i.time, i.place.latitude.toFixed(3), i.place.longitude.toFixed(3), c.meta.ayanamsa, c.meta.nodeType].join("|")
+  return [i.name.trim().toLowerCase(), i.date, i.time, i.place.latitude.toFixed(3), i.place.longitude.toFixed(3), c.meta.ayanamsa, c.meta.nodeType, c.meta.dashaYear ?? "julian"].join("|")
 }
 
 function newId(): string {
@@ -170,17 +170,20 @@ export const useKundliStore = create<KundliStore>()(
   ),
 )
 
-/** Rehydrate persisted state once on the client; returns true when ready. */
+const subscribeHydration = (onChange: () => void) => useKundliStore.persist.onFinishHydration(onChange)
+const isHydrated = () => useKundliStore.persist?.hasHydrated?.() ?? false
+const notHydratedOnServer = () => false
+
+/**
+ * Rehydrate persisted state once on the client; returns true when ready.
+ * useSyncExternalStore reports false while React hydrates server HTML (matching what the
+ * server rendered) and the real value afterwards, so a client-side navigation to a page
+ * whose store is already hydrated renders its content immediately, with no spinner.
+ */
 export function useStoreHydrated(): boolean {
-  const [hydrated, setHydrated] = useState(() => useKundliStore.persist?.hasHydrated?.() ?? false)
+  const hydrated = useSyncExternalStore(subscribeHydration, isHydrated, notHydratedOnServer)
   useEffect(() => {
-    if (useKundliStore.persist.hasHydrated()) {
-      setHydrated(true)
-      return
-    }
-    const unsub = useKundliStore.persist.onFinishHydration(() => setHydrated(true))
-    void useKundliStore.persist.rehydrate()
-    return unsub
+    if (!useKundliStore.persist.hasHydrated()) void useKundliStore.persist.rehydrate()
   }, [])
   return hydrated
 }

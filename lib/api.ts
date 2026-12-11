@@ -22,4 +22,5 @@ export const astroAPI = {
   match: (boy: BirthInput, girl: BirthInput, options?: ChartOptions) => matchingService.match(boy, girl, options),
   transits: (input: BirthInput, options?: ChartOptions, at?: Date) => predictiveService.transits(input, options, at),
   varshaphala: (input: BirthInput, year: number, options?: ChartOptions) => predictiveService.varshaphala(input, year, options),
+  predictions: (input: BirthInput, options?: ChartOptions, range?: { from?: Date; to?: Date }) => predictiveService.predictions(input, options, range),
 }

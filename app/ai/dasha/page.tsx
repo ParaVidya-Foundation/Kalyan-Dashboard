@@ -11,7 +11,6 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Button } from "@/components/ui/button";
-import AIChatBot from "@/components/Chatbot/AIChatBot";
 
 const fadeUp = (delay = 0) => ({
   initial: { opacity: 0, y: 6 },
@@ -43,9 +42,9 @@ export default function AIDashaPage() {
   ];
 
   return (
-    <main className="min-h-screen bg-white">
+    <section className="min-h-[calc(100dvh-var(--header-h,64px)-2.5rem)] rounded-3xl border border-gray-200/70 bg-white px-4 py-7 shadow-[0_8px_30px_rgba(0,0,0,0.03)] sm:px-7 sm:py-9 xl:px-9">
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 py-10 lg:py-14 font-mono">
-        <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_340px] gap-10 lg:gap-12">
+        <div className="grid grid-cols-1 gap-10 lg:gap-12">
           {/* LEFT MAIN CONTENT */}
           <div className="space-y-10">
             {/* Title */}
@@ -240,12 +239,8 @@ export default function AIDashaPage() {
             </motion.div>
           </div>
 
-          {/* RIGHT CHATBOT COLUMN */}
-          <aside className="hidden lg:flex lg:flex-col lg:sticky lg:top-20 h-fit">
-            <AIChatBot />
-          </aside>
         </div>
       </div>
-    </main>
+    </section>
   );
 }

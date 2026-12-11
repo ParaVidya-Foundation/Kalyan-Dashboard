@@ -10,6 +10,7 @@ import { Label } from "@/components/ui/label"
 import { PlaceSearch } from "@/components/astro/place-search"
 import { astroAPI } from "@/lib/api"
 import type { AyanamsaId } from "@/lib/astro/ayanamsa"
+import { DASHA_YEARS, type DashaYearId } from "@/lib/astro/dasha"
 import type { NodeType } from "@/lib/astro/ephemeris"
 import type { BirthInput, BirthPlace } from "@/lib/astro/types"
 import { isValidTimeZone } from "@/lib/astro/time"
@@ -36,6 +37,7 @@ export function KundliForm({ title = "Generate Your Kundli", isFirstTime = false
   const [showAdvanced, setShowAdvanced] = useState(false)
   const [ayanamsa, setAyanamsa] = useState<AyanamsaId>("lahiri")
   const [nodeType, setNodeType] = useState<NodeType>("mean")
+  const [dashaYear, setDashaYear] = useState<DashaYearId>("julian")
   const [manual, setManual] = useState({ lat: "", lon: "", tz: "" })
   const [errors, setErrors] = useState<FormErrors>({})
   const [submitError, setSubmitError] = useState<string | null>(null)
@@ -64,7 +66,7 @@ export function KundliForm({ title = "Generate Your Kundli", isFirstTime = false
     setLoading(true)
     setSubmitError(null)
     try {
-      const chart = await astroAPI.generateChart({ name: name.trim(), gender, date, time, place: p }, { ayanamsa, nodeType })
+      const chart = await astroAPI.generateChart({ name: name.trim(), gender, date, time, place: p }, { ayanamsa, nodeType, dashaYear })
       setCurrentKundli(chart)
       router.push("/dashboard")
     } catch (err) {
@@ -151,6 +153,16 @@ export function KundliForm({ title = "Generate Your Kundli", isFirstTime = false
                   <select className="w-full rounded border bg-white p-2" value={nodeType} onChange={(e) => setNodeType(e.target.value as NodeType)}>
                     <option value="mean">Mean node</option>
                     <option value="true">True node</option>
+                  </select>
+                </label>
+                <label className="col-span-2 space-y-1">
+                  <span className="text-gray-600">Dasha year</span>
+                  <select className="w-full rounded border bg-white p-2" value={dashaYear} onChange={(e) => setDashaYear(e.target.value as DashaYearId)}>
+                    {(Object.keys(DASHA_YEARS) as DashaYearId[]).map((id) => (
+                      <option key={id} value={id}>
+                        {DASHA_YEARS[id].label}
+                      </option>
+                    ))}
                   </select>
                 </label>
               </div>

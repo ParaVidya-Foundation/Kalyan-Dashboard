@@ -12,8 +12,8 @@ export const metadata: Metadata = {
 
 export default function D7ChartPage() {
   return (
-    <main className="min-h-screen bg-white">
-      <div className="max-w-6xl mx-auto px-6 sm:px-8 lg:px-12 py-12 sm:py-16 lg:py-20">
+    <section className="min-h-[calc(100dvh-var(--header-h,64px)-2.5rem)] rounded-3xl border border-gray-200/70 bg-white px-4 py-7 shadow-[0_8px_30px_rgba(0,0,0,0.03)] sm:px-7 sm:py-9 xl:px-9">
+      <div className="mx-auto max-w-6xl">
         <DivisionalChartHeader
           title="D7 • Saptamsa Chart"
           subtitle="Children, Creativity, and Progeny. A divisional chart specifically analyzing children, progeny matters, creativity, artistic abilities, and potential for having offspring."
@@ -100,6 +100,6 @@ export default function D7ChartPage() {
           </div>
         </ChartSection>
       </div>
-    </main>
+    </section>
   );
 }

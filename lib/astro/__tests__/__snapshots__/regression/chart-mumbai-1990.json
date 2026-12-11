@@ -1,0 +1,5836 @@
+{
+ "version": 1,
+ "input": {
+  "name": "Mumbai 1990",
+  "gender": "female",
+  "date": "1990-06-15",
+  "time": "09:50",
+  "place": {
+   "name": "Mumbai",
+   "latitude": 19.076,
+   "longitude": 72.8777,
+   "timezone": "Asia/Kolkata"
+  }
+ },
+ "meta": {
+  "utc": "1990-06-15T04:20:00.000Z",
+  "utcOffsetMinutes": 330,
+  "julianDayUT": 2448057.680555556,
+  "ayanamsa": "lahiri",
+  "ayanamsaName": "Lahiri (Chitrapaksha)",
+  "ayanamsaValue": 23.72728954,
+  "nodeType": "mean",
+  "sunrise": "upper-limb-refracted",
+  "dashaYear": "julian",
+  "houseSystem": "whole-sign",
+  "engine": "Kalyan Astro Engine 1.8.0 (astronomy-engine)"
+ },
+ "ascendant": {
+  "longitude": 110.755934632,
+  "sign": 3,
+  "signName": "Cancer",
+  "degree": 20.755934632,
+  "nakshatra": "Ashlesha",
+  "nakshatraIndex": 8,
+  "pada": 2,
+  "nakshatraLord": "Mercury"
+ },
+ "midheaven": {
+  "longitude": 19.803212406,
+  "sign": 0,
+  "signName": "Aries",
+  "degree": 19.803212406,
+  "nakshatra": "Bharani",
+  "nakshatraIndex": 1,
+  "pada": 2,
+  "nakshatraLord": "Venus"
+ },
+ "planets": [
+  {
+   "longitude": 60.096982135,
+   "sign": 2,
+   "signName": "Gemini",
+   "degree": 0.096982135,
+   "nakshatra": "Mrigashira",
+   "nakshatraIndex": 4,
+   "pada": 3,
+   "nakshatraLord": "Mars",
+   "id": "Sun",
+   "abbr": "Su",
+   "latitude": -0.00001821,
+   "speed": 0.955140534,
+   "retrograde": false,
+   "house": 12,
+   "signLord": "Mercury",
+   "dignity": "neutral",
+   "combust": false
+  },
+  {
+   "longitude": 317.38061463,
+   "sign": 10,
+   "signName": "Aquarius",
+   "degree": 17.38061463,
+   "nakshatra": "Shatabhisha",
+   "nakshatraIndex": 23,
+   "pada": 4,
+   "nakshatraLord": "Rahu",
+   "id": "Moon",
+   "abbr": "Mo",
+   "latitude": 2.816892291,
+   "speed": 13.250368449,
+   "retrograde": false,
+   "house": 8,
+   "signLord": "Saturn",
+   "dignity": "neutral",
+   "combust": false
+  },
+  {
+   "longitude": 347.084056298,
+   "sign": 11,
+   "signName": "Pisces",
+   "degree": 17.084056298,
+   "nakshatra": "Revati",
+   "nakshatraIndex": 26,
+   "pada": 1,
+   "nakshatraLord": "Mercury",
+   "id": "Mars",
+   "abbr": "Ma",
+   "latitude": -1.98349178,
+   "speed": 0.719275281,
+   "retrograde": false,
+   "house": 9,
+   "signLord": "Jupiter",
+   "dignity": "friend",
+   "combust": false
+  },
+  {
+   "longitude": 41.417641748,
+   "sign": 1,
+   "signName": "Taurus",
+   "degree": 11.417641748,
+   "nakshatra": "Rohini",
+   "nakshatraIndex": 3,
+   "pada": 1,
+   "nakshatraLord": "Moon",
+   "id": "Mercury",
+   "abbr": "Me",
+   "latitude": -1.71979005,
+   "speed": 1.701366684,
+   "retrograde": false,
+   "house": 11,
+   "signLord": "Venus",
+   "dignity": "friend",
+   "combust": false
+  },
+  {
+   "longitude": 82.09302124,
+   "sign": 2,
+   "signName": "Gemini",
+   "degree": 22.09302124,
+   "nakshatra": "Punarvasu",
+   "nakshatraIndex": 6,
+   "pada": 1,
+   "nakshatraLord": "Jupiter",
+   "id": "Jupiter",
+   "abbr": "Ju",
+   "latitude": 0.186346889,
+   "speed": 0.216438302,
+   "retrograde": false,
+   "house": 12,
+   "signLord": "Mercury",
+   "dignity": "enemy",
+   "combust": false
+  },
+  {
+   "longitude": 24.674461902,
+   "sign": 0,
+   "signName": "Aries",
+   "degree": 24.674461902,
+   "nakshatra": "Bharani",
+   "nakshatraIndex": 1,
+   "pada": 4,
+   "nakshatraLord": "Venus",
+   "id": "Venus",
+   "abbr": "Ve",
+   "latitude": -1.951541635,
+   "speed": 1.175685815,
+   "retrograde": false,
+   "house": 10,
+   "signLord": "Mars",
+   "dignity": "neutral",
+   "combust": false
+  },
+  {
+   "longitude": 270.323259909,
+   "sign": 9,
+   "signName": "Capricorn",
+   "degree": 0.323259909,
+   "nakshatra": "Uttara Ashadha",
+   "nakshatraIndex": 20,
+   "pada": 2,
+   "nakshatraLord": "Sun",
+   "id": "Saturn",
+   "abbr": "Sa",
+   "latitude": 0.117655437,
+   "speed": -0.058337473,
+   "retrograde": true,
+   "house": 7,
+   "signLord": "Saturn",
+   "dignity": "own",
+   "combust": false
+  },
+  {
+   "longitude": 285.987512592,
+   "sign": 9,
+   "signName": "Capricorn",
+   "degree": 15.987512592,
+   "nakshatra": "Shravana",
+   "nakshatraIndex": 21,
+   "pada": 2,
+   "nakshatraLord": "Moon",
+   "id": "Rahu",
+   "abbr": "Ra",
+   "latitude": 0,
+   "speed": -0.052992023,
+   "retrograde": true,
+   "house": 7,
+   "signLord": "Saturn",
+   "dignity": "friend",
+   "combust": false
+  },
+  {
+   "longitude": 105.987512592,
+   "sign": 3,
+   "signName": "Cancer",
+   "degree": 15.987512592,
+   "nakshatra": "Pushya",
+   "nakshatraIndex": 7,
+   "pada": 4,
+   "nakshatraLord": "Saturn",
+   "id": "Ketu",
+   "abbr": "Ke",
+   "latitude": 0,
+   "speed": -0.052992023,
+   "retrograde": true,
+   "house": 1,
+   "signLord": "Moon",
+   "dignity": "enemy",
+   "combust": false
+  }
+ ],
+ "houses": [
+  {
+   "house": 1,
+   "sign": 3,
+   "signName": "Cancer",
+   "lord": "Moon",
+   "lordHouse": 8,
+   "planets": [
+    "Ketu"
+   ]
+  },
+  {
+   "house": 2,
+   "sign": 4,
+   "signName": "Leo",
+   "lord": "Sun",
+   "lordHouse": 12,
+   "planets": []
+  },
+  {
+   "house": 3,
+   "sign": 5,
+   "signName": "Virgo",
+   "lord": "Mercury",
+   "lordHouse": 11,
+   "planets": []
+  },
+  {
+   "house": 4,
+   "sign": 6,
+   "signName": "Libra",
+   "lord": "Venus",
+   "lordHouse": 10,
+   "planets": []
+  },
+  {
+   "house": 5,
+   "sign": 7,
+   "signName": "Scorpio",
+   "lord": "Mars",
+   "lordHouse": 9,
+   "planets": []
+  },
+  {
+   "house": 6,
+   "sign": 8,
+   "signName": "Sagittarius",
+   "lord": "Jupiter",
+   "lordHouse": 12,
+   "planets": []
+  },
+  {
+   "house": 7,
+   "sign": 9,
+   "signName": "Capricorn",
+   "lord": "Saturn",
+   "lordHouse": 7,
+   "planets": [
+    "Saturn",
+    "Rahu"
+   ]
+  },
+  {
+   "house": 8,
+   "sign": 10,
+   "signName": "Aquarius",
+   "lord": "Saturn",
+   "lordHouse": 7,
+   "planets": [
+    "Moon"
+   ]
+  },
+  {
+   "house": 9,
+   "sign": 11,
+   "signName": "Pisces",
+   "lord": "Jupiter",
+   "lordHouse": 12,
+   "planets": [
+    "Mars"
+   ]
+  },
+  {
+   "house": 10,
+   "sign": 0,
+   "signName": "Aries",
+   "lord": "Mars",
+   "lordHouse": 9,
+   "planets": [
+    "Venus"
+   ]
+  },
+  {
+   "house": 11,
+   "sign": 1,
+   "signName": "Taurus",
+   "lord": "Venus",
+   "lordHouse": 10,
+   "planets": [
+    "Mercury"
+   ]
+  },
+  {
+   "house": 12,
+   "sign": 2,
+   "signName": "Gemini",
+   "lord": "Mercury",
+   "lordHouse": 11,
+   "planets": [
+    "Sun",
+    "Jupiter"
+   ]
+  }
+ ],
+ "bhavaChalit": {
+  "system": "sripati",
+  "madhya": [
+   110.755934632,
+   140.438360556,
+   170.120786481,
+   199.803212406,
+   230.120786481,
+   260.438360556,
+   290.755934632,
+   320.438360556,
+   350.120786481,
+   19.803212406,
+   50.120786481,
+   80.438360556
+  ],
+  "sandhi": [
+   95.597147594,
+   125.597147594,
+   155.279573519,
+   184.961999443,
+   214.961999443,
+   245.279573519,
+   275.597147594,
+   305.597147594,
+   335.279573519,
+   4.961999443,
+   34.961999443,
+   65.279573519
+  ],
+  "planets": {
+   "Sun": 11,
+   "Moon": 8,
+   "Mars": 9,
+   "Mercury": 11,
+   "Jupiter": 12,
+   "Venus": 10,
+   "Saturn": 6,
+   "Rahu": 7,
+   "Ketu": 1
+  }
+ },
+ "strength": {
+  "shadbala": {
+   "planets": {
+    "Sun": {
+     "sthana": {
+      "uchcha": 43.301005955,
+      "saptavargaja": 120,
+      "ojayugma": 30,
+      "kendradi": 15,
+      "drekkana": 15,
+      "total": 223.301005955
+     },
+     "dig": 46.568743423,
+     "kala": {
+      "nathonnatha": 45.933603999,
+      "paksha": 25.761210832,
+      "tribhaga": 0,
+      "abda": 0,
+      "masa": 0,
+      "vara": 0,
+      "hora": 0,
+      "ayana": 119.630106018,
+      "yuddha": 0,
+      "total": 191.324920848
+     },
+     "cheshta": 0,
+     "naisargika": 60,
+     "drik": -16.042439935,
+     "total": 505.152230291,
+     "rupas": 8.419203838,
+     "required": 6.5,
+     "ratio": 1.295262129
+    },
+    "Moon": {
+     "sthana": {
+      "uchcha": 34.79353821,
+      "saptavargaja": 105,
+      "ojayugma": 15,
+      "kendradi": 30,
+      "drekkana": 0,
+      "total": 184.79353821
+     },
+     "dig": 20.807532592,
+     "kala": {
+      "nathonnatha": 14.066396001,
+      "paksha": 68.477578337,
+      "tribhaga": 0,
+      "abda": 15,
+      "masa": 0,
+      "vara": 0,
+      "hora": 0,
+      "ayana": 39.45951058,
+      "yuddha": 0,
+      "total": 137.003484917
+     },
+     "cheshta": 0,
+     "naisargika": 51.428571429,
+     "drik": 4.533694847,
+     "total": 398.566821994,
+     "rupas": 6.642780367,
+     "required": 6,
+     "ratio": 1.107130061
+    },
+    "Mars": {
+     "sthana": {
+      "uchcha": 43.638647901,
+      "saptavargaja": 142.5,
+      "ojayugma": 15,
+      "kendradi": 15,
+      "drekkana": 0,
+      "total": 216.138647901
+     },
+     "dig": 49.093614631,
+     "kala": {
+      "nathonnatha": 14.066396001,
+      "paksha": 25.761210832,
+      "tribhaga": 0,
+      "abda": 0,
+      "masa": 0,
+      "vara": 0,
+      "hora": 0,
+      "ayana": 35.469467366,
+      "yuddha": 0,
+      "total": 75.297074199
+     },
+     "cheshta": 31.293068556,
+     "naisargika": 17.142857143,
+     "drik": -8.940694209,
+     "total": 380.024568219,
+     "rupas": 6.333742804,
+     "required": 5,
+     "ratio": 1.266748561
+    },
+    "Mercury": {
+     "sthana": {
+      "uchcha": 18.805880583,
+      "saptavargaja": 138.75,
+      "ojayugma": 15,
+      "kendradi": 30,
+      "drekkana": 15,
+      "total": 217.555880583
+     },
+     "dig": 36.887235705,
+     "kala": {
+      "nathonnatha": 60,
+      "paksha": 34.238789168,
+      "tribhaga": 60,
+      "abda": 0,
+      "masa": 0,
+      "vara": 0,
+      "hora": 0,
+      "ayana": 57.072241881,
+      "yuddha": 0,
+      "total": 211.311031049
+     },
+     "cheshta": 17.781636997,
+     "naisargika": 25.714285714,
+     "drik": -17.527359501,
+     "total": 491.722710547,
+     "rupas": 8.195378509,
+     "required": 7,
+     "ratio": 1.170768358
+    },
+    "Jupiter": {
+     "sthana": {
+      "uchcha": 55.697673747,
+      "saptavargaja": 75,
+      "ojayugma": 30,
+      "kendradi": 15,
+      "drekkana": 0,
+      "total": 175.697673747
+     },
+     "dig": 50.445695536,
+     "kala": {
+      "nathonnatha": 45.933603999,
+      "paksha": 34.238789168,
+      "tribhaga": 60,
+      "abda": 0,
+      "masa": 0,
+      "vara": 0,
+      "hora": 0,
+      "ayana": 58.796604145,
+      "yuddha": 0,
+      "total": 198.968997313
+     },
+     "cheshta": 7.312193501,
+     "naisargika": 34.285714286,
+     "drik": -26.818916042,
+     "total": 439.89135834,
+     "rupas": 7.331522639,
+     "required": 6.5,
+     "ratio": 1.12792656
+    },
+    "Venus": {
+     "sthana": {
+      "uchcha": 50.775179366,
+      "saptavargaja": 120,
+      "ojayugma": 15,
+      "kendradi": 60,
+      "drekkana": 15,
+      "total": 260.775179366
+     },
+     "dig": 1.623749832,
+     "kala": {
+      "nathonnatha": 45.933603999,
+      "paksha": 34.238789168,
+      "tribhaga": 0,
+      "abda": 0,
+      "masa": 0,
+      "vara": 45,
+      "hora": 0,
+      "ayana": 52.134929711,
+      "yuddha": 0,
+      "total": 177.307322879
+     },
+     "cheshta": 23.698049001,
+     "naisargika": 42.857142857,
+     "drik": -14.728362269,
+     "total": 491.533081665,
+     "rupas": 8.192218028,
+     "required": 5.5,
+     "ratio": 1.489494187
+    },
+    "Saturn": {
+     "sthana": {
+      "uchcha": 36.558913364,
+      "saptavargaja": 157.5,
+      "ojayugma": 0,
+      "kendradi": 60,
+      "drekkana": 0,
+      "total": 254.058913364
+     },
+     "dig": 53.189108426,
+     "kala": {
+      "nathonnatha": 14.066396001,
+      "paksha": 25.761210832,
+      "tribhaga": 0,
+      "abda": 0,
+      "masa": 30,
+      "vara": 0,
+      "hora": 60,
+      "ayana": 57.254510751,
+      "yuddha": 0,
+      "total": 187.082117583
+     },
+     "cheshta": 49.848283146,
+     "naisargika": 8.571428571,
+     "drik": 16.335103318,
+     "total": 569.084954408,
+     "rupas": 9.48474924,
+     "required": 5,
+     "ratio": 1.896949848
+    }
+   },
+   "benefic": {
+    "Sun": false,
+    "Moon": false,
+    "Mars": false,
+    "Mercury": true,
+    "Jupiter": true,
+    "Venus": true,
+    "Saturn": false
+   },
+   "planetaryWars": []
+  },
+  "bhavaBala": [
+   {
+    "bhava": 1,
+    "sign": 3,
+    "lord": "Moon",
+    "adhipati": 398.566821994,
+    "dig": 30,
+    "drishti": 11.310685927,
+    "total": 439.877507921,
+    "rupas": 7.331291799
+   },
+   {
+    "bhava": 2,
+    "sign": 4,
+    "lord": "Sun",
+    "adhipati": 505.152230291,
+    "dig": 20,
+    "drishti": 28.82593201,
+    "total": 553.978162301,
+    "rupas": 9.232969372
+   },
+   {
+    "bhava": 3,
+    "sign": 5,
+    "lord": "Mercury",
+    "adhipati": 491.722710547,
+    "dig": 40,
+    "drishti": 26.162818483,
+    "total": 557.88552903,
+    "rupas": 9.29809215
+   },
+   {
+    "bhava": 4,
+    "sign": 6,
+    "lord": "Venus",
+    "adhipati": 491.533081665,
+    "dig": 30,
+    "drishti": 23.484691849,
+    "total": 545.017773515,
+    "rupas": 9.083629559
+   },
+   {
+    "bhava": 5,
+    "sign": 7,
+    "lord": "Mars",
+    "adhipati": 380.024568219,
+    "dig": 40,
+    "drishti": 78.900082401,
+    "total": 498.92465062,
+    "rupas": 8.315410844
+   },
+   {
+    "bhava": 6,
+    "sign": 8,
+    "lord": "Jupiter",
+    "adhipati": 439.89135834,
+    "dig": 20,
+    "drishti": 89.421792232,
+    "total": 549.313150573,
+    "rupas": 9.155219176
+   },
+   {
+    "bhava": 7,
+    "sign": 9,
+    "lord": "Saturn",
+    "adhipati": 569.084954408,
+    "dig": 30,
+    "drishti": 66.571581833,
+    "total": 665.656536241,
+    "rupas": 11.094275604
+   },
+   {
+    "bhava": 8,
+    "sign": 10,
+    "lord": "Saturn",
+    "adhipati": 569.084954408,
+    "dig": 10,
+    "drishti": 34.374768327,
+    "total": 613.459722736,
+    "rupas": 10.224328712
+   },
+   {
+    "bhava": 9,
+    "sign": 11,
+    "lord": "Jupiter",
+    "adhipati": 439.89135834,
+    "dig": 10,
+    "drishti": 24.447189798,
+    "total": 474.338548139,
+    "rupas": 7.905642469
+   },
+   {
+    "bhava": 10,
+    "sign": 0,
+    "lord": "Mars",
+    "adhipati": 380.024568219,
+    "dig": 60,
+    "drishti": -12.365645478,
+    "total": 427.658922741,
+    "rupas": 7.127648712
+   },
+   {
+    "bhava": 11,
+    "sign": 1,
+    "lord": "Venus",
+    "adhipati": 491.533081665,
+    "dig": 50,
+    "drishti": -17.967279421,
+    "total": 523.565802244,
+    "rupas": 8.726096704
+   },
+   {
+    "bhava": 12,
+    "sign": 2,
+    "lord": "Mercury",
+    "adhipati": 491.722710547,
+    "dig": 50,
+    "drishti": -23.642979074,
+    "total": 518.079731474,
+    "rupas": 8.634662191
+   }
+  ]
+ },
+ "vargas": {
+  "D1": {
+   "division": 1,
+   "name": "Rashi",
+   "ascendantSign": 3,
+   "planets": {
+    "Sun": 2,
+    "Moon": 10,
+    "Mars": 11,
+    "Mercury": 1,
+    "Jupiter": 2,
+    "Venus": 0,
+    "Saturn": 9,
+    "Rahu": 9,
+    "Ketu": 3
+   }
+  },
+  "D2": {
+   "division": 2,
+   "name": "Hora",
+   "ascendantSign": 4,
+   "planets": {
+    "Sun": 4,
+    "Moon": 3,
+    "Mars": 4,
+    "Mercury": 3,
+    "Jupiter": 3,
+    "Venus": 3,
+    "Saturn": 3,
+    "Rahu": 4,
+    "Ketu": 4
+   }
+  },
+  "D3": {
+   "division": 3,
+   "name": "Drekkana",
+   "ascendantSign": 11,
+   "planets": {
+    "Sun": 2,
+    "Moon": 2,
+    "Mars": 3,
+    "Mercury": 5,
+    "Jupiter": 10,
+    "Venus": 8,
+    "Saturn": 9,
+    "Rahu": 1,
+    "Ketu": 7
+   }
+  },
+  "D4": {
+   "division": 4,
+   "name": "Chaturthamsa",
+   "ascendantSign": 9,
+   "planets": {
+    "Sun": 2,
+    "Moon": 4,
+    "Mars": 5,
+    "Mercury": 4,
+    "Jupiter": 8,
+    "Venus": 9,
+    "Saturn": 9,
+    "Rahu": 3,
+    "Ketu": 9
+   }
+  },
+  "D7": {
+   "division": 7,
+   "name": "Saptamsa",
+   "ascendantSign": 1,
+   "planets": {
+    "Sun": 2,
+    "Moon": 2,
+    "Mars": 8,
+    "Mercury": 9,
+    "Jupiter": 7,
+    "Venus": 5,
+    "Saturn": 3,
+    "Rahu": 6,
+    "Ketu": 0
+   }
+  },
+  "D9": {
+   "division": 9,
+   "name": "Navamsa",
+   "ascendantSign": 9,
+   "planets": {
+    "Sun": 6,
+    "Moon": 11,
+    "Mars": 8,
+    "Mercury": 0,
+    "Jupiter": 0,
+    "Venus": 7,
+    "Saturn": 9,
+    "Rahu": 1,
+    "Ketu": 7
+   }
+  },
+  "D10": {
+   "division": 10,
+   "name": "Dashamsa",
+   "ascendantSign": 5,
+   "planets": {
+    "Sun": 2,
+    "Moon": 3,
+    "Mars": 0,
+    "Mercury": 0,
+    "Jupiter": 9,
+    "Venus": 8,
+    "Saturn": 5,
+    "Rahu": 10,
+    "Ketu": 4
+   }
+  },
+  "D12": {
+   "division": 12,
+   "name": "Dwadashamsa",
+   "ascendantSign": 11,
+   "planets": {
+    "Sun": 2,
+    "Moon": 4,
+    "Mars": 5,
+    "Mercury": 5,
+    "Jupiter": 10,
+    "Venus": 9,
+    "Saturn": 9,
+    "Rahu": 3,
+    "Ketu": 9
+   }
+  },
+  "D16": {
+   "division": 16,
+   "name": "Shodashamsa",
+   "ascendantSign": 11,
+   "planets": {
+    "Sun": 8,
+    "Moon": 1,
+    "Mars": 5,
+    "Mercury": 10,
+    "Jupiter": 7,
+    "Venus": 1,
+    "Saturn": 0,
+    "Rahu": 8,
+    "Ketu": 8
+   }
+  },
+  "D20": {
+   "division": 20,
+   "name": "Vimshamsa",
+   "ascendantSign": 1,
+   "planets": {
+    "Sun": 4,
+    "Moon": 7,
+    "Mars": 3,
+    "Mercury": 3,
+    "Jupiter": 6,
+    "Venus": 4,
+    "Saturn": 0,
+    "Rahu": 10,
+    "Ketu": 10
+   }
+  },
+  "D24": {
+   "division": 24,
+   "name": "Chaturvimshamsa",
+   "ascendantSign": 7,
+   "planets": {
+    "Sun": 4,
+    "Moon": 5,
+    "Mars": 4,
+    "Mercury": 0,
+    "Jupiter": 9,
+    "Venus": 11,
+    "Saturn": 3,
+    "Rahu": 3,
+    "Ketu": 3
+   }
+  },
+  "D27": {
+   "division": 27,
+   "name": "Saptavimshamsa",
+   "ascendantSign": 3,
+   "planets": {
+    "Sun": 6,
+    "Moon": 9,
+    "Mars": 0,
+    "Mercury": 1,
+    "Jupiter": 1,
+    "Venus": 10,
+    "Saturn": 3,
+    "Rahu": 5,
+    "Ketu": 11
+   }
+  },
+  "D30": {
+   "division": 30,
+   "name": "Trimshamsa",
+   "ascendantSign": 9,
+   "planets": {
+    "Sun": 0,
+    "Moon": 8,
+    "Mars": 11,
+    "Mercury": 5,
+    "Jupiter": 2,
+    "Venus": 2,
+    "Saturn": 1,
+    "Rahu": 11,
+    "Ketu": 11
+   }
+  },
+  "D40": {
+   "division": 40,
+   "name": "Khavedamsa",
+   "ascendantSign": 9,
+   "planets": {
+    "Sun": 0,
+    "Moon": 11,
+    "Mars": 4,
+    "Mercury": 9,
+    "Jupiter": 5,
+    "Venus": 8,
+    "Saturn": 6,
+    "Rahu": 3,
+    "Ketu": 3
+   }
+  },
+  "D45": {
+   "division": 45,
+   "name": "Akshavedamsa",
+   "ascendantSign": 7,
+   "planets": {
+    "Sun": 8,
+    "Moon": 6,
+    "Mars": 9,
+    "Mercury": 9,
+    "Jupiter": 5,
+    "Venus": 1,
+    "Saturn": 0,
+    "Rahu": 11,
+    "Ketu": 11
+   }
+  },
+  "D60": {
+   "division": 60,
+   "name": "Shashtiamsa",
+   "ascendantSign": 8,
+   "planets": {
+    "Sun": 2,
+    "Moon": 8,
+    "Mars": 9,
+    "Mercury": 11,
+    "Jupiter": 10,
+    "Venus": 1,
+    "Saturn": 9,
+    "Rahu": 4,
+    "Ketu": 10
+   }
+  }
+ },
+ "panchang": {
+  "vara": {
+   "index": 5,
+   "name": "Shukravara",
+   "lord": "Venus"
+  },
+  "tithi": {
+   "index": 22,
+   "name": "Saptami",
+   "paksha": "Krishna",
+   "elapsed": 0.440302708,
+   "start": "1990-06-14T17:57:28.656Z",
+   "end": "1990-06-15T17:20:35.937Z"
+  },
+  "nakshatra": {
+   "index": 24,
+   "name": "Shatabhisha",
+   "pada": 4,
+   "lord": "Rahu",
+   "elapsed": 0.803546097,
+   "start": "1990-06-14T08:43:36.749Z",
+   "end": "1990-06-15T09:03:56.595Z"
+  },
+  "yoga": {
+   "index": 2,
+   "name": "Priti",
+   "start": "1990-06-14T21:18:24.826Z",
+   "end": "1990-06-15T19:44:09.856Z"
+  },
+  "karana": {
+   "index": 43,
+   "name": "Vishti",
+   "start": "1990-06-14T17:57:28.656Z",
+   "end": "1990-06-15T05:43:50.085Z"
+  },
+  "sunrise": "1990-06-15T00:30:39.629Z",
+  "sunset": "1990-06-15T13:47:01.358Z"
+ },
+ "dashas": {
+  "vimshottari": {
+   "balanceYears": 3.536170249,
+   "periods": [
+    {
+     "lord": "Rahu",
+     "planet": "Rahu",
+     "start": "1975-12-28T06:24:06.256Z",
+     "end": "1993-12-27T18:24:06.256Z",
+     "years": 18,
+     "sub": [
+      {
+       "lord": "Rahu",
+       "planet": "Rahu",
+       "start": "1975-12-28T06:24:06.256Z",
+       "end": "1978-09-09T10:36:06.256Z",
+       "years": 2.7
+      },
+      {
+       "lord": "Jupiter",
+       "planet": "Jupiter",
+       "start": "1978-09-09T10:36:06.256Z",
+       "end": "1981-02-02T01:00:06.256Z",
+       "years": 2.4
+      },
+      {
+       "lord": "Saturn",
+       "planet": "Saturn",
+       "start": "1981-02-02T01:00:06.256Z",
+       "end": "1983-12-10T00:06:06.256Z",
+       "years": 2.85
+      },
+      {
+       "lord": "Mercury",
+       "planet": "Mercury",
+       "start": "1983-12-10T00:06:06.256Z",
+       "end": "1986-06-28T09:24:06.256Z",
+       "years": 2.55
+      },
+      {
+       "lord": "Ketu",
+       "planet": "Ketu",
+       "start": "1986-06-28T09:24:06.256Z",
+       "end": "1987-07-16T21:42:06.256Z",
+       "years": 1.05
+      },
+      {
+       "lord": "Venus",
+       "planet": "Venus",
+       "start": "1987-07-16T21:42:06.256Z",
+       "end": "1990-07-16T15:42:06.256Z",
+       "years": 3
+      },
+      {
+       "lord": "Sun",
+       "planet": "Sun",
+       "start": "1990-07-16T15:42:06.256Z",
+       "end": "1991-06-10T09:06:06.256Z",
+       "years": 0.9
+      },
+      {
+       "lord": "Moon",
+       "planet": "Moon",
+       "start": "1991-06-10T09:06:06.256Z",
+       "end": "1992-12-09T06:06:06.256Z",
+       "years": 1.5
+      },
+      {
+       "lord": "Mars",
+       "planet": "Mars",
+       "start": "1992-12-09T06:06:06.256Z",
+       "end": "1993-12-27T18:24:06.256Z",
+       "years": 1.05
+      }
+     ]
+    },
+    {
+     "lord": "Jupiter",
+     "planet": "Jupiter",
+     "start": "1993-12-27T18:24:06.256Z",
+     "end": "2009-12-27T18:24:06.256Z",
+     "years": 16,
+     "sub": [
+      {
+       "lord": "Jupiter",
+       "planet": "Jupiter",
+       "start": "1993-12-27T18:24:06.256Z",
+       "end": "1996-02-14T23:12:06.256Z",
+       "years": 2.133333333
+      },
+      {
+       "lord": "Saturn",
+       "planet": "Saturn",
+       "start": "1996-02-14T23:12:06.256Z",
+       "end": "1998-08-28T06:24:06.256Z",
+       "years": 2.533333333
+      },
+      {
+       "lord": "Mercury",
+       "planet": "Mercury",
+       "start": "1998-08-28T06:24:06.256Z",
+       "end": "2000-12-03T04:00:06.256Z",
+       "years": 2.266666667
+      },
+      {
+       "lord": "Ketu",
+       "planet": "Ketu",
+       "start": "2000-12-03T04:00:06.256Z",
+       "end": "2001-11-09T01:36:06.256Z",
+       "years": 0.933333333
+      },
+      {
+       "lord": "Venus",
+       "planet": "Venus",
+       "start": "2001-11-09T01:36:06.256Z",
+       "end": "2004-07-10T01:36:06.256Z",
+       "years": 2.666666667
+      },
+      {
+       "lord": "Sun",
+       "planet": "Sun",
+       "start": "2004-07-10T01:36:06.256Z",
+       "end": "2005-04-28T06:24:06.256Z",
+       "years": 0.8
+      },
+      {
+       "lord": "Moon",
+       "planet": "Moon",
+       "start": "2005-04-28T06:24:06.256Z",
+       "end": "2006-08-28T06:24:06.256Z",
+       "years": 1.333333333
+      },
+      {
+       "lord": "Mars",
+       "planet": "Mars",
+       "start": "2006-08-28T06:24:06.256Z",
+       "end": "2007-08-04T04:00:06.256Z",
+       "years": 0.933333333
+      },
+      {
+       "lord": "Rahu",
+       "planet": "Rahu",
+       "start": "2007-08-04T04:00:06.256Z",
+       "end": "2009-12-27T18:24:06.256Z",
+       "years": 2.4
+      }
+     ]
+    },
+    {
+     "lord": "Saturn",
+     "planet": "Saturn",
+     "start": "2009-12-27T18:24:06.256Z",
+     "end": "2028-12-27T12:24:06.256Z",
+     "years": 19,
+     "sub": [
+      {
+       "lord": "Saturn",
+       "planet": "Saturn",
+       "start": "2009-12-27T18:24:06.256Z",
+       "end": "2012-12-30T13:27:06.256Z",
+       "years": 3.008333333
+      },
+      {
+       "lord": "Mercury",
+       "planet": "Mercury",
+       "start": "2012-12-30T13:27:06.256Z",
+       "end": "2015-09-09T16:36:06.256Z",
+       "years": 2.691666667
+      },
+      {
+       "lord": "Ketu",
+       "planet": "Ketu",
+       "start": "2015-09-09T16:36:06.256Z",
+       "end": "2016-10-18T12:15:06.256Z",
+       "years": 1.108333333
+      },
+      {
+       "lord": "Venus",
+       "planet": "Venus",
+       "start": "2016-10-18T12:15:06.256Z",
+       "end": "2019-12-19T03:15:06.256Z",
+       "years": 3.166666667
+      },
+      {
+       "lord": "Sun",
+       "planet": "Sun",
+       "start": "2019-12-19T03:15:06.256Z",
+       "end": "2020-11-30T02:57:06.256Z",
+       "years": 0.95
+      },
+      {
+       "lord": "Moon",
+       "planet": "Moon",
+       "start": "2020-11-30T02:57:06.256Z",
+       "end": "2022-07-01T10:27:06.256Z",
+       "years": 1.583333333
+      },
+      {
+       "lord": "Mars",
+       "planet": "Mars",
+       "start": "2022-07-01T10:27:06.256Z",
+       "end": "2023-08-10T06:06:06.256Z",
+       "years": 1.108333333
+      },
+      {
+       "lord": "Rahu",
+       "planet": "Rahu",
+       "start": "2023-08-10T06:06:06.256Z",
+       "end": "2026-06-16T05:12:06.256Z",
+       "years": 2.85
+      },
+      {
+       "lord": "Jupiter",
+       "planet": "Jupiter",
+       "start": "2026-06-16T05:12:06.256Z",
+       "end": "2028-12-27T12:24:06.256Z",
+       "years": 2.533333333
+      }
+     ]
+    },
+    {
+     "lord": "Mercury",
+     "planet": "Mercury",
+     "start": "2028-12-27T12:24:06.256Z",
+     "end": "2045-12-27T18:24:06.256Z",
+     "years": 17,
+     "sub": [
+      {
+       "lord": "Mercury",
+       "planet": "Mercury",
+       "start": "2028-12-27T12:24:06.256Z",
+       "end": "2031-05-26T03:51:06.256Z",
+       "years": 2.408333333
+      },
+      {
+       "lord": "Ketu",
+       "planet": "Ketu",
+       "start": "2031-05-26T03:51:06.256Z",
+       "end": "2032-05-22T08:48:06.256Z",
+       "years": 0.991666667
+      },
+      {
+       "lord": "Venus",
+       "planet": "Venus",
+       "start": "2032-05-22T08:48:06.256Z",
+       "end": "2035-03-23T05:48:06.256Z",
+       "years": 2.833333333
+      },
+      {
+       "lord": "Sun",
+       "planet": "Sun",
+       "start": "2035-03-23T05:48:06.256Z",
+       "end": "2036-01-27T16:54:06.256Z",
+       "years": 0.85
+      },
+      {
+       "lord": "Moon",
+       "planet": "Moon",
+       "start": "2036-01-27T16:54:06.256Z",
+       "end": "2037-06-28T03:24:06.256Z",
+       "years": 1.416666667
+      },
+      {
+       "lord": "Mars",
+       "planet": "Mars",
+       "start": "2037-06-28T03:24:06.256Z",
+       "end": "2038-06-25T08:21:06.256Z",
+       "years": 0.991666667
+      },
+      {
+       "lord": "Rahu",
+       "planet": "Rahu",
+       "start": "2038-06-25T08:21:06.256Z",
+       "end": "2041-01-11T17:39:06.256Z",
+       "years": 2.55
+      },
+      {
+       "lord": "Jupiter",
+       "planet": "Jupiter",
+       "start": "2041-01-11T17:39:06.256Z",
+       "end": "2043-04-19T15:15:06.256Z",
+       "years": 2.266666667
+      },
+      {
+       "lord": "Saturn",
+       "planet": "Saturn",
+       "start": "2043-04-19T15:15:06.256Z",
+       "end": "2045-12-27T18:24:06.256Z",
+       "years": 2.691666667
+      }
+     ]
+    },
+    {
+     "lord": "Ketu",
+     "planet": "Ketu",
+     "start": "2045-12-27T18:24:06.256Z",
+     "end": "2052-12-27T12:24:06.256Z",
+     "years": 7,
+     "sub": [
+      {
+       "lord": "Ketu",
+       "planet": "Ketu",
+       "start": "2045-12-27T18:24:06.256Z",
+       "end": "2046-05-25T21:51:06.256Z",
+       "years": 0.408333333
+      },
+      {
+       "lord": "Venus",
+       "planet": "Venus",
+       "start": "2046-05-25T21:51:06.256Z",
+       "end": "2047-07-26T00:51:06.256Z",
+       "years": 1.166666667
+      },
+      {
+       "lord": "Sun",
+       "planet": "Sun",
+       "start": "2047-07-26T00:51:06.256Z",
+       "end": "2047-11-30T20:57:06.256Z",
+       "years": 0.35
+      },
+      {
+       "lord": "Moon",
+       "planet": "Moon",
+       "start": "2047-11-30T20:57:06.256Z",
+       "end": "2048-06-30T22:27:06.256Z",
+       "years": 0.583333333
+      },
+      {
+       "lord": "Mars",
+       "planet": "Mars",
+       "start": "2048-06-30T22:27:06.256Z",
+       "end": "2048-11-27T01:54:06.256Z",
+       "years": 0.408333333
+      },
+      {
+       "lord": "Rahu",
+       "planet": "Rahu",
+       "start": "2048-11-27T01:54:06.256Z",
+       "end": "2049-12-15T14:12:06.256Z",
+       "years": 1.05
+      },
+      {
+       "lord": "Jupiter",
+       "planet": "Jupiter",
+       "start": "2049-12-15T14:12:06.256Z",
+       "end": "2050-11-21T11:48:06.256Z",
+       "years": 0.933333333
+      },
+      {
+       "lord": "Saturn",
+       "planet": "Saturn",
+       "start": "2050-11-21T11:48:06.256Z",
+       "end": "2051-12-31T07:27:06.256Z",
+       "years": 1.108333333
+      },
+      {
+       "lord": "Mercury",
+       "planet": "Mercury",
+       "start": "2051-12-31T07:27:06.256Z",
+       "end": "2052-12-27T12:24:06.256Z",
+       "years": 0.991666667
+      }
+     ]
+    },
+    {
+     "lord": "Venus",
+     "planet": "Venus",
+     "start": "2052-12-27T12:24:06.256Z",
+     "end": "2072-12-27T12:24:06.256Z",
+     "years": 20,
+     "sub": [
+      {
+       "lord": "Venus",
+       "planet": "Venus",
+       "start": "2052-12-27T12:24:06.256Z",
+       "end": "2056-04-28T00:24:06.256Z",
+       "years": 3.333333333
+      },
+      {
+       "lord": "Sun",
+       "planet": "Sun",
+       "start": "2056-04-28T00:24:06.256Z",
+       "end": "2057-04-28T06:24:06.256Z",
+       "years": 1
+      },
+      {
+       "lord": "Moon",
+       "planet": "Moon",
+       "start": "2057-04-28T06:24:06.256Z",
+       "end": "2058-12-28T00:24:06.256Z",
+       "years": 1.666666667
+      },
+      {
+       "lord": "Mars",
+       "planet": "Mars",
+       "start": "2058-12-28T00:24:06.256Z",
+       "end": "2060-02-27T03:24:06.256Z",
+       "years": 1.166666667
+      },
+      {
+       "lord": "Rahu",
+       "planet": "Rahu",
+       "start": "2060-02-27T03:24:06.256Z",
+       "end": "2063-02-26T21:24:06.256Z",
+       "years": 3
+      },
+      {
+       "lord": "Jupiter",
+       "planet": "Jupiter",
+       "start": "2063-02-26T21:24:06.256Z",
+       "end": "2065-10-27T21:24:06.256Z",
+       "years": 2.666666667
+      },
+      {
+       "lord": "Saturn",
+       "planet": "Saturn",
+       "start": "2065-10-27T21:24:06.256Z",
+       "end": "2068-12-27T12:24:06.256Z",
+       "years": 3.166666667
+      },
+      {
+       "lord": "Mercury",
+       "planet": "Mercury",
+       "start": "2068-12-27T12:24:06.256Z",
+       "end": "2071-10-28T09:24:06.256Z",
+       "years": 2.833333333
+      },
+      {
+       "lord": "Ketu",
+       "planet": "Ketu",
+       "start": "2071-10-28T09:24:06.256Z",
+       "end": "2072-12-27T12:24:06.256Z",
+       "years": 1.166666667
+      }
+     ]
+    },
+    {
+     "lord": "Sun",
+     "planet": "Sun",
+     "start": "2072-12-27T12:24:06.256Z",
+     "end": "2078-12-28T00:24:06.256Z",
+     "years": 6,
+     "sub": [
+      {
+       "lord": "Sun",
+       "planet": "Sun",
+       "start": "2072-12-27T12:24:06.256Z",
+       "end": "2073-04-16T02:12:06.256Z",
+       "years": 0.3
+      },
+      {
+       "lord": "Moon",
+       "planet": "Moon",
+       "start": "2073-04-16T02:12:06.256Z",
+       "end": "2073-10-15T17:12:06.256Z",
+       "years": 0.5
+      },
+      {
+       "lord": "Mars",
+       "planet": "Mars",
+       "start": "2073-10-15T17:12:06.256Z",
+       "end": "2074-02-20T13:18:06.256Z",
+       "years": 0.35
+      },
+      {
+       "lord": "Rahu",
+       "planet": "Rahu",
+       "start": "2074-02-20T13:18:06.256Z",
+       "end": "2075-01-15T06:42:06.256Z",
+       "years": 0.9
+      },
+      {
+       "lord": "Jupiter",
+       "planet": "Jupiter",
+       "start": "2075-01-15T06:42:06.256Z",
+       "end": "2075-11-03T11:30:06.256Z",
+       "years": 0.8
+      },
+      {
+       "lord": "Saturn",
+       "planet": "Saturn",
+       "start": "2075-11-03T11:30:06.256Z",
+       "end": "2076-10-15T11:12:06.256Z",
+       "years": 0.95
+      },
+      {
+       "lord": "Mercury",
+       "planet": "Mercury",
+       "start": "2076-10-15T11:12:06.256Z",
+       "end": "2077-08-21T22:18:06.256Z",
+       "years": 0.85
+      },
+      {
+       "lord": "Ketu",
+       "planet": "Ketu",
+       "start": "2077-08-21T22:18:06.256Z",
+       "end": "2077-12-27T18:24:06.256Z",
+       "years": 0.35
+      },
+      {
+       "lord": "Venus",
+       "planet": "Venus",
+       "start": "2077-12-27T18:24:06.256Z",
+       "end": "2078-12-28T00:24:06.256Z",
+       "years": 1
+      }
+     ]
+    },
+    {
+     "lord": "Moon",
+     "planet": "Moon",
+     "start": "2078-12-28T00:24:06.256Z",
+     "end": "2088-12-27T12:24:06.256Z",
+     "years": 10,
+     "sub": [
+      {
+       "lord": "Moon",
+       "planet": "Moon",
+       "start": "2078-12-28T00:24:06.256Z",
+       "end": "2079-10-28T09:24:06.256Z",
+       "years": 0.833333333
+      },
+      {
+       "lord": "Mars",
+       "planet": "Mars",
+       "start": "2079-10-28T09:24:06.256Z",
+       "end": "2080-05-28T10:54:06.256Z",
+       "years": 0.583333333
+      },
+      {
+       "lord": "Rahu",
+       "planet": "Rahu",
+       "start": "2080-05-28T10:54:06.256Z",
+       "end": "2081-11-27T07:54:06.256Z",
+       "years": 1.5
+      },
+      {
+       "lord": "Jupiter",
+       "planet": "Jupiter",
+       "start": "2081-11-27T07:54:06.256Z",
+       "end": "2083-03-29T07:54:06.256Z",
+       "years": 1.333333333
+      },
+      {
+       "lord": "Saturn",
+       "planet": "Saturn",
+       "start": "2083-03-29T07:54:06.256Z",
+       "end": "2084-10-27T15:24:06.256Z",
+       "years": 1.583333333
+      },
+      {
+       "lord": "Mercury",
+       "planet": "Mercury",
+       "start": "2084-10-27T15:24:06.256Z",
+       "end": "2086-03-29T01:54:06.256Z",
+       "years": 1.416666667
+      },
+      {
+       "lord": "Ketu",
+       "planet": "Ketu",
+       "start": "2086-03-29T01:54:06.256Z",
+       "end": "2086-10-28T03:24:06.256Z",
+       "years": 0.583333333
+      },
+      {
+       "lord": "Venus",
+       "planet": "Venus",
+       "start": "2086-10-28T03:24:06.256Z",
+       "end": "2088-06-27T21:24:06.256Z",
+       "years": 1.666666667
+      },
+      {
+       "lord": "Sun",
+       "planet": "Sun",
+       "start": "2088-06-27T21:24:06.256Z",
+       "end": "2088-12-27T12:24:06.256Z",
+       "years": 0.5
+      }
+     ]
+    },
+    {
+     "lord": "Mars",
+     "planet": "Mars",
+     "start": "2088-12-27T12:24:06.256Z",
+     "end": "2095-12-28T06:24:06.256Z",
+     "years": 7,
+     "sub": [
+      {
+       "lord": "Mars",
+       "planet": "Mars",
+       "start": "2088-12-27T12:24:06.256Z",
+       "end": "2089-05-25T15:51:06.256Z",
+       "years": 0.408333333
+      },
+      {
+       "lord": "Rahu",
+       "planet": "Rahu",
+       "start": "2089-05-25T15:51:06.256Z",
+       "end": "2090-06-13T04:09:06.256Z",
+       "years": 1.05
+      },
+      {
+       "lord": "Jupiter",
+       "planet": "Jupiter",
+       "start": "2090-06-13T04:09:06.256Z",
+       "end": "2091-05-20T01:45:06.256Z",
+       "years": 0.933333333
+      },
+      {
+       "lord": "Saturn",
+       "planet": "Saturn",
+       "start": "2091-05-20T01:45:06.256Z",
+       "end": "2092-06-27T21:24:06.256Z",
+       "years": 1.108333333
+      },
+      {
+       "lord": "Mercury",
+       "planet": "Mercury",
+       "start": "2092-06-27T21:24:06.256Z",
+       "end": "2093-06-25T02:21:06.256Z",
+       "years": 0.991666667
+      },
+      {
+       "lord": "Ketu",
+       "planet": "Ketu",
+       "start": "2093-06-25T02:21:06.256Z",
+       "end": "2093-11-21T05:48:06.256Z",
+       "years": 0.408333333
+      },
+      {
+       "lord": "Venus",
+       "planet": "Venus",
+       "start": "2093-11-21T05:48:06.256Z",
+       "end": "2095-01-21T08:48:06.256Z",
+       "years": 1.166666667
+      },
+      {
+       "lord": "Sun",
+       "planet": "Sun",
+       "start": "2095-01-21T08:48:06.256Z",
+       "end": "2095-05-29T04:54:06.256Z",
+       "years": 0.35
+      },
+      {
+       "lord": "Moon",
+       "planet": "Moon",
+       "start": "2095-05-29T04:54:06.256Z",
+       "end": "2095-12-28T06:24:06.256Z",
+       "years": 0.583333333
+      }
+     ]
+    }
+   ]
+  },
+  "yogini": {
+   "balanceYears": 0.589361708,
+   "periods": [
+    {
+     "lord": "Dhanya",
+     "planet": "Jupiter",
+     "start": "1988-01-16T16:40:41.042Z",
+     "end": "1991-01-16T10:40:41.042Z",
+     "years": 3,
+     "sub": [
+      {
+       "lord": "Dhanya",
+       "planet": "Jupiter",
+       "start": "1988-01-16T16:40:41.042Z",
+       "end": "1988-04-17T00:10:41.042Z",
+       "years": 0.25
+      },
+      {
+       "lord": "Bhramari",
+       "planet": "Mars",
+       "start": "1988-04-17T00:10:41.042Z",
+       "end": "1988-08-16T18:10:41.042Z",
+       "years": 0.333333333
+      },
+      {
+       "lord": "Bhadrika",
+       "planet": "Mercury",
+       "start": "1988-08-16T18:10:41.042Z",
+       "end": "1989-01-15T22:40:41.042Z",
+       "years": 0.416666667
+      },
+      {
+       "lord": "Ulka",
+       "planet": "Saturn",
+       "start": "1989-01-15T22:40:41.042Z",
+       "end": "1989-07-17T13:40:41.042Z",
+       "years": 0.5
+      },
+      {
+       "lord": "Siddha",
+       "planet": "Venus",
+       "start": "1989-07-17T13:40:41.042Z",
+       "end": "1990-02-15T15:10:41.042Z",
+       "years": 0.583333333
+      },
+      {
+       "lord": "Sankata",
+       "planet": "Rahu",
+       "start": "1990-02-15T15:10:41.042Z",
+       "end": "1990-10-17T03:10:41.042Z",
+       "years": 0.666666667
+      },
+      {
+       "lord": "Mangala",
+       "planet": "Moon",
+       "start": "1990-10-17T03:10:41.042Z",
+       "end": "1990-11-16T13:40:41.042Z",
+       "years": 0.083333333
+      },
+      {
+       "lord": "Pingala",
+       "planet": "Sun",
+       "start": "1990-11-16T13:40:41.042Z",
+       "end": "1991-01-16T10:40:41.042Z",
+       "years": 0.166666667
+      }
+     ]
+    },
+    {
+     "lord": "Bhramari",
+     "planet": "Mars",
+     "start": "1991-01-16T10:40:41.042Z",
+     "end": "1995-01-16T10:40:41.042Z",
+     "years": 4,
+     "sub": [
+      {
+       "lord": "Bhramari",
+       "planet": "Mars",
+       "start": "1991-01-16T10:40:41.042Z",
+       "end": "1991-06-27T18:40:41.042Z",
+       "years": 0.444444444
+      },
+      {
+       "lord": "Bhadrika",
+       "planet": "Mercury",
+       "start": "1991-06-27T18:40:41.042Z",
+       "end": "1992-01-16T16:40:41.042Z",
+       "years": 0.555555556
+      },
+      {
+       "lord": "Ulka",
+       "planet": "Saturn",
+       "start": "1992-01-16T16:40:41.042Z",
+       "end": "1992-09-16T04:40:41.042Z",
+       "years": 0.666666667
+      },
+      {
+       "lord": "Siddha",
+       "planet": "Venus",
+       "start": "1992-09-16T04:40:41.042Z",
+       "end": "1993-06-27T06:40:41.042Z",
+       "years": 0.777777778
+      },
+      {
+       "lord": "Sankata",
+       "planet": "Rahu",
+       "start": "1993-06-27T06:40:41.042Z",
+       "end": "1994-05-17T22:40:41.042Z",
+       "years": 0.888888889
+      },
+      {
+       "lord": "Mangala",
+       "planet": "Moon",
+       "start": "1994-05-17T22:40:41.042Z",
+       "end": "1994-06-27T12:40:41.042Z",
+       "years": 0.111111111
+      },
+      {
+       "lord": "Pingala",
+       "planet": "Sun",
+       "start": "1994-06-27T12:40:41.042Z",
+       "end": "1994-09-16T16:40:41.042Z",
+       "years": 0.222222222
+      },
+      {
+       "lord": "Dhanya",
+       "planet": "Jupiter",
+       "start": "1994-09-16T16:40:41.042Z",
+       "end": "1995-01-16T10:40:41.042Z",
+       "years": 0.333333333
+      }
+     ]
+    },
+    {
+     "lord": "Bhadrika",
+     "planet": "Mercury",
+     "start": "1995-01-16T10:40:41.042Z",
+     "end": "2000-01-16T16:40:41.042Z",
+     "years": 5,
+     "sub": [
+      {
+       "lord": "Bhadrika",
+       "planet": "Mercury",
+       "start": "1995-01-16T10:40:41.042Z",
+       "end": "1995-09-27T02:10:41.042Z",
+       "years": 0.694444444
+      },
+      {
+       "lord": "Ulka",
+       "planet": "Saturn",
+       "start": "1995-09-27T02:10:41.042Z",
+       "end": "1996-07-27T11:10:41.042Z",
+       "years": 0.833333333
+      },
+      {
+       "lord": "Siddha",
+       "planet": "Venus",
+       "start": "1996-07-27T11:10:41.042Z",
+       "end": "1997-07-17T13:40:41.042Z",
+       "years": 0.972222222
+      },
+      {
+       "lord": "Sankata",
+       "planet": "Rahu",
+       "start": "1997-07-17T13:40:41.042Z",
+       "end": "1998-08-27T09:40:41.042Z",
+       "years": 1.111111111
+      },
+      {
+       "lord": "Mangala",
+       "planet": "Moon",
+       "start": "1998-08-27T09:40:41.042Z",
+       "end": "1998-10-17T03:10:41.042Z",
+       "years": 0.138888889
+      },
+      {
+       "lord": "Pingala",
+       "planet": "Sun",
+       "start": "1998-10-17T03:10:41.042Z",
+       "end": "1999-01-26T14:10:41.042Z",
+       "years": 0.277777778
+      },
+      {
+       "lord": "Dhanya",
+       "planet": "Jupiter",
+       "start": "1999-01-26T14:10:41.042Z",
+       "end": "1999-06-27T18:40:41.042Z",
+       "years": 0.416666667
+      },
+      {
+       "lord": "Bhramari",
+       "planet": "Mars",
+       "start": "1999-06-27T18:40:41.042Z",
+       "end": "2000-01-16T16:40:41.042Z",
+       "years": 0.555555556
+      }
+     ]
+    },
+    {
+     "lord": "Ulka",
+     "planet": "Saturn",
+     "start": "2000-01-16T16:40:41.042Z",
+     "end": "2006-01-16T04:40:41.042Z",
+     "years": 6,
+     "sub": [
+      {
+       "lord": "Ulka",
+       "planet": "Saturn",
+       "start": "2000-01-16T16:40:41.042Z",
+       "end": "2001-01-15T22:40:41.042Z",
+       "years": 1
+      },
+      {
+       "lord": "Siddha",
+       "planet": "Venus",
+       "start": "2001-01-15T22:40:41.042Z",
+       "end": "2002-03-18T01:40:41.042Z",
+       "years": 1.166666667
+      },
+      {
+       "lord": "Sankata",
+       "planet": "Rahu",
+       "start": "2002-03-18T01:40:41.042Z",
+       "end": "2003-07-18T01:40:41.042Z",
+       "years": 1.333333333
+      },
+      {
+       "lord": "Mangala",
+       "planet": "Moon",
+       "start": "2003-07-18T01:40:41.042Z",
+       "end": "2003-09-16T22:40:41.042Z",
+       "years": 0.166666667
+      },
+      {
+       "lord": "Pingala",
+       "planet": "Sun",
+       "start": "2003-09-16T22:40:41.042Z",
+       "end": "2004-01-16T16:40:41.042Z",
+       "years": 0.333333333
+      },
+      {
+       "lord": "Dhanya",
+       "planet": "Jupiter",
+       "start": "2004-01-16T16:40:41.042Z",
+       "end": "2004-07-17T07:40:41.042Z",
+       "years": 0.5
+      },
+      {
+       "lord": "Bhramari",
+       "planet": "Mars",
+       "start": "2004-07-17T07:40:41.042Z",
+       "end": "2005-03-17T19:40:41.042Z",
+       "years": 0.666666667
+      },
+      {
+       "lord": "Bhadrika",
+       "planet": "Mercury",
+       "start": "2005-03-17T19:40:41.042Z",
+       "end": "2006-01-16T04:40:41.042Z",
+       "years": 0.833333333
+      }
+     ]
+    },
+    {
+     "lord": "Siddha",
+     "planet": "Venus",
+     "start": "2006-01-16T04:40:41.042Z",
+     "end": "2013-01-15T22:40:41.042Z",
+     "years": 7,
+     "sub": [
+      {
+       "lord": "Siddha",
+       "planet": "Venus",
+       "start": "2006-01-16T04:40:41.042Z",
+       "end": "2007-05-28T08:10:41.042Z",
+       "years": 1.361111111
+      },
+      {
+       "lord": "Sankata",
+       "planet": "Rahu",
+       "start": "2007-05-28T08:10:41.042Z",
+       "end": "2008-12-16T12:10:41.042Z",
+       "years": 1.555555556
+      },
+      {
+       "lord": "Mangala",
+       "planet": "Moon",
+       "start": "2008-12-16T12:10:41.042Z",
+       "end": "2009-02-25T12:40:41.042Z",
+       "years": 0.194444444
+      },
+      {
+       "lord": "Pingala",
+       "planet": "Sun",
+       "start": "2009-02-25T12:40:41.042Z",
+       "end": "2009-07-17T13:40:41.042Z",
+       "years": 0.388888889
+      },
+      {
+       "lord": "Dhanya",
+       "planet": "Jupiter",
+       "start": "2009-07-17T13:40:41.042Z",
+       "end": "2010-02-15T15:10:41.042Z",
+       "years": 0.583333333
+      },
+      {
+       "lord": "Bhramari",
+       "planet": "Mars",
+       "start": "2010-02-15T15:10:41.042Z",
+       "end": "2010-11-26T17:10:41.042Z",
+       "years": 0.777777778
+      },
+      {
+       "lord": "Bhadrika",
+       "planet": "Mercury",
+       "start": "2010-11-26T17:10:41.042Z",
+       "end": "2011-11-16T19:40:41.042Z",
+       "years": 0.972222222
+      },
+      {
+       "lord": "Ulka",
+       "planet": "Saturn",
+       "start": "2011-11-16T19:40:41.042Z",
+       "end": "2013-01-15T22:40:41.042Z",
+       "years": 1.166666667
+      }
+     ]
+    },
+    {
+     "lord": "Sankata",
+     "planet": "Rahu",
+     "start": "2013-01-15T22:40:41.042Z",
+     "end": "2021-01-15T22:40:41.042Z",
+     "years": 8,
+     "sub": [
+      {
+       "lord": "Sankata",
+       "planet": "Rahu",
+       "start": "2013-01-15T22:40:41.042Z",
+       "end": "2014-10-27T06:40:41.042Z",
+       "years": 1.777777778
+      },
+      {
+       "lord": "Mangala",
+       "planet": "Moon",
+       "start": "2014-10-27T06:40:41.042Z",
+       "end": "2015-01-16T10:40:41.042Z",
+       "years": 0.222222222
+      },
+      {
+       "lord": "Pingala",
+       "planet": "Sun",
+       "start": "2015-01-16T10:40:41.042Z",
+       "end": "2015-06-27T18:40:41.042Z",
+       "years": 0.444444444
+      },
+      {
+       "lord": "Dhanya",
+       "planet": "Jupiter",
+       "start": "2015-06-27T18:40:41.042Z",
+       "end": "2016-02-26T06:40:41.042Z",
+       "years": 0.666666667
+      },
+      {
+       "lord": "Bhramari",
+       "planet": "Mars",
+       "start": "2016-02-26T06:40:41.042Z",
+       "end": "2017-01-15T22:40:41.042Z",
+       "years": 0.888888889
+      },
+      {
+       "lord": "Bhadrika",
+       "planet": "Mercury",
+       "start": "2017-01-15T22:40:41.042Z",
+       "end": "2018-02-25T18:40:41.042Z",
+       "years": 1.111111111
+      },
+      {
+       "lord": "Ulka",
+       "planet": "Saturn",
+       "start": "2018-02-25T18:40:41.042Z",
+       "end": "2019-06-27T18:40:41.042Z",
+       "years": 1.333333333
+      },
+      {
+       "lord": "Siddha",
+       "planet": "Venus",
+       "start": "2019-06-27T18:40:41.042Z",
+       "end": "2021-01-15T22:40:41.042Z",
+       "years": 1.555555556
+      }
+     ]
+    },
+    {
+     "lord": "Mangala",
+     "planet": "Moon",
+     "start": "2021-01-15T22:40:41.042Z",
+     "end": "2022-01-16T04:40:41.042Z",
+     "years": 1,
+     "sub": [
+      {
+       "lord": "Mangala",
+       "planet": "Moon",
+       "start": "2021-01-15T22:40:41.042Z",
+       "end": "2021-01-26T02:10:41.042Z",
+       "years": 0.027777778
+      },
+      {
+       "lord": "Pingala",
+       "planet": "Sun",
+       "start": "2021-01-26T02:10:41.042Z",
+       "end": "2021-02-15T09:10:41.042Z",
+       "years": 0.055555556
+      },
+      {
+       "lord": "Dhanya",
+       "planet": "Jupiter",
+       "start": "2021-02-15T09:10:41.042Z",
+       "end": "2021-03-17T19:40:41.042Z",
+       "years": 0.083333333
+      },
+      {
+       "lord": "Bhramari",
+       "planet": "Mars",
+       "start": "2021-03-17T19:40:41.042Z",
+       "end": "2021-04-27T09:40:41.042Z",
+       "years": 0.111111111
+      },
+      {
+       "lord": "Bhadrika",
+       "planet": "Mercury",
+       "start": "2021-04-27T09:40:41.042Z",
+       "end": "2021-06-17T03:10:41.042Z",
+       "years": 0.138888889
+      },
+      {
+       "lord": "Ulka",
+       "planet": "Saturn",
+       "start": "2021-06-17T03:10:41.042Z",
+       "end": "2021-08-17T00:10:41.042Z",
+       "years": 0.166666667
+      },
+      {
+       "lord": "Siddha",
+       "planet": "Venus",
+       "start": "2021-08-17T00:10:41.042Z",
+       "end": "2021-10-27T00:40:41.042Z",
+       "years": 0.194444444
+      },
+      {
+       "lord": "Sankata",
+       "planet": "Rahu",
+       "start": "2021-10-27T00:40:41.042Z",
+       "end": "2022-01-16T04:40:41.042Z",
+       "years": 0.222222222
+      }
+     ]
+    },
+    {
+     "lord": "Pingala",
+     "planet": "Sun",
+     "start": "2022-01-16T04:40:41.042Z",
+     "end": "2024-01-16T16:40:41.042Z",
+     "years": 2,
+     "sub": [
+      {
+       "lord": "Pingala",
+       "planet": "Sun",
+       "start": "2022-01-16T04:40:41.042Z",
+       "end": "2022-02-25T18:40:41.042Z",
+       "years": 0.111111111
+      },
+      {
+       "lord": "Dhanya",
+       "planet": "Jupiter",
+       "start": "2022-02-25T18:40:41.042Z",
+       "end": "2022-04-27T15:40:41.042Z",
+       "years": 0.166666667
+      },
+      {
+       "lord": "Bhramari",
+       "planet": "Mars",
+       "start": "2022-04-27T15:40:41.042Z",
+       "end": "2022-07-17T19:40:41.042Z",
+       "years": 0.222222222
+      },
+      {
+       "lord": "Bhadrika",
+       "planet": "Mercury",
+       "start": "2022-07-17T19:40:41.042Z",
+       "end": "2022-10-27T06:40:41.042Z",
+       "years": 0.277777778
+      },
+      {
+       "lord": "Ulka",
+       "planet": "Saturn",
+       "start": "2022-10-27T06:40:41.042Z",
+       "end": "2023-02-26T00:40:41.042Z",
+       "years": 0.333333333
+      },
+      {
+       "lord": "Siddha",
+       "planet": "Venus",
+       "start": "2023-02-26T00:40:41.042Z",
+       "end": "2023-07-18T01:40:41.042Z",
+       "years": 0.388888889
+      },
+      {
+       "lord": "Sankata",
+       "planet": "Rahu",
+       "start": "2023-07-18T01:40:41.042Z",
+       "end": "2023-12-27T09:40:41.042Z",
+       "years": 0.444444444
+      },
+      {
+       "lord": "Mangala",
+       "planet": "Moon",
+       "start": "2023-12-27T09:40:41.042Z",
+       "end": "2024-01-16T16:40:41.042Z",
+       "years": 0.055555556
+      }
+     ]
+    },
+    {
+     "lord": "Dhanya",
+     "planet": "Jupiter",
+     "start": "2024-01-16T16:40:41.042Z",
+     "end": "2027-01-16T10:40:41.042Z",
+     "years": 3,
+     "sub": [
+      {
+       "lord": "Dhanya",
+       "planet": "Jupiter",
+       "start": "2024-01-16T16:40:41.042Z",
+       "end": "2024-04-17T00:10:41.042Z",
+       "years": 0.25
+      },
+      {
+       "lord": "Bhramari",
+       "planet": "Mars",
+       "start": "2024-04-17T00:10:41.042Z",
+       "end": "2024-08-16T18:10:41.042Z",
+       "years": 0.333333333
+      },
+      {
+       "lord": "Bhadrika",
+       "planet": "Mercury",
+       "start": "2024-08-16T18:10:41.042Z",
+       "end": "2025-01-15T22:40:41.042Z",
+       "years": 0.416666667
+      },
+      {
+       "lord": "Ulka",
+       "planet": "Saturn",
+       "start": "2025-01-15T22:40:41.042Z",
+       "end": "2025-07-17T13:40:41.042Z",
+       "years": 0.5
+      },
+      {
+       "lord": "Siddha",
+       "planet": "Venus",
+       "start": "2025-07-17T13:40:41.042Z",
+       "end": "2026-02-15T15:10:41.042Z",
+       "years": 0.583333333
+      },
+      {
+       "lord": "Sankata",
+       "planet": "Rahu",
+       "start": "2026-02-15T15:10:41.042Z",
+       "end": "2026-10-17T03:10:41.042Z",
+       "years": 0.666666667
+      },
+      {
+       "lord": "Mangala",
+       "planet": "Moon",
+       "start": "2026-10-17T03:10:41.042Z",
+       "end": "2026-11-16T13:40:41.042Z",
+       "years": 0.083333333
+      },
+      {
+       "lord": "Pingala",
+       "planet": "Sun",
+       "start": "2026-11-16T13:40:41.042Z",
+       "end": "2027-01-16T10:40:41.042Z",
+       "years": 0.166666667
+      }
+     ]
+    },
+    {
+     "lord": "Bhramari",
+     "planet": "Mars",
+     "start": "2027-01-16T10:40:41.042Z",
+     "end": "2031-01-16T10:40:41.042Z",
+     "years": 4,
+     "sub": [
+      {
+       "lord": "Bhramari",
+       "planet": "Mars",
+       "start": "2027-01-16T10:40:41.042Z",
+       "end": "2027-06-27T18:40:41.042Z",
+       "years": 0.444444444
+      },
+      {
+       "lord": "Bhadrika",
+       "planet": "Mercury",
+       "start": "2027-06-27T18:40:41.042Z",
+       "end": "2028-01-16T16:40:41.042Z",
+       "years": 0.555555556
+      },
+      {
+       "lord": "Ulka",
+       "planet": "Saturn",
+       "start": "2028-01-16T16:40:41.042Z",
+       "end": "2028-09-16T04:40:41.042Z",
+       "years": 0.666666667
+      },
+      {
+       "lord": "Siddha",
+       "planet": "Venus",
+       "start": "2028-09-16T04:40:41.042Z",
+       "end": "2029-06-27T06:40:41.042Z",
+       "years": 0.777777778
+      },
+      {
+       "lord": "Sankata",
+       "planet": "Rahu",
+       "start": "2029-06-27T06:40:41.042Z",
+       "end": "2030-05-17T22:40:41.042Z",
+       "years": 0.888888889
+      },
+      {
+       "lord": "Mangala",
+       "planet": "Moon",
+       "start": "2030-05-17T22:40:41.042Z",
+       "end": "2030-06-27T12:40:41.042Z",
+       "years": 0.111111111
+      },
+      {
+       "lord": "Pingala",
+       "planet": "Sun",
+       "start": "2030-06-27T12:40:41.042Z",
+       "end": "2030-09-16T16:40:41.042Z",
+       "years": 0.222222222
+      },
+      {
+       "lord": "Dhanya",
+       "planet": "Jupiter",
+       "start": "2030-09-16T16:40:41.042Z",
+       "end": "2031-01-16T10:40:41.042Z",
+       "years": 0.333333333
+      }
+     ]
+    },
+    {
+     "lord": "Bhadrika",
+     "planet": "Mercury",
+     "start": "2031-01-16T10:40:41.042Z",
+     "end": "2036-01-16T16:40:41.042Z",
+     "years": 5,
+     "sub": [
+      {
+       "lord": "Bhadrika",
+       "planet": "Mercury",
+       "start": "2031-01-16T10:40:41.042Z",
+       "end": "2031-09-27T02:10:41.042Z",
+       "years": 0.694444444
+      },
+      {
+       "lord": "Ulka",
+       "planet": "Saturn",
+       "start": "2031-09-27T02:10:41.042Z",
+       "end": "2032-07-27T11:10:41.042Z",
+       "years": 0.833333333
+      },
+      {
+       "lord": "Siddha",
+       "planet": "Venus",
+       "start": "2032-07-27T11:10:41.042Z",
+       "end": "2033-07-17T13:40:41.042Z",
+       "years": 0.972222222
+      },
+      {
+       "lord": "Sankata",
+       "planet": "Rahu",
+       "start": "2033-07-17T13:40:41.042Z",
+       "end": "2034-08-27T09:40:41.042Z",
+       "years": 1.111111111
+      },
+      {
+       "lord": "Mangala",
+       "planet": "Moon",
+       "start": "2034-08-27T09:40:41.042Z",
+       "end": "2034-10-17T03:10:41.042Z",
+       "years": 0.138888889
+      },
+      {
+       "lord": "Pingala",
+       "planet": "Sun",
+       "start": "2034-10-17T03:10:41.042Z",
+       "end": "2035-01-26T14:10:41.042Z",
+       "years": 0.277777778
+      },
+      {
+       "lord": "Dhanya",
+       "planet": "Jupiter",
+       "start": "2035-01-26T14:10:41.042Z",
+       "end": "2035-06-27T18:40:41.042Z",
+       "years": 0.416666667
+      },
+      {
+       "lord": "Bhramari",
+       "planet": "Mars",
+       "start": "2035-06-27T18:40:41.042Z",
+       "end": "2036-01-16T16:40:41.042Z",
+       "years": 0.555555556
+      }
+     ]
+    },
+    {
+     "lord": "Ulka",
+     "planet": "Saturn",
+     "start": "2036-01-16T16:40:41.042Z",
+     "end": "2042-01-16T04:40:41.042Z",
+     "years": 6,
+     "sub": [
+      {
+       "lord": "Ulka",
+       "planet": "Saturn",
+       "start": "2036-01-16T16:40:41.042Z",
+       "end": "2037-01-15T22:40:41.042Z",
+       "years": 1
+      },
+      {
+       "lord": "Siddha",
+       "planet": "Venus",
+       "start": "2037-01-15T22:40:41.042Z",
+       "end": "2038-03-18T01:40:41.042Z",
+       "years": 1.166666667
+      },
+      {
+       "lord": "Sankata",
+       "planet": "Rahu",
+       "start": "2038-03-18T01:40:41.042Z",
+       "end": "2039-07-18T01:40:41.042Z",
+       "years": 1.333333333
+      },
+      {
+       "lord": "Mangala",
+       "planet": "Moon",
+       "start": "2039-07-18T01:40:41.042Z",
+       "end": "2039-09-16T22:40:41.042Z",
+       "years": 0.166666667
+      },
+      {
+       "lord": "Pingala",
+       "planet": "Sun",
+       "start": "2039-09-16T22:40:41.042Z",
+       "end": "2040-01-16T16:40:41.042Z",
+       "years": 0.333333333
+      },
+      {
+       "lord": "Dhanya",
+       "planet": "Jupiter",
+       "start": "2040-01-16T16:40:41.042Z",
+       "end": "2040-07-17T07:40:41.042Z",
+       "years": 0.5
+      },
+      {
+       "lord": "Bhramari",
+       "planet": "Mars",
+       "start": "2040-07-17T07:40:41.042Z",
+       "end": "2041-03-17T19:40:41.042Z",
+       "years": 0.666666667
+      },
+      {
+       "lord": "Bhadrika",
+       "planet": "Mercury",
+       "start": "2041-03-17T19:40:41.042Z",
+       "end": "2042-01-16T04:40:41.042Z",
+       "years": 0.833333333
+      }
+     ]
+    },
+    {
+     "lord": "Siddha",
+     "planet": "Venus",
+     "start": "2042-01-16T04:40:41.042Z",
+     "end": "2049-01-15T22:40:41.042Z",
+     "years": 7,
+     "sub": [
+      {
+       "lord": "Siddha",
+       "planet": "Venus",
+       "start": "2042-01-16T04:40:41.042Z",
+       "end": "2043-05-28T08:10:41.042Z",
+       "years": 1.361111111
+      },
+      {
+       "lord": "Sankata",
+       "planet": "Rahu",
+       "start": "2043-05-28T08:10:41.042Z",
+       "end": "2044-12-16T12:10:41.042Z",
+       "years": 1.555555556
+      },
+      {
+       "lord": "Mangala",
+       "planet": "Moon",
+       "start": "2044-12-16T12:10:41.042Z",
+       "end": "2045-02-25T12:40:41.042Z",
+       "years": 0.194444444
+      },
+      {
+       "lord": "Pingala",
+       "planet": "Sun",
+       "start": "2045-02-25T12:40:41.042Z",
+       "end": "2045-07-17T13:40:41.042Z",
+       "years": 0.388888889
+      },
+      {
+       "lord": "Dhanya",
+       "planet": "Jupiter",
+       "start": "2045-07-17T13:40:41.042Z",
+       "end": "2046-02-15T15:10:41.042Z",
+       "years": 0.583333333
+      },
+      {
+       "lord": "Bhramari",
+       "planet": "Mars",
+       "start": "2046-02-15T15:10:41.042Z",
+       "end": "2046-11-26T17:10:41.042Z",
+       "years": 0.777777778
+      },
+      {
+       "lord": "Bhadrika",
+       "planet": "Mercury",
+       "start": "2046-11-26T17:10:41.042Z",
+       "end": "2047-11-16T19:40:41.042Z",
+       "years": 0.972222222
+      },
+      {
+       "lord": "Ulka",
+       "planet": "Saturn",
+       "start": "2047-11-16T19:40:41.042Z",
+       "end": "2049-01-15T22:40:41.042Z",
+       "years": 1.166666667
+      }
+     ]
+    },
+    {
+     "lord": "Sankata",
+     "planet": "Rahu",
+     "start": "2049-01-15T22:40:41.042Z",
+     "end": "2057-01-15T22:40:41.042Z",
+     "years": 8,
+     "sub": [
+      {
+       "lord": "Sankata",
+       "planet": "Rahu",
+       "start": "2049-01-15T22:40:41.042Z",
+       "end": "2050-10-27T06:40:41.042Z",
+       "years": 1.777777778
+      },
+      {
+       "lord": "Mangala",
+       "planet": "Moon",
+       "start": "2050-10-27T06:40:41.042Z",
+       "end": "2051-01-16T10:40:41.042Z",
+       "years": 0.222222222
+      },
+      {
+       "lord": "Pingala",
+       "planet": "Sun",
+       "start": "2051-01-16T10:40:41.042Z",
+       "end": "2051-06-27T18:40:41.042Z",
+       "years": 0.444444444
+      },
+      {
+       "lord": "Dhanya",
+       "planet": "Jupiter",
+       "start": "2051-06-27T18:40:41.042Z",
+       "end": "2052-02-26T06:40:41.042Z",
+       "years": 0.666666667
+      },
+      {
+       "lord": "Bhramari",
+       "planet": "Mars",
+       "start": "2052-02-26T06:40:41.042Z",
+       "end": "2053-01-15T22:40:41.042Z",
+       "years": 0.888888889
+      },
+      {
+       "lord": "Bhadrika",
+       "planet": "Mercury",
+       "start": "2053-01-15T22:40:41.042Z",
+       "end": "2054-02-25T18:40:41.042Z",
+       "years": 1.111111111
+      },
+      {
+       "lord": "Ulka",
+       "planet": "Saturn",
+       "start": "2054-02-25T18:40:41.042Z",
+       "end": "2055-06-27T18:40:41.042Z",
+       "years": 1.333333333
+      },
+      {
+       "lord": "Siddha",
+       "planet": "Venus",
+       "start": "2055-06-27T18:40:41.042Z",
+       "end": "2057-01-15T22:40:41.042Z",
+       "years": 1.555555556
+      }
+     ]
+    },
+    {
+     "lord": "Mangala",
+     "planet": "Moon",
+     "start": "2057-01-15T22:40:41.042Z",
+     "end": "2058-01-16T04:40:41.042Z",
+     "years": 1,
+     "sub": [
+      {
+       "lord": "Mangala",
+       "planet": "Moon",
+       "start": "2057-01-15T22:40:41.042Z",
+       "end": "2057-01-26T02:10:41.042Z",
+       "years": 0.027777778
+      },
+      {
+       "lord": "Pingala",
+       "planet": "Sun",
+       "start": "2057-01-26T02:10:41.042Z",
+       "end": "2057-02-15T09:10:41.042Z",
+       "years": 0.055555556
+      },
+      {
+       "lord": "Dhanya",
+       "planet": "Jupiter",
+       "start": "2057-02-15T09:10:41.042Z",
+       "end": "2057-03-17T19:40:41.042Z",
+       "years": 0.083333333
+      },
+      {
+       "lord": "Bhramari",
+       "planet": "Mars",
+       "start": "2057-03-17T19:40:41.042Z",
+       "end": "2057-04-27T09:40:41.042Z",
+       "years": 0.111111111
+      },
+      {
+       "lord": "Bhadrika",
+       "planet": "Mercury",
+       "start": "2057-04-27T09:40:41.042Z",
+       "end": "2057-06-17T03:10:41.042Z",
+       "years": 0.138888889
+      },
+      {
+       "lord": "Ulka",
+       "planet": "Saturn",
+       "start": "2057-06-17T03:10:41.042Z",
+       "end": "2057-08-17T00:10:41.042Z",
+       "years": 0.166666667
+      },
+      {
+       "lord": "Siddha",
+       "planet": "Venus",
+       "start": "2057-08-17T00:10:41.042Z",
+       "end": "2057-10-27T00:40:41.042Z",
+       "years": 0.194444444
+      },
+      {
+       "lord": "Sankata",
+       "planet": "Rahu",
+       "start": "2057-10-27T00:40:41.042Z",
+       "end": "2058-01-16T04:40:41.042Z",
+       "years": 0.222222222
+      }
+     ]
+    },
+    {
+     "lord": "Pingala",
+     "planet": "Sun",
+     "start": "2058-01-16T04:40:41.042Z",
+     "end": "2060-01-16T16:40:41.042Z",
+     "years": 2,
+     "sub": [
+      {
+       "lord": "Pingala",
+       "planet": "Sun",
+       "start": "2058-01-16T04:40:41.042Z",
+       "end": "2058-02-25T18:40:41.042Z",
+       "years": 0.111111111
+      },
+      {
+       "lord": "Dhanya",
+       "planet": "Jupiter",
+       "start": "2058-02-25T18:40:41.042Z",
+       "end": "2058-04-27T15:40:41.042Z",
+       "years": 0.166666667
+      },
+      {
+       "lord": "Bhramari",
+       "planet": "Mars",
+       "start": "2058-04-27T15:40:41.042Z",
+       "end": "2058-07-17T19:40:41.042Z",
+       "years": 0.222222222
+      },
+      {
+       "lord": "Bhadrika",
+       "planet": "Mercury",
+       "start": "2058-07-17T19:40:41.042Z",
+       "end": "2058-10-27T06:40:41.042Z",
+       "years": 0.277777778
+      },
+      {
+       "lord": "Ulka",
+       "planet": "Saturn",
+       "start": "2058-10-27T06:40:41.042Z",
+       "end": "2059-02-26T00:40:41.042Z",
+       "years": 0.333333333
+      },
+      {
+       "lord": "Siddha",
+       "planet": "Venus",
+       "start": "2059-02-26T00:40:41.042Z",
+       "end": "2059-07-18T01:40:41.042Z",
+       "years": 0.388888889
+      },
+      {
+       "lord": "Sankata",
+       "planet": "Rahu",
+       "start": "2059-07-18T01:40:41.042Z",
+       "end": "2059-12-27T09:40:41.042Z",
+       "years": 0.444444444
+      },
+      {
+       "lord": "Mangala",
+       "planet": "Moon",
+       "start": "2059-12-27T09:40:41.042Z",
+       "end": "2060-01-16T16:40:41.042Z",
+       "years": 0.055555556
+      }
+     ]
+    },
+    {
+     "lord": "Dhanya",
+     "planet": "Jupiter",
+     "start": "2060-01-16T16:40:41.042Z",
+     "end": "2063-01-16T10:40:41.042Z",
+     "years": 3,
+     "sub": [
+      {
+       "lord": "Dhanya",
+       "planet": "Jupiter",
+       "start": "2060-01-16T16:40:41.042Z",
+       "end": "2060-04-17T00:10:41.042Z",
+       "years": 0.25
+      },
+      {
+       "lord": "Bhramari",
+       "planet": "Mars",
+       "start": "2060-04-17T00:10:41.042Z",
+       "end": "2060-08-16T18:10:41.042Z",
+       "years": 0.333333333
+      },
+      {
+       "lord": "Bhadrika",
+       "planet": "Mercury",
+       "start": "2060-08-16T18:10:41.042Z",
+       "end": "2061-01-15T22:40:41.042Z",
+       "years": 0.416666667
+      },
+      {
+       "lord": "Ulka",
+       "planet": "Saturn",
+       "start": "2061-01-15T22:40:41.042Z",
+       "end": "2061-07-17T13:40:41.042Z",
+       "years": 0.5
+      },
+      {
+       "lord": "Siddha",
+       "planet": "Venus",
+       "start": "2061-07-17T13:40:41.042Z",
+       "end": "2062-02-15T15:10:41.042Z",
+       "years": 0.583333333
+      },
+      {
+       "lord": "Sankata",
+       "planet": "Rahu",
+       "start": "2062-02-15T15:10:41.042Z",
+       "end": "2062-10-17T03:10:41.042Z",
+       "years": 0.666666667
+      },
+      {
+       "lord": "Mangala",
+       "planet": "Moon",
+       "start": "2062-10-17T03:10:41.042Z",
+       "end": "2062-11-16T13:40:41.042Z",
+       "years": 0.083333333
+      },
+      {
+       "lord": "Pingala",
+       "planet": "Sun",
+       "start": "2062-11-16T13:40:41.042Z",
+       "end": "2063-01-16T10:40:41.042Z",
+       "years": 0.166666667
+      }
+     ]
+    },
+    {
+     "lord": "Bhramari",
+     "planet": "Mars",
+     "start": "2063-01-16T10:40:41.042Z",
+     "end": "2067-01-16T10:40:41.042Z",
+     "years": 4,
+     "sub": [
+      {
+       "lord": "Bhramari",
+       "planet": "Mars",
+       "start": "2063-01-16T10:40:41.042Z",
+       "end": "2063-06-27T18:40:41.042Z",
+       "years": 0.444444444
+      },
+      {
+       "lord": "Bhadrika",
+       "planet": "Mercury",
+       "start": "2063-06-27T18:40:41.042Z",
+       "end": "2064-01-16T16:40:41.042Z",
+       "years": 0.555555556
+      },
+      {
+       "lord": "Ulka",
+       "planet": "Saturn",
+       "start": "2064-01-16T16:40:41.042Z",
+       "end": "2064-09-16T04:40:41.042Z",
+       "years": 0.666666667
+      },
+      {
+       "lord": "Siddha",
+       "planet": "Venus",
+       "start": "2064-09-16T04:40:41.042Z",
+       "end": "2065-06-27T06:40:41.042Z",
+       "years": 0.777777778
+      },
+      {
+       "lord": "Sankata",
+       "planet": "Rahu",
+       "start": "2065-06-27T06:40:41.042Z",
+       "end": "2066-05-17T22:40:41.042Z",
+       "years": 0.888888889
+      },
+      {
+       "lord": "Mangala",
+       "planet": "Moon",
+       "start": "2066-05-17T22:40:41.042Z",
+       "end": "2066-06-27T12:40:41.042Z",
+       "years": 0.111111111
+      },
+      {
+       "lord": "Pingala",
+       "planet": "Sun",
+       "start": "2066-06-27T12:40:41.042Z",
+       "end": "2066-09-16T16:40:41.042Z",
+       "years": 0.222222222
+      },
+      {
+       "lord": "Dhanya",
+       "planet": "Jupiter",
+       "start": "2066-09-16T16:40:41.042Z",
+       "end": "2067-01-16T10:40:41.042Z",
+       "years": 0.333333333
+      }
+     ]
+    },
+    {
+     "lord": "Bhadrika",
+     "planet": "Mercury",
+     "start": "2067-01-16T10:40:41.042Z",
+     "end": "2072-01-16T16:40:41.042Z",
+     "years": 5,
+     "sub": [
+      {
+       "lord": "Bhadrika",
+       "planet": "Mercury",
+       "start": "2067-01-16T10:40:41.042Z",
+       "end": "2067-09-27T02:10:41.042Z",
+       "years": 0.694444444
+      },
+      {
+       "lord": "Ulka",
+       "planet": "Saturn",
+       "start": "2067-09-27T02:10:41.042Z",
+       "end": "2068-07-27T11:10:41.042Z",
+       "years": 0.833333333
+      },
+      {
+       "lord": "Siddha",
+       "planet": "Venus",
+       "start": "2068-07-27T11:10:41.042Z",
+       "end": "2069-07-17T13:40:41.042Z",
+       "years": 0.972222222
+      },
+      {
+       "lord": "Sankata",
+       "planet": "Rahu",
+       "start": "2069-07-17T13:40:41.042Z",
+       "end": "2070-08-27T09:40:41.042Z",
+       "years": 1.111111111
+      },
+      {
+       "lord": "Mangala",
+       "planet": "Moon",
+       "start": "2070-08-27T09:40:41.042Z",
+       "end": "2070-10-17T03:10:41.042Z",
+       "years": 0.138888889
+      },
+      {
+       "lord": "Pingala",
+       "planet": "Sun",
+       "start": "2070-10-17T03:10:41.042Z",
+       "end": "2071-01-26T14:10:41.042Z",
+       "years": 0.277777778
+      },
+      {
+       "lord": "Dhanya",
+       "planet": "Jupiter",
+       "start": "2071-01-26T14:10:41.042Z",
+       "end": "2071-06-27T18:40:41.042Z",
+       "years": 0.416666667
+      },
+      {
+       "lord": "Bhramari",
+       "planet": "Mars",
+       "start": "2071-06-27T18:40:41.042Z",
+       "end": "2072-01-16T16:40:41.042Z",
+       "years": 0.555555556
+      }
+     ]
+    },
+    {
+     "lord": "Ulka",
+     "planet": "Saturn",
+     "start": "2072-01-16T16:40:41.042Z",
+     "end": "2078-01-16T04:40:41.042Z",
+     "years": 6,
+     "sub": [
+      {
+       "lord": "Ulka",
+       "planet": "Saturn",
+       "start": "2072-01-16T16:40:41.042Z",
+       "end": "2073-01-15T22:40:41.042Z",
+       "years": 1
+      },
+      {
+       "lord": "Siddha",
+       "planet": "Venus",
+       "start": "2073-01-15T22:40:41.042Z",
+       "end": "2074-03-18T01:40:41.042Z",
+       "years": 1.166666667
+      },
+      {
+       "lord": "Sankata",
+       "planet": "Rahu",
+       "start": "2074-03-18T01:40:41.042Z",
+       "end": "2075-07-18T01:40:41.042Z",
+       "years": 1.333333333
+      },
+      {
+       "lord": "Mangala",
+       "planet": "Moon",
+       "start": "2075-07-18T01:40:41.042Z",
+       "end": "2075-09-16T22:40:41.042Z",
+       "years": 0.166666667
+      },
+      {
+       "lord": "Pingala",
+       "planet": "Sun",
+       "start": "2075-09-16T22:40:41.042Z",
+       "end": "2076-01-16T16:40:41.042Z",
+       "years": 0.333333333
+      },
+      {
+       "lord": "Dhanya",
+       "planet": "Jupiter",
+       "start": "2076-01-16T16:40:41.042Z",
+       "end": "2076-07-17T07:40:41.042Z",
+       "years": 0.5
+      },
+      {
+       "lord": "Bhramari",
+       "planet": "Mars",
+       "start": "2076-07-17T07:40:41.042Z",
+       "end": "2077-03-17T19:40:41.042Z",
+       "years": 0.666666667
+      },
+      {
+       "lord": "Bhadrika",
+       "planet": "Mercury",
+       "start": "2077-03-17T19:40:41.042Z",
+       "end": "2078-01-16T04:40:41.042Z",
+       "years": 0.833333333
+      }
+     ]
+    },
+    {
+     "lord": "Siddha",
+     "planet": "Venus",
+     "start": "2078-01-16T04:40:41.042Z",
+     "end": "2085-01-15T22:40:41.042Z",
+     "years": 7,
+     "sub": [
+      {
+       "lord": "Siddha",
+       "planet": "Venus",
+       "start": "2078-01-16T04:40:41.042Z",
+       "end": "2079-05-28T08:10:41.042Z",
+       "years": 1.361111111
+      },
+      {
+       "lord": "Sankata",
+       "planet": "Rahu",
+       "start": "2079-05-28T08:10:41.042Z",
+       "end": "2080-12-16T12:10:41.042Z",
+       "years": 1.555555556
+      },
+      {
+       "lord": "Mangala",
+       "planet": "Moon",
+       "start": "2080-12-16T12:10:41.042Z",
+       "end": "2081-02-25T12:40:41.042Z",
+       "years": 0.194444444
+      },
+      {
+       "lord": "Pingala",
+       "planet": "Sun",
+       "start": "2081-02-25T12:40:41.042Z",
+       "end": "2081-07-17T13:40:41.042Z",
+       "years": 0.388888889
+      },
+      {
+       "lord": "Dhanya",
+       "planet": "Jupiter",
+       "start": "2081-07-17T13:40:41.042Z",
+       "end": "2082-02-15T15:10:41.042Z",
+       "years": 0.583333333
+      },
+      {
+       "lord": "Bhramari",
+       "planet": "Mars",
+       "start": "2082-02-15T15:10:41.042Z",
+       "end": "2082-11-26T17:10:41.042Z",
+       "years": 0.777777778
+      },
+      {
+       "lord": "Bhadrika",
+       "planet": "Mercury",
+       "start": "2082-11-26T17:10:41.042Z",
+       "end": "2083-11-16T19:40:41.042Z",
+       "years": 0.972222222
+      },
+      {
+       "lord": "Ulka",
+       "planet": "Saturn",
+       "start": "2083-11-16T19:40:41.042Z",
+       "end": "2085-01-15T22:40:41.042Z",
+       "years": 1.166666667
+      }
+     ]
+    },
+    {
+     "lord": "Sankata",
+     "planet": "Rahu",
+     "start": "2085-01-15T22:40:41.042Z",
+     "end": "2093-01-15T22:40:41.042Z",
+     "years": 8,
+     "sub": [
+      {
+       "lord": "Sankata",
+       "planet": "Rahu",
+       "start": "2085-01-15T22:40:41.042Z",
+       "end": "2086-10-27T06:40:41.042Z",
+       "years": 1.777777778
+      },
+      {
+       "lord": "Mangala",
+       "planet": "Moon",
+       "start": "2086-10-27T06:40:41.042Z",
+       "end": "2087-01-16T10:40:41.042Z",
+       "years": 0.222222222
+      },
+      {
+       "lord": "Pingala",
+       "planet": "Sun",
+       "start": "2087-01-16T10:40:41.042Z",
+       "end": "2087-06-27T18:40:41.042Z",
+       "years": 0.444444444
+      },
+      {
+       "lord": "Dhanya",
+       "planet": "Jupiter",
+       "start": "2087-06-27T18:40:41.042Z",
+       "end": "2088-02-26T06:40:41.042Z",
+       "years": 0.666666667
+      },
+      {
+       "lord": "Bhramari",
+       "planet": "Mars",
+       "start": "2088-02-26T06:40:41.042Z",
+       "end": "2089-01-15T22:40:41.042Z",
+       "years": 0.888888889
+      },
+      {
+       "lord": "Bhadrika",
+       "planet": "Mercury",
+       "start": "2089-01-15T22:40:41.042Z",
+       "end": "2090-02-25T18:40:41.042Z",
+       "years": 1.111111111
+      },
+      {
+       "lord": "Ulka",
+       "planet": "Saturn",
+       "start": "2090-02-25T18:40:41.042Z",
+       "end": "2091-06-27T18:40:41.042Z",
+       "years": 1.333333333
+      },
+      {
+       "lord": "Siddha",
+       "planet": "Venus",
+       "start": "2091-06-27T18:40:41.042Z",
+       "end": "2093-01-15T22:40:41.042Z",
+       "years": 1.555555556
+      }
+     ]
+    },
+    {
+     "lord": "Mangala",
+     "planet": "Moon",
+     "start": "2093-01-15T22:40:41.042Z",
+     "end": "2094-01-16T04:40:41.042Z",
+     "years": 1,
+     "sub": [
+      {
+       "lord": "Mangala",
+       "planet": "Moon",
+       "start": "2093-01-15T22:40:41.042Z",
+       "end": "2093-01-26T02:10:41.042Z",
+       "years": 0.027777778
+      },
+      {
+       "lord": "Pingala",
+       "planet": "Sun",
+       "start": "2093-01-26T02:10:41.042Z",
+       "end": "2093-02-15T09:10:41.042Z",
+       "years": 0.055555556
+      },
+      {
+       "lord": "Dhanya",
+       "planet": "Jupiter",
+       "start": "2093-02-15T09:10:41.042Z",
+       "end": "2093-03-17T19:40:41.042Z",
+       "years": 0.083333333
+      },
+      {
+       "lord": "Bhramari",
+       "planet": "Mars",
+       "start": "2093-03-17T19:40:41.042Z",
+       "end": "2093-04-27T09:40:41.042Z",
+       "years": 0.111111111
+      },
+      {
+       "lord": "Bhadrika",
+       "planet": "Mercury",
+       "start": "2093-04-27T09:40:41.042Z",
+       "end": "2093-06-17T03:10:41.042Z",
+       "years": 0.138888889
+      },
+      {
+       "lord": "Ulka",
+       "planet": "Saturn",
+       "start": "2093-06-17T03:10:41.042Z",
+       "end": "2093-08-17T00:10:41.042Z",
+       "years": 0.166666667
+      },
+      {
+       "lord": "Siddha",
+       "planet": "Venus",
+       "start": "2093-08-17T00:10:41.042Z",
+       "end": "2093-10-27T00:40:41.042Z",
+       "years": 0.194444444
+      },
+      {
+       "lord": "Sankata",
+       "planet": "Rahu",
+       "start": "2093-10-27T00:40:41.042Z",
+       "end": "2094-01-16T04:40:41.042Z",
+       "years": 0.222222222
+      }
+     ]
+    },
+    {
+     "lord": "Pingala",
+     "planet": "Sun",
+     "start": "2094-01-16T04:40:41.042Z",
+     "end": "2096-01-16T16:40:41.042Z",
+     "years": 2,
+     "sub": [
+      {
+       "lord": "Pingala",
+       "planet": "Sun",
+       "start": "2094-01-16T04:40:41.042Z",
+       "end": "2094-02-25T18:40:41.042Z",
+       "years": 0.111111111
+      },
+      {
+       "lord": "Dhanya",
+       "planet": "Jupiter",
+       "start": "2094-02-25T18:40:41.042Z",
+       "end": "2094-04-27T15:40:41.042Z",
+       "years": 0.166666667
+      },
+      {
+       "lord": "Bhramari",
+       "planet": "Mars",
+       "start": "2094-04-27T15:40:41.042Z",
+       "end": "2094-07-17T19:40:41.042Z",
+       "years": 0.222222222
+      },
+      {
+       "lord": "Bhadrika",
+       "planet": "Mercury",
+       "start": "2094-07-17T19:40:41.042Z",
+       "end": "2094-10-27T06:40:41.042Z",
+       "years": 0.277777778
+      },
+      {
+       "lord": "Ulka",
+       "planet": "Saturn",
+       "start": "2094-10-27T06:40:41.042Z",
+       "end": "2095-02-26T00:40:41.042Z",
+       "years": 0.333333333
+      },
+      {
+       "lord": "Siddha",
+       "planet": "Venus",
+       "start": "2095-02-26T00:40:41.042Z",
+       "end": "2095-07-18T01:40:41.042Z",
+       "years": 0.388888889
+      },
+      {
+       "lord": "Sankata",
+       "planet": "Rahu",
+       "start": "2095-07-18T01:40:41.042Z",
+       "end": "2095-12-27T09:40:41.042Z",
+       "years": 0.444444444
+      },
+      {
+       "lord": "Mangala",
+       "planet": "Moon",
+       "start": "2095-12-27T09:40:41.042Z",
+       "end": "2096-01-16T16:40:41.042Z",
+       "years": 0.055555556
+      }
+     ]
+    },
+    {
+     "lord": "Dhanya",
+     "planet": "Jupiter",
+     "start": "2096-01-16T16:40:41.042Z",
+     "end": "2099-01-16T10:40:41.042Z",
+     "years": 3,
+     "sub": [
+      {
+       "lord": "Dhanya",
+       "planet": "Jupiter",
+       "start": "2096-01-16T16:40:41.042Z",
+       "end": "2096-04-17T00:10:41.042Z",
+       "years": 0.25
+      },
+      {
+       "lord": "Bhramari",
+       "planet": "Mars",
+       "start": "2096-04-17T00:10:41.042Z",
+       "end": "2096-08-16T18:10:41.042Z",
+       "years": 0.333333333
+      },
+      {
+       "lord": "Bhadrika",
+       "planet": "Mercury",
+       "start": "2096-08-16T18:10:41.042Z",
+       "end": "2097-01-15T22:40:41.042Z",
+       "years": 0.416666667
+      },
+      {
+       "lord": "Ulka",
+       "planet": "Saturn",
+       "start": "2097-01-15T22:40:41.042Z",
+       "end": "2097-07-17T13:40:41.042Z",
+       "years": 0.5
+      },
+      {
+       "lord": "Siddha",
+       "planet": "Venus",
+       "start": "2097-07-17T13:40:41.042Z",
+       "end": "2098-02-15T15:10:41.042Z",
+       "years": 0.583333333
+      },
+      {
+       "lord": "Sankata",
+       "planet": "Rahu",
+       "start": "2098-02-15T15:10:41.042Z",
+       "end": "2098-10-17T03:10:41.042Z",
+       "years": 0.666666667
+      },
+      {
+       "lord": "Mangala",
+       "planet": "Moon",
+       "start": "2098-10-17T03:10:41.042Z",
+       "end": "2098-11-16T13:40:41.042Z",
+       "years": 0.083333333
+      },
+      {
+       "lord": "Pingala",
+       "planet": "Sun",
+       "start": "2098-11-16T13:40:41.042Z",
+       "end": "2099-01-16T10:40:41.042Z",
+       "years": 0.166666667
+      }
+     ]
+    },
+    {
+     "lord": "Bhramari",
+     "planet": "Mars",
+     "start": "2099-01-16T10:40:41.042Z",
+     "end": "2103-01-17T10:40:41.042Z",
+     "years": 4,
+     "sub": [
+      {
+       "lord": "Bhramari",
+       "planet": "Mars",
+       "start": "2099-01-16T10:40:41.042Z",
+       "end": "2099-06-27T18:40:41.042Z",
+       "years": 0.444444444
+      },
+      {
+       "lord": "Bhadrika",
+       "planet": "Mercury",
+       "start": "2099-06-27T18:40:41.042Z",
+       "end": "2100-01-16T16:40:41.042Z",
+       "years": 0.555555556
+      },
+      {
+       "lord": "Ulka",
+       "planet": "Saturn",
+       "start": "2100-01-16T16:40:41.042Z",
+       "end": "2100-09-17T04:40:41.042Z",
+       "years": 0.666666667
+      },
+      {
+       "lord": "Siddha",
+       "planet": "Venus",
+       "start": "2100-09-17T04:40:41.042Z",
+       "end": "2101-06-28T06:40:41.042Z",
+       "years": 0.777777778
+      },
+      {
+       "lord": "Sankata",
+       "planet": "Rahu",
+       "start": "2101-06-28T06:40:41.042Z",
+       "end": "2102-05-18T22:40:41.042Z",
+       "years": 0.888888889
+      },
+      {
+       "lord": "Mangala",
+       "planet": "Moon",
+       "start": "2102-05-18T22:40:41.042Z",
+       "end": "2102-06-28T12:40:41.042Z",
+       "years": 0.111111111
+      },
+      {
+       "lord": "Pingala",
+       "planet": "Sun",
+       "start": "2102-06-28T12:40:41.042Z",
+       "end": "2102-09-17T16:40:41.042Z",
+       "years": 0.222222222
+      },
+      {
+       "lord": "Dhanya",
+       "planet": "Jupiter",
+       "start": "2102-09-17T16:40:41.042Z",
+       "end": "2103-01-17T10:40:41.042Z",
+       "years": 0.333333333
+      }
+     ]
+    },
+    {
+     "lord": "Bhadrika",
+     "planet": "Mercury",
+     "start": "2103-01-17T10:40:41.042Z",
+     "end": "2108-01-17T16:40:41.042Z",
+     "years": 5,
+     "sub": [
+      {
+       "lord": "Bhadrika",
+       "planet": "Mercury",
+       "start": "2103-01-17T10:40:41.042Z",
+       "end": "2103-09-28T02:10:41.042Z",
+       "years": 0.694444444
+      },
+      {
+       "lord": "Ulka",
+       "planet": "Saturn",
+       "start": "2103-09-28T02:10:41.042Z",
+       "end": "2104-07-28T11:10:41.042Z",
+       "years": 0.833333333
+      },
+      {
+       "lord": "Siddha",
+       "planet": "Venus",
+       "start": "2104-07-28T11:10:41.042Z",
+       "end": "2105-07-18T13:40:41.042Z",
+       "years": 0.972222222
+      },
+      {
+       "lord": "Sankata",
+       "planet": "Rahu",
+       "start": "2105-07-18T13:40:41.042Z",
+       "end": "2106-08-28T09:40:41.042Z",
+       "years": 1.111111111
+      },
+      {
+       "lord": "Mangala",
+       "planet": "Moon",
+       "start": "2106-08-28T09:40:41.042Z",
+       "end": "2106-10-18T03:10:41.042Z",
+       "years": 0.138888889
+      },
+      {
+       "lord": "Pingala",
+       "planet": "Sun",
+       "start": "2106-10-18T03:10:41.042Z",
+       "end": "2107-01-27T14:10:41.042Z",
+       "years": 0.277777778
+      },
+      {
+       "lord": "Dhanya",
+       "planet": "Jupiter",
+       "start": "2107-01-27T14:10:41.042Z",
+       "end": "2107-06-28T18:40:41.042Z",
+       "years": 0.416666667
+      },
+      {
+       "lord": "Bhramari",
+       "planet": "Mars",
+       "start": "2107-06-28T18:40:41.042Z",
+       "end": "2108-01-17T16:40:41.042Z",
+       "years": 0.555555556
+      }
+     ]
+    },
+    {
+     "lord": "Ulka",
+     "planet": "Saturn",
+     "start": "2108-01-17T16:40:41.042Z",
+     "end": "2114-01-17T04:40:41.042Z",
+     "years": 6,
+     "sub": [
+      {
+       "lord": "Ulka",
+       "planet": "Saturn",
+       "start": "2108-01-17T16:40:41.042Z",
+       "end": "2109-01-16T22:40:41.042Z",
+       "years": 1
+      },
+      {
+       "lord": "Siddha",
+       "planet": "Venus",
+       "start": "2109-01-16T22:40:41.042Z",
+       "end": "2110-03-19T01:40:41.042Z",
+       "years": 1.166666667
+      },
+      {
+       "lord": "Sankata",
+       "planet": "Rahu",
+       "start": "2110-03-19T01:40:41.042Z",
+       "end": "2111-07-19T01:40:41.042Z",
+       "years": 1.333333333
+      },
+      {
+       "lord": "Mangala",
+       "planet": "Moon",
+       "start": "2111-07-19T01:40:41.042Z",
+       "end": "2111-09-17T22:40:41.042Z",
+       "years": 0.166666667
+      },
+      {
+       "lord": "Pingala",
+       "planet": "Sun",
+       "start": "2111-09-17T22:40:41.042Z",
+       "end": "2112-01-17T16:40:41.042Z",
+       "years": 0.333333333
+      },
+      {
+       "lord": "Dhanya",
+       "planet": "Jupiter",
+       "start": "2112-01-17T16:40:41.042Z",
+       "end": "2112-07-18T07:40:41.042Z",
+       "years": 0.5
+      },
+      {
+       "lord": "Bhramari",
+       "planet": "Mars",
+       "start": "2112-07-18T07:40:41.042Z",
+       "end": "2113-03-18T19:40:41.042Z",
+       "years": 0.666666667
+      },
+      {
+       "lord": "Bhadrika",
+       "planet": "Mercury",
+       "start": "2113-03-18T19:40:41.042Z",
+       "end": "2114-01-17T04:40:41.042Z",
+       "years": 0.833333333
+      }
+     ]
+    }
+   ]
+  },
+  "chara": {
+   "direction": "reverse",
+   "periods": [
+    {
+     "lord": "Cancer",
+     "start": "1990-06-15T04:20:00.000Z",
+     "end": "1995-06-15T10:20:00.000Z",
+     "years": 5,
+     "sub": [
+      {
+       "lord": "Gemini",
+       "start": "1990-06-15T04:20:00.000Z",
+       "end": "1990-11-14T08:50:00.000Z",
+       "years": 0.416666667
+      },
+      {
+       "lord": "Taurus",
+       "start": "1990-11-14T08:50:00.000Z",
+       "end": "1991-04-15T13:20:00.000Z",
+       "years": 0.416666667
+      },
+      {
+       "lord": "Aries",
+       "start": "1991-04-15T13:20:00.000Z",
+       "end": "1991-09-14T17:50:00.000Z",
+       "years": 0.416666667
+      },
+      {
+       "lord": "Pisces",
+       "start": "1991-09-14T17:50:00.000Z",
+       "end": "1992-02-13T22:20:00.000Z",
+       "years": 0.416666667
+      },
+      {
+       "lord": "Aquarius",
+       "start": "1992-02-13T22:20:00.000Z",
+       "end": "1992-07-15T02:50:00.000Z",
+       "years": 0.416666667
+      },
+      {
+       "lord": "Capricorn",
+       "start": "1992-07-15T02:50:00.000Z",
+       "end": "1992-12-14T07:20:00.000Z",
+       "years": 0.416666667
+      },
+      {
+       "lord": "Sagittarius",
+       "start": "1992-12-14T07:20:00.000Z",
+       "end": "1993-05-15T11:50:00.000Z",
+       "years": 0.416666667
+      },
+      {
+       "lord": "Scorpio",
+       "start": "1993-05-15T11:50:00.000Z",
+       "end": "1993-10-14T16:20:00.000Z",
+       "years": 0.416666667
+      },
+      {
+       "lord": "Libra",
+       "start": "1993-10-14T16:20:00.000Z",
+       "end": "1994-03-15T20:50:00.000Z",
+       "years": 0.416666667
+      },
+      {
+       "lord": "Virgo",
+       "start": "1994-03-15T20:50:00.000Z",
+       "end": "1994-08-15T01:20:00.000Z",
+       "years": 0.416666667
+      },
+      {
+       "lord": "Leo",
+       "start": "1994-08-15T01:20:00.000Z",
+       "end": "1995-01-14T05:50:00.000Z",
+       "years": 0.416666667
+      },
+      {
+       "lord": "Cancer",
+       "start": "1995-01-14T05:50:00.000Z",
+       "end": "1995-06-15T10:20:00.000Z",
+       "years": 0.416666667
+      }
+     ]
+    },
+    {
+     "lord": "Gemini",
+     "start": "1995-06-15T10:20:00.000Z",
+     "end": "2006-06-15T04:20:00.000Z",
+     "years": 11,
+     "sub": [
+      {
+       "lord": "Taurus",
+       "start": "1995-06-15T10:20:00.000Z",
+       "end": "1996-05-15T05:50:00.000Z",
+       "years": 0.916666667
+      },
+      {
+       "lord": "Aries",
+       "start": "1996-05-15T05:50:00.000Z",
+       "end": "1997-04-15T01:20:00.000Z",
+       "years": 0.916666667
+      },
+      {
+       "lord": "Pisces",
+       "start": "1997-04-15T01:20:00.000Z",
+       "end": "1998-03-15T20:50:00.000Z",
+       "years": 0.916666667
+      },
+      {
+       "lord": "Aquarius",
+       "start": "1998-03-15T20:50:00.000Z",
+       "end": "1999-02-13T16:20:00.000Z",
+       "years": 0.916666667
+      },
+      {
+       "lord": "Capricorn",
+       "start": "1999-02-13T16:20:00.000Z",
+       "end": "2000-01-14T11:50:00.000Z",
+       "years": 0.916666667
+      },
+      {
+       "lord": "Sagittarius",
+       "start": "2000-01-14T11:50:00.000Z",
+       "end": "2000-12-14T07:20:00.000Z",
+       "years": 0.916666667
+      },
+      {
+       "lord": "Scorpio",
+       "start": "2000-12-14T07:20:00.000Z",
+       "end": "2001-11-14T02:50:00.000Z",
+       "years": 0.916666667
+      },
+      {
+       "lord": "Libra",
+       "start": "2001-11-14T02:50:00.000Z",
+       "end": "2002-10-14T22:20:00.000Z",
+       "years": 0.916666667
+      },
+      {
+       "lord": "Virgo",
+       "start": "2002-10-14T22:20:00.000Z",
+       "end": "2003-09-14T17:50:00.000Z",
+       "years": 0.916666667
+      },
+      {
+       "lord": "Leo",
+       "start": "2003-09-14T17:50:00.000Z",
+       "end": "2004-08-14T13:20:00.000Z",
+       "years": 0.916666667
+      },
+      {
+       "lord": "Cancer",
+       "start": "2004-08-14T13:20:00.000Z",
+       "end": "2005-07-15T08:50:00.000Z",
+       "years": 0.916666667
+      },
+      {
+       "lord": "Gemini",
+       "start": "2005-07-15T08:50:00.000Z",
+       "end": "2006-06-15T04:20:00.000Z",
+       "years": 0.916666667
+      }
+     ]
+    },
+    {
+     "lord": "Taurus",
+     "start": "2006-06-15T04:20:00.000Z",
+     "end": "2017-06-14T22:20:00.000Z",
+     "years": 11,
+     "sub": [
+      {
+       "lord": "Aries",
+       "start": "2006-06-15T04:20:00.000Z",
+       "end": "2007-05-15T23:50:00.000Z",
+       "years": 0.916666667
+      },
+      {
+       "lord": "Pisces",
+       "start": "2007-05-15T23:50:00.000Z",
+       "end": "2008-04-14T19:20:00.000Z",
+       "years": 0.916666667
+      },
+      {
+       "lord": "Aquarius",
+       "start": "2008-04-14T19:20:00.000Z",
+       "end": "2009-03-15T14:50:00.000Z",
+       "years": 0.916666667
+      },
+      {
+       "lord": "Capricorn",
+       "start": "2009-03-15T14:50:00.000Z",
+       "end": "2010-02-13T10:20:00.000Z",
+       "years": 0.916666667
+      },
+      {
+       "lord": "Sagittarius",
+       "start": "2010-02-13T10:20:00.000Z",
+       "end": "2011-01-14T05:50:00.000Z",
+       "years": 0.916666667
+      },
+      {
+       "lord": "Scorpio",
+       "start": "2011-01-14T05:50:00.000Z",
+       "end": "2011-12-15T01:20:00.000Z",
+       "years": 0.916666667
+      },
+      {
+       "lord": "Libra",
+       "start": "2011-12-15T01:20:00.000Z",
+       "end": "2012-11-13T20:50:00.000Z",
+       "years": 0.916666667
+      },
+      {
+       "lord": "Virgo",
+       "start": "2012-11-13T20:50:00.000Z",
+       "end": "2013-10-14T16:20:00.000Z",
+       "years": 0.916666667
+      },
+      {
+       "lord": "Leo",
+       "start": "2013-10-14T16:20:00.000Z",
+       "end": "2014-09-14T11:50:00.000Z",
+       "years": 0.916666667
+      },
+      {
+       "lord": "Cancer",
+       "start": "2014-09-14T11:50:00.000Z",
+       "end": "2015-08-15T07:20:00.000Z",
+       "years": 0.916666667
+      },
+      {
+       "lord": "Gemini",
+       "start": "2015-08-15T07:20:00.000Z",
+       "end": "2016-07-15T02:50:00.000Z",
+       "years": 0.916666667
+      },
+      {
+       "lord": "Taurus",
+       "start": "2016-07-15T02:50:00.000Z",
+       "end": "2017-06-14T22:20:00.000Z",
+       "years": 0.916666667
+      }
+     ]
+    },
+    {
+     "lord": "Aries",
+     "start": "2017-06-14T22:20:00.000Z",
+     "end": "2028-06-14T16:20:00.000Z",
+     "years": 11,
+     "sub": [
+      {
+       "lord": "Taurus",
+       "start": "2017-06-14T22:20:00.000Z",
+       "end": "2018-05-15T17:50:00.000Z",
+       "years": 0.916666667
+      },
+      {
+       "lord": "Gemini",
+       "start": "2018-05-15T17:50:00.000Z",
+       "end": "2019-04-15T13:20:00.000Z",
+       "years": 0.916666667
+      },
+      {
+       "lord": "Cancer",
+       "start": "2019-04-15T13:20:00.000Z",
+       "end": "2020-03-15T08:50:00.000Z",
+       "years": 0.916666667
+      },
+      {
+       "lord": "Leo",
+       "start": "2020-03-15T08:50:00.000Z",
+       "end": "2021-02-13T04:20:00.000Z",
+       "years": 0.916666667
+      },
+      {
+       "lord": "Virgo",
+       "start": "2021-02-13T04:20:00.000Z",
+       "end": "2022-01-13T23:50:00.000Z",
+       "years": 0.916666667
+      },
+      {
+       "lord": "Libra",
+       "start": "2022-01-13T23:50:00.000Z",
+       "end": "2022-12-14T19:20:00.000Z",
+       "years": 0.916666667
+      },
+      {
+       "lord": "Scorpio",
+       "start": "2022-12-14T19:20:00.000Z",
+       "end": "2023-11-14T14:50:00.000Z",
+       "years": 0.916666667
+      },
+      {
+       "lord": "Sagittarius",
+       "start": "2023-11-14T14:50:00.000Z",
+       "end": "2024-10-14T10:20:00.000Z",
+       "years": 0.916666667
+      },
+      {
+       "lord": "Capricorn",
+       "start": "2024-10-14T10:20:00.000Z",
+       "end": "2025-09-14T05:50:00.000Z",
+       "years": 0.916666667
+      },
+      {
+       "lord": "Aquarius",
+       "start": "2025-09-14T05:50:00.000Z",
+       "end": "2026-08-15T01:20:00.000Z",
+       "years": 0.916666667
+      },
+      {
+       "lord": "Pisces",
+       "start": "2026-08-15T01:20:00.000Z",
+       "end": "2027-07-15T20:50:00.000Z",
+       "years": 0.916666667
+      },
+      {
+       "lord": "Aries",
+       "start": "2027-07-15T20:50:00.000Z",
+       "end": "2028-06-14T16:20:00.000Z",
+       "years": 0.916666667
+      }
+     ]
+    },
+    {
+     "lord": "Pisces",
+     "start": "2028-06-14T16:20:00.000Z",
+     "end": "2037-06-14T22:20:00.000Z",
+     "years": 9,
+     "sub": [
+      {
+       "lord": "Aries",
+       "start": "2028-06-14T16:20:00.000Z",
+       "end": "2029-03-15T14:50:00.000Z",
+       "years": 0.75
+      },
+      {
+       "lord": "Taurus",
+       "start": "2029-03-15T14:50:00.000Z",
+       "end": "2029-12-14T13:20:00.000Z",
+       "years": 0.75
+      },
+      {
+       "lord": "Gemini",
+       "start": "2029-12-14T13:20:00.000Z",
+       "end": "2030-09-14T11:50:00.000Z",
+       "years": 0.75
+      },
+      {
+       "lord": "Cancer",
+       "start": "2030-09-14T11:50:00.000Z",
+       "end": "2031-06-15T10:20:00.000Z",
+       "years": 0.75
+      },
+      {
+       "lord": "Leo",
+       "start": "2031-06-15T10:20:00.000Z",
+       "end": "2032-03-15T08:50:00.000Z",
+       "years": 0.75
+      },
+      {
+       "lord": "Virgo",
+       "start": "2032-03-15T08:50:00.000Z",
+       "end": "2032-12-14T07:20:00.000Z",
+       "years": 0.75
+      },
+      {
+       "lord": "Libra",
+       "start": "2032-12-14T07:20:00.000Z",
+       "end": "2033-09-14T05:50:00.000Z",
+       "years": 0.75
+      },
+      {
+       "lord": "Scorpio",
+       "start": "2033-09-14T05:50:00.000Z",
+       "end": "2034-06-15T04:20:00.000Z",
+       "years": 0.75
+      },
+      {
+       "lord": "Sagittarius",
+       "start": "2034-06-15T04:20:00.000Z",
+       "end": "2035-03-16T02:50:00.000Z",
+       "years": 0.75
+      },
+      {
+       "lord": "Capricorn",
+       "start": "2035-03-16T02:50:00.000Z",
+       "end": "2035-12-15T01:20:00.000Z",
+       "years": 0.75
+      },
+      {
+       "lord": "Aquarius",
+       "start": "2035-12-15T01:20:00.000Z",
+       "end": "2036-09-13T23:50:00.000Z",
+       "years": 0.75
+      },
+      {
+       "lord": "Pisces",
+       "start": "2036-09-13T23:50:00.000Z",
+       "end": "2037-06-14T22:20:00.000Z",
+       "years": 0.75
+      }
+     ]
+    },
+    {
+     "lord": "Aquarius",
+     "start": "2037-06-14T22:20:00.000Z",
+     "end": "2038-06-15T04:20:00.000Z",
+     "years": 1,
+     "sub": [
+      {
+       "lord": "Pisces",
+       "start": "2037-06-14T22:20:00.000Z",
+       "end": "2037-07-15T08:50:00.000Z",
+       "years": 0.083333333
+      },
+      {
+       "lord": "Aries",
+       "start": "2037-07-15T08:50:00.000Z",
+       "end": "2037-08-14T19:20:00.000Z",
+       "years": 0.083333333
+      },
+      {
+       "lord": "Taurus",
+       "start": "2037-08-14T19:20:00.000Z",
+       "end": "2037-09-14T05:50:00.000Z",
+       "years": 0.083333333
+      },
+      {
+       "lord": "Gemini",
+       "start": "2037-09-14T05:50:00.000Z",
+       "end": "2037-10-14T16:20:00.000Z",
+       "years": 0.083333333
+      },
+      {
+       "lord": "Cancer",
+       "start": "2037-10-14T16:20:00.000Z",
+       "end": "2037-11-14T02:50:00.000Z",
+       "years": 0.083333333
+      },
+      {
+       "lord": "Leo",
+       "start": "2037-11-14T02:50:00.000Z",
+       "end": "2037-12-14T13:20:00.000Z",
+       "years": 0.083333333
+      },
+      {
+       "lord": "Virgo",
+       "start": "2037-12-14T13:20:00.000Z",
+       "end": "2038-01-13T23:50:00.000Z",
+       "years": 0.083333333
+      },
+      {
+       "lord": "Libra",
+       "start": "2038-01-13T23:50:00.000Z",
+       "end": "2038-02-13T10:20:00.000Z",
+       "years": 0.083333333
+      },
+      {
+       "lord": "Scorpio",
+       "start": "2038-02-13T10:20:00.000Z",
+       "end": "2038-03-15T20:50:00.000Z",
+       "years": 0.083333333
+      },
+      {
+       "lord": "Sagittarius",
+       "start": "2038-03-15T20:50:00.000Z",
+       "end": "2038-04-15T07:20:00.000Z",
+       "years": 0.083333333
+      },
+      {
+       "lord": "Capricorn",
+       "start": "2038-04-15T07:20:00.000Z",
+       "end": "2038-05-15T17:50:00.000Z",
+       "years": 0.083333333
+      },
+      {
+       "lord": "Aquarius",
+       "start": "2038-05-15T17:50:00.000Z",
+       "end": "2038-06-15T04:20:00.000Z",
+       "years": 0.083333333
+      }
+     ]
+    },
+    {
+     "lord": "Capricorn",
+     "start": "2038-06-15T04:20:00.000Z",
+     "end": "2050-06-15T04:20:00.000Z",
+     "years": 12,
+     "sub": [
+      {
+       "lord": "Sagittarius",
+       "start": "2038-06-15T04:20:00.000Z",
+       "end": "2039-06-15T10:20:00.000Z",
+       "years": 1
+      },
+      {
+       "lord": "Scorpio",
+       "start": "2039-06-15T10:20:00.000Z",
+       "end": "2040-06-14T16:20:00.000Z",
+       "years": 1
+      },
+      {
+       "lord": "Libra",
+       "start": "2040-06-14T16:20:00.000Z",
+       "end": "2041-06-14T22:20:00.000Z",
+       "years": 1
+      },
+      {
+       "lord": "Virgo",
+       "start": "2041-06-14T22:20:00.000Z",
+       "end": "2042-06-15T04:20:00.000Z",
+       "years": 1
+      },
+      {
+       "lord": "Leo",
+       "start": "2042-06-15T04:20:00.000Z",
+       "end": "2043-06-15T10:20:00.000Z",
+       "years": 1
+      },
+      {
+       "lord": "Cancer",
+       "start": "2043-06-15T10:20:00.000Z",
+       "end": "2044-06-14T16:20:00.000Z",
+       "years": 1
+      },
+      {
+       "lord": "Gemini",
+       "start": "2044-06-14T16:20:00.000Z",
+       "end": "2045-06-14T22:20:00.000Z",
+       "years": 1
+      },
+      {
+       "lord": "Taurus",
+       "start": "2045-06-14T22:20:00.000Z",
+       "end": "2046-06-15T04:20:00.000Z",
+       "years": 1
+      },
+      {
+       "lord": "Aries",
+       "start": "2046-06-15T04:20:00.000Z",
+       "end": "2047-06-15T10:20:00.000Z",
+       "years": 1
+      },
+      {
+       "lord": "Pisces",
+       "start": "2047-06-15T10:20:00.000Z",
+       "end": "2048-06-14T16:20:00.000Z",
+       "years": 1
+      },
+      {
+       "lord": "Aquarius",
+       "start": "2048-06-14T16:20:00.000Z",
+       "end": "2049-06-14T22:20:00.000Z",
+       "years": 1
+      },
+      {
+       "lord": "Capricorn",
+       "start": "2049-06-14T22:20:00.000Z",
+       "end": "2050-06-15T04:20:00.000Z",
+       "years": 1
+      }
+     ]
+    },
+    {
+     "lord": "Sagittarius",
+     "start": "2050-06-15T04:20:00.000Z",
+     "end": "2056-06-14T16:20:00.000Z",
+     "years": 6,
+     "sub": [
+      {
+       "lord": "Scorpio",
+       "start": "2050-06-15T04:20:00.000Z",
+       "end": "2050-12-14T19:20:00.000Z",
+       "years": 0.5
+      },
+      {
+       "lord": "Libra",
+       "start": "2050-12-14T19:20:00.000Z",
+       "end": "2051-06-15T10:20:00.000Z",
+       "years": 0.5
+      },
+      {
+       "lord": "Virgo",
+       "start": "2051-06-15T10:20:00.000Z",
+       "end": "2051-12-15T01:20:00.000Z",
+       "years": 0.5
+      },
+      {
+       "lord": "Leo",
+       "start": "2051-12-15T01:20:00.000Z",
+       "end": "2052-06-14T16:20:00.000Z",
+       "years": 0.5
+      },
+      {
+       "lord": "Cancer",
+       "start": "2052-06-14T16:20:00.000Z",
+       "end": "2052-12-14T07:20:00.000Z",
+       "years": 0.5
+      },
+      {
+       "lord": "Gemini",
+       "start": "2052-12-14T07:20:00.000Z",
+       "end": "2053-06-14T22:20:00.000Z",
+       "years": 0.5
+      },
+      {
+       "lord": "Taurus",
+       "start": "2053-06-14T22:20:00.000Z",
+       "end": "2053-12-14T13:20:00.000Z",
+       "years": 0.5
+      },
+      {
+       "lord": "Aries",
+       "start": "2053-12-14T13:20:00.000Z",
+       "end": "2054-06-15T04:20:00.000Z",
+       "years": 0.5
+      },
+      {
+       "lord": "Pisces",
+       "start": "2054-06-15T04:20:00.000Z",
+       "end": "2054-12-14T19:20:00.000Z",
+       "years": 0.5
+      },
+      {
+       "lord": "Aquarius",
+       "start": "2054-12-14T19:20:00.000Z",
+       "end": "2055-06-15T10:20:00.000Z",
+       "years": 0.5
+      },
+      {
+       "lord": "Capricorn",
+       "start": "2055-06-15T10:20:00.000Z",
+       "end": "2055-12-15T01:20:00.000Z",
+       "years": 0.5
+      },
+      {
+       "lord": "Sagittarius",
+       "start": "2055-12-15T01:20:00.000Z",
+       "end": "2056-06-14T16:20:00.000Z",
+       "years": 0.5
+      }
+     ]
+    },
+    {
+     "lord": "Scorpio",
+     "start": "2056-06-14T16:20:00.000Z",
+     "end": "2060-06-14T16:20:00.000Z",
+     "years": 4,
+     "sub": [
+      {
+       "lord": "Libra",
+       "start": "2056-06-14T16:20:00.000Z",
+       "end": "2056-10-14T10:20:00.000Z",
+       "years": 0.333333333
+      },
+      {
+       "lord": "Virgo",
+       "start": "2056-10-14T10:20:00.000Z",
+       "end": "2057-02-13T04:20:00.000Z",
+       "years": 0.333333333
+      },
+      {
+       "lord": "Leo",
+       "start": "2057-02-13T04:20:00.000Z",
+       "end": "2057-06-14T22:20:00.000Z",
+       "years": 0.333333333
+      },
+      {
+       "lord": "Cancer",
+       "start": "2057-06-14T22:20:00.000Z",
+       "end": "2057-10-14T16:20:00.000Z",
+       "years": 0.333333333
+      },
+      {
+       "lord": "Gemini",
+       "start": "2057-10-14T16:20:00.000Z",
+       "end": "2058-02-13T10:20:00.000Z",
+       "years": 0.333333333
+      },
+      {
+       "lord": "Taurus",
+       "start": "2058-02-13T10:20:00.000Z",
+       "end": "2058-06-15T04:20:00.000Z",
+       "years": 0.333333333
+      },
+      {
+       "lord": "Aries",
+       "start": "2058-06-15T04:20:00.000Z",
+       "end": "2058-10-14T22:20:00.000Z",
+       "years": 0.333333333
+      },
+      {
+       "lord": "Pisces",
+       "start": "2058-10-14T22:20:00.000Z",
+       "end": "2059-02-13T16:20:00.000Z",
+       "years": 0.333333333
+      },
+      {
+       "lord": "Aquarius",
+       "start": "2059-02-13T16:20:00.000Z",
+       "end": "2059-06-15T10:20:00.000Z",
+       "years": 0.333333333
+      },
+      {
+       "lord": "Capricorn",
+       "start": "2059-06-15T10:20:00.000Z",
+       "end": "2059-10-15T04:20:00.000Z",
+       "years": 0.333333333
+      },
+      {
+       "lord": "Sagittarius",
+       "start": "2059-10-15T04:20:00.000Z",
+       "end": "2060-02-13T22:20:00.000Z",
+       "years": 0.333333333
+      },
+      {
+       "lord": "Scorpio",
+       "start": "2060-02-13T22:20:00.000Z",
+       "end": "2060-06-14T16:20:00.000Z",
+       "years": 0.333333333
+      }
+     ]
+    },
+    {
+     "lord": "Libra",
+     "start": "2060-06-14T16:20:00.000Z",
+     "end": "2066-06-15T04:20:00.000Z",
+     "years": 6,
+     "sub": [
+      {
+       "lord": "Scorpio",
+       "start": "2060-06-14T16:20:00.000Z",
+       "end": "2060-12-14T07:20:00.000Z",
+       "years": 0.5
+      },
+      {
+       "lord": "Sagittarius",
+       "start": "2060-12-14T07:20:00.000Z",
+       "end": "2061-06-14T22:20:00.000Z",
+       "years": 0.5
+      },
+      {
+       "lord": "Capricorn",
+       "start": "2061-06-14T22:20:00.000Z",
+       "end": "2061-12-14T13:20:00.000Z",
+       "years": 0.5
+      },
+      {
+       "lord": "Aquarius",
+       "start": "2061-12-14T13:20:00.000Z",
+       "end": "2062-06-15T04:20:00.000Z",
+       "years": 0.5
+      },
+      {
+       "lord": "Pisces",
+       "start": "2062-06-15T04:20:00.000Z",
+       "end": "2062-12-14T19:20:00.000Z",
+       "years": 0.5
+      },
+      {
+       "lord": "Aries",
+       "start": "2062-12-14T19:20:00.000Z",
+       "end": "2063-06-15T10:20:00.000Z",
+       "years": 0.5
+      },
+      {
+       "lord": "Taurus",
+       "start": "2063-06-15T10:20:00.000Z",
+       "end": "2063-12-15T01:20:00.000Z",
+       "years": 0.5
+      },
+      {
+       "lord": "Gemini",
+       "start": "2063-12-15T01:20:00.000Z",
+       "end": "2064-06-14T16:20:00.000Z",
+       "years": 0.5
+      },
+      {
+       "lord": "Cancer",
+       "start": "2064-06-14T16:20:00.000Z",
+       "end": "2064-12-14T07:20:00.000Z",
+       "years": 0.5
+      },
+      {
+       "lord": "Leo",
+       "start": "2064-12-14T07:20:00.000Z",
+       "end": "2065-06-14T22:20:00.000Z",
+       "years": 0.5
+      },
+      {
+       "lord": "Virgo",
+       "start": "2065-06-14T22:20:00.000Z",
+       "end": "2065-12-14T13:20:00.000Z",
+       "years": 0.5
+      },
+      {
+       "lord": "Libra",
+       "start": "2065-12-14T13:20:00.000Z",
+       "end": "2066-06-15T04:20:00.000Z",
+       "years": 0.5
+      }
+     ]
+    },
+    {
+     "lord": "Virgo",
+     "start": "2066-06-15T04:20:00.000Z",
+     "end": "2070-06-15T04:20:00.000Z",
+     "years": 4,
+     "sub": [
+      {
+       "lord": "Libra",
+       "start": "2066-06-15T04:20:00.000Z",
+       "end": "2066-10-14T22:20:00.000Z",
+       "years": 0.333333333
+      },
+      {
+       "lord": "Scorpio",
+       "start": "2066-10-14T22:20:00.000Z",
+       "end": "2067-02-13T16:20:00.000Z",
+       "years": 0.333333333
+      },
+      {
+       "lord": "Sagittarius",
+       "start": "2067-02-13T16:20:00.000Z",
+       "end": "2067-06-15T10:20:00.000Z",
+       "years": 0.333333333
+      },
+      {
+       "lord": "Capricorn",
+       "start": "2067-06-15T10:20:00.000Z",
+       "end": "2067-10-15T04:20:00.000Z",
+       "years": 0.333333333
+      },
+      {
+       "lord": "Aquarius",
+       "start": "2067-10-15T04:20:00.000Z",
+       "end": "2068-02-13T22:20:00.000Z",
+       "years": 0.333333333
+      },
+      {
+       "lord": "Pisces",
+       "start": "2068-02-13T22:20:00.000Z",
+       "end": "2068-06-14T16:20:00.000Z",
+       "years": 0.333333333
+      },
+      {
+       "lord": "Aries",
+       "start": "2068-06-14T16:20:00.000Z",
+       "end": "2068-10-14T10:20:00.000Z",
+       "years": 0.333333333
+      },
+      {
+       "lord": "Taurus",
+       "start": "2068-10-14T10:20:00.000Z",
+       "end": "2069-02-13T04:20:00.000Z",
+       "years": 0.333333333
+      },
+      {
+       "lord": "Gemini",
+       "start": "2069-02-13T04:20:00.000Z",
+       "end": "2069-06-14T22:20:00.000Z",
+       "years": 0.333333333
+      },
+      {
+       "lord": "Cancer",
+       "start": "2069-06-14T22:20:00.000Z",
+       "end": "2069-10-14T16:20:00.000Z",
+       "years": 0.333333333
+      },
+      {
+       "lord": "Leo",
+       "start": "2069-10-14T16:20:00.000Z",
+       "end": "2070-02-13T10:20:00.000Z",
+       "years": 0.333333333
+      },
+      {
+       "lord": "Virgo",
+       "start": "2070-02-13T10:20:00.000Z",
+       "end": "2070-06-15T04:20:00.000Z",
+       "years": 0.333333333
+      }
+     ]
+    },
+    {
+     "lord": "Leo",
+     "start": "2070-06-15T04:20:00.000Z",
+     "end": "2072-06-14T16:20:00.000Z",
+     "years": 2,
+     "sub": [
+      {
+       "lord": "Virgo",
+       "start": "2070-06-15T04:20:00.000Z",
+       "end": "2070-08-15T01:20:00.000Z",
+       "years": 0.166666667
+      },
+      {
+       "lord": "Libra",
+       "start": "2070-08-15T01:20:00.000Z",
+       "end": "2070-10-14T22:20:00.000Z",
+       "years": 0.166666667
+      },
+      {
+       "lord": "Scorpio",
+       "start": "2070-10-14T22:20:00.000Z",
+       "end": "2070-12-14T19:20:00.000Z",
+       "years": 0.166666667
+      },
+      {
+       "lord": "Sagittarius",
+       "start": "2070-12-14T19:20:00.000Z",
+       "end": "2071-02-13T16:20:00.000Z",
+       "years": 0.166666667
+      },
+      {
+       "lord": "Capricorn",
+       "start": "2071-02-13T16:20:00.000Z",
+       "end": "2071-04-15T13:20:00.000Z",
+       "years": 0.166666667
+      },
+      {
+       "lord": "Aquarius",
+       "start": "2071-04-15T13:20:00.000Z",
+       "end": "2071-06-15T10:20:00.000Z",
+       "years": 0.166666667
+      },
+      {
+       "lord": "Pisces",
+       "start": "2071-06-15T10:20:00.000Z",
+       "end": "2071-08-15T07:20:00.000Z",
+       "years": 0.166666667
+      },
+      {
+       "lord": "Aries",
+       "start": "2071-08-15T07:20:00.000Z",
+       "end": "2071-10-15T04:20:00.000Z",
+       "years": 0.166666667
+      },
+      {
+       "lord": "Taurus",
+       "start": "2071-10-15T04:20:00.000Z",
+       "end": "2071-12-15T01:20:00.000Z",
+       "years": 0.166666667
+      },
+      {
+       "lord": "Gemini",
+       "start": "2071-12-15T01:20:00.000Z",
+       "end": "2072-02-13T22:20:00.000Z",
+       "years": 0.166666667
+      },
+      {
+       "lord": "Cancer",
+       "start": "2072-02-13T22:20:00.000Z",
+       "end": "2072-04-14T19:20:00.000Z",
+       "years": 0.166666667
+      },
+      {
+       "lord": "Leo",
+       "start": "2072-04-14T19:20:00.000Z",
+       "end": "2072-06-14T16:20:00.000Z",
+       "years": 0.166666667
+      }
+     ]
+    },
+    {
+     "lord": "Cancer",
+     "start": "2072-06-14T16:20:00.000Z",
+     "end": "2077-06-14T22:20:00.000Z",
+     "years": 5,
+     "sub": [
+      {
+       "lord": "Gemini",
+       "start": "2072-06-14T16:20:00.000Z",
+       "end": "2072-11-13T20:50:00.000Z",
+       "years": 0.416666667
+      },
+      {
+       "lord": "Taurus",
+       "start": "2072-11-13T20:50:00.000Z",
+       "end": "2073-04-15T01:20:00.000Z",
+       "years": 0.416666667
+      },
+      {
+       "lord": "Aries",
+       "start": "2073-04-15T01:20:00.000Z",
+       "end": "2073-09-14T05:50:00.000Z",
+       "years": 0.416666667
+      },
+      {
+       "lord": "Pisces",
+       "start": "2073-09-14T05:50:00.000Z",
+       "end": "2074-02-13T10:20:00.000Z",
+       "years": 0.416666667
+      },
+      {
+       "lord": "Aquarius",
+       "start": "2074-02-13T10:20:00.000Z",
+       "end": "2074-07-15T14:50:00.000Z",
+       "years": 0.416666667
+      },
+      {
+       "lord": "Capricorn",
+       "start": "2074-07-15T14:50:00.000Z",
+       "end": "2074-12-14T19:20:00.000Z",
+       "years": 0.416666667
+      },
+      {
+       "lord": "Sagittarius",
+       "start": "2074-12-14T19:20:00.000Z",
+       "end": "2075-05-15T23:50:00.000Z",
+       "years": 0.416666667
+      },
+      {
+       "lord": "Scorpio",
+       "start": "2075-05-15T23:50:00.000Z",
+       "end": "2075-10-15T04:20:00.000Z",
+       "years": 0.416666667
+      },
+      {
+       "lord": "Libra",
+       "start": "2075-10-15T04:20:00.000Z",
+       "end": "2076-03-15T08:50:00.000Z",
+       "years": 0.416666667
+      },
+      {
+       "lord": "Virgo",
+       "start": "2076-03-15T08:50:00.000Z",
+       "end": "2076-08-14T13:20:00.000Z",
+       "years": 0.416666667
+      },
+      {
+       "lord": "Leo",
+       "start": "2076-08-14T13:20:00.000Z",
+       "end": "2077-01-13T17:50:00.000Z",
+       "years": 0.416666667
+      },
+      {
+       "lord": "Cancer",
+       "start": "2077-01-13T17:50:00.000Z",
+       "end": "2077-06-14T22:20:00.000Z",
+       "years": 0.416666667
+      }
+     ]
+    },
+    {
+     "lord": "Gemini",
+     "start": "2077-06-14T22:20:00.000Z",
+     "end": "2088-06-14T16:20:00.000Z",
+     "years": 11,
+     "sub": [
+      {
+       "lord": "Taurus",
+       "start": "2077-06-14T22:20:00.000Z",
+       "end": "2078-05-15T17:50:00.000Z",
+       "years": 0.916666667
+      },
+      {
+       "lord": "Aries",
+       "start": "2078-05-15T17:50:00.000Z",
+       "end": "2079-04-15T13:20:00.000Z",
+       "years": 0.916666667
+      },
+      {
+       "lord": "Pisces",
+       "start": "2079-04-15T13:20:00.000Z",
+       "end": "2080-03-15T08:50:00.000Z",
+       "years": 0.916666667
+      },
+      {
+       "lord": "Aquarius",
+       "start": "2080-03-15T08:50:00.000Z",
+       "end": "2081-02-13T04:20:00.000Z",
+       "years": 0.916666667
+      },
+      {
+       "lord": "Capricorn",
+       "start": "2081-02-13T04:20:00.000Z",
+       "end": "2082-01-13T23:50:00.000Z",
+       "years": 0.916666667
+      },
+      {
+       "lord": "Sagittarius",
+       "start": "2082-01-13T23:50:00.000Z",
+       "end": "2082-12-14T19:20:00.000Z",
+       "years": 0.916666667
+      },
+      {
+       "lord": "Scorpio",
+       "start": "2082-12-14T19:20:00.000Z",
+       "end": "2083-11-14T14:50:00.000Z",
+       "years": 0.916666667
+      },
+      {
+       "lord": "Libra",
+       "start": "2083-11-14T14:50:00.000Z",
+       "end": "2084-10-14T10:20:00.000Z",
+       "years": 0.916666667
+      },
+      {
+       "lord": "Virgo",
+       "start": "2084-10-14T10:20:00.000Z",
+       "end": "2085-09-14T05:50:00.000Z",
+       "years": 0.916666667
+      },
+      {
+       "lord": "Leo",
+       "start": "2085-09-14T05:50:00.000Z",
+       "end": "2086-08-15T01:20:00.000Z",
+       "years": 0.916666667
+      },
+      {
+       "lord": "Cancer",
+       "start": "2086-08-15T01:20:00.000Z",
+       "end": "2087-07-15T20:50:00.000Z",
+       "years": 0.916666667
+      },
+      {
+       "lord": "Gemini",
+       "start": "2087-07-15T20:50:00.000Z",
+       "end": "2088-06-14T16:20:00.000Z",
+       "years": 0.916666667
+      }
+     ]
+    },
+    {
+     "lord": "Taurus",
+     "start": "2088-06-14T16:20:00.000Z",
+     "end": "2099-06-15T10:20:00.000Z",
+     "years": 11,
+     "sub": [
+      {
+       "lord": "Aries",
+       "start": "2088-06-14T16:20:00.000Z",
+       "end": "2089-05-15T11:50:00.000Z",
+       "years": 0.916666667
+      },
+      {
+       "lord": "Pisces",
+       "start": "2089-05-15T11:50:00.000Z",
+       "end": "2090-04-15T07:20:00.000Z",
+       "years": 0.916666667
+      },
+      {
+       "lord": "Aquarius",
+       "start": "2090-04-15T07:20:00.000Z",
+       "end": "2091-03-16T02:50:00.000Z",
+       "years": 0.916666667
+      },
+      {
+       "lord": "Capricorn",
+       "start": "2091-03-16T02:50:00.000Z",
+       "end": "2092-02-13T22:20:00.000Z",
+       "years": 0.916666667
+      },
+      {
+       "lord": "Sagittarius",
+       "start": "2092-02-13T22:20:00.000Z",
+       "end": "2093-01-13T17:50:00.000Z",
+       "years": 0.916666667
+      },
+      {
+       "lord": "Scorpio",
+       "start": "2093-01-13T17:50:00.000Z",
+       "end": "2093-12-14T13:20:00.000Z",
+       "years": 0.916666667
+      },
+      {
+       "lord": "Libra",
+       "start": "2093-12-14T13:20:00.000Z",
+       "end": "2094-11-14T08:50:00.000Z",
+       "years": 0.916666667
+      },
+      {
+       "lord": "Virgo",
+       "start": "2094-11-14T08:50:00.000Z",
+       "end": "2095-10-15T04:20:00.000Z",
+       "years": 0.916666667
+      },
+      {
+       "lord": "Leo",
+       "start": "2095-10-15T04:20:00.000Z",
+       "end": "2096-09-13T23:50:00.000Z",
+       "years": 0.916666667
+      },
+      {
+       "lord": "Cancer",
+       "start": "2096-09-13T23:50:00.000Z",
+       "end": "2097-08-14T19:20:00.000Z",
+       "years": 0.916666667
+      },
+      {
+       "lord": "Gemini",
+       "start": "2097-08-14T19:20:00.000Z",
+       "end": "2098-07-15T14:50:00.000Z",
+       "years": 0.916666667
+      },
+      {
+       "lord": "Taurus",
+       "start": "2098-07-15T14:50:00.000Z",
+       "end": "2099-06-15T10:20:00.000Z",
+       "years": 0.916666667
+      }
+     ]
+    },
+    {
+     "lord": "Aries",
+     "start": "2099-06-15T10:20:00.000Z",
+     "end": "2110-06-16T04:20:00.000Z",
+     "years": 11,
+     "sub": [
+      {
+       "lord": "Taurus",
+       "start": "2099-06-15T10:20:00.000Z",
+       "end": "2100-05-16T05:50:00.000Z",
+       "years": 0.916666667
+      },
+      {
+       "lord": "Gemini",
+       "start": "2100-05-16T05:50:00.000Z",
+       "end": "2101-04-16T01:20:00.000Z",
+       "years": 0.916666667
+      },
+      {
+       "lord": "Cancer",
+       "start": "2101-04-16T01:20:00.000Z",
+       "end": "2102-03-16T20:50:00.000Z",
+       "years": 0.916666667
+      },
+      {
+       "lord": "Leo",
+       "start": "2102-03-16T20:50:00.000Z",
+       "end": "2103-02-14T16:20:00.000Z",
+       "years": 0.916666667
+      },
+      {
+       "lord": "Virgo",
+       "start": "2103-02-14T16:20:00.000Z",
+       "end": "2104-01-15T11:50:00.000Z",
+       "years": 0.916666667
+      },
+      {
+       "lord": "Libra",
+       "start": "2104-01-15T11:50:00.000Z",
+       "end": "2104-12-15T07:20:00.000Z",
+       "years": 0.916666667
+      },
+      {
+       "lord": "Scorpio",
+       "start": "2104-12-15T07:20:00.000Z",
+       "end": "2105-11-15T02:50:00.000Z",
+       "years": 0.916666667
+      },
+      {
+       "lord": "Sagittarius",
+       "start": "2105-11-15T02:50:00.000Z",
+       "end": "2106-10-15T22:20:00.000Z",
+       "years": 0.916666667
+      },
+      {
+       "lord": "Capricorn",
+       "start": "2106-10-15T22:20:00.000Z",
+       "end": "2107-09-15T17:50:00.000Z",
+       "years": 0.916666667
+      },
+      {
+       "lord": "Aquarius",
+       "start": "2107-09-15T17:50:00.000Z",
+       "end": "2108-08-15T13:20:00.000Z",
+       "years": 0.916666667
+      },
+      {
+       "lord": "Pisces",
+       "start": "2108-08-15T13:20:00.000Z",
+       "end": "2109-07-16T08:50:00.000Z",
+       "years": 0.916666667
+      },
+      {
+       "lord": "Aries",
+       "start": "2109-07-16T08:50:00.000Z",
+       "end": "2110-06-16T04:20:00.000Z",
+       "years": 0.916666667
+      }
+     ]
+    }
+   ]
+  }
+ },
+ "ashtakavarga": {
+  "bav": {
+   "Sun": [
+    7,
+    1,
+    3,
+    4,
+    1,
+    6,
+    6,
+    4,
+    4,
+    4,
+    4,
+    4
+   ],
+   "Moon": [
+    5,
+    5,
+    3,
+    4,
+    5,
+    3,
+    1,
+    5,
+    7,
+    4,
+    3,
+    4
+   ],
+   "Mars": [
+    6,
+    2,
+    1,
+    4,
+    2,
+    5,
+    4,
+    4,
+    3,
+    2,
+    1,
+    5
+   ],
+   "Mercury": [
+    7,
+    6,
+    2,
+    5,
+    3,
+    4,
+    5,
+    6,
+    4,
+    4,
+    5,
+    3
+   ],
+   "Jupiter": [
+    4,
+    4,
+    6,
+    3,
+    6,
+    5,
+    4,
+    1,
+    7,
+    6,
+    3,
+    7
+   ],
+   "Venus": [
+    5,
+    6,
+    2,
+    4,
+    4,
+    4,
+    5,
+    4,
+    2,
+    6,
+    5,
+    5
+   ],
+   "Saturn": [
+    5,
+    4,
+    2,
+    4,
+    1,
+    3,
+    3,
+    2,
+    5,
+    3,
+    3,
+    4
+   ]
+  },
+  "sav": [
+   39,
+   28,
+   19,
+   28,
+   22,
+   30,
+   28,
+   26,
+   32,
+   29,
+   24,
+   32
+  ]
+ },
+ "aspects": [
+  {
+   "from": "Sun",
+   "distance": 7,
+   "toSign": 8,
+   "toHouse": 6,
+   "planets": []
+  },
+  {
+   "from": "Moon",
+   "distance": 7,
+   "toSign": 4,
+   "toHouse": 2,
+   "planets": []
+  },
+  {
+   "from": "Mars",
+   "distance": 4,
+   "toSign": 2,
+   "toHouse": 12,
+   "planets": [
+    "Sun",
+    "Jupiter"
+   ]
+  },
+  {
+   "from": "Mars",
+   "distance": 7,
+   "toSign": 5,
+   "toHouse": 3,
+   "planets": []
+  },
+  {
+   "from": "Mars",
+   "distance": 8,
+   "toSign": 6,
+   "toHouse": 4,
+   "planets": []
+  },
+  {
+   "from": "Mercury",
+   "distance": 7,
+   "toSign": 7,
+   "toHouse": 5,
+   "planets": []
+  },
+  {
+   "from": "Jupiter",
+   "distance": 5,
+   "toSign": 6,
+   "toHouse": 4,
+   "planets": []
+  },
+  {
+   "from": "Jupiter",
+   "distance": 7,
+   "toSign": 8,
+   "toHouse": 6,
+   "planets": []
+  },
+  {
+   "from": "Jupiter",
+   "distance": 9,
+   "toSign": 10,
+   "toHouse": 8,
+   "planets": [
+    "Moon"
+   ]
+  },
+  {
+   "from": "Venus",
+   "distance": 7,
+   "toSign": 6,
+   "toHouse": 4,
+   "planets": []
+  },
+  {
+   "from": "Saturn",
+   "distance": 3,
+   "toSign": 11,
+   "toHouse": 9,
+   "planets": [
+    "Mars"
+   ]
+  },
+  {
+   "from": "Saturn",
+   "distance": 7,
+   "toSign": 3,
+   "toHouse": 1,
+   "planets": [
+    "Ketu"
+   ]
+  },
+  {
+   "from": "Saturn",
+   "distance": 10,
+   "toSign": 6,
+   "toHouse": 4,
+   "planets": []
+  },
+  {
+   "from": "Rahu",
+   "distance": 5,
+   "toSign": 1,
+   "toHouse": 11,
+   "planets": [
+    "Mercury"
+   ]
+  },
+  {
+   "from": "Rahu",
+   "distance": 7,
+   "toSign": 3,
+   "toHouse": 1,
+   "planets": [
+    "Ketu"
+   ]
+  },
+  {
+   "from": "Rahu",
+   "distance": 9,
+   "toSign": 5,
+   "toHouse": 3,
+   "planets": []
+  },
+  {
+   "from": "Ketu",
+   "distance": 5,
+   "toSign": 7,
+   "toHouse": 5,
+   "planets": []
+  },
+  {
+   "from": "Ketu",
+   "distance": 7,
+   "toSign": 9,
+   "toHouse": 7,
+   "planets": [
+    "Saturn",
+    "Rahu"
+   ]
+  },
+  {
+   "from": "Ketu",
+   "distance": 9,
+   "toSign": 11,
+   "toHouse": 9,
+   "planets": [
+    "Mars"
+   ]
+  }
+ ],
+ "yogas": [
+  {
+   "name": "Gaja Kesari",
+   "category": "lunar",
+   "present": false,
+   "description": "Jupiter in a kendra (1, 4, 7, 10) from the Moon: wisdom, reputation and lasting prosperity.",
+   "planets": [
+    "Jupiter",
+    "Moon"
+   ],
+   "id": "gaja-kesari",
+   "rule": "Moon in a kendra from Jupiter (equivalently Jupiter in a kendra from the Moon)",
+   "source": "Phaladeepika 6.14",
+   "status": "checked",
+   "evidence": [
+    "Jupiter is 5 from the Moon",
+    "Jupiter: enemy"
+   ],
+   "cancellation": null
+  },
+  {
+   "name": "Shakata",
+   "category": "dosha",
+   "present": false,
+   "description": "Moon in the 6th, 8th or 12th from Jupiter: fluctuating fortune, unless the Moon is in a kendra from the Lagna.",
+   "planets": [
+    "Moon",
+    "Jupiter"
+   ],
+   "id": "shakata",
+   "rule": "Moon in the 6th, 8th or 12th from Jupiter; cancelled when the Moon is in a kendra from the Lagna",
+   "source": "Phaladeepika 6.14",
+   "status": "checked",
+   "evidence": [
+    "Moon is 9 from Jupiter",
+    "Moon is in house 8 from the Lagna"
+   ],
+   "cancellation": null
+  },
+  {
+   "name": "Budha-Aditya",
+   "category": "solar",
+   "present": false,
+   "description": "Sun and Mercury in the same sign: intelligence, communication skill and recognition.",
+   "planets": [
+    "Sun",
+    "Mercury"
+   ],
+   "id": "budha-aditya",
+   "rule": "Sun and Mercury in the same sign. Mercury is never more than about 28° from the Sun, so this is common; combustion is reported, not applied",
+   "source": null,
+   "status": "requires-validation",
+   "evidence": [
+    "Mercury is 18.7° from the Sun"
+   ],
+   "cancellation": null
+  },
+  {
+   "name": "Chandra-Mangala",
+   "category": "dhana",
+   "present": false,
+   "description": "Moon and Mars together: earning ability through enterprise.",
+   "planets": [
+    "Moon",
+    "Mars"
+   ],
+   "id": "chandra-mangala",
+   "rule": "Moon and Mars in the same sign",
+   "source": null,
+   "status": "requires-validation",
+   "evidence": [],
+   "cancellation": null
+  },
+  {
+   "name": "Ruchaka (Mahapurusha)",
+   "category": "mahapurusha",
+   "present": false,
+   "description": "Mars in its own or exaltation sign in a kendra from the Lagna or the Moon: courage, leadership, physical strength.",
+   "planets": [
+    "Mars"
+   ],
+   "id": "mahapurusha-ruchaka",
+   "rule": "Mars in its own or exaltation sign, in a kendra from the Lagna or from the Moon",
+   "source": "Phaladeepika 6.1–6.4",
+   "status": "checked",
+   "evidence": [
+    "Mars in Pisces: neither own nor exaltation sign",
+    "house 9 from the Lagna",
+    "house 2 from the Moon"
+   ],
+   "cancellation": null
+  },
+  {
+   "name": "Bhadra (Mahapurusha)",
+   "category": "mahapurusha",
+   "present": false,
+   "description": "Mercury in its own or exaltation sign in a kendra from the Lagna or the Moon: intellect, eloquence, commerce.",
+   "planets": [
+    "Mercury"
+   ],
+   "id": "mahapurusha-bhadra",
+   "rule": "Mercury in its own or exaltation sign, in a kendra from the Lagna or from the Moon",
+   "source": "Phaladeepika 6.1–6.4",
+   "status": "checked",
+   "evidence": [
+    "Mercury in Taurus: neither own nor exaltation sign",
+    "house 11 from the Lagna",
+    "house 4 from the Moon"
+   ],
+   "cancellation": null
+  },
+  {
+   "name": "Hamsa (Mahapurusha)",
+   "category": "mahapurusha",
+   "present": false,
+   "description": "Jupiter in its own or exaltation sign in a kendra from the Lagna or the Moon: virtue, learning, spiritual standing.",
+   "planets": [
+    "Jupiter"
+   ],
+   "id": "mahapurusha-hamsa",
+   "rule": "Jupiter in its own or exaltation sign, in a kendra from the Lagna or from the Moon",
+   "source": "Phaladeepika 6.1–6.4",
+   "status": "checked",
+   "evidence": [
+    "Jupiter in Gemini: neither own nor exaltation sign",
+    "house 12 from the Lagna",
+    "house 5 from the Moon"
+   ],
+   "cancellation": null
+  },
+  {
+   "name": "Malavya (Mahapurusha)",
+   "category": "mahapurusha",
+   "present": false,
+   "description": "Venus in its own or exaltation sign in a kendra from the Lagna or the Moon: beauty, luxury, artistic refinement.",
+   "planets": [
+    "Venus"
+   ],
+   "id": "mahapurusha-malavya",
+   "rule": "Venus in its own or exaltation sign, in a kendra from the Lagna or from the Moon",
+   "source": "Phaladeepika 6.1–6.4",
+   "status": "checked",
+   "evidence": [
+    "Venus in Aries: neither own nor exaltation sign",
+    "house 10 from the Lagna",
+    "house 3 from the Moon"
+   ],
+   "cancellation": null
+  },
+  {
+   "name": "Sasa (Mahapurusha)",
+   "category": "mahapurusha",
+   "present": true,
+   "description": "Saturn in its own or exaltation sign in a kendra from the Lagna or the Moon: authority, discipline, command over people.",
+   "planets": [
+    "Saturn"
+   ],
+   "id": "mahapurusha-sasa",
+   "rule": "Saturn in its own or exaltation sign, in a kendra from the Lagna or from the Moon",
+   "source": "Phaladeepika 6.1–6.4",
+   "status": "checked",
+   "evidence": [
+    "Saturn in Capricorn: own sign",
+    "house 7 from the Lagna",
+    "house 12 from the Moon"
+   ],
+   "cancellation": null
+  },
+  {
+   "name": "Sunapha",
+   "category": "lunar",
+   "present": false,
+   "description": "Planets (other than the Sun) in the 2nd from the Moon: self-earned wealth and intelligence.",
+   "planets": [
+    "Mars"
+   ],
+   "id": "sunapha",
+   "rule": "Mars, Mercury, Jupiter, Venus or Saturn in the 2nd from the Moon and none in the 12th",
+   "source": "Phaladeepika 6.5–6.6",
+   "status": "checked",
+   "evidence": [
+    "2nd from the Moon: Mars",
+    "12th from the Moon: Saturn"
+   ],
+   "cancellation": null
+  },
+  {
+   "name": "Anapha",
+   "category": "lunar",
+   "present": false,
+   "description": "Planets in the 12th from the Moon: good health, character and renown.",
+   "planets": [
+    "Saturn"
+   ],
+   "id": "anapha",
+   "rule": "Mars, Mercury, Jupiter, Venus or Saturn in the 12th from the Moon and none in the 2nd",
+   "source": "Phaladeepika 6.5–6.6",
+   "status": "checked",
+   "evidence": [
+    "2nd from the Moon: Mars",
+    "12th from the Moon: Saturn"
+   ],
+   "cancellation": null
+  },
+  {
+   "name": "Durudhara",
+   "category": "lunar",
+   "present": true,
+   "description": "Planets on both sides of the Moon: wealth, comforts and generosity.",
+   "planets": [
+    "Mars",
+    "Saturn"
+   ],
+   "id": "durudhara",
+   "rule": "Mars, Mercury, Jupiter, Venus or Saturn in both the 2nd and the 12th from the Moon",
+   "source": "Phaladeepika 6.5–6.6",
+   "status": "checked",
+   "evidence": [
+    "2nd from the Moon: Mars",
+    "12th from the Moon: Saturn"
+   ],
+   "cancellation": null
+  },
+  {
+   "name": "Kemadruma",
+   "category": "dosha",
+   "present": false,
+   "description": "No planets in the 2nd, 12th or with the Moon: periods of struggle and isolation unless cancelled.",
+   "planets": [
+    "Moon"
+   ],
+   "id": "kemadruma",
+   "rule": "None of Mars, Mercury, Jupiter, Venus, Saturn in the 2nd or 12th from the Moon; cancelled when one of them is with the Moon or in a kendra from the Lagna or the Moon",
+   "source": "Phaladeepika 6.5",
+   "status": "checked",
+   "evidence": [
+    "2nd from the Moon: Mars",
+    "12th from the Moon: Saturn"
+   ],
+   "cancellation": null
+  },
+  {
+   "name": "Vesi",
+   "category": "solar",
+   "present": false,
+   "description": "Planets in the 2nd from the Sun: balanced outlook and fortune (reversed when the planets are malefic).",
+   "planets": [],
+   "id": "vesi",
+   "rule": "Mars, Mercury, Jupiter, Venus or Saturn in the 2nd from the Sun and none in the 12th; benefic or malefic variant by the planets' nature",
+   "source": "Phaladeepika 6.8, 6.10",
+   "status": "checked",
+   "evidence": [
+    "2nd from the Sun: none",
+    "12th from the Sun: Mercury (benefic)"
+   ],
+   "cancellation": null
+  },
+  {
+   "name": "Vasi",
+   "category": "solar",
+   "present": true,
+   "description": "Planets in the 12th from the Sun: prosperity and generosity (reversed when the planets are malefic).",
+   "planets": [
+    "Mercury"
+   ],
+   "id": "vasi",
+   "rule": "Mars, Mercury, Jupiter, Venus or Saturn in the 12th from the Sun and none in the 2nd; benefic or malefic variant by the planets' nature",
+   "source": "Phaladeepika 6.8, 6.10",
+   "status": "checked",
+   "evidence": [
+    "2nd from the Sun: none",
+    "12th from the Sun: Mercury (benefic)",
+    "variant: Shubha (benefic)"
+   ],
+   "cancellation": null
+  },
+  {
+   "name": "Ubhayachari",
+   "category": "solar",
+   "present": false,
+   "description": "Planets on both sides of the Sun: eloquence and high status (reversed when the planets are malefic).",
+   "planets": [
+    "Mercury"
+   ],
+   "id": "ubhayachari",
+   "rule": "Mars, Mercury, Jupiter, Venus or Saturn in both the 2nd and the 12th from the Sun",
+   "source": "Phaladeepika 6.8, 6.10",
+   "status": "checked",
+   "evidence": [
+    "2nd from the Sun: none",
+    "12th from the Sun: Mercury (benefic)"
+   ],
+   "cancellation": null
+  },
+  {
+   "name": "Adhi",
+   "category": "raja",
+   "present": false,
+   "description": "Benefics in the 6th, 7th and 8th from the Moon or the Lagna: leadership, comfort and long life.",
+   "planets": [],
+   "id": "adhi",
+   "rule": "At least two benefics in the 6th, 7th or 8th from the Moon (Chandradhi) or from the Lagna (Lagnadhi). The text says 'benefics' without a number; two is the engine's reading",
+   "source": "Phaladeepika 6.42",
+   "status": "requires-validation",
+   "evidence": [
+    "from the Moon: none",
+    "from the Lagna: none"
+   ],
+   "cancellation": null
+  },
+  {
+   "name": "Amala",
+   "category": "other",
+   "present": true,
+   "description": "A benefic in the 10th from the Lagna or Moon: spotless reputation.",
+   "planets": [
+    "Venus"
+   ],
+   "id": "amala",
+   "rule": "A benefic in the 10th from the Lagna or from the Moon",
+   "source": "Phaladeepika 6.19",
+   "status": "checked",
+   "evidence": [
+    "Venus in Aries (house 10)"
+   ],
+   "cancellation": null
+  },
+  {
+   "name": "Lakshmi",
+   "category": "dhana",
+   "present": false,
+   "description": "The 9th lord and Venus in their own or exaltation signs in kendras or trikonas: wealth and good fortune.",
+   "planets": [
+    "Jupiter",
+    "Venus"
+   ],
+   "id": "lakshmi",
+   "rule": "The 9th lord and Venus each in its own or exaltation sign and in a kendra or trikona from the Lagna",
+   "source": "Phaladeepika 6.21",
+   "status": "checked",
+   "evidence": [
+    "Jupiter in Gemini (house 12): not own/exaltation sign",
+    "Venus in Aries (house 10): not own/exaltation sign"
+   ],
+   "cancellation": null
+  },
+  {
+   "name": "Saraswati",
+   "category": "other",
+   "present": false,
+   "description": "Jupiter, Venus and Mercury in kendras, trikonas or the 2nd, Jupiter well placed: learning and eloquence.",
+   "planets": [
+    "Jupiter",
+    "Venus",
+    "Mercury"
+   ],
+   "id": "saraswati",
+   "rule": "Jupiter, Venus and Mercury each in a kendra, trikona or the 2nd from the Lagna, with Jupiter in its own, exaltation or a (naturally) friendly sign. The text's further 'strong' is not applied",
+   "source": "Phaladeepika 6.26",
+   "status": "checked",
+   "evidence": [
+    "Jupiter in Gemini (house 12)",
+    "Venus in Aries (house 10)",
+    "Mercury in Taurus (house 11)",
+    "Jupiter's sign lord Mercury: not friendly"
+   ],
+   "cancellation": null
+  },
+  {
+   "name": "Shubha Kartari",
+   "category": "other",
+   "present": false,
+   "description": "Benefics on both sides of the Lagna (2nd and 12th): protection, long life and wealth.",
+   "planets": [
+    "Jupiter"
+   ],
+   "id": "shubha-kartari",
+   "rule": "A benefic in the 2nd and a benefic in the 12th from the Lagna",
+   "source": "Phaladeepika 6.8, 6.11",
+   "status": "checked",
+   "evidence": [
+    "2nd: none",
+    "12th: Sun (malefic), Jupiter (benefic)"
+   ],
+   "cancellation": null
+  },
+  {
+   "name": "Papa Kartari",
+   "category": "dosha",
+   "present": false,
+   "description": "Malefics on both sides of the Lagna (2nd and 12th): hemmed in by difficulties.",
+   "planets": [
+    "Sun"
+   ],
+   "id": "papa-kartari",
+   "rule": "A malefic in the 2nd and a malefic in the 12th from the Lagna",
+   "source": "Phaladeepika 6.8, 6.11",
+   "status": "checked",
+   "evidence": [
+    "2nd: none",
+    "12th: Sun (malefic), Jupiter (benefic)"
+   ],
+   "cancellation": null
+  },
+  {
+   "name": "Raja Yoga",
+   "category": "raja",
+   "present": true,
+   "description": "Mars rules both house 10 and house 5 (Yogakaraka).",
+   "planets": [
+    "Mars"
+   ],
+   "id": "raja",
+   "rule": "A kendra lord and a trikona lord in the same sign or exchanging signs, or one planet ruling a kendra and a trikona other than the Lagna. Mutual aspect is not counted; no strength test",
+   "source": null,
+   "status": "requires-validation",
+   "evidence": [
+    "Mars rules both house 10 and house 5 (Yogakaraka)"
+   ],
+   "cancellation": null
+  },
+  {
+   "name": "Dharma-Karmadhipati",
+   "category": "raja",
+   "present": false,
+   "description": "Lords of the 9th and 10th together in a good house: fortune through one's work.",
+   "planets": [
+    "Jupiter",
+    "Mars"
+   ],
+   "id": "dharma-karmadhipati",
+   "rule": "The 9th and 10th lords in the same sign (or one planet ruling both), not in the 6th, 8th or 12th",
+   "source": "Phaladeepika 6.37",
+   "status": "checked",
+   "evidence": [
+    "Jupiter in Gemini (house 12)",
+    "Mars in Pisces (house 9)"
+   ],
+   "cancellation": null
+  },
+  {
+   "name": "Viparita Raja",
+   "category": "raja",
+   "present": true,
+   "description": "Lords of dusthanas (6, 8, 12) placed in dusthanas: success arising from adversity.",
+   "planets": [
+    "Jupiter"
+   ],
+   "id": "viparita-raja",
+   "rule": "Any of the lords of the 6th, 8th and 12th in the 6th, 8th or 12th (Harsha, Sarala, Vimala)",
+   "source": "Phaladeepika 6.57",
+   "status": "checked",
+   "evidence": [
+    "lord of 6: Jupiter in Gemini (house 12)",
+    "lord of 8: Saturn in Capricorn (house 7)",
+    "lord of 12: Mercury in Taurus (house 11)"
+   ],
+   "cancellation": null
+  },
+  {
+   "name": "Harsha",
+   "category": "raja",
+   "present": true,
+   "description": "Lord of the 6th in the 6th, 8th or 12th: happiness, a strong constitution and victory over enemies.",
+   "planets": [
+    "Jupiter"
+   ],
+   "id": "viparita-harsha",
+   "rule": "Lord of the 6th in the 6th, 8th or 12th. The text's alternative (the 6th house with or aspected by malefics) is not applied",
+   "source": "Phaladeepika 6.57, 6.63",
+   "status": "checked",
+   "evidence": [
+    "lord of 6: Jupiter in Gemini (house 12)"
+   ],
+   "cancellation": null
+  },
+  {
+   "name": "Sarala",
+   "category": "raja",
+   "present": false,
+   "description": "Lord of the 8th in the 6th, 8th or 12th: long life, fearlessness and prosperity.",
+   "planets": [
+    "Saturn"
+   ],
+   "id": "viparita-sarala",
+   "rule": "Lord of the 8th in the 6th, 8th or 12th. The text's alternative (the 8th house with or aspected by malefics) is not applied",
+   "source": "Phaladeepika 6.57, 6.65",
+   "status": "checked",
+   "evidence": [
+    "lord of 8: Saturn in Capricorn (house 7)"
+   ],
+   "cancellation": null
+  },
+  {
+   "name": "Vimala",
+   "category": "raja",
+   "present": false,
+   "description": "Lord of the 12th in the 6th, 8th or 12th: thrift, independence and good conduct.",
+   "planets": [
+    "Mercury"
+   ],
+   "id": "viparita-vimala",
+   "rule": "Lord of the 12th in the 6th, 8th or 12th. The text's alternative (the 12th house with or aspected by malefics) is not applied",
+   "source": "Phaladeepika 6.57, 6.69",
+   "status": "checked",
+   "evidence": [
+    "lord of 12: Mercury in Taurus (house 11)"
+   ],
+   "cancellation": null
+  },
+  {
+   "name": "Parivartana",
+   "category": "other",
+   "present": false,
+   "description": "Mutual exchange of signs between two planets.",
+   "planets": [],
+   "id": "parivartana",
+   "rule": "Two of the seven planets each in a sign owned by the other",
+   "source": null,
+   "status": "requires-validation",
+   "evidence": [],
+   "cancellation": null
+  },
+  {
+   "name": "Neecha Bhanga Raja",
+   "category": "raja",
+   "present": false,
+   "description": "Debilitation cancelled by the dispositor or exaltation lord in a kendra, or the dispositor's aspect: rise after early setbacks.",
+   "planets": [],
+   "id": "neecha-bhanga-raja",
+   "rule": "A planet in its debilitation sign whose sign lord or exaltation-sign lord is in a kendra from the Lagna or the Moon, or which is aspected by its sign lord",
+   "source": "Phaladeepika 7.26–7.30",
+   "status": "checked",
+   "evidence": [],
+   "cancellation": null
+  },
+  {
+   "name": "Kaal Sarp",
+   "category": "dosha",
+   "present": false,
+   "description": "All seven planets hemmed between Rahu and Ketu: delays and karmic intensity.",
+   "planets": [
+    "Rahu",
+    "Ketu"
+   ],
+   "id": "kaal-sarp",
+   "rule": "All seven planets within one half of the zodiac bounded by Rahu and Ketu (by longitude). Type named by Rahu's house from the Lagna (modern usage)",
+   "source": null,
+   "status": "requires-validation",
+   "evidence": [],
+   "cancellation": null
+  }
+ ],
+ "upagrahas": [
+  {
+   "name": "Dhuma",
+   "position": {
+    "longitude": 193.430315469,
+    "sign": 6,
+    "signName": "Libra",
+    "degree": 13.430315469,
+    "nakshatra": "Swati",
+    "nakshatraIndex": 14,
+    "pada": 3,
+    "nakshatraLord": "Rahu"
+   },
+   "house": 4
+  },
+  {
+   "name": "Vyatipata",
+   "position": {
+    "longitude": 166.569684531,
+    "sign": 5,
+    "signName": "Virgo",
+    "degree": 16.569684531,
+    "nakshatra": "Hasta",
+    "nakshatraIndex": 12,
+    "pada": 2,
+    "nakshatraLord": "Moon"
+   },
+   "house": 3
+  },
+  {
+   "name": "Parivesha",
+   "position": {
+    "longitude": 346.569684531,
+    "sign": 11,
+    "signName": "Pisces",
+    "degree": 16.569684531,
+    "nakshatra": "Uttara Bhadrapada",
+    "nakshatraIndex": 25,
+    "pada": 4,
+    "nakshatraLord": "Saturn"
+   },
+   "house": 9
+  },
+  {
+   "name": "Indrachapa",
+   "position": {
+    "longitude": 13.430315469,
+    "sign": 0,
+    "signName": "Aries",
+    "degree": 13.430315469,
+    "nakshatra": "Bharani",
+    "nakshatraIndex": 1,
+    "pada": 1,
+    "nakshatraLord": "Venus"
+   },
+   "house": 10
+  },
+  {
+   "name": "Upaketu",
+   "position": {
+    "longitude": 30.096982135,
+    "sign": 1,
+    "signName": "Taurus",
+    "degree": 0.096982135,
+    "nakshatra": "Krittika",
+    "nakshatraIndex": 2,
+    "pada": 2,
+    "nakshatraLord": "Sun"
+   },
+   "house": 11
+  },
+  {
+   "name": "Gulika",
+   "position": {
+    "longitude": 81.746603899,
+    "sign": 2,
+    "signName": "Gemini",
+    "degree": 21.746603899,
+    "nakshatra": "Punarvasu",
+    "nakshatraIndex": 6,
+    "pada": 1,
+    "nakshatraLord": "Jupiter"
+   },
+   "house": 12
+  },
+  {
+   "name": "Mandi",
+   "position": {
+    "longitude": 92.829281662,
+    "sign": 3,
+    "signName": "Cancer",
+    "degree": 2.829281662,
+    "nakshatra": "Punarvasu",
+    "nakshatraIndex": 6,
+    "pada": 4,
+    "nakshatraLord": "Jupiter"
+   },
+   "house": 1
+  }
+ ],
+ "manglik": {
+  "fromLagna": false,
+  "fromMoon": true,
+  "fromVenus": true,
+  "marsHouse": 9
+ },
+ "arudhas": [
+  {
+   "house": 1,
+   "label": "A1",
+   "name": "Arudha Lagna",
+   "sign": 5,
+   "signName": "Virgo",
+   "houseFromLagna": 3,
+   "lord": "Moon",
+   "exception": null
+  },
+  {
+   "house": 2,
+   "label": "A2",
+   "name": "Dhana pada",
+   "sign": 0,
+   "signName": "Aries",
+   "houseFromLagna": 10,
+   "lord": "Sun",
+   "exception": null
+  },
+  {
+   "house": 3,
+   "label": "A3",
+   "name": "Vikrama pada",
+   "sign": 9,
+   "signName": "Capricorn",
+   "houseFromLagna": 7,
+   "lord": "Mercury",
+   "exception": null
+  },
+  {
+   "house": 4,
+   "label": "A4",
+   "name": "Matri pada",
+   "sign": 3,
+   "signName": "Cancer",
+   "houseFromLagna": 1,
+   "lord": "Venus",
+   "exception": "same-house"
+  },
+  {
+   "house": 5,
+   "label": "A5",
+   "name": "Mantra pada",
+   "sign": 3,
+   "signName": "Cancer",
+   "houseFromLagna": 1,
+   "lord": "Mars",
+   "exception": null
+  },
+  {
+   "house": 6,
+   "label": "A6",
+   "name": "Roga pada",
+   "sign": 5,
+   "signName": "Virgo",
+   "houseFromLagna": 3,
+   "lord": "Jupiter",
+   "exception": "same-house"
+  },
+  {
+   "house": 7,
+   "label": "A7",
+   "name": "Dara pada",
+   "sign": 6,
+   "signName": "Libra",
+   "houseFromLagna": 4,
+   "lord": "Saturn",
+   "exception": "same-house"
+  },
+  {
+   "house": 8,
+   "label": "A8",
+   "name": "Marana pada",
+   "sign": 8,
+   "signName": "Sagittarius",
+   "houseFromLagna": 6,
+   "lord": "Saturn",
+   "exception": null
+  },
+  {
+   "house": 9,
+   "label": "A9",
+   "name": "Pitri pada",
+   "sign": 2,
+   "signName": "Gemini",
+   "houseFromLagna": 12,
+   "lord": "Jupiter",
+   "exception": "seventh-house"
+  },
+  {
+   "house": 10,
+   "label": "A10",
+   "name": "Karma pada",
+   "sign": 10,
+   "signName": "Aquarius",
+   "houseFromLagna": 8,
+   "lord": "Mars",
+   "exception": null
+  },
+  {
+   "house": 11,
+   "label": "A11",
+   "name": "Labha pada",
+   "sign": 11,
+   "signName": "Pisces",
+   "houseFromLagna": 9,
+   "lord": "Venus",
+   "exception": null
+  },
+  {
+   "house": 12,
+   "label": "A12",
+   "name": "Vyaya pada (Upapada)",
+   "sign": 0,
+   "signName": "Aries",
+   "houseFromLagna": 10,
+   "lord": "Mercury",
+   "exception": null
+  }
+ ]
+}

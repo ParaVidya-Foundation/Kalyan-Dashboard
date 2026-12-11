@@ -3,6 +3,9 @@ const path = require("path")
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  // Optional separate build folder (e.g. NEXT_DIST_DIR=.next-verify) so a verification build
+  // does not overwrite the .next that a running `next start` is serving.
+  distDir: process.env.NEXT_DIST_DIR || ".next",
   reactStrictMode: true,
   poweredByHeader: false,
   compress: true,

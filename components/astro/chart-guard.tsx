@@ -4,7 +4,7 @@ import Link from "next/link"
 import type { ReactNode } from "react"
 import { Button } from "@/components/ui/button"
 import type { BirthChart } from "@/lib/astro/types"
-import { formatOffset } from "@/lib/astro/time"
+import { formatOffsetPrecise } from "@/lib/astro/time"
 import { useCurrentChart } from "@/lib/store"
 
 export function ChartLoading() {
@@ -38,9 +38,16 @@ export function WithChart({ children, emptyMessage }: { children: (chart: BirthC
 export function BirthSummary({ chart }: { chart: BirthChart }) {
   const i = chart.input
   return (
-    <p className="text-sm text-gray-600">
-      <span className="font-medium text-gray-900">{i.name}</span> · {i.date} {i.time} ({formatOffset(chart.meta.utcOffsetMinutes)}) · {i.place.name} ·{" "}
-      {chart.meta.ayanamsaName} {chart.meta.ayanamsaValue.toFixed(4)}°
-    </p>
+    <>
+      <p className="text-sm text-gray-600">
+        <span className="font-medium text-gray-900">{i.name}</span> · {i.date} {i.time} ({formatOffsetPrecise(chart.meta.utcOffsetMinutes)}) · {i.place.name} ·{" "}
+        {chart.meta.ayanamsaName} {chart.meta.ayanamsaValue.toFixed(4)}°
+      </p>
+      {chart.meta.warnings?.map((w) => (
+        <p key={w.code} role="note" className="rounded-lg border border-yellow-200 bg-yellow-50 px-3 py-2 text-xs text-yellow-900">
+          {w.message}
+        </p>
+      ))}
+    </>
   )
 }
