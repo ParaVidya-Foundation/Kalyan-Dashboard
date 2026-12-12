@@ -1,8 +1,7 @@
 "use client"
 
-import { useEffect, useRef, useState } from "react"
+import { useActionState, useEffect, useRef, useState } from "react"
 import Link from "next/link"
-import { useFormState } from "react-dom"
 import {
   requestPasswordResetAction,
   resendVerificationAction,
@@ -18,7 +17,7 @@ import { Turnstile } from "./turnstile"
 const initial: AuthFormState = { ok: false }
 
 export function LoginForm({ next, initialError }: { next: string; initialError?: string }) {
-  const [state, action] = useFormState(signInAction, initial)
+  const [state, action] = useActionState(signInAction, initial)
   const [email, setEmail] = useState("")
   const message = state === initial ? initialError : state.message
 
@@ -43,7 +42,7 @@ export function LoginForm({ next, initialError }: { next: string; initialError?:
 }
 
 function ResendVerification({ email, next }: { email: string; next: string }) {
-  const [state, action] = useFormState(resendVerificationAction, initial)
+  const [state, action] = useActionState(resendVerificationAction, initial)
   return (
     <form action={action} className="space-y-3 rounded-xl border border-amber-100 bg-amber-50/60 p-3">
       <input type="hidden" name="email" value={email} />
@@ -56,7 +55,7 @@ function ResendVerification({ email, next }: { email: string; next: string }) {
 }
 
 export function SignUpForm({ next }: { next: string }) {
-  const [state, action] = useFormState(signUpAction, initial)
+  const [state, action] = useActionState(signUpAction, initial)
   const formRef = useRef<HTMLFormElement>(null)
   useEffect(() => {
     if (state.ok) formRef.current?.reset()
@@ -111,7 +110,7 @@ export function SignUpForm({ next }: { next: string }) {
 }
 
 export function ForgotPasswordForm() {
-  const [state, action] = useFormState(requestPasswordResetAction, initial)
+  const [state, action] = useActionState(requestPasswordResetAction, initial)
   if (state.ok) return <FormMessage ok>{state.message}</FormMessage>
   return (
     <form action={action} className="space-y-4" noValidate>
@@ -124,7 +123,7 @@ export function ForgotPasswordForm() {
 }
 
 export function UpdatePasswordForm() {
-  const [state, action] = useFormState(updatePasswordAction, initial)
+  const [state, action] = useActionState(updatePasswordAction, initial)
   return (
     <form action={action} className="space-y-4" noValidate>
       <PasswordField

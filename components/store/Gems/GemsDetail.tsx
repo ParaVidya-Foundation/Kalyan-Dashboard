@@ -2,15 +2,8 @@
 "use client";
 
 import React from "react";
-import { Playfair_Display as PlayfairDisplay, Inter } from "next/font/google";
+import { playfair, inter } from "@/lib/fonts";
 import { m as motion } from "framer-motion";
-
-const playfair = PlayfairDisplay({
-  weight: ["600", "700"],
-  subsets: ["latin"],
-  display: "swap",
-});
-const inter = Inter({ subsets: ["latin"], display: "swap" });
 
 type Spec = { label: string; value: React.ReactNode };
 type GemsDetailProps = {

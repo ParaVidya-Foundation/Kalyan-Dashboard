@@ -6,7 +6,7 @@ Kalyan is a Vedic astrology web app built on the Next.js App Router. It includes
 
 ## Technology Stack
 
-- **Framework:** Next.js 14 (App Router), React 18, TypeScript (strict)
+- **Framework:** Next.js 15 (App Router), React 19, TypeScript (strict)
 - **Styling:** Tailwind CSS with shadcn/ui primitives, and Framer Motion
 - **State:** Zustand. Charts are persisted in the browser's localStorage.
 - **Validation:** zod, for every API request body

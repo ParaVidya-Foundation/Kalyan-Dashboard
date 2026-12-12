@@ -3,6 +3,7 @@
 
 import React from "react";
 import Image from "next/image";
+import Link from "next/link";
 import { m as motion } from "framer-motion";
 import { format } from "date-fns";
 import type { BlogCardProps } from "@/components/research/blogs/BlogCard";
@@ -36,9 +37,9 @@ export default function BlogLayout({ post }: BlogLayoutProps) {
       {/* Breadcrumb */}
       <nav className="text-sm text-gray-600 mb-8" aria-label="Breadcrumb">
         <ol className="flex items-center space-x-2 flex-wrap">
-          <li><a href="/" className="hover:text-gray-900">Home</a></li>
+          <li><Link href="/" className="hover:text-gray-900">Home</Link></li>
           <li><span className="mx-2 text-gray-400">/</span></li>
-          <li><a href="/research/blogs" className="hover:text-gray-900">Blogs</a></li>
+          <li><Link href="/research/blogs" className="hover:text-gray-900">Blogs</Link></li>
           <li><span className="mx-2 text-gray-400">/</span></li>
           <li className="text-gray-900 font-medium">{post.category}</li>
         </ol>

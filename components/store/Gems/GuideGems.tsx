@@ -3,15 +3,8 @@
 import React from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { Playfair_Display, Inter } from "next/font/google";
+import { playfair, inter } from "@/lib/fonts";
 import { fallbackTo } from "@/lib/image-fallback";
-
-const playfair = Playfair_Display({
-  subsets: ["latin"],
-  weight: ["400", "700"],
-  display: "swap",
-});
-const inter = Inter({ subsets: ["latin"], display: "swap" });
 
 type HeroGemContactProps = {
   imageSrc: string;

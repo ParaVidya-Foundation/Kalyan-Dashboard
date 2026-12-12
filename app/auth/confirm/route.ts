@@ -26,7 +26,7 @@ export async function GET(request: NextRequest) {
   // Supabase reports errors from its own verify endpoint in the query string.
   if (params.get("error") || params.get("error_code")) return fail("link")
 
-  const auth = createRequestAuthClient()
+  const auth = await createRequestAuthClient()
   const tokenHash = params.get("token_hash")
   const type = params.get("type") as EmailOtpType | null
   const code = params.get("code")

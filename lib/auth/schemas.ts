@@ -9,7 +9,7 @@ export const PASSWORD_MIN = 8
 export const PASSWORD_MAX = 72
 
 export const emailSchema = z
-  .string({ required_error: "Enter your email address." })
+  .string({ error: "Enter your email address." })
   .trim()
   .toLowerCase()
   .min(1, "Enter your email address.")
@@ -17,13 +17,13 @@ export const emailSchema = z
   .email("Enter a valid email address.")
 
 export const newPasswordSchema = z
-  .string({ required_error: "Enter a password." })
+  .string({ error: "Enter a password." })
   .min(PASSWORD_MIN, `Use at least ${PASSWORD_MIN} characters.`)
   .refine((v) => new TextEncoder().encode(v).length <= PASSWORD_MAX, `Use at most ${PASSWORD_MAX} characters.`)
   .refine((v) => /\p{L}/u.test(v) && /\p{N}/u.test(v), "Use both letters and numbers.")
 
 // Sign-in only checks presence: the password rules may change, and old passwords must still work.
-const existingPasswordSchema = z.string({ required_error: "Enter your password." }).min(1, "Enter your password.").max(PASSWORD_MAX)
+const existingPasswordSchema = z.string({ error: "Enter your password." }).min(1, "Enter your password.").max(PASSWORD_MAX)
 
 const captchaToken = z.string().max(4096).optional()
 
@@ -31,7 +31,7 @@ export const signUpSchema = z.object({
   name: z.string().trim().min(1, "Enter your name.").max(80, "Use at most 80 characters."),
   email: emailSchema,
   password: newPasswordSchema,
-  acceptTerms: z.literal("on", { errorMap: () => ({ message: "Please accept the Terms and Privacy Policy." }) }),
+  acceptTerms: z.literal("on", { error: "Please accept the Terms and Privacy Policy." }),
   captchaToken,
 })
 

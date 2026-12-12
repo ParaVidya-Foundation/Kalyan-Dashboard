@@ -49,7 +49,7 @@ export async function signUpAction(_prev: AuthFormState, form: FormData): Promis
   const { name, email, password, captchaToken } = parsed.data
   const next = safeNextPath(form.get("next"))
 
-  const auth = createRequestAuthClient()
+  const auth = await createRequestAuthClient()
   const { error } = await auth.signUp({
     email,
     password,
@@ -75,7 +75,7 @@ export async function signInAction(_prev: AuthFormState, form: FormData): Promis
   if (!parsed.success) return { ok: false, fieldErrors: fieldErrorsOf(parsed.error) }
   const { email, password, captchaToken } = parsed.data
 
-  const auth = createRequestAuthClient()
+  const auth = await createRequestAuthClient()
   const { data, error } = await auth.signInWithPassword({ email, password, options: { captchaToken } })
   if (error || !data.user) {
     return { ok: false, message: messageForAuthError(error, MSG.invalidCredentials), canResend: error?.code === "email_not_confirmed" }
@@ -96,14 +96,14 @@ export async function resendVerificationAction(_prev: AuthFormState, form: FormD
   const parsed = emailOnlySchema.safeParse(formToObject(form))
   if (!parsed.success) return { ok: false, fieldErrors: fieldErrorsOf(parsed.error) }
 
-  const auth = createRequestAuthClient()
+  const auth = await createRequestAuthClient()
   const { error } = await auth.resend({
     type: "signup",
     email: parsed.data.email,
     options: { emailRedirectTo: confirmUrl(safeNextPath(form.get("next"))), captchaToken: parsed.data.captchaToken },
   })
   // Only rate limits and delivery problems are reported; everything else looks like success.
-  if (error && (error.status === 429 || error.code === "email_address_not_authorized")) return { ok: false, message: messageForAuthError(error) }
+  if (error && (error.status === 429 || error.code === "captcha_failed" || error.code === "email_address_not_authorized")) return { ok: false, message: messageForAuthError(error) }
   return { ok: true, message: MSG.checkInbox }
 }
 
@@ -113,7 +113,7 @@ export async function requestPasswordResetAction(_prev: AuthFormState, form: For
   const parsed = emailOnlySchema.safeParse(formToObject(form))
   if (!parsed.success) return { ok: false, fieldErrors: fieldErrorsOf(parsed.error) }
 
-  const auth = createRequestAuthClient()
+  const auth = await createRequestAuthClient()
   const { error } = await auth.resetPasswordForEmail(parsed.data.email, {
     redirectTo: confirmUrl("/account/update-password"),
     captchaToken: parsed.data.captchaToken,
@@ -128,7 +128,7 @@ export async function updatePasswordAction(_prev: AuthFormState, form: FormData)
   const parsed = updatePasswordSchema.safeParse(formToObject(form))
   if (!parsed.success) return { ok: false, fieldErrors: fieldErrorsOf(parsed.error) }
 
-  const auth = createRequestAuthClient()
+  const auth = await createRequestAuthClient()
   // getUser() asks the Auth server, so a revoked session cannot change the password.
   const { data: current } = await auth.getUser()
   if (!current.user) return { ok: false, message: MSG.sessionExpired }
@@ -147,7 +147,7 @@ export async function updatePasswordAction(_prev: AuthFormState, form: FormData)
 
 export async function signOutAction(): Promise<AuthFormState> {
   if (!isSupabaseConfigured()) return { ok: true, redirectTo: "/" }
-  const auth = createRequestAuthClient()
+  const auth = await createRequestAuthClient()
   // Revokes this device's refresh token on the server and clears the cookies.
   await auth.signOut({ scope: "local" })
   return { ok: true, redirectTo: "/" }

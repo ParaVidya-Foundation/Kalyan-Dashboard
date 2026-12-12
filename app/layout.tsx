@@ -1,7 +1,12 @@
 import type React from "react"
 import type { Metadata, Viewport } from "next"
-import { Playfair_Display } from "next/font/google"
-import { Poppins } from "next/font/google"
+import "@fontsource-variable/inter/wght.css"
+import "@fontsource-variable/playfair-display/wght.css"
+import "@fontsource/poppins/300.css"
+import "@fontsource/poppins/400.css"
+import "@fontsource/poppins/500.css"
+import "@fontsource/poppins/600.css"
+import "@fontsource/poppins/700.css"
 import "./globals.css"
 
 import { Footer } from "@/components/layout/footer"
@@ -10,26 +15,6 @@ import StructuredData from "@/components/seo/structured-data"
 import { Providers } from "@/components/providers"
 import { SITE_URL as siteUrl } from "@/lib/site"
 import { ToolShellGate } from "@/components/layout/tool-shell"
-
-const playfairDisplay = Playfair_Display({
-  subsets: ["latin"],
-  variable: "--font-playfair",
-  weight: ["400", "500", "600", "700"],
-  display: "swap",
-  preload: false,
-  adjustFontFallback: true,
-  fallback: ["serif"],
-})
-
-const poppins = Poppins({
-  subsets: ["latin"],
-  variable: "--font-poppins",
-  weight: ["300", "400", "500", "600", "700"],
-  display: "swap",
-  preload: false,
-  adjustFontFallback: true,
-  fallback: ["system-ui", "arial"],
-})
 
 export const viewport: Viewport = {
   themeColor: "#ffffff",
@@ -109,7 +94,7 @@ export default function RootLayout({
   children: React.ReactNode
 }>) {
   return (
-    <html lang="en" className={`${playfairDisplay.variable} ${poppins.variable}`} suppressHydrationWarning>
+    <html lang="en" suppressHydrationWarning>
       <body className="min-h-screen bg-gray-50 flex flex-col">
         <Providers>
           <StructuredData />

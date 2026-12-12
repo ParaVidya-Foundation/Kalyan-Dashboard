@@ -2,15 +2,8 @@
 
 import React from "react";
 import Image from "next/image";
-import { Playfair_Display, Inter } from "next/font/google";
+import { playfair, inter } from "@/lib/fonts";
 import { PLACEHOLDER_IMAGE, fallbackTo } from "@/lib/image-fallback";
-
-const playfair = Playfair_Display({
-  weight: ["400", "700"],
-  subsets: ["latin"],
-  display: "swap",
-});
-const inter = Inter({ subsets: ["latin"], display: "swap" });
 
 type ConfusedProps = {
   title: string;

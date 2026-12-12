@@ -10,8 +10,8 @@ import { SESSION_COOKIE_OPTIONS, withSessionPolicy } from "./session-cookies"
 export { SESSION_COOKIE_OPTIONS, withSessionPolicy } from "./session-cookies"
 
 /** Cookie access for the current request. Server Components can read but not write cookies. */
-function requestCookies() {
-  const cookieStore = cookies()
+async function requestCookies() {
+  const cookieStore = await cookies()
   return {
     getAll: () => cookieStore.getAll(),
     setAll(toSet: { name: string; value: string; options: Parameters<typeof withSessionPolicy>[0] }[]) {
@@ -33,11 +33,11 @@ function requestCookies() {
  * To identify the user, call `supabase.auth.getUser()` (validated by the auth server) or
  * `getClaims()` (signature verified), never `getSession()` (unvalidated cookie contents).
  */
-export function createSupabaseServerClient() {
+export async function createSupabaseServerClient() {
   const { url, publishableKey } = getSupabaseEnv()
   return createServerClient<Database>(url, publishableKey, {
     cookieOptions: SESSION_COOKIE_OPTIONS,
-    cookies: requestCookies(),
+    cookies: await requestCookies(),
   })
 }
 
@@ -45,6 +45,6 @@ export function createSupabaseServerClient() {
  * Auth-only client for the current request (sign-in, sign-up, sign-out, reset, verification),
  * with the visitor's IP forwarded for Supabase's per-IP rate limits. See ./auth-client.ts.
  */
-export function createRequestAuthClient() {
-  return createAuthClient(requestCookies(), clientIpFrom(headers()))
+export async function createRequestAuthClient() {
+  return createAuthClient(await requestCookies(), clientIpFrom(await headers()))
 }
