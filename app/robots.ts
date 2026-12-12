@@ -11,7 +11,7 @@ export default function robots(): MetadataRoute.Robots {
       {
         userAgent: "*",
         allow: "/",
-        disallow: ["/api/", "/dashboard", "/settings", "/profile", "/KundliCloud", "/Cart", "/paper-view", "/SavedPaper"],
+        disallow: ["/api/", "/dashboard", "/settings", "/profile", "/welcome", "/KundliCloud", "/Cart", "/paper-view", "/SavedPaper"],
       },
     ],
     sitemap: [`${SITE_URL}/sitemap.xml`],

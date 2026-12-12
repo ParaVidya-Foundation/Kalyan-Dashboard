@@ -1,6 +1,8 @@
 import { NextResponse, type NextRequest } from "next/server"
-import type { EmailOtpType } from "@supabase/supabase-js"
+import type { EmailOtpType, Session } from "@supabase/supabase-js"
 import { safeNextPath } from "@/lib/auth/redirect"
+import { afterSignIn } from "@/lib/account/details"
+import { isOnboarded } from "@/lib/server/accounts"
 import { isSupabaseConfigured } from "@/lib/server/env"
 import { createRequestAuthClient } from "@/lib/server/supabase"
 
@@ -31,15 +33,15 @@ export async function GET(request: NextRequest) {
   const type = params.get("type") as EmailOtpType | null
   const code = params.get("code")
 
-  let ok = false
+  let session: Session | null = null
   if (tokenHash && type && OTP_TYPES.includes(type)) {
-    ok = !(await auth.verifyOtp({ type, token_hash: tokenHash })).error
+    session = (await auth.verifyOtp({ type, token_hash: tokenHash })).data.session
   } else if (code) {
-    ok = !(await auth.exchangeCodeForSession(code)).error
+    session = (await auth.exchangeCodeForSession(code)).data.session
   }
-  if (!ok) return fail("link")
+  if (!session) return fail("link")
 
-  const response = NextResponse.redirect(new URL(next, request.url), { status: 303 })
+  const response = NextResponse.redirect(new URL(afterSignIn(next, await isOnboarded(session)), request.url), { status: 303 })
   response.headers.set("Cache-Control", "private, no-store")
   return response
 }

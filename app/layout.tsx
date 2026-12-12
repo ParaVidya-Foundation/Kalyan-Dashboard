@@ -10,6 +10,7 @@ import "@fontsource/poppins/700.css"
 import "./globals.css"
 
 import { Footer } from "@/components/layout/footer"
+import { HideOnWelcome } from "@/components/layout/hide-on"
 import Header from "@/components/layout/header"
 import StructuredData from "@/components/seo/structured-data"
 import { Providers } from "@/components/providers"
@@ -98,11 +99,11 @@ export default function RootLayout({
       <body className="min-h-screen bg-gray-50 flex flex-col">
         <Providers>
           <StructuredData />
-          <Header />
+          <HideOnWelcome><Header /></HideOnWelcome>
           <main className="flex-1">
             <ToolShellGate>{children}</ToolShellGate>
           </main>
-          <Footer />
+          <HideOnWelcome><Footer /></HideOnWelcome>
         </Providers>
       </body>
     </html>

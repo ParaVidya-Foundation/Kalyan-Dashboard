@@ -2,7 +2,7 @@
 
 import React from "react";
 import { m as motion } from "framer-motion";
-import { ChartDiagram } from "@/components/charts/ChartSwitcher";
+import { AskableChart } from "@/components/charts/chart-diagram";
 import { useCurrentChart } from "@/lib/store";
 import { GlowCard } from "@/components/ui/glow-card";
 import type { LucideIcon } from "lucide-react";
@@ -67,7 +67,7 @@ export function ChartSection() {
             <GlowCard glowIntensity="subtle" className="overflow-hidden">
               <div className="p-4 sm:p-6">
                 <p className="mb-3 text-center text-sm font-semibold text-gray-800">{chart.title}</p>
-                <ChartDiagram chart={currentKundli} division={chart.key} style="north" />
+                <AskableChart chart={currentKundli} division={chart.key} />
               </div>
             </GlowCard>
           </motion.div>

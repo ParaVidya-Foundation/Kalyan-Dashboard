@@ -114,7 +114,7 @@ export function DashboardShell({
   /* ---------------- Main Layout ---------------- */
 
   return (
-    <div className="relative isolate min-h-[100vh] bg-white">
+    <div className="relative isolate min-h-[100vh] bg-white font-inter">
 
       {/* Light radial background */}
       <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_top,rgba(255,245,200,0.18)_0%,transparent_55%)]" />
@@ -181,7 +181,7 @@ export function DashboardShell({
                 <p className="text-xs font-semibold uppercase tracking-[0.3em] text-gray-400">
                   Dashboard
                 </p>
-                <h1 className="font-mono text-3xl text-gray-900">{title}</h1>
+                <h1 className="font-playfair text-4xl text-gray-900">{title}</h1>
                 {description && (
                   <p className="mt-2 text-base text-gray-500">{description}</p>
                 )}

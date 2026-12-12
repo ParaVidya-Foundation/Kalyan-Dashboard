@@ -1,151 +1,177 @@
 "use client"
 
 import Link from "next/link"
-import { useEffect, useRef, useState } from "react"
-import { AnimatePresence, m as motion } from "framer-motion"
-import { ArrowUpRight, Minus, RotateCcw, Sparkles } from "lucide-react"
-import { create } from "zustand"
-import AIChatBox from "@/components/Chatbot/AIChatBox"
+import { useEffect, useRef, useState, type ReactNode } from "react"
+import { m as motion } from "framer-motion"
+import { ArrowUpRight, Minus, RotateCcw, SendHorizontal } from "lucide-react"
+import { ChartDiagram } from "@/components/charts/chart-diagram"
 import Orb from "@/components/ui/bits/LazyOrb"
-import { answerQuestion, SUGGESTED_QUESTIONS, type AssistantAnswer } from "@/lib/astro/assistant"
+import { newMessageId, useAssistantStore, type Message } from "@/lib/assistant-store"
+import { SUGGESTED_QUESTIONS } from "@/lib/astro/assistant"
+import { answerAboutChart, chartLabel, suggestionsFor } from "@/lib/astro/chart-reading"
 import { useCurrentChart } from "@/lib/store"
 
-type Message = { id: string; role: "user" | "assistant"; text?: string; answer?: AssistantAnswer }
-
-/** Conversation and panel state, kept in memory across page navigations (not persisted). */
-export const useAssistantStore = create<{
-  messages: Message[]
-  open: boolean
-  push: (m: Message) => void
-  reset: () => void
-  setOpen: (open: boolean) => void
-}>((set) => ({
-  messages: [],
-  open: true,
-  push: (m) => set((s) => ({ messages: [...s.messages, m] })),
-  reset: () => set({ messages: [] }),
-  setOpen: (open) => set({ open }),
-}))
-
-const newId = () => `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`
+const ICON_BUTTON = "rounded-lg p-1.5 text-gray-500 transition hover:bg-gray-200 hover:text-gray-800"
 
 export default function ChartAssistant({ onClose, className = "" }: { onClose?: () => void; className?: string }) {
   const { chart } = useCurrentChart()
-  const { messages, push, reset } = useAssistantStore()
+  const { messages, focus, push, reset } = useAssistantStore()
+  const [value, setValue] = useState("")
   const [thinking, setThinking] = useState(false)
   const scroller = useRef<HTMLDivElement>(null)
+  // A chart of another kundli stays in the conversation, but new questions use the current one.
+  const division = focus && focus.chart === chart ? focus.division : null
+  const lastId = messages[messages.length - 1]?.id
 
   useEffect(() => {
-    scroller.current?.scrollTo({ top: scroller.current.scrollHeight, behavior: "smooth" })
-  }, [messages.length, thinking])
+    const el = scroller.current
+    if (!el) return
+    // Show a long answer from its start (with the question above it), anything else from its end.
+    const last = el.querySelector<HTMLElement>("[data-last]")
+    const top = last && last.offsetHeight > el.clientHeight * 0.6 ? last.offsetTop - 56 : el.scrollHeight
+    el.scrollTo({ top, behavior: "smooth" })
+  }, [lastId, thinking])
 
-  const ask = async (text: string) => {
-    push({ id: newId(), role: "user", text })
+  const ask = async (question: string) => {
+    const text = question.trim()
+    if (!text || thinking) return
+    setValue("")
+    push({ id: newMessageId(), role: "user", text })
     setThinking(true)
     await new Promise((r) => setTimeout(r, 220))
-    push({ id: newId(), role: "assistant", answer: answerQuestion(text, chart) })
+    push({ id: newMessageId(), role: "assistant", answer: answerAboutChart(text, chart, division) })
     setThinking(false)
   }
 
-  const started = messages.length > 0
+  const last = messages[messages.length - 1]
 
   return (
-    <div className={`flex h-full min-h-0 w-full flex-col overflow-hidden rounded-3xl border border-gray-200/80 bg-white shadow-[0_12px_40px_rgba(0,0,0,0.06)] ${className}`}>
-      {/* Header */}
-      <div className="flex items-start justify-between gap-3 border-b border-gray-100 px-5 py-4">
-        <div className="min-w-0">
-          <h2 className="flex items-center gap-2 font-mono text-lg font-semibold tracking-tight text-gray-900">
-            <Sparkles className="h-4 w-4 text-fuchsia-500" aria-hidden />
-            Chatbot
-          </h2>
-          <p className="mt-0.5 truncate text-xs text-gray-500">
-            {chart ? `Answers from ${chart.input.name}'s chart` : "Ask kundli-based questions"}
-          </p>
+    <div className={`flex h-full min-h-0 w-full flex-col overflow-hidden rounded-3xl border border-gray-200 bg-[#f7f7f7] shadow-[0_12px_40px_rgba(0,0,0,0.08)] ${className}`}>
+      <div className="grid grid-cols-[4rem_1fr_4rem] items-center px-3 pb-2 pt-4">
+        <span />
+        <div className="min-w-0 text-center">
+          <h2 className="text-lg font-semibold uppercase tracking-tight text-gray-900">AI Chat</h2>
+          {chart && <p className="truncate text-xs text-gray-600">{chart.input.name}</p>}
         </div>
-        <div className="flex shrink-0 items-center gap-1">
-          {started && (
-            <button onClick={reset} className="rounded-lg p-1.5 text-gray-400 transition hover:bg-gray-100 hover:text-gray-700" aria-label="Clear conversation" title="Clear conversation">
+        <div className="flex justify-end">
+          {messages.length > 0 && (
+            <button onClick={reset} className={ICON_BUTTON} aria-label="Clear conversation" title="Clear conversation">
               <RotateCcw className="h-4 w-4" />
             </button>
           )}
           {onClose && (
-            <button onClick={onClose} className="rounded-lg p-1.5 text-gray-400 transition hover:bg-gray-100 hover:text-gray-700" aria-label="Hide chatbot" title="Hide chatbot">
+            <button onClick={onClose} className={ICON_BUTTON} aria-label="Hide chat" title="Hide chat">
               <Minus className="h-4 w-4" />
             </button>
           )}
         </div>
       </div>
 
-      {/* Body */}
-      <div ref={scroller} className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-4" aria-live="polite">
-        {!started ? (
-          <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="flex h-full flex-col items-center justify-center text-center">
-            <div className="relative flex h-28 w-28 items-center justify-center [@media(min-height:760px)]:h-36 [@media(min-height:760px)]:w-36">
+      <div ref={scroller} className="relative flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain px-3 py-3" aria-live="polite">
+        {messages.length === 0 ? (
+          <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="m-auto flex flex-col items-center text-center">
+            <div className="relative flex h-28 w-28 items-center justify-center">
               <Orb hoverIntensity={0.8} rotateOnHover hue={220} />
             </div>
-            <p className="mt-3 max-w-[30ch] font-mono text-[12.5px] leading-relaxed text-gray-600">
-              Ask about your Lagna, planets, houses, dashas or yogas. Answers are read straight from your calculated chart.
+            <p className="mt-3 max-w-[30ch] text-[13px] leading-relaxed text-gray-700">
+              {chart ? "Click any chart to ask about it, or ask about your Lagna, planets, houses, dashas or yogas." : "Generate a kundli to ask about its charts, or ask what a term means."}
             </p>
-            <div className="mt-4 flex flex-wrap justify-center gap-2">
-              {SUGGESTED_QUESTIONS.slice(0, chart ? 6 : 3).map((s) => (
-                <button
-                  key={s}
-                  onClick={() => ask(s)}
-                  className="rounded-full border border-gray-200 bg-gray-50 px-3 py-1.5 text-xs text-gray-700 transition hover:border-fuchsia-200 hover:bg-fuchsia-50 hover:text-fuchsia-700"
-                >
-                  {s}
-                </button>
-              ))}
-            </div>
+            <Chips questions={SUGGESTED_QUESTIONS.slice(0, chart ? 4 : 1)} onPick={ask} className="mt-4 justify-center" />
           </motion.div>
         ) : (
-          <div className="space-y-3">
-            <AnimatePresence initial={false}>
-              {messages.map((m) => (
-                <motion.div key={m.id} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.2 }}>
-                  {m.role === "user" ? (
-                    <div className="ml-auto w-fit max-w-[85%] rounded-2xl rounded-br-sm bg-fuchsia-100 px-3.5 py-2 text-[13px] text-fuchsia-800">{m.text}</div>
-                  ) : (
-                    <div className="mr-auto max-w-[92%] space-y-1.5 rounded-2xl rounded-bl-sm bg-gray-100 px-3.5 py-2.5 text-[13px] leading-relaxed text-gray-800">
-                      {m.answer!.lines.map((l, i) => (
-                        <p key={i} className={l.startsWith("•") ? "pl-2" : ""}>
-                          {l}
-                        </p>
-                      ))}
-                      {m.answer!.links && (
-                        <div className="flex flex-wrap gap-1.5 pt-1">
-                          {m.answer!.links.map((l) => (
-                            <Link
-                              key={l.href}
-                              href={l.href}
-                              className="inline-flex items-center gap-0.5 rounded-full bg-white px-2.5 py-1 text-[11.5px] font-medium text-gray-700 shadow-sm ring-1 ring-gray-200 transition hover:text-fuchsia-700 hover:ring-fuchsia-200"
-                            >
-                              {l.label}
-                              <ArrowUpRight className="h-3 w-3" aria-hidden />
-                            </Link>
-                          ))}
-                        </div>
-                      )}
-                    </div>
-                  )}
-                </motion.div>
-              ))}
-            </AnimatePresence>
+          // Short conversations sit at the bottom, next to the input.
+          <div className="mt-auto space-y-3">
+            {messages.map((m) => (
+              <motion.div key={m.id} data-last={m.id === lastId ? "" : undefined} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.2 }}>
+                <Bubble message={m} />
+              </motion.div>
+            ))}
+            {last?.role === "chart" && division === last.division && <Chips questions={suggestionsFor(last.division)} onPick={ask} />}
             {thinking && (
-              <div className="mr-auto flex w-fit gap-1 rounded-2xl rounded-bl-sm bg-gray-100 px-3.5 py-3" aria-label="Answering">
-                <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-gray-400" />
-                <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-gray-400 [animation-delay:120ms]" />
-                <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-gray-400 [animation-delay:240ms]" />
+              <div className="flex w-fit gap-1 rounded-2xl rounded-tl-none bg-[#dcdcdc] px-3.5 py-3" aria-label="Answering">
+                {[0, 120, 240].map((delay) => (
+                  <span key={delay} className="h-1.5 w-1.5 animate-bounce rounded-full bg-gray-500" style={{ animationDelay: `${delay}ms` }} />
+                ))}
               </div>
             )}
           </div>
         )}
       </div>
 
-      {/* Input */}
-      <div className="border-t border-gray-100 bg-white p-3">
-        <AIChatBox onSend={ask} isSending={thinking} className="!border-gray-200 !bg-gray-50/70" />
+      <div className="px-3 pb-3 pt-1">
+        <form
+          onSubmit={(e) => {
+            e.preventDefault()
+            void ask(value)
+          }}
+          className="flex items-center gap-1 rounded-full border border-gray-500 bg-white pl-4 pr-1 focus-within:border-gray-900 focus-within:ring-1 focus-within:ring-gray-900"
+        >
+          <input
+            value={value}
+            onChange={(e) => setValue(e.target.value)}
+            maxLength={300}
+            placeholder="Get Your Prediction"
+            aria-label={division ? `Ask about your ${chartLabel(division)} chart` : "Ask about your kundli"}
+            autoComplete="off"
+            className="h-11 min-w-0 flex-1 bg-transparent text-[15px] text-gray-900 outline-none placeholder:text-gray-600"
+          />
+          <button type="submit" disabled={!value.trim() || thinking} aria-label="Send" className="rounded-full p-2.5 text-gray-700 transition hover:bg-gray-100 disabled:opacity-50">
+            <SendHorizontal className="h-5 w-5 fill-current" />
+          </button>
+        </form>
+        <p className="mt-2 text-center text-[11px] text-gray-600">Rule-based reading, not professional advice.</p>
       </div>
     </div>
+  )
+}
+
+function Chips({ questions, onPick, className = "" }: { questions: readonly string[]; onPick: (q: string) => void; className?: string }) {
+  return (
+    <div className={`flex flex-wrap gap-1.5 ${className}`}>
+      {questions.map((q) => (
+        <button key={q} onClick={() => onPick(q)} className="rounded-full border border-gray-300 bg-white px-3 py-1.5 text-xs text-gray-800 transition hover:border-gray-500">
+          {q}
+        </button>
+      ))}
+    </div>
+  )
+}
+
+function Grey({ children, wide }: { children: ReactNode; wide?: boolean }) {
+  return <div className={`mr-auto rounded-2xl rounded-tl-none bg-[#dcdcdc] px-3.5 py-2.5 text-[13.5px] leading-relaxed text-gray-900 ${wide ? "w-[92%]" : "w-fit max-w-[92%]"}`}>{children}</div>
+}
+
+function Bubble({ message: m }: { message: Message }) {
+  if (m.role === "user") return <div className="ml-auto w-fit max-w-[88%] break-words rounded-2xl bg-[#ecfb8f] px-3.5 py-2 text-[13.5px] text-gray-900">{m.text}</div>
+  if (m.role === "chart") {
+    return (
+      <Grey wide>
+        <p className="mb-1.5">Here is your {chartLabel(m.division)} Chart</p>
+        <div className="bg-white p-1.5">
+          <ChartDiagram chart={m.chart} division={m.division} compact />
+        </div>
+      </Grey>
+    )
+  }
+  return (
+    <Grey>
+      <div className="space-y-1.5">
+        {m.answer.lines.map((l, i) => (
+          <p key={i} className={l.startsWith("•") ? "pl-3 -indent-2.5" : ""}>
+            {l}
+          </p>
+        ))}
+      </div>
+      {!!m.answer.links?.length && (
+        <div className="flex flex-wrap gap-1.5 pb-0.5 pt-2.5">
+          {m.answer.links.map((l) => (
+            <Link key={l.href} href={l.href} className="inline-flex items-center gap-0.5 rounded-full bg-white px-2.5 py-1 text-xs font-medium text-gray-800 transition hover:bg-gray-50">
+              {l.label}
+              <ArrowUpRight className="h-3 w-3" aria-hidden />
+            </Link>
+          ))}
+        </div>
+      )}
+    </Grey>
   )
 }

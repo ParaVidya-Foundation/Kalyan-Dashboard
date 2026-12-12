@@ -1,247 +1,146 @@
 "use client"
 
-import Image from "next/image"
-import { useMemo, useState } from "react"
-import { AnimatePresence, m as motion } from "framer-motion"
-import { Calendar, Edit3, ShoppingBag, Star, Zap } from "lucide-react"
-
+import Link from "next/link"
+import { useState } from "react"
+import { Camera, Edit3, MapPin, Settings } from "lucide-react"
+import { Panel, SignInPrompt } from "@/components/account/parts"
+import { PhotoDialog } from "@/components/account/photo-dialog"
+import { FormMessage } from "@/components/auth/form-parts"
 import { DashboardShell } from "@/components/dashboard/dashboard-shell"
-import { QuickActionsPanel } from "@/components/dashboard/quick-actions-panel"
-import { StatCard } from "@/components/cards/stat-card"
+import { BirthSection } from "@/components/users/birth-section"
+import { PreviousKundli } from "@/components/users/previous-kundli"
+import { Completion, EditProfile, PrivacyPanel } from "@/components/users/profile-sections"
+import { SavedCharts } from "@/components/users/saved-charts"
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Button } from "@/components/ui/button"
-import { Badge } from "@/components/ui/badge"
-import { Input } from "@/components/ui/input"
-import { Textarea } from "@/components/ui/textarea"
-import { Switch } from "@/components/ui/switch"
-import { Card, CardContent } from "@/components/ui/card"
-import type { KundliHistory, ProfileStat, UserProfile } from "@/lib/dashboard-data"
+import { EXPERIENCE_LEVELS, INTERESTS, PERSONAS, type CompletionItem } from "@/lib/account/details"
+import { AYANAMSA_OPTIONS, CHART_STYLES } from "@/lib/account/preferences"
+import { formatDay } from "@/lib/format-birth"
+import type { Account } from "@/lib/server/account"
 
-type ProfileDashboardProps = {
-  user: UserProfile
-  stats: ProfileStat[]
-  history: KundliHistory[]
-}
+const ROLE_LABELS: Record<string, string> = { admin: "Admin", super_admin: "Super admin" }
 
-export function ProfileDashboard({ user, stats, history }: ProfileDashboardProps) {
-  const [isEditing, setIsEditing] = useState(false)
-  const [formState, setFormState] = useState({
-    name: user.name,
-    email: user.email,
-    location: user.location,
-    bio: user.bio,
-  })
+export function ProfileDashboard({ account }: { account: Account | null }) {
+  const [editing, setEditing] = useState(false)
+  const [photoOpen, setPhotoOpen] = useState(false)
 
-  const quickActions = useMemo(
-    () => [
-      {
-        icon: Zap,
-        label: "AI Snapshot",
-        description: "Generate a quick AI summary of your current dasha pulse.",
-        actionLabel: "Generate",
-        onClick: () => setIsEditing(false),
-      },
-      {
-        icon: Star,
-        label: "Upgrade Kit",
-        description: "Unlock premium rituals, mentors, and concierge charts.",
-        actionLabel: "Explore",
-      },
-    ],
-    []
-  )
+  if (!account) {
+    return (
+      <DashboardShell title="Profile" description="Your details and saved kundlis.">
+        <SignInPrompt next="/profile">Sign in to keep your name, birth details and charts in a private account. You can use every chart and calculation without one.</SignInPrompt>
+        <PreviousKundli listClassName="max-h-96" />
+      </DashboardShell>
+    )
+  }
 
-  const handleSave = () => {
-    // In production this would persist to the backend
-    setIsEditing(false)
+  const { preferences: prefs, details } = account
+  const name = account.name || account.email || "Your profile"
+  const role = details && (details.profession || (details.persona && PERSONAS[details.persona]))
+  // Only photos uploaded here can be removed here; one from a sign-in provider can be replaced.
+  const ownPhoto = !!account.avatarUrl?.startsWith("/api/")
+
+  const pick = (key: CompletionItem["key"]) => {
+    if (key === "photo") setPhotoOpen(true)
+    else if (key === "birth") document.getElementById("birth")?.scrollIntoView({ block: "center" })
+    else setEditing(true)
   }
 
   return (
-    <>
-      <DashboardShell
-        title="Profile"
-        description="Softly orchestrate your identity, rituals, and astrological signature."
-        actions={
-          <Button className="rounded-full bg-gray-900 px-5 text-white" onClick={() => setIsEditing(true)}>
-            <Edit3 className="mr-2 h-4 w-4" />
-            Edit
-          </Button>
-        }
-        rightPanel={<QuickActionsPanel actions={quickActions} />}
-      >
-        <motion.section
-          initial={{ opacity: 0, y: 12 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.35 }}
-          className="rounded-3xl border border-white/60 bg-white/80 p-6 shadow-lg shadow-indigo-100 backdrop-blur-xl"
-        >
-          <div className="flex flex-col gap-6 md:flex-row md:items-center">
-            <div className="flex items-center gap-4">
-              <div className="relative h-24 w-24 overflow-hidden rounded-3xl border border-white/60 bg-gray-100">
-                <Image src={user.avatar} alt={user.name} fill sizes="120px" className="object-cover" />
-              </div>
-              <div>
-                <p className="text-xs uppercase tracking-[0.3em] text-gray-400">{user.memberSince}</p>
-                <h2 className="font-mono text-2xl text-gray-900">{user.name}</h2>
-                <p className="text-sm text-gray-500">{user.email}</p>
-              </div>
-            </div>
-            <div className="flex flex-1 flex-wrap gap-3 md:justify-end">
-              <Badge className="rounded-full bg-gray-900 text-white">
-                {user.kundliBadge}
-                <Star className="ml-2 h-3.5 w-3.5" />
-              </Badge>
-              <Badge variant="outline" className="rounded-full border-gray-200 text-gray-700">
-                {user.zodiac}
-              </Badge>
-              <Badge variant="outline" className="rounded-full border-gray-200 text-gray-700">
-                {user.timezone}
-              </Badge>
-            </div>
-          </div>
-          <p className="mt-6 max-w-3xl text-base text-gray-600">{user.bio}</p>
-        </motion.section>
-
-        <div className="grid gap-5 md:grid-cols-3">
-          {stats.map((stat, index) => {
-            const iconPool = [Calendar, Star, ShoppingBag]
-            return (
-              <StatCard
-                key={stat.label}
-                label={stat.label}
-                value={stat.value}
-                helper={stat.helper}
-                trend={stat.trend}
-                icon={iconPool[index] ?? Calendar}
-              />
-            )
-          })}
-        </div>
-
-        <div className="grid gap-6 lg:grid-cols-2">
-          <Card className="rounded-3xl border-white/60 bg-white/80 shadow-xl shadow-indigo-50">
-            <CardContent className="space-y-6 p-6">
-              <div>
-                <p className="text-xs uppercase tracking-[0.3em] text-gray-400">Kundli History</p>
-                <h3 className="mt-2 font-mono text-xl text-gray-900">Recent charts</h3>
-              </div>
-
-              <div className="space-y-4">
-                {history.map((entry) => (
-                  <motion.div
-                    key={entry.id}
-                    whileHover={{ y: -8, opacity: 0.98 }}
-                    transition={{ duration: 0.3 }}
-                    className="rounded-2xl border border-gray-100 bg-gray-50/60 p-4"
-                  >
-                    <div className="flex items-center justify-between gap-4">
-                      <div>
-                        <p className="text-sm font-semibold text-gray-900">{entry.title}</p>
-                        <p className="text-xs text-gray-500">{entry.chartType}</p>
-                      </div>
-                      <Badge
-                        variant="outline"
-                        className={entry.status === "ready" ? "border-emerald-200 text-emerald-600" : "border-yellow-200 text-yellow-600"}
-                      >
-                        {entry.status === "ready" ? "Ready" : "Processing"}
-                      </Badge>
-                    </div>
-                    <div className="mt-3 flex items-center justify-between text-xs text-gray-500">
-                      <span>{entry.generatedAt}</span>
-                      <span>{entry.feeling}</span>
-                    </div>
-                  </motion.div>
-                ))}
-              </div>
-            </CardContent>
-          </Card>
-
-          <Card className="rounded-3xl border-white/60 bg-white/80 shadow-xl shadow-indigo-50">
-            <CardContent className="space-y-6 p-6">
-              <div>
-                <p className="text-xs uppercase tracking-[0.3em] text-gray-400">Preferences</p>
-                <h3 className="mt-2 font-mono text-xl text-gray-900">Astrological tone</h3>
-              </div>
-              {["Email nudges", "Daily rituals", "AI insights"].map((label) => (
-                <div key={label} className="flex items-center justify-between">
-                  <div>
-                    <p className="text-sm font-medium text-gray-900">{label}</p>
-                    <p className="text-xs text-gray-500">Ultra-light reminders curated for calm focus.</p>
-                  </div>
-                  <Switch defaultChecked />
-                </div>
-              ))}
-            </CardContent>
-          </Card>
-        </div>
-      </DashboardShell>
-
-      <AnimatePresence>
-        {isEditing && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            className="fixed inset-0 z-50 bg-black/40 backdrop-blur-sm"
-            onClick={() => setIsEditing(false)}
-          >
-            <motion.div
-              initial={{ opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -12 }}
-              transition={{ duration: 0.3 }}
-              className="absolute left-1/2 top-1/2 w-full max-w-lg -translate-x-1/2 -translate-y-1/2 rounded-3xl border border-white/70 bg-white/95 p-6 shadow-2xl"
-              onClick={(event) => event.stopPropagation()}
+    <DashboardShell title="Profile" description="Your details and saved kundlis.">
+      <section className="overflow-hidden rounded-3xl border border-yellow-100 bg-white shadow-sm">
+        <div className="h-24 bg-[radial-gradient(80%_180%_at_20%_0%,#4a4580_0%,#1b1a38_70%)]" />
+        <div className="px-5 pb-6 sm:px-7">
+          <div className="-mt-12 flex flex-wrap items-end justify-between gap-4">
+            <button
+              type="button"
+              onClick={() => setPhotoOpen(true)}
+              disabled={!details}
+              aria-label={account.avatarUrl ? "Change profile photo" : "Add a profile photo"}
+              className="group relative rounded-full focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-amber-500"
             >
-              <h3 className="font-mono text-xl text-gray-900">Edit profile</h3>
-              <div className="mt-4 space-y-4">
-                <div>
-                  <label className="text-xs uppercase tracking-[0.3em] text-gray-400">Name</label>
-                  <Input
-                    className="mt-1 rounded-2xl border-gray-200"
-                    value={formState.name}
-                    onChange={(event) => setFormState((prev) => ({ ...prev, name: event.target.value }))}
-                  />
-                </div>
-                <div>
-                  <label className="text-xs uppercase tracking-[0.3em] text-gray-400">Email</label>
-                  <Input
-                    type="email"
-                    className="mt-1 rounded-2xl border-gray-200"
-                    value={formState.email}
-                    onChange={(event) => setFormState((prev) => ({ ...prev, email: event.target.value }))}
-                  />
-                </div>
-                <div>
-                  <label className="text-xs uppercase tracking-[0.3em] text-gray-400">Location</label>
-                  <Input
-                    className="mt-1 rounded-2xl border-gray-200"
-                    value={formState.location}
-                    onChange={(event) => setFormState((prev) => ({ ...prev, location: event.target.value }))}
-                  />
-                </div>
-                <div>
-                  <label className="text-xs uppercase tracking-[0.3em] text-gray-400">Bio</label>
-                  <Textarea
-                    rows={4}
-                    className="mt-1 rounded-2xl border-gray-200"
-                    value={formState.bio}
-                    onChange={(event) => setFormState((prev) => ({ ...prev, bio: event.target.value }))}
-                  />
-                </div>
-              </div>
-              <div className="mt-6 flex items-center justify-end gap-3">
-                <Button variant="ghost" onClick={() => setIsEditing(false)} className="rounded-full">
-                  Cancel
-                </Button>
-                <Button onClick={handleSave} className="rounded-full bg-gray-900 text-white">
-                  Save
-                </Button>
-              </div>
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </>
+              <Avatar className="h-24 w-24 border-4 border-white bg-white">
+                {account.avatarUrl && <AvatarImage src={account.avatarUrl} alt="" referrerPolicy="no-referrer" className="object-cover" />}
+                <AvatarFallback className="bg-amber-100 font-playfair text-4xl text-amber-900">{name.charAt(0).toUpperCase()}</AvatarFallback>
+              </Avatar>
+              <span className="absolute bottom-0 right-0 rounded-full border-2 border-white bg-yellow-500 p-2 text-gray-900 transition-colors group-hover:bg-yellow-400">
+                <Camera className="h-4 w-4" aria-hidden />
+              </span>
+            </button>
+            {!editing && details && (
+              <Button variant="outline" className="rounded-full border-yellow-200 px-5" onClick={() => setEditing(true)}>
+                <Edit3 className="h-4 w-4" aria-hidden />
+                Edit profile
+              </Button>
+            )}
+          </div>
+          <h2 className="mt-4 break-words font-playfair text-3xl text-stone-900">{name}</h2>
+          <p className="break-all text-sm text-stone-600">{account.email}</p>
+          <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-stone-700">
+            {role && <span>{role}</span>}
+            {prefs.location && (
+              <span className="inline-flex items-center gap-1">
+                <MapPin className="h-3.5 w-3.5" aria-hidden />
+                {prefs.location}
+              </span>
+            )}
+            <span className="text-stone-600">Member since {formatDay(account.memberSince, prefs.timezone)}</span>
+            {account.roles
+              .filter((r) => ROLE_LABELS[r])
+              .map((r) => (
+                <span key={r} className="rounded-full bg-[#1b1a38] px-2.5 py-0.5 text-xs text-white">
+                  {ROLE_LABELS[r]}
+                </span>
+              ))}
+          </div>
+          {prefs.bio && <p className="mt-4 max-w-prose whitespace-pre-line break-words text-stone-700">{prefs.bio}</p>}
+        </div>
+      </section>
+
+      {details && account.charts ? (
+        <>
+          {editing ? <EditProfile account={account} details={details} onClose={() => setEditing(false)} /> : <Completion account={account} details={details} onPick={pick} />}
+          <div className="grid items-start gap-6 xl:grid-cols-2">
+            <BirthSection account={account} />
+            <Panel eyebrow="About you" title="Interests and experience">
+              <dl className="space-y-4 text-sm">
+                <Item term="Here as" value={details.persona && PERSONAS[details.persona]} />
+                <Item term="Experience" value={details.experience && EXPERIENCE_LEVELS[details.experience]} />
+                <Item term="Interests" value={details.interests.map((i) => INTERESTS[i]).join(", ")} />
+                <Item term="Phone" value={details.phone} empty="Not added (optional)" />
+              </dl>
+            </Panel>
+          </div>
+          <SavedCharts account={account} />
+        </>
+      ) : (
+        <FormMessage ok={false}>Some of your profile couldn&apos;t be loaded. Nothing is lost: please refresh in a moment.</FormMessage>
+      )}
+
+      <div className="grid items-start gap-6 xl:grid-cols-2">
+        <Panel eyebrow="Preferences" title="Charts and notifications" icon={<Settings className="h-5 w-5 text-yellow-600" aria-hidden />}>
+          <dl className="space-y-4 text-sm">
+            <Item term="Chart style" value={CHART_STYLES[prefs.chartStyle]} />
+            <Item term="Ayanamsa" value={AYANAMSA_OPTIONS[prefs.ayanamsa]} />
+            <Item term="Planet names" value={prefs.locale === "hi" ? "हिंदी" : "English"} />
+            <Item term="Email choices" value={[prefs.emailRituals && "Daily rituals", prefs.emailTests && "Test reminders", prefs.emailStore && "Store updates"].filter(Boolean).join(", ")} empty="All off" />
+          </dl>
+          <Button asChild variant="outline" className="mt-5 rounded-full border-yellow-200">
+            <Link href="/settings">Change in Settings</Link>
+          </Button>
+        </Panel>
+        {details && <PrivacyPanel account={account} details={details} />}
+      </div>
+
+      {details && <PhotoDialog open={photoOpen} onClose={() => setPhotoOpen(false)} hasPhoto={ownPhoto} />}
+    </DashboardShell>
   )
 }
 
+function Item({ term, value, empty = "Not set" }: { term: string; value: string | null; empty?: string }) {
+  return (
+    <div className="flex justify-between gap-6">
+      <dt className="shrink-0 text-stone-600">{term}</dt>
+      <dd className={value ? "min-w-0 break-words text-right font-medium text-stone-900" : "text-right text-stone-600"}>{value || empty}</dd>
+    </div>
+  )
+}

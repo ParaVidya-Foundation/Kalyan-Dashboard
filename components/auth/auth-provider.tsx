@@ -2,7 +2,9 @@
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react"
 import { usePathname, useRouter } from "next/navigation"
+import { DEFAULT_PREFERENCES, type Preferences } from "@/lib/account/preferences"
 import { signOutAction } from "@/lib/auth/actions"
+import { forgetAccountCharts } from "@/lib/store"
 import { AUTH_ROUTES, PROTECTED_ROUTES, matchesRoute } from "@/lib/auth/redirect"
 
 /** Mirrors SessionUser from lib/server/session.ts (kept separate: that module is server-only). */
@@ -12,6 +14,8 @@ export type AuthUser = {
   name: string | null
   avatarUrl: string | null
   roles: string[]
+  preferences: Preferences
+  onboarded: boolean
 }
 
 type AuthState = {
@@ -39,10 +43,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const refresh = useCallback(() => {
     inflight.current ??= fetch("/api/auth/session", { cache: "no-store", credentials: "same-origin" })
-      .then((r) => (r.ok ? r.json() : { user: null }))
+      .then((r) => {
+        if (!r.ok) throw new Error("Session unavailable")
+        return r.json()
+      })
       .then((body: { user: AuthUser | null }) => {
         setUser(body.user)
         setStatus(body.user ? "signed-in" : "guest")
+        // Charts opened from an account don't stay behind for the next person on this browser.
+        void forgetAccountCharts(body.user?.id ?? null)
       })
       .catch(() => {
         // Network trouble: keep whatever we knew; fall back to guest on first load.
@@ -58,6 +67,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const result = await signOutAction()
     setUser(null)
     setStatus("guest")
+    void forgetAccountCharts(null)
     router.replace(result.redirectTo ?? "/")
     router.refresh()
   }, [router])
@@ -70,12 +80,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return () => document.removeEventListener("visibilitychange", onVisible)
   }, [refresh])
 
-  // Sign-in, email confirmation and password changes end with a redirect away from an auth or
-  // account page: re-read the session then (and only then, to avoid a request per navigation).
+  // Sign-in, email confirmation, password changes and account deletion (on /settings) end with a
+  // redirect away from that page: re-read the session then (and only then, to avoid a request per navigation).
   useEffect(() => {
     const from = previousPath.current
     previousPath.current = pathname
-    if (from !== pathname && from && matchesRoute(from, [...AUTH_ROUTES, ...PROTECTED_ROUTES])) void refresh()
+    if (from !== pathname && from && matchesRoute(from, [...AUTH_ROUTES, ...PROTECTED_ROUTES, "/settings"])) void refresh()
   }, [pathname, refresh])
 
   const value = useMemo(() => ({ status, user, refresh, signOut }), [status, user, refresh, signOut])
@@ -86,4 +96,9 @@ export function useAuth(): AuthState {
   const ctx = useContext(AuthContext)
   if (!ctx) throw new Error("useAuth must be used inside <AuthProvider>")
   return ctx
+}
+
+/** The signed-in user's saved preferences, or the defaults for guests and while loading. */
+export function usePreferences(): Preferences {
+  return useAuth().user?.preferences ?? DEFAULT_PREFERENCES
 }

@@ -1,6 +1,6 @@
 /**
  * Database types for the `public` schema, in the shape `supabase gen types typescript` emits.
- * Written by hand from supabase/migrations/20261211120000_phase1_accounts_rbac.sql.
+ * Written by hand from supabase/migrations/.
  * Once the Supabase CLI is logged in, regenerate instead of editing:
  *   pnpm exec supabase gen types typescript --project-id fatfaovaygushzqczhir --schema public > lib/server/database.types.ts
  */
@@ -37,6 +37,63 @@ export type Database = {
           timezone?: string
           preferences?: Json
         }
+        Relationships: []
+      }
+      // Owner-only (no admin policy). birth_consent_at is stamped by a trigger.
+      profile_details: {
+        Row: {
+          user_id: string
+          persona: string | null
+          profession: string | null
+          phone: string | null
+          experience: string | null
+          interests: string[]
+          avatar_path: string | null
+          birth_consent_version: string | null
+          birth_consent_at: string | null
+          onboarded_at: string | null
+          created_at: string
+          updated_at: string
+        }
+        Insert: {
+          user_id: string
+          persona?: string | null
+          profession?: string | null
+          phone?: string | null
+          experience?: string | null
+          interests?: string[]
+          avatar_path?: string | null
+          birth_consent_version?: string | null
+          onboarded_at?: string | null
+        }
+        Update: Partial<Database["public"]["Tables"]["profile_details"]["Insert"]>
+        Relationships: []
+      }
+      birth_charts: {
+        Row: {
+          id: string
+          user_id: string
+          is_self: boolean
+          name: string
+          gender: "male" | "female" | "other"
+          birth_date: string
+          birth_time: string
+          place_name: string
+          latitude: number
+          longitude: number
+          timezone: string
+          country: string | null
+          utc_offset_minutes: number | null
+          ayanamsa: string
+          node_type: string
+          dasha_year: string
+          sunrise: string | null
+          summary: Json
+          created_at: string
+          updated_at: string
+        }
+        Insert: Omit<Database["public"]["Tables"]["birth_charts"]["Row"], "id" | "created_at" | "updated_at">
+        Update: Partial<Omit<Database["public"]["Tables"]["birth_charts"]["Insert"], "user_id" | "is_self">>
         Relationships: []
       }
       user_roles: {

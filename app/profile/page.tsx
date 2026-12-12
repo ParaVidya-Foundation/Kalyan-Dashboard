@@ -1,6 +1,11 @@
+import type { Metadata } from "next"
 import { ProfileDashboard } from "@/components/users/profile-dashboard"
-import { kundliHistory, profileStats, userProfile } from "@/lib/dashboard-data"
+import { getAccount } from "@/lib/server/account"
 
-export default function ProfilePage() {
-  return <ProfileDashboard user={userProfile} stats={profileStats} history={kundliHistory} />
+export const metadata: Metadata = { title: "Profile", robots: { index: false, follow: false } }
+export const dynamic = "force-dynamic"
+
+export default async function ProfilePage() {
+  const account = await getAccount()
+  return <ProfileDashboard key={account?.id ?? "guest"} account={account} />
 }
