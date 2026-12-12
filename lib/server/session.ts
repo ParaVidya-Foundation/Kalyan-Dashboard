@@ -22,7 +22,7 @@ export type SessionUser = {
  */
 export async function getSessionUser(): Promise<SessionUser | null> {
   if (!isSupabaseConfigured()) return null
-  const supabase = createSupabaseServerClient()
+  const supabase = await createSupabaseServerClient()
   const { data, error } = await supabase.auth.getClaims()
   const claims = data?.claims
   if (error || !claims?.sub) return null

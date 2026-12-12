@@ -5,16 +5,16 @@ const path = require("path")
 const nextConfig = {
   // Optional separate build folder (e.g. NEXT_DIST_DIR=.next-verify) so a verification build
   // does not overwrite the .next that a running `next start` is serving.
+  // This folder is the project root, whatever lockfiles exist in parent folders.
+  outputFileTracingRoot: path.join(__dirname),
   distDir: process.env.NEXT_DIST_DIR || ".next",
   reactStrictMode: true,
   poweredByHeader: false,
   compress: true,
   productionBrowserSourceMaps: false,
 
-  experimental: {
-    // Loaded with fs at runtime (GeoNames city database); keep it out of the webpack bundle.
-    serverComponentsExternalPackages: ["all-the-cities"],
-  },
+  // Loaded with fs at runtime (GeoNames city database); keep it out of the webpack bundle.
+  serverExternalPackages: ["all-the-cities"],
 
   eslint: {
     ignoreDuringBuilds: false,

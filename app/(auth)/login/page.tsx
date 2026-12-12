@@ -9,8 +9,11 @@ export const metadata: Metadata = { title: "Sign in" }
 
 const ERRORS: Record<string, string> = { link: MSG.linkInvalid, unavailable: MSG.notConfigured }
 
-export default function LoginPage({ searchParams }: { searchParams: { next?: string; error?: string } }) {
-  const next = safeNextPath(searchParams.next)
+type Props = { searchParams: Promise<{ next?: string; error?: string }> }
+
+export default async function LoginPage({ searchParams }: Props) {
+  const params = await searchParams
+  const next = safeNextPath(params.next)
   return (
     <AuthCard
       title="Welcome back"
@@ -25,7 +28,7 @@ export default function LoginPage({ searchParams }: { searchParams: { next?: str
         </>
       }
     >
-      <LoginForm next={next} initialError={searchParams.error ? ERRORS[searchParams.error] ?? MSG.generic : undefined} />
+      <LoginForm next={next} initialError={params.error ? ERRORS[params.error] ?? MSG.generic : undefined} />
     </AuthCard>
   )
 }

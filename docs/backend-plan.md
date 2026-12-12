@@ -427,7 +427,13 @@ Each phase ends with tests passing, a production build, a manual browser check, 
 - **Still needs you:**
   - Custom SMTP (Resend or Brevo plus your domain). The built-in sender delivers only to members of your Supabase organisation, 2 emails per hour, so real users cannot sign up until this is done. After SMTP, switch the templates to `token_hash` links and turn on security notification emails.
   - Cloudflare Turnstile keys (both free).
-  - Production Site URL and redirect URLs when you deploy.
+  - The Supabase environment variables in Vercel (Production). Sign-in on the live site stays off until they are set.
+- **Production hardening (2026-12-12):**
+  - Upgraded to Next.js 15.5, React 19 and zod 4. Next.js 14 has no fix for the critical image-optimiser vulnerabilities. `pnpm audit --prod` went from 44 findings to 0; patched sub-dependencies are pinned in `pnpm.overrides`.
+  - Fonts ship from `@fontsource` packages (`lib/fonts.ts`) because `next/font/google` failed builds at random when Google answered with a different URL format.
+  - API body limit (32 KB) is enforced while reading, so it also holds without a Content-Length header.
+  - Supabase Site URL is `https://kalyan-dashboard.vercel.app`, which is also an allowed redirect; localhost stays allowed for development.
+  - Live at `https://kalyan-dashboard.vercel.app`; a push to `Production` deploys.
 
 ### Phase 3: Google and Facebook sign-in, account linking
 - **Tasks:**

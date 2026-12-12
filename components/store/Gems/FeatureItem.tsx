@@ -3,9 +3,7 @@
 
 import React from "react";
 import { m as motion } from "framer-motion";
-import { Poppins } from "next/font/google";
-
-const poppins = Poppins({ subsets: ["latin"], weight: ["400", "600"], display: "swap" });
+import { poppins } from "@/lib/fonts";
 
 export type FeatureItem = {
   title: string;
