@@ -5,6 +5,7 @@ import { LazyMotion } from "framer-motion";
 import { ThemeProvider } from "@/components/theme-provider";
 import { Toaster } from "@/components/ui/toaster";
 import { ErrorBoundary } from "@/components/error-boundary";
+import { AuthProvider } from "@/components/auth/auth-provider";
 
 // Every component imports framer-motion's lightweight `m` (aliased as `motion`);
 // the animation engine loads in a separate chunk after hydration.
@@ -23,10 +24,12 @@ export function Providers({ children }: ProvidersProps) {
         enableSystem={false}      
         disableTransitionOnChange
       >
-        <LazyMotion features={loadMotionFeatures}>
-          {children}
-          <Toaster />
-        </LazyMotion>
+        <AuthProvider>
+          <LazyMotion features={loadMotionFeatures}>
+            {children}
+            <Toaster />
+          </LazyMotion>
+        </AuthProvider>
       </ThemeProvider>
     </ErrorBoundary>
   );

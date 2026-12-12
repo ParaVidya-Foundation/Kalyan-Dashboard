@@ -21,6 +21,7 @@ import {
   Cpu,
   SunMoon,
   LogOut,
+  LogIn,
   Grid,
   MapPin,
   Database,
@@ -28,6 +29,7 @@ import {
   Menu,
 } from "lucide-react";
 import clsx from "clsx";
+import { useAuth } from "@/components/auth/auth-provider";
 
 /* Icon registry */
 const Icons: Record<string, React.ComponentType<any>> = {
@@ -186,6 +188,7 @@ function shortLabel(name: string): string {
 export default function Sidebar({ className }: { className?: string }) {
   const pathname = usePathname() || "/";
   const router = useRouter();
+  const { status, signOut } = useAuth();
   const [collapsed, setCollapsed] = useState(false);
   const [query, setQuery] = useState("");
   const [isMobile, setIsMobile] = useState(false);
@@ -401,11 +404,13 @@ export default function Sidebar({ className }: { className?: string }) {
         <motion.button
           whileHover={{ x: 2 }}
           whileTap={{ scale: 0.98 }}
-          onClick={() => router.push("/login")}
-          className="flex items-center gap-2 rounded-lg px-3 py-2 hover:bg-gray-100/80 transition-colors w-full text-sm text-gray-700"
+          onClick={() => (status === "signed-in" ? void signOut() : router.push(`/login?next=${encodeURIComponent(pathname)}`))}
+          disabled={status === "loading"}
+          aria-label={status === "signed-in" ? "Log out" : "Sign in"}
+          className="flex items-center gap-2 rounded-lg px-3 py-2 hover:bg-gray-100/80 transition-colors w-full text-sm text-gray-700 disabled:opacity-60"
         >
-          <LogOut className="h-4 w-4" />
-          {!collapsed && "Logout"}
+          {status === "signed-in" ? <LogOut className="h-4 w-4" /> : <LogIn className="h-4 w-4" />}
+          {!collapsed && (status === "signed-in" ? "Log out" : "Sign in")}
         </motion.button>
       </div>
     </aside>

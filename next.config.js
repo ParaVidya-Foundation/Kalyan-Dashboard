@@ -92,8 +92,8 @@ const nextConfig = {
     const isProd = process.env.NODE_ENV === "production"
 
     const scriptSrc = isProd
-      ? "script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://www.google-analytics.com"
-      : "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://www.googletagmanager.com https://www.google-analytics.com"
+      ? "script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://www.google-analytics.com https://challenges.cloudflare.com"
+      : "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://www.googletagmanager.com https://www.google-analytics.com https://challenges.cloudflare.com"
 
     const ContentSecurityPolicy = [
       "default-src 'self'",
@@ -105,7 +105,8 @@ const nextConfig = {
       "frame-ancestors 'none'",
       "base-uri 'self'",
       "form-action 'self'",
-      "frame-src 'self'",
+      // Cloudflare Turnstile (optional bot check on the auth forms) renders in an iframe.
+      "frame-src 'self' https://challenges.cloudflare.com",
       "object-src 'none'",
       "upgrade-insecure-requests",
     ].join('; ')

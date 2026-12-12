@@ -12,6 +12,8 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import {
@@ -35,8 +37,10 @@ import {
   ShoppingCart,
   BookMarked,
   ClipboardCheck,
+  LogIn,
+  UserPlus,
 } from "lucide-react";
-import { useKundliStore } from "@/lib/store";
+import { useAuth } from "@/components/auth/auth-provider";
 
 type NavItem = {
   name: string;
@@ -82,8 +86,8 @@ const NAV: NavItem[] = [
 
 export function Header(): JSX.Element {
   const pathname = usePathname() || "/";
-  const store = useKundliStore();
-  const currentUser = store?.currentUser;
+  const { status, user, signOut } = useAuth();
+  const displayName = user?.name || user?.email || "Guest";
   const isActive = (href: string) =>
     pathname === href || (href !== "/" && pathname.startsWith(href));
 
@@ -221,15 +225,39 @@ export function Header(): JSX.Element {
           <div className="flex items-center gap-2">
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <Button variant="ghost" className="h-8 w-8 p-0 rounded-full hover:scale-105 transition-transform">
+                <Button variant="ghost" className="h-8 w-8 p-0 rounded-full hover:scale-105 transition-transform" aria-label={user ? `Account menu for ${displayName}` : "Account menu"}>
                   <Avatar className="h-8 w-8">
-                    <AvatarImage src={currentUser?.avatar ?? "/placeholder.svg"} alt={currentUser?.name ?? "User"} />
-                    <AvatarFallback>{(currentUser?.name ?? "U").charAt(0)}</AvatarFallback>
+                    {user?.avatarUrl && <AvatarImage src={user.avatarUrl} alt="" referrerPolicy="no-referrer" />}
+                    <AvatarFallback className="bg-amber-100 text-amber-800">
+                      {user ? displayName.charAt(0).toUpperCase() : <User className="h-4 w-4" aria-hidden />}
+                    </AvatarFallback>
                   </Avatar>
                 </Button>
               </DropdownMenuTrigger>
 
               <DropdownMenuContent align="end" className="w-56 backdrop-blur-lg bg-white/90 dark:bg-neutral-900/80 border border-white/20">
+                {user ? (
+                  <DropdownMenuLabel className="font-normal">
+                    <p className="truncate text-sm font-medium">{displayName}</p>
+                    {user.email && user.name && <p className="truncate text-xs text-gray-500">{user.email}</p>}
+                  </DropdownMenuLabel>
+                ) : (
+                  <>
+                    <DropdownMenuItem asChild>
+                      <Link href="/login" className="flex items-center gap-2">
+                        <LogIn className="h-4 w-4" />
+                        Sign in
+                      </Link>
+                    </DropdownMenuItem>
+                    <DropdownMenuItem asChild>
+                      <Link href="/signup" className="flex items-center gap-2">
+                        <UserPlus className="h-4 w-4" />
+                        Create account
+                      </Link>
+                    </DropdownMenuItem>
+                  </>
+                )}
+                <DropdownMenuSeparator />
                 <DropdownMenuItem asChild>
                   <Link href="/profile" className="flex items-center gap-2">
                     <User className="h-4 w-4" />
@@ -271,10 +299,15 @@ export function Header(): JSX.Element {
                   </Link>
                 </DropdownMenuItem>
 
-                <DropdownMenuItem className="flex items-center gap-2">
-                  <LogOut className="h-4 w-4" />
-                  Log out
-                </DropdownMenuItem>
+                {status === "signed-in" && (
+                  <>
+                    <DropdownMenuSeparator />
+                    <DropdownMenuItem className="flex items-center gap-2" onSelect={() => void signOut()}>
+                      <LogOut className="h-4 w-4" />
+                      Log out
+                    </DropdownMenuItem>
+                  </>
+                )}
               </DropdownMenuContent>
             </DropdownMenu>
 

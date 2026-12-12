@@ -3,16 +3,6 @@ import { create } from "zustand"
 import { createJSONStorage, persist, type StateStorage } from "zustand/middleware"
 import type { BirthChart } from "./astro/types"
 
-interface User {
-  id: string
-  name: string
-  email: string
-  phone?: string
-  bio?: string
-  location?: string
-  avatar?: string
-}
-
 export interface SavedChart {
   id: string
   chart: BirthChart
@@ -24,7 +14,6 @@ interface KundliStore {
   currentKundli: BirthChart | null
   /** Saved charts (KundliCloud), newest first. Stored in this browser only. */
   savedCharts: SavedChart[]
-  currentUser: User | null
   isLoading: boolean
   error: string | null
 
@@ -36,19 +25,19 @@ interface KundliStore {
   setLoading: (loading: boolean) => void
   setError: (error: string | null) => void
   clearError: () => void
-  updateUser: (userData: Partial<User>) => void
-  setUser: (user: User) => void
 }
 
 const MAX_SAVED = 30
 const STORAGE_KEY = "kalyan-kundli"
-const GUEST: User = { id: "guest", name: "Guest", email: "" }
 
-/** Shape written to localStorage: the current chart is stored once, by id. */
+/**
+ * Shape written to localStorage: the current chart is stored once, by id.
+ * (Older versions also stored a placeholder `currentUser`; identity now comes from the server
+ * session, so that field is ignored when reading and no longer written.)
+ */
 interface PersistedState {
   currentId: string | null
   savedCharts: SavedChart[]
-  currentUser: User | null
 }
 
 /**
@@ -102,7 +91,6 @@ export const useKundliStore = create<KundliStore>()(
     (set, get) => ({
       currentKundli: null,
       savedCharts: [],
-      currentUser: GUEST,
       isLoading: false,
       error: null,
 
@@ -129,11 +117,6 @@ export const useKundliStore = create<KundliStore>()(
       setLoading: (loading) => set({ isLoading: loading }),
       setError: (error) => set({ error }),
       clearError: () => set({ error: null }),
-      updateUser: (userData) =>
-        set((state) => ({
-          currentUser: state.currentUser ? { ...state.currentUser, ...userData } : null,
-        })),
-      setUser: (user) => set({ currentUser: user }),
     }),
     {
       name: STORAGE_KEY,
@@ -142,7 +125,7 @@ export const useKundliStore = create<KundliStore>()(
       partialize: (s): PersistedState => {
         const key = s.currentKundli ? chartKey(s.currentKundli) : null
         const current = key ? s.savedCharts.find((c) => chartKey(c.chart) === key) : undefined
-        return { currentId: current?.id ?? null, savedCharts: s.savedCharts, currentUser: s.currentUser }
+        return { currentId: current?.id ?? null, savedCharts: s.savedCharts }
       },
       merge: (persisted, current) => {
         const p = (persisted ?? {}) as Partial<PersistedState>
@@ -150,20 +133,19 @@ export const useKundliStore = create<KundliStore>()(
         return {
           ...current,
           savedCharts,
-          currentUser: p.currentUser ?? current.currentUser,
           currentKundli: savedCharts.find((c) => c.id === p.currentId)?.chart ?? null,
         }
       },
       migrate: (persisted, version): PersistedState => {
         if (version === 1) {
           // v1 stored the current chart separately as well as in savedCharts.
-          const v1 = persisted as { currentKundli?: BirthChart | null; savedCharts?: SavedChart[]; currentUser?: User | null }
+          const v1 = persisted as { currentKundli?: BirthChart | null; savedCharts?: SavedChart[] }
           const savedCharts = v1.savedCharts ?? []
           const key = v1.currentKundli ? chartKey(v1.currentKundli) : null
-          return { currentId: savedCharts.find((c) => key && chartKey(c.chart) === key)?.id ?? null, savedCharts, currentUser: v1.currentUser ?? GUEST }
+          return { currentId: savedCharts.find((c) => key && chartKey(c.chart) === key)?.id ?? null, savedCharts }
         }
         // Anything older came from the mock engine and has a different chart shape.
-        return { currentId: null, savedCharts: [], currentUser: GUEST }
+        return { currentId: null, savedCharts: [] }
       },
       skipHydration: true,
     },

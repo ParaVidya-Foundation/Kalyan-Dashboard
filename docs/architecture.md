@@ -47,7 +47,8 @@ Client code may use the small pure helpers directly: `constants`, `math`, `time`
 | **Content: store, education, research** | `app/store/*`, `app/education/*`, `app/research/*` plus `components/*` | Static catalog and content pages (data currently inline in pages). Perfume lives on an external store: `/store/perfume*` redirects to https://anandrasa.com (`next.config.js`). | none | static | n/a |
 | **Shared UI utilities** | `lib/image-fallback.ts`, `lib/motion-features.ts`, `components/ui/bits/LazyOrb.tsx` | Safe image fallbacks (no request loops), lazily loaded animation features, deferred WebGL | framer-motion, ogl | `fallbackTo(...urls)`, `<LazyOrb {...orbProps}/>` | e2e |
 | **AI assistant (UI only)** | `components/Chatbot/*`, `app/ai/*` | Chat surfaces (responses mocked) | none | n/a | n/a |
-| **Authentication** | none yet | Guest user only | n/a | n/a | n/a |
+| **Server config and Supabase clients** | `lib/server/env.ts`, `supabase.ts`, `admin.ts`, `supabase/` | Validated server-only Supabase configuration; user-scoped client (httpOnly session cookies, RLS applies); privileged admin client (ESLint-fenced to `lib/server`, `app/admin`, `app/api/admin`, `scripts`) | `@supabase/ssr`, `@supabase/supabase-js`, `server-only` | `getSupabaseEnv()`, `createSupabaseServerClient()`, `createSupabaseAdminClient()` | `lib/server/__tests__` |
+| **Authentication** | planned: [backend-plan.md](backend-plan.md) | Guest user only until Phase 2 | n/a | n/a | n/a |
 
 ## Future microservices
 
