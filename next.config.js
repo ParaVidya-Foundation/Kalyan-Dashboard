@@ -3,10 +3,18 @@ const path = require("path")
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  // Optional separate build folder (e.g. NEXT_DIST_DIR=.next-verify) so a verification build
+  // does not overwrite the .next that a running `next start` is serving.
+  distDir: process.env.NEXT_DIST_DIR || ".next",
   reactStrictMode: true,
   poweredByHeader: false,
   compress: true,
   productionBrowserSourceMaps: false,
+
+  experimental: {
+    // Loaded with fs at runtime (GeoNames city database); keep it out of the webpack bundle.
+    serverComponentsExternalPackages: ["all-the-cities"],
+  },
 
   eslint: {
     ignoreDuringBuilds: false,
@@ -84,8 +92,8 @@ const nextConfig = {
     const isProd = process.env.NODE_ENV === "production"
 
     const scriptSrc = isProd
-      ? "script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://www.google-analytics.com"
-      : "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://www.googletagmanager.com https://www.google-analytics.com"
+      ? "script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://www.google-analytics.com https://challenges.cloudflare.com"
+      : "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://www.googletagmanager.com https://www.google-analytics.com https://challenges.cloudflare.com"
 
     const ContentSecurityPolicy = [
       "default-src 'self'",
@@ -97,7 +105,8 @@ const nextConfig = {
       "frame-ancestors 'none'",
       "base-uri 'self'",
       "form-action 'self'",
-      "frame-src 'self'",
+      // Cloudflare Turnstile (optional bot check on the auth forms) renders in an iframe.
+      "frame-src 'self' https://challenges.cloudflare.com",
       "object-src 'none'",
       "upgrade-insecure-requests",
     ].join('; ')
@@ -155,7 +164,11 @@ const nextConfig = {
 
   // Redirects for SEO
   async redirects() {
-    return []
+    return [
+      // The perfume store moved to its own site.
+      { source: "/store/perfume", destination: "https://anandrasa.com", permanent: true },
+      { source: "/store/perfume/:path*", destination: "https://anandrasa.com", permanent: true },
+    ]
   },
 }
 

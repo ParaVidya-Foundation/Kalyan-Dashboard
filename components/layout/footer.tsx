@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import Image from "next/image";
-import { motion, useMotionValue, useSpring, useTransform } from "framer-motion";
+import { m as motion, useMotionValue, useSpring, useTransform } from "framer-motion";
 import { useEffect, useRef } from "react";
 import {
   Facebook,
@@ -266,13 +266,13 @@ export function Footer() {
                 </span>
                 <ul className="mt-2 space-y-1.5">
                   {[
-                    { href: "/store/perfume", label: "Perfume" },
+                    { href: "https://anandrasa.com", label: "Perfume" },
                     { href: "/store/poster", label: "Posters" },
                     { href: "/store/gems", label: "Gems" },
                     { href: "/store/accessories", label: "Accessories" },
-                    { href: "/store/bracelet", label: "Bracelets" },
+                    { href: "/store/accessories", label: "Bracelets" },
                   ].map((s) => (
-                    <li key={s.href}>
+                    <li key={s.label}>
                       <Link href={s.href} className="pl-2 text-xs text-gray-500 hover:text-[#FFF000]">
                         {s.label}
                       </Link>
@@ -288,7 +288,7 @@ export function Footer() {
                 </span>
                 <ul className="mt-2 space-y-1.5">
                   {[
-                    { href: "/education/books", label: "Books" },
+                    { href: "/education/Books", label: "Books" },
                     { href: "/education/test", label: "Astro Test" },
                   ].map((s) => (
                     <li key={s.href}>

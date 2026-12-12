@@ -1,0 +1,71 @@
+{
+  "source": "Worked Shadbala examples from two books, numbers only, as transcribed in the test suite of PyJHora 5.0.6 (jhora/tests/pvr_tests.py: shadbala_BVRamanBook_tests, shadbala_VPJainBook_tests). Second-hand: the books themselves were not available. PyJHora (AGPL-3.0) was run locally as a cross-check only; none of its code is used.",
+  "books": {
+    "raman": "B.V. Raman, Graha and Bhava Balas: the standard horoscope",
+    "jain": "V.P. Jain, Shadbala & Bhavabala"
+  },
+  "order": ["Sun", "Moon", "Mars", "Mercury", "Jupiter", "Venus", "Saturn"],
+  "cases": [
+    {
+      "id": "raman-standard-1918",
+      "book": "raman",
+      "input": { "date": "1918-10-16", "time": "14:22:16", "utcOffsetMinutes": 330, "latitude": 13, "longitude": 77.583333, "ayanamsa": "raman" },
+      "expected": {
+        "uchcha": [3.0, 32.75, 37.06, 54.5, 56.33, 1.95, 34.08],
+        "saptavargaja": [90, 48.75, 90, 135, 71.25, 116.25, 97.5],
+        "ojayugma": [30, 15, 15, 30, 15, 30, 15],
+        "kendradi": [60, 30, 30, 60, 15, 15, 30],
+        "drekkana": [15, 0, 0, 0, 0, 15, 0],
+        "dig": [48.1, 31.56, 64.3, 21.09, 11.5, 15.15, 58.02],
+        "nathonnatha": [48.32, 11.68, 11.68, 60, 48.32, 48.32, 11.68],
+        "paksha": [16.54, 86.92, 16.54, 16.54, 43.46, 43.46, 16.54],
+        "tribhaga": [0, 0, 0, 0, 60, 0, 60],
+        "abda": [0, 0, 0, 0, 0, 0, 15],
+        "masa": [0, 0, 0, 30, 0, 0, 0],
+        "vara": [0, 0, 0, 45, 0, 0, 0],
+        "hora": [0, 60, 0, 0, 0, 0, 0],
+        "ayana": [38.12, 43.44, 1.84, 41.25, 59.4, 23.75, 13.75],
+        "cheshta": [0, 0, 22.23, 2.3, 35.26, 5.95, 21.14],
+        "naisargika": [60.0, 51.43, 17.14, 25.7, 34.28, 42.85, 8.57],
+        "drik": [15.86, -21.73, 0.95, 15.64, -16.04, 18.47, 7.21],
+        "total": [424.24, 389.8, 306.2, 537.02, 433.71, 376.15, 389.21]
+      },
+      "notes": [
+        "PyJHora's transcription also lists Yuddha Bala Mercury -0.80 / Jupiter +0.80 for this chart, but Mercury (181.5) and Jupiter (84.0) are not in planetary war here; the same numbers belong to the Jain chart, where they are. Not used.",
+        "Dig Bala of Mars 64.30 exceeds the rule's maximum of 60: it corresponds to an arc of 192.9 degrees not reduced to 167.1. The engine reduces the arc (55.42). Excluded, see docs/astro-conventions.md.",
+        "Cheshta Bala uses Surya Siddhanta mean longitudes in the book and modern (VSOP87) mean longitudes in the engine: Mercury differs by about 4.3 virupas, Venus by about 0.7."
+      ]
+    },
+    {
+      "id": "jain-1981",
+      "book": "jain",
+      "input": { "date": "1981-09-13", "time": "01:30", "utcOffsetMinutes": 330, "latitude": 28.65, "longitude": 77.216667, "ayanamsa": "lahiri" },
+      "expected": {
+        "uchcha": [14.54, 32.17, 4.94, 58.16, 34.85, 3.09, 48.81],
+        "saptavargaja": [127.5, 30, 135, 120, 58.13, 150, 82.5],
+        "ojayugma": [15, 0, 15, 0, 0, 15, 0],
+        "dig": [6.59, 12.22, 20.99, 31.97, 31.99, 53.29, 26.67],
+        "nathonnatha": [6.1, 53.9, 53.9, 60.0, 6.1, 6.1, 53.9],
+        "paksha": [5.62, 108.76, 5.62, 54.38, 54.38, 54.38, 5.62],
+        "tribhaga": [0, 0, 0, 0, 60, 60, 0],
+        "abda": [0, 0, 15, 0, 0, 0, 0],
+        "masa": [0, 0, 30, 0, 0, 0, 0],
+        "vara": [0, 0, 0, 0, 0, 0, 45],
+        "hora": [0, 0, 0, 60, 0, 0, 0],
+        "ayana": [70.08, 43.19, 53.56, 37.1, 22.94, 15.41, 35.04],
+        "yuddha": [0, 0, 0, -0.8, 0.8, 0, 0],
+        "kala": [81.8, 205.85, 158.08, 210.68, 144.22, 135.89, 139.56],
+        "cheshta": [0, 0, 20.93, 28.76, 8.43, 28.18, 5.05],
+        "naisargika": [60.0, 51.43, 17.14, 25.71, 34.29, 42.86, 8.57],
+        "drik": [11.24, -0.32, -5.1, 4.29, 4.32, -2.86, 5.82],
+        "sthana": [172.04, 77.17, 184.94, 238.16, 152.98, 198.08, 206.31],
+        "total": [331.67, 346.35, 396.98, 539.57, 376.23, 455.45, 391.98]
+      },
+      "notes": [
+        "Saptavargaja of the Sun (Leo 26 deg) and Mercury (Virgo 20.5 deg) is 15 higher in the book, which counts the whole moolatrikona sign as moolatrikona in D1. The engine uses the BPHS degree ranges (Sun Leo 0-20, Mercury Virgo 15-20), so both are own sign (30) instead of moolatrikona (45).",
+        "Mercury and Jupiter are in planetary war (0.06 deg apart). The book applies Yuddha Bala (Mercury -0.80, Jupiter +0.80); the engine reports the war but does not apply it.",
+        "Cheshta Bala: Mercury differs by about 4.4 virupas and Venus by about 1.1 (Surya Siddhanta versus modern mean longitudes)."
+      ]
+    }
+  ]
+}

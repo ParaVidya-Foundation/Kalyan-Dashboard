@@ -3,7 +3,7 @@
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { motion } from "framer-motion";
+import { m as motion } from "framer-motion";
 import {
   Search,
   Home,
@@ -21,6 +21,7 @@ import {
   Cpu,
   SunMoon,
   LogOut,
+  LogIn,
   Grid,
   MapPin,
   Database,
@@ -28,11 +29,7 @@ import {
   Menu,
 } from "lucide-react";
 import clsx from "clsx";
-
-/* Utility classnames helper */
-function cn(...args: Array<string | false | null | undefined>) {
-  return args.filter(Boolean).join(" ");
-}
+import { useAuth } from "@/components/auth/auth-provider";
 
 /* Icon registry */
 const Icons: Record<string, React.ComponentType<any>> = {
@@ -161,9 +158,9 @@ const SIDEBAR_SECTIONS: { title?: string; items: NavItem[] }[] = [
       { name: "All Products", href: "/store" },
       { name: "Gemstones", href: "/store/gems" },
       { name: "Accessories", href: "/store/accessories" },
-      { name: "Perfume", href: "/store/perfume" },
+      { name: "Perfume", href: "https://anandrasa.com" },
       { name: "Poster", href: "/store/poster" },
-      { name: "Bracelet", href: "/store/bracelet" },
+      { name: "Bracelet", href: "/store/accessories" },
       { name: "Cart", href: "/Cart" },
     ],
   },
@@ -178,9 +175,20 @@ const SIDEBAR_SECTIONS: { title?: string; items: NavItem[] }[] = [
   },
 ];
 
+/** Saved collapse choice. (The old "sidebarCollapsed" key was written but never read, so it is ignored.) */
+const COLLAPSE_KEY = "kalyan-sidebar-collapsed";
+
+/** Compact label for collapsed links without an icon: "D9 - Navamsa" → "D9", "Life Prediction Chart" → "LP". */
+function shortLabel(name: string): string {
+  const code = name.match(/^(D\d+)\b/);
+  if (code) return code[1];
+  return name.replace(/[^A-Za-z ]/g, "").split(" ").filter(Boolean).slice(0, 2).map((w) => w[0]).join("").toUpperCase();
+}
+
 export default function Sidebar({ className }: { className?: string }) {
   const pathname = usePathname() || "/";
   const router = useRouter();
+  const { status, signOut } = useAuth();
   const [collapsed, setCollapsed] = useState(false);
   const [query, setQuery] = useState("");
   const [isMobile, setIsMobile] = useState(false);
@@ -198,9 +206,25 @@ export default function Sidebar({ className }: { className?: string }) {
     return () => window.removeEventListener("resize", checkMobile);
   }, []);
 
+  // Restore the saved choice; with none, start collapsed on narrower laptops so the page
+  // and the chatbot both have room.
+  const [restored, setRestored] = useState(false);
   useEffect(() => {
-    localStorage.setItem("sidebarCollapsed", collapsed.toString());
-  }, [collapsed]);
+    const saved = localStorage.getItem(COLLAPSE_KEY);
+    setCollapsed(saved === null ? window.innerWidth < 1440 : saved === "true");
+    setRestored(true);
+  }, []);
+
+  useEffect(() => {
+    if (restored) localStorage.setItem(COLLAPSE_KEY, collapsed.toString());
+  }, [collapsed, restored]);
+
+  // The sidebar stays mounted across navigations: keep the active link visible in its list.
+  useEffect(() => {
+    document
+      .querySelector('nav[aria-label="Sidebar"] [aria-current="page"]')
+      ?.scrollIntoView({ block: "nearest" });
+  }, [pathname]);
 
   const toggleSidebar = () => {
     if (isMobile) {
@@ -223,7 +247,7 @@ export default function Sidebar({ className }: { className?: string }) {
       {/* Mobile Overlay */}
       {isMobile && mobileOpen && (
         <div
-          className="fixed inset-0 bg-black/50 z-30 md:hidden"
+          className="fixed inset-0 bg-black/40 z-[55] md:hidden"
           onClick={() => setMobileOpen(false)}
         />
       )}
@@ -232,24 +256,23 @@ export default function Sidebar({ className }: { className?: string }) {
       {isMobile && (
         <button
           onClick={toggleSidebar}
-          className="fixed top-4 left-4 z-50 p-2 bg-white rounded-md shadow-md md:hidden"
+          className="fixed bottom-5 left-5 z-40 p-3 bg-white rounded-full shadow-lg ring-1 ring-gray-200 md:hidden"
           aria-label="Toggle sidebar"
         >
-          <Menu className="h-6 w-6 text-gray-700" />
+          <Menu className="h-5 w-5 text-gray-700" />
         </button>
       )}
 
-      <motion.aside
-        initial={false}
-        animate={{
-          width: collapsed && !isMobile ? 80 : 288,
-        }}
-        transition={{ duration: 0.3, ease: [0.19, 1, 0.22, 1] }}
+      <aside
+        style={{ width: collapsed && !isMobile ? 80 : 288 }}
         className={clsx(
-          "sticky top-0 left-0 z-40 flex flex-col h-screen",
+          "fixed top-0 left-0 z-[60] flex h-[100dvh] shrink-0 flex-col overflow-hidden",
+          "transition-[width,transform] duration-300 ease-[cubic-bezier(0.19,1,0.22,1)]",
+          "md:sticky md:top-[var(--header-h,64px)] md:z-30 md:h-[calc(100dvh-var(--header-h,64px))]",
           "bg-white/95 backdrop-blur-xl border-r border-gray-100/80",
           "shadow-[0_0_24px_rgba(255,244,194,0.08)]",
-          isMobile && !mobileOpen && "-translate-x-full",
+          // Off-canvas drawer below md (CSS-driven so the first paint is already correct).
+          !mobileOpen && "-translate-x-full md:translate-x-0",
           className
         )}
       >
@@ -324,7 +347,7 @@ export default function Sidebar({ className }: { className?: string }) {
         {SIDEBAR_SECTIONS.map((section, i) => (
           <div key={section.title || `section-${i}`}>
             {i > 0 && <div className="h-px bg-gray-200 dark:bg-neutral-800 my-2" />}
-            {section.title && (
+            {section.title && !collapsed && (
               <div className="px-2 py-1 text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
                 {section.title}
               </div>
@@ -353,8 +376,18 @@ export default function Sidebar({ className }: { className?: string }) {
                           collapsed && "justify-center"
                         )}
                         aria-current={isActive ? "page" : undefined}
+                        title={collapsed ? linkItem.name || item.name : undefined}
+                        onClick={() => isMobile && setMobileOpen(false)}
                       >
-                        {Icon && <Icon className="h-4 w-4" />}
+                        {Icon ? (
+                          <Icon className="h-4 w-4 shrink-0" />
+                        ) : (
+                          collapsed && (
+                            <span className="flex h-7 w-9 items-center justify-center rounded-md bg-gray-100 text-[10px] font-semibold text-gray-600">
+                              {shortLabel(linkItem.name || item.name)}
+                            </span>
+                          )
+                        )}
                         {!collapsed && (linkItem.name || item.name)}
                       </Link>
                     </motion.div>
@@ -371,14 +404,16 @@ export default function Sidebar({ className }: { className?: string }) {
         <motion.button
           whileHover={{ x: 2 }}
           whileTap={{ scale: 0.98 }}
-          onClick={() => router.push("/login")}
-          className="flex items-center gap-2 rounded-lg px-3 py-2 hover:bg-gray-100/80 transition-colors w-full text-sm text-gray-700"
+          onClick={() => (status === "signed-in" ? void signOut() : router.push(`/login?next=${encodeURIComponent(pathname)}`))}
+          disabled={status === "loading"}
+          aria-label={status === "signed-in" ? "Log out" : "Sign in"}
+          className="flex items-center gap-2 rounded-lg px-3 py-2 hover:bg-gray-100/80 transition-colors w-full text-sm text-gray-700 disabled:opacity-60"
         >
-          <LogOut className="h-4 w-4" />
-          {!collapsed && "Logout"}
+          {status === "signed-in" ? <LogOut className="h-4 w-4" /> : <LogIn className="h-4 w-4" />}
+          {!collapsed && (status === "signed-in" ? "Log out" : "Sign in")}
         </motion.button>
       </div>
-    </motion.aside>
+    </aside>
     </>
   );
 }

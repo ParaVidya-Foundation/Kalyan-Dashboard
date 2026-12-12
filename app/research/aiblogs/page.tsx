@@ -5,16 +5,13 @@ import AIBlogGrid from "@/components/research/aiblogs/AIBlogGrid";
 import AIBlogSidebar from "@/components/research/aiblogs/AIBlogSidebar";
 import type { AIBlogCardProps } from "@/components/research/aiblogs/AIBlogCard";
 import { WavyBackground } from "@/components/ui/bits/wavy-background";
-import Image from "next/image";
 
-// Force dynamic rendering to prevent static generation issues
-export const dynamic = 'force-dynamic';
 
 const demoPosts: AIBlogCardProps[] = [
   {
     id: "ai-1",
     title: "AI in Astrology",
-    image: "/Blogs/AIBlogs/AIAstro.jpg",
+    image: "/Blogs/AIBlogs/AIASTRO.jpg",
     imageAlt: "AI in Astrology",
     href: "/research/aiblogs/AIBlogPage",
     category: "Educational",

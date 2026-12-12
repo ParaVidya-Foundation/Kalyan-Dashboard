@@ -10,6 +10,7 @@ export default function GemsPage() {
     <div>
 <div className="w-full h-full overflow-hidden bg-[#FFFAE6] flex justify-center items-center">
   <Image
+    sizes="100vw"
     src="/Gems/Gems-Banner.jpg"
     alt="Gems Banner"
     width={1920}           // UHD resolution for sharp scaling

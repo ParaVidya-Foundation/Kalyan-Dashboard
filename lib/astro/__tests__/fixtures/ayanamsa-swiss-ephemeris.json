@@ -1,0 +1,154 @@
+{
+ "source": "Swiss Ephemeris 2.10.04 via the sweph npm package (local tool run, numbers only; no Swiss Ephemeris code is used by the engine), generated 2026-12-08",
+ "method": "swe_set_sid_mode(SE_SIDM_LAHIRI | SE_SIDM_RAMAN | SE_SIDM_KRISHNAMURTI | SE_SIDM_FAGAN_BRADLEY, 0, 0); swe_get_ayanamsa_ex_ut(jd_ut, SEFLG_MOSEPH). Value includes nutation in longitude.",
+ "convention": "True ayanamsa (mean + nutation), degrees. Compared with EphemerisContext.trueAyanamsa.",
+ "tolerance": {
+  "arcsec": 2
+ },
+ "cases": [
+  {
+   "id": "1800-01-01",
+   "input": {
+    "utc": "1800-01-01T12:00:00Z"
+   },
+   "expected": {
+    "lahiri": 21.062245,
+    "raman": 19.6159433,
+    "krishnamurti": 20.9653923,
+    "fagan_bradley": 21.9454526
+   }
+  },
+  {
+   "id": "1850-07-15",
+   "input": {
+    "utc": "1850-07-15T06:00:00Z"
+   },
+   "expected": {
+    "lahiri": 21.7668309,
+    "raman": 20.3205293,
+    "krishnamurti": 21.6699783,
+    "fagan_bradley": 22.6500385
+   }
+  },
+  {
+   "id": "1900-03-21",
+   "input": {
+    "utc": "1900-03-21T00:00:00Z"
+   },
+   "expected": {
+    "lahiri": 22.4681674,
+    "raman": 21.0218659,
+    "krishnamurti": 22.3713149,
+    "fagan_bradley": 23.351375
+   }
+  },
+  {
+   "id": "1947-08-14",
+   "input": {
+    "utc": "1947-08-14T18:30:00Z"
+   },
+   "expected": {
+    "lahiri": 23.1218214,
+    "raman": 21.67552,
+    "krishnamurti": 23.024969,
+    "fagan_bradley": 24.0050291
+   }
+  },
+  {
+   "id": "1975-11-05",
+   "input": {
+    "utc": "1975-11-05T09:15:00Z"
+   },
+   "expected": {
+    "lahiri": 23.5230807,
+    "raman": 22.0767794,
+    "krishnamurti": 23.4262284,
+    "fagan_bradley": 24.4062884
+   }
+  },
+  {
+   "id": "1990-06-15",
+   "input": {
+    "utc": "1990-06-15T04:20:00Z"
+   },
+   "expected": {
+    "lahiri": 23.7272902,
+    "raman": 22.2809889,
+    "krishnamurti": 23.6304379,
+    "fagan_bradley": 24.6104979
+   }
+  },
+  {
+   "id": "2000-01-01",
+   "input": {
+    "utc": "2000-01-01T12:00:00Z"
+   },
+   "expected": {
+    "lahiri": 23.8532225,
+    "raman": 22.4069212,
+    "krishnamurti": 23.7563702,
+    "fagan_bradley": 24.7364301
+   }
+  },
+  {
+   "id": "2024-01-22",
+   "input": {
+    "utc": "2024-01-22T07:00:00Z"
+   },
+   "expected": {
+    "lahiri": 24.19192,
+    "raman": 22.7456187,
+    "krishnamurti": 24.0950677,
+    "fagan_bradley": 25.0751277
+   }
+  },
+  {
+   "id": "2050-09-10",
+   "input": {
+    "utc": "2050-09-10T20:45:00Z"
+   },
+   "expected": {
+    "lahiri": 24.5688636,
+    "raman": 23.1225624,
+    "krishnamurti": 24.4720114,
+    "fagan_bradley": 25.4520713
+   }
+  },
+  {
+   "id": "2100-02-28",
+   "input": {
+    "utc": "2100-02-28T23:59:00Z"
+   },
+   "expected": {
+    "lahiri": 25.2577161,
+    "raman": 23.8114149,
+    "krishnamurti": 25.1608639,
+    "fagan_bradley": 26.1409238
+   }
+  },
+  {
+   "id": "2150-05-05",
+   "input": {
+    "utc": "2150-05-05T05:05:00Z"
+   },
+   "expected": {
+    "lahiri": 25.9528235,
+    "raman": 24.5065223,
+    "krishnamurti": 25.8559713,
+    "fagan_bradley": 26.8360312
+   }
+  },
+  {
+   "id": "2199-12-31",
+   "input": {
+    "utc": "2199-12-31T12:00:00Z"
+   },
+   "expected": {
+    "lahiri": 26.6550851,
+    "raman": 25.2087839,
+    "krishnamurti": 26.5582329,
+    "fagan_bradley": 27.5382928
+   }
+  }
+ ]
+}

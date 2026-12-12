@@ -3,7 +3,7 @@
 
 import React from "react";
 import Image from "next/image";
-import { motion } from "framer-motion";
+import { m as motion } from "framer-motion";
 import { format } from "date-fns";
 import type { BlogCardProps } from "@/components/research/blogs/BlogCard";
 

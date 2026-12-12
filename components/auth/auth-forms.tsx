@@ -1,0 +1,144 @@
+"use client"
+
+import { useEffect, useRef, useState } from "react"
+import Link from "next/link"
+import { useFormState } from "react-dom"
+import {
+  requestPasswordResetAction,
+  resendVerificationAction,
+  signInAction,
+  signUpAction,
+  updatePasswordAction,
+  type AuthFormState,
+} from "@/lib/auth/actions"
+import { PASSWORD_MIN } from "@/lib/auth/schemas"
+import { Field, FormMessage, PasswordField, SubmitButton } from "./form-parts"
+import { Turnstile } from "./turnstile"
+
+const initial: AuthFormState = { ok: false }
+
+export function LoginForm({ next, initialError }: { next: string; initialError?: string }) {
+  const [state, action] = useFormState(signInAction, initial)
+  const [email, setEmail] = useState("")
+  const message = state === initial ? initialError : state.message
+
+  return (
+    <div className="space-y-5">
+      <form action={action} className="space-y-4" noValidate>
+        <input type="hidden" name="next" value={next} />
+        <Field label="Email" name="email" type="email" autoComplete="email" inputMode="email" required value={email} onChange={(e) => setEmail(e.target.value)} error={state.fieldErrors?.email} />
+        <PasswordField label="Password" name="password" autoComplete="current-password" required error={state.fieldErrors?.password} />
+        <div className="flex justify-end">
+          <Link href="/forgot-password" className="text-xs font-medium text-amber-700 hover:underline">
+            Forgot password?
+          </Link>
+        </div>
+        <Turnstile resetKey={state} />
+        <FormMessage ok={false}>{state.ok ? undefined : message}</FormMessage>
+        <SubmitButton pendingLabel="Signing in…">Sign in</SubmitButton>
+      </form>
+      {state.canResend && <ResendVerification email={email} next={next} />}
+    </div>
+  )
+}
+
+function ResendVerification({ email, next }: { email: string; next: string }) {
+  const [state, action] = useFormState(resendVerificationAction, initial)
+  return (
+    <form action={action} className="space-y-3 rounded-xl border border-amber-100 bg-amber-50/60 p-3">
+      <input type="hidden" name="email" value={email} />
+      <input type="hidden" name="next" value={next} />
+      <Turnstile resetKey={state} />
+      <FormMessage ok={state.ok}>{state.message ?? state.fieldErrors?.email}</FormMessage>
+      <SubmitButton pendingLabel="Sending…">Resend confirmation email</SubmitButton>
+    </form>
+  )
+}
+
+export function SignUpForm({ next }: { next: string }) {
+  const [state, action] = useFormState(signUpAction, initial)
+  const formRef = useRef<HTMLFormElement>(null)
+  useEffect(() => {
+    if (state.ok) formRef.current?.reset()
+  }, [state])
+
+  if (state.ok) {
+    return (
+      <div className="space-y-4 text-center">
+        <FormMessage ok>{state.message}</FormMessage>
+        <p className="text-sm text-gray-600">The link expires in 1 hour. Didn&apos;t get it? Check your spam folder, then try signing in to resend it.</p>
+        <Link href={`/login?next=${encodeURIComponent(next)}`} className="text-sm font-medium text-amber-700 hover:underline">
+          Back to sign in
+        </Link>
+      </div>
+    )
+  }
+
+  return (
+    <form ref={formRef} action={action} className="space-y-4" noValidate>
+      <input type="hidden" name="next" value={next} />
+      <Field label="Name" name="name" autoComplete="name" required maxLength={80} error={state.fieldErrors?.name} />
+      <Field label="Email" name="email" type="email" autoComplete="email" inputMode="email" required error={state.fieldErrors?.email} />
+      <PasswordField
+        label="Password"
+        name="password"
+        autoComplete="new-password"
+        required
+        minLength={PASSWORD_MIN}
+        error={state.fieldErrors?.password}
+        hint={`At least ${PASSWORD_MIN} characters, with letters and numbers.`}
+      />
+      <label className="flex items-start gap-2 text-sm text-gray-700">
+        <input type="checkbox" name="acceptTerms" className="mt-0.5 h-4 w-4 rounded border-gray-300 accent-amber-600" aria-invalid={state.fieldErrors?.acceptTerms ? true : undefined} />
+        <span>
+          I agree to the{" "}
+          <Link href="/terms" target="_blank" className="font-medium text-amber-700 hover:underline">
+            Terms
+          </Link>{" "}
+          and{" "}
+          <Link href="/privacy" target="_blank" className="font-medium text-amber-700 hover:underline">
+            Privacy Policy
+          </Link>
+          .
+        </span>
+      </label>
+      {state.fieldErrors?.acceptTerms && <p className="-mt-2 text-xs text-red-600">{state.fieldErrors.acceptTerms}</p>}
+      <Turnstile resetKey={state} />
+      <FormMessage ok={false}>{state.message}</FormMessage>
+      <SubmitButton pendingLabel="Creating account…">Create account</SubmitButton>
+    </form>
+  )
+}
+
+export function ForgotPasswordForm() {
+  const [state, action] = useFormState(requestPasswordResetAction, initial)
+  if (state.ok) return <FormMessage ok>{state.message}</FormMessage>
+  return (
+    <form action={action} className="space-y-4" noValidate>
+      <Field label="Email" name="email" type="email" autoComplete="email" inputMode="email" required error={state.fieldErrors?.email} />
+      <Turnstile resetKey={state} />
+      <FormMessage ok={false}>{state.message}</FormMessage>
+      <SubmitButton pendingLabel="Sending…">Send reset link</SubmitButton>
+    </form>
+  )
+}
+
+export function UpdatePasswordForm() {
+  const [state, action] = useFormState(updatePasswordAction, initial)
+  return (
+    <form action={action} className="space-y-4" noValidate>
+      <PasswordField
+        label="New password"
+        name="password"
+        autoComplete="new-password"
+        required
+        minLength={PASSWORD_MIN}
+        error={state.fieldErrors?.password}
+        hint={`At least ${PASSWORD_MIN} characters, with letters and numbers.`}
+      />
+      <PasswordField label="Confirm new password" name="confirmPassword" autoComplete="new-password" required error={state.fieldErrors?.confirmPassword} />
+      <FormMessage ok={state.ok}>{state.message}</FormMessage>
+      <SubmitButton pendingLabel="Saving…">Update password</SubmitButton>
+    </form>
+  )
+}

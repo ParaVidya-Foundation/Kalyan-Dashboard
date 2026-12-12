@@ -2,6 +2,7 @@
 
 import React, { memo } from "react";
 import Image from "next/image";
+import { fallbackTo } from "@/lib/image-fallback";
 
 const CustomRing: React.FC = () => {
   const webps = [
@@ -31,10 +32,7 @@ const CustomRing: React.FC = () => {
             className="gifImg"
             placeholder="blur"
             blurDataURL="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMSIgaGVpZ2h0PSIxIiB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciPjxyZWN0IHdpZHRoPSIxMDAlIiBoZWlnaHQ9IjEwMCUiIGZpbGw9IiNmNWY1ZjUiLz48L3N2Zz4="
-            onError={(e) => {
-              const target = e.target as HTMLImageElement;
-              target.src = "/Gems/center.webp";
-            }}
+            onError={fallbackTo("/Gems/center.webp")}
           />
         </div>
       ))}

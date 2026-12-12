@@ -1,0 +1,115 @@
+{
+ "total": 29,
+ "max": 36,
+ "kootas": [
+  {
+   "name": "Varna",
+   "score": 1,
+   "max": 1,
+   "boy": "Vaishya",
+   "girl": "Shudra",
+   "description": "Spiritual compatibility and ego"
+  },
+  {
+   "name": "Vashya",
+   "score": 1,
+   "max": 2,
+   "boy": "Chatushpada",
+   "girl": "Manava",
+   "description": "Mutual attraction and control"
+  },
+  {
+   "name": "Tara",
+   "score": 3,
+   "max": 3,
+   "boy": "Mrigashira",
+   "girl": "Shatabhisha",
+   "description": "Health and well-being (birth stars)"
+  },
+  {
+   "name": "Yoni",
+   "score": 3,
+   "max": 4,
+   "boy": "Serpent",
+   "girl": "Horse",
+   "description": "Physical and intimate compatibility"
+  },
+  {
+   "name": "Graha Maitri",
+   "score": 5,
+   "max": 5,
+   "boy": "Venus",
+   "girl": "Saturn",
+   "description": "Mental compatibility (Moon-sign lords)"
+  },
+  {
+   "name": "Gana",
+   "score": 1,
+   "max": 6,
+   "boy": "Deva",
+   "girl": "Rakshasa",
+   "description": "Temperament"
+  },
+  {
+   "name": "Bhakoot",
+   "score": 7,
+   "max": 7,
+   "boy": "Taurus",
+   "girl": "Aquarius",
+   "description": "Family welfare and prosperity"
+  },
+  {
+   "name": "Nadi",
+   "score": 8,
+   "max": 8,
+   "boy": "Madhya (Pitta)",
+   "girl": "Aadi (Vata)",
+   "description": "Health and progeny"
+  }
+ ],
+ "verdict": "Very good match",
+ "doshas": {
+  "nadi": false,
+  "bhakoot": false,
+  "gana": false
+ },
+ "southIndian": [
+  {
+   "id": "mahendra",
+   "name": "Mahendra",
+   "agrees": false,
+   "detail": "Boy's nakshatra is 9 from the girl's",
+   "rule": "The boy's nakshatra is the 4th, 7th, 10th, 13th, 16th, 19th, 22nd or 25th from the girl's",
+   "source": null,
+   "status": "requires-validation"
+  },
+  {
+   "id": "stree-deergha",
+   "name": "Stree Deergha",
+   "agrees": false,
+   "detail": "Boy's nakshatra is 9 from the girl's (first nine: highly inauspicious)",
+   "rule": "Count from the girl's nakshatra to the boy's: within the first nine highly inauspicious, the second nine middling, the third nine excellent. Agrees when beyond nine (other software uses 7, 13 or 15)",
+   "source": "Narada Purana 56.34.498–499",
+   "status": "checked"
+  },
+  {
+   "id": "rajju",
+   "name": "Rajju",
+   "agrees": true,
+   "detail": "Boy: Siro (head); girl: Kantha (neck)",
+   "rule": "The two nakshatras must not belong to the same of the five rajjus (foot, waist, stomach, neck, head). The ascending/descending refinement is not applied",
+   "source": null,
+   "status": "requires-validation"
+  },
+  {
+   "id": "vedha",
+   "name": "Vedha",
+   "agrees": true,
+   "detail": "No vedha between the nakshatras",
+   "rule": "Pairs that obstruct each other: nakshatra numbers (1–27) summing to 19, 28 or 37 (Ashwini–Jyeshtha, Bharani–Anuradha, …, Mrigashira–Chitra–Dhanishta, Magha–Revati)",
+   "source": null,
+   "status": "requires-validation"
+  }
+ ],
+ "notes": []
+}

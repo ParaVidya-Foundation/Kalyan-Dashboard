@@ -3,7 +3,7 @@
 import { type ReactNode, useState, useMemo } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, m as motion } from "framer-motion";
 import {
   BookMarked,
   Layers,
@@ -39,7 +39,7 @@ export function DashboardShell({
   description,
   actions,
   children,
-  rightPanel,
+  rightPanel: _rightPanel,
 }: DashboardShellProps) {
   const pathname = usePathname();
   const [collapsed, setCollapsed] = useState(false);

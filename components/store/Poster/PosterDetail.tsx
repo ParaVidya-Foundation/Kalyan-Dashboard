@@ -3,7 +3,7 @@
 
 import React from "react";
 import { Playfair_Display, Inter } from "next/font/google";
-import { motion } from "framer-motion";
+import { m as motion } from "framer-motion";
 
 const playfair = Playfair_Display({
   weight: ["600", "700"],

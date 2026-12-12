@@ -12,9 +12,7 @@ import {
   CartesianGrid,
   Tooltip,
   ResponsiveContainer,
-  Legend,
 } from "recharts";
-import { motion } from "framer-motion";
 import { GlowCard } from "@/components/ui/glow-card";
 
 interface ChartData {

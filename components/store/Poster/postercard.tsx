@@ -3,7 +3,8 @@
 import React, { useState, useEffect } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { motion } from "framer-motion";
+import { m as motion } from "framer-motion";
+import { fallbackTo } from "@/lib/image-fallback";
 
 interface Poster {
   id: number;
@@ -97,12 +98,7 @@ function PosterCard({ poster }: { poster: Poster }) {
               className="object-cover object-center"
               placeholder="blur"
               blurDataURL="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMSIgaGVpZ2h0PSIxIiB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciPjxyZWN0IHdpZHRoPSIxMDAlIiBoZWlnaHQ9IjEwMCUiIGZpbGw9IiNmNWY1ZjUiLz48L3N2Zz4="
-              onError={(e) => {
-                const target = e.target as HTMLImageElement;
-                if (target.src !== poster.images[0] && poster.images[0]) {
-                  target.src = poster.images[0];
-                }
-              }}
+              onError={fallbackTo(poster.images[0])}
             />
           </motion.div>
 

@@ -2,8 +2,9 @@
 
 import Link from "next/link";
 import Image from "next/image";
-import { motion } from "framer-motion";
+import { m as motion } from "framer-motion";
 import { Home, Grid, ShoppingBag, GraduationCap, FileText, ArrowRight } from "lucide-react";
+import { fallbackTo } from "@/lib/image-fallback";
 
 export default function NotFound() {
   const links = [
@@ -53,12 +54,7 @@ export default function NotFound() {
             loading="eager"
             placeholder="blur"
             blurDataURL="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMSIgaGVpZ2h0PSIxIiB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciPjxyZWN0IHdpZHRoPSIxMDAlIiBoZWlnaHQ9IjEwMCUiIGZpbGw9IiNmNWY1ZjUiLz48L3N2Zz4="
-            onError={(e) => {
-              const target = e.target as HTMLImageElement;
-              if (target.src !== "/Logo/Logo.png") {
-                target.src = "/Logo/Logo.png";
-              }
-            }}
+            onError={fallbackTo("/Logo/Logo.png")}
           />
           <span className="hidden sm:block text-base font-semibold tracking-wide text-white/90">Kalyan</span>
         </Link>

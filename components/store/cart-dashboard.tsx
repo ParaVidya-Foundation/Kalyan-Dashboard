@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, m as motion } from "framer-motion";
 import { ArrowRight, Sparkles } from "lucide-react";
 
 import { DashboardShell } from "@/components/dashboard/dashboard-shell";

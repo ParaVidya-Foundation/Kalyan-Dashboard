@@ -1,205 +1,188 @@
 "use client"
 
 import { useState } from "react"
-import { useForm } from "react-hook-form"
-import { z } from "zod"
-import { zodResolver } from "@hookform/resolvers/zod"
+import { useRouter } from "next/navigation"
+import { Calendar, ChevronDown, Clock, MapPin, User } from "lucide-react"
 import { Button } from "@/components/ui/button"
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { Calendar, Clock, MapPin, User } from "lucide-react"
-import { useRouter } from "next/navigation"
+import { PlaceSearch } from "@/components/astro/place-search"
+import { astroAPI } from "@/lib/api"
+import type { AyanamsaId } from "@/lib/astro/ayanamsa"
+import { DASHA_YEARS, type DashaYearId } from "@/lib/astro/dasha"
+import type { NodeType } from "@/lib/astro/ephemeris"
+import type { BirthInput, BirthPlace } from "@/lib/astro/types"
+import { isValidTimeZone } from "@/lib/astro/time"
 import { useKundliStore } from "@/lib/store"
-import { kundliAPI } from "@/lib/api"
 
-// ---------------- Schema ----------------
-const kundliSchema = z.object({
-  name: z.string().min(1, "Full Name is required"),
-  day: z.string().min(1, "Day is required"),
-  month: z.string().min(1, "Month is required"),
-  year: z.string().min(1, "Year is required"),
-  timeOfBirth: z.string().min(1, "Time of Birth is required"),
-  placeOfBirth: z.string().min(1, "Place of Birth is required"),
-  gender: z.enum(["male", "female"], { required_error: "Gender is required" }),
-})
+type Gender = BirthInput["gender"]
 
-type KundliFormData = z.infer<typeof kundliSchema>
+interface FormErrors {
+  name?: string
+  date?: string
+  time?: string
+  place?: string
+}
 
-// ---------------- Component ----------------
 export function KundliForm({ title = "Generate Your Kundli", isFirstTime = false }) {
   const router = useRouter()
-  const { setCurrentKundli, setLoading, setError, isLoading, error } = useKundliStore()
+  const { setCurrentKundli, setLoading, isLoading } = useKundliStore()
 
-  const {
-    register,
-    handleSubmit,
-    formState: { errors },
-    setValue,
-    watch,
-  } = useForm<KundliFormData>({
-    resolver: zodResolver(kundliSchema),
-    defaultValues: {
-      gender: "male",
-    },
-  })
+  const [name, setName] = useState("")
+  const [date, setDate] = useState("")
+  const [time, setTime] = useState("")
+  const [gender, setGender] = useState<Gender>("male")
+  const [place, setPlace] = useState<BirthPlace | null>(null)
+  const [showAdvanced, setShowAdvanced] = useState(false)
+  const [ayanamsa, setAyanamsa] = useState<AyanamsaId>("lahiri")
+  const [nodeType, setNodeType] = useState<NodeType>("mean")
+  const [dashaYear, setDashaYear] = useState<DashaYearId>("julian")
+  const [manual, setManual] = useState({ lat: "", lon: "", tz: "" })
+  const [errors, setErrors] = useState<FormErrors>({})
+  const [submitError, setSubmitError] = useState<string | null>(null)
 
-  const onSubmit = async (data: KundliFormData) => {
+  const resolvePlace = (): BirthPlace | null => {
+    if (place) return place
+    const lat = Number(manual.lat)
+    const lon = Number(manual.lon)
+    if (manual.lat && manual.lon && manual.tz && Number.isFinite(lat) && Number.isFinite(lon) && isValidTimeZone(manual.tz)) {
+      return { name: `${lat.toFixed(4)}, ${lon.toFixed(4)}`, latitude: lat, longitude: lon, timezone: manual.tz }
+    }
+    return null
+  }
+
+  const onSubmit = async (e: React.FormEvent) => {
+    e.preventDefault()
+    const p = resolvePlace()
+    const next: FormErrors = {}
+    if (!name.trim()) next.name = "Full name is required"
+    if (!date) next.date = "Date of birth is required"
+    if (!time) next.time = "Time of birth is required"
+    if (!p) next.place = "Choose a place from the list, or enter latitude, longitude and time zone under Advanced"
+    setErrors(next)
+    if (Object.keys(next).length || !p) return
+
     setLoading(true)
-    setError(null)
-
-    const fullDOB = `${data.year}-${data.month}-${data.day}`
-
+    setSubmitError(null)
     try {
-      const kundli = await kundliAPI.generateKundli({
-        name: data.name,
-        dateOfBirth: fullDOB,
-        timeOfBirth: data.timeOfBirth,
-        placeOfBirth: data.placeOfBirth,
-        gender: data.gender,
-      })
-      setCurrentKundli(kundli)
-      setError(null)
-      // Navigate to dashboard after successful generation
+      const chart = await astroAPI.generateChart({ name: name.trim(), gender, date, time, place: p }, { ayanamsa, nodeType, dashaYear })
+      setCurrentKundli(chart)
       router.push("/dashboard")
-    } catch (error) {
-      const errorMessage = error instanceof Error ? error.message : "Failed to generate Kundli"
-      setError(errorMessage)
-      if (process.env.NODE_ENV === "development") {
-        console.error("Error generating kundli:", error)
-      }
+    } catch (err) {
+      setSubmitError(err instanceof Error ? err.message : "Failed to generate Kundli")
     } finally {
       setLoading(false)
     }
   }
 
-  // Google Places Autocomplete (stub for now)
-  const [suggestions, setSuggestions] = useState<string[]>([])
-  const handlePlaceChange = async (value: string) => {
-    setValue("placeOfBirth", value)
-    // TODO: integrate Google Maps Places API
-    if (value.length > 2) {
-      setSuggestions([
-        value + " City",
-        value + " State",
-        value + " Country",
-      ])
-    } else {
-      setSuggestions([])
-    }
-  }
-
   return (
-    <Card className="w-full max-w-md mx-auto">
+    <Card className="mx-auto w-full max-w-md">
       <CardHeader className="text-center">
         <CardTitle className="text-xl font-semibold">{title}</CardTitle>
-        {isFirstTime && <p className="text-sm text-muted-foreground">Welcome! Let's create your first Kundli</p>}
+        {isFirstTime && <p className="text-sm text-muted-foreground">Welcome! Let&apos;s create your first Kundli</p>}
       </CardHeader>
       <CardContent>
-        <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
-          {/* Full Name */}
+        <form onSubmit={onSubmit} className="space-y-4" noValidate>
           <div className="space-y-2">
             <Label htmlFor="name" className="flex items-center gap-2">
-              <User className="w-4 h-4" /> Full Name
+              <User className="h-4 w-4" /> Full Name
             </Label>
-            <Input id="name" placeholder="Enter your full name" {...register("name")} />
-            {errors.name && <p className="text-red-500 text-sm">{errors.name.message}</p>}
+            <Input id="name" placeholder="Enter your full name" value={name} onChange={(e) => setName(e.target.value)} maxLength={120} />
+            {errors.name && <p className="text-sm text-red-500">{errors.name}</p>}
           </div>
 
-          {/* Date of Birth (Dropdowns) */}
-          <div className="space-y-2">
-            <Label className="flex items-center gap-2">
-              <Calendar className="w-4 h-4" /> Date of Birth
-            </Label>
-            <div className="flex gap-2">
-              <select {...register("day")} className="border rounded p-2 w-1/3">
-                <option value="">Day</option>
-                {Array.from({ length: 31 }, (_, i) => (
-                  <option key={i + 1} value={i + 1}>{i + 1}</option>
-                ))}
-              </select>
-              <select {...register("month")} className="border rounded p-2 w-1/3">
-                <option value="">Month</option>
-                {Array.from({ length: 12 }, (_, i) => (
-                  <option key={i + 1} value={i + 1}>{i + 1}</option>
-                ))}
-              </select>
-              <select {...register("year")} className="border rounded p-2 w-1/3">
-                <option value="">Year</option>
-                {Array.from({ length: 120 }, (_, i) => {
-                  const year = new Date().getFullYear() - i
-                  return <option key={year} value={year}>{year}</option>
-                })}
-              </select>
+          <div className="grid grid-cols-2 gap-3">
+            <div className="space-y-2">
+              <Label htmlFor="dob" className="flex items-center gap-2">
+                <Calendar className="h-4 w-4" /> Date of Birth
+              </Label>
+              <Input id="dob" type="date" min="1800-01-01" max="2200-12-31" value={date} onChange={(e) => setDate(e.target.value)} />
+              {errors.date && <p className="text-sm text-red-500">{errors.date}</p>}
             </div>
-            {(errors.day || errors.month || errors.year) && (
-              <p className="text-red-500 text-sm">Please select a valid date</p>
-            )}
+            <div className="space-y-2">
+              <Label htmlFor="tob" className="flex items-center gap-2">
+                <Clock className="h-4 w-4" /> Time of Birth
+              </Label>
+              <Input id="tob" type="time" step={1} value={time} onChange={(e) => setTime(e.target.value)} />
+              {errors.time && <p className="text-sm text-red-500">{errors.time}</p>}
+            </div>
           </div>
 
-          {/* Time of Birth */}
           <div className="space-y-2">
-            <Label htmlFor="tob" className="flex items-center gap-2">
-              <Clock className="w-4 h-4" /> Time of Birth
-            </Label>
-            <Input id="tob" type="time" {...register("timeOfBirth")} />
-            {errors.timeOfBirth && <p className="text-red-500 text-sm">{errors.timeOfBirth.message}</p>}
-          </div>
-
-          {/* Place of Birth (with suggestions) */}
-          <div className="space-y-2 relative">
             <Label htmlFor="pob" className="flex items-center gap-2">
-              <MapPin className="w-4 h-4" /> Place of Birth
+              <MapPin className="h-4 w-4" /> Place of Birth
             </Label>
-            <Input
-              id="pob"
-              placeholder="Place of Birth"
-              {...register("placeOfBirth")}
-              onChange={(e) => handlePlaceChange(e.target.value)}
-            />
-            {errors.placeOfBirth && <p className="text-red-500 text-sm">{errors.placeOfBirth.message}</p>}
-
-            {/* Suggestions dropdown */}
-            {suggestions.length > 0 && (
-              <div className="absolute bg-white border rounded shadow-md mt-1 w-full z-10">
-                {suggestions.map((s, i) => (
-                  <div
-                    key={i}
-                    className="px-3 py-2 cursor-pointer hover:bg-gray-100"
-                    onClick={() => {
-                      setValue("placeOfBirth", s)
-                      setSuggestions([])
-                    }}
-                  >
-                    {s}
-                  </div>
-                ))}
-              </div>
+            <PlaceSearch id="pob" value={place} onChange={setPlace} />
+            {place && (
+              <p className="text-xs text-gray-500">
+                {place.latitude.toFixed(4)}°, {place.longitude.toFixed(4)}° · {place.timezone}
+              </p>
             )}
+            {errors.place && <p className="text-sm text-red-500">{errors.place}</p>}
           </div>
 
-          {/* Gender (Radio Buttons) */}
           <div className="space-y-2">
             <Label>Gender</Label>
-            <div className="flex gap-4">
-              <label className="flex items-center gap-2">
-                <input type="radio" value="male" {...register("gender")} /> Male
-              </label>
-              <label className="flex items-center gap-2">
-                <input type="radio" value="female" {...register("gender")} /> Female
-              </label>
+            <div className="flex gap-4 text-sm">
+              {(["male", "female", "other"] as Gender[]).map((g) => (
+                <label key={g} className="flex items-center gap-2 capitalize">
+                  <input type="radio" name="gender" value={g} checked={gender === g} onChange={() => setGender(g)} /> {g}
+                </label>
+              ))}
             </div>
-            {errors.gender && <p className="text-red-500 text-sm">{errors.gender.message}</p>}
           </div>
 
-          {error && (
-            <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded">
-              <p className="text-sm">{error}</p>
+          <button type="button" onClick={() => setShowAdvanced((s) => !s)} className="flex items-center gap-1 text-sm text-gray-600 hover:text-gray-900">
+            <ChevronDown className={`h-4 w-4 transition-transform ${showAdvanced ? "rotate-180" : ""}`} /> Advanced
+          </button>
+          {showAdvanced && (
+            <div className="space-y-3 rounded-md border border-gray-100 bg-gray-50/60 p-3 text-sm">
+              <div className="grid grid-cols-2 gap-3">
+                <label className="space-y-1">
+                  <span className="text-gray-600">Ayanamsa</span>
+                  <select className="w-full rounded border bg-white p-2" value={ayanamsa} onChange={(e) => setAyanamsa(e.target.value as AyanamsaId)}>
+                    <option value="lahiri">Lahiri (Chitrapaksha)</option>
+                    <option value="raman">B.V. Raman</option>
+                    <option value="krishnamurti">Krishnamurti (KP)</option>
+                    <option value="fagan_bradley">Fagan/Bradley</option>
+                  </select>
+                </label>
+                <label className="space-y-1">
+                  <span className="text-gray-600">Rahu/Ketu</span>
+                  <select className="w-full rounded border bg-white p-2" value={nodeType} onChange={(e) => setNodeType(e.target.value as NodeType)}>
+                    <option value="mean">Mean node</option>
+                    <option value="true">True node</option>
+                  </select>
+                </label>
+                <label className="col-span-2 space-y-1">
+                  <span className="text-gray-600">Dasha year</span>
+                  <select className="w-full rounded border bg-white p-2" value={dashaYear} onChange={(e) => setDashaYear(e.target.value as DashaYearId)}>
+                    {(Object.keys(DASHA_YEARS) as DashaYearId[]).map((id) => (
+                      <option key={id} value={id}>
+                        {DASHA_YEARS[id].label}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              </div>
+              <p className="text-xs text-gray-500">Place not listed? Enter coordinates (north/east positive) and an IANA time zone such as Asia/Kolkata.</p>
+              <div className="grid grid-cols-3 gap-2">
+                <Input placeholder="Latitude" inputMode="decimal" value={manual.lat} onChange={(e) => setManual({ ...manual, lat: e.target.value })} disabled={!!place} />
+                <Input placeholder="Longitude" inputMode="decimal" value={manual.lon} onChange={(e) => setManual({ ...manual, lon: e.target.value })} disabled={!!place} />
+                <Input placeholder="Asia/Kolkata" value={manual.tz} onChange={(e) => setManual({ ...manual, tz: e.target.value })} disabled={!!place} />
+              </div>
+            </div>
+          )}
+
+          {submitError && (
+            <div className="rounded border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700" role="alert">
+              {submitError}
             </div>
           )}
 
           <Button type="submit" className="w-full" disabled={isLoading}>
-            {isLoading ? "Generating..." : "Generate Kundli"}
+            {isLoading ? "Calculating…" : "Generate Kundli"}
           </Button>
         </form>
       </CardContent>

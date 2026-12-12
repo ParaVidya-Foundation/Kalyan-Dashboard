@@ -4,6 +4,7 @@
 import React, { useCallback, useEffect, useMemo, useRef } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { fallbackTo } from "@/lib/image-fallback";
 
 export type GridItem = {
   id: number | string;
@@ -246,18 +247,11 @@ export default function BentoGrid({
                 alt={first.alt ?? first.title}
                 fill
                 quality={90}
-                priority
-                loading="eager"
                 sizes="(max-width: 640px) 100vw, (max-width: 1024px) 66vw, 50vw"
                 className={imgProps.className}
                 placeholder="blur"
                 blurDataURL="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMSIgaGVpZ2h0PSIxIiB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciPjxyZWN0IHdpZHRoPSIxMDAlIiBoZWlnaHQ9IjEwMCUiIGZpbGw9IiNmNWY1ZjUiLz48L3N2Zz4="
-                onError={(e) => {
-                  const target = e.target as HTMLImageElement;
-                  if (target.src !== "/Poster/Bento/1.webp") {
-                    target.src = "/Poster/Bento/1.webp";
-                  }
-                }}
+                onError={fallbackTo("/Poster/Bento/1.webp")}
               />
             </Link>
           )}
@@ -280,12 +274,7 @@ export default function BentoGrid({
                 className={imgProps.className}
                 placeholder="blur"
                 blurDataURL="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMSIgaGVpZ2h0PSIxIiB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciPjxyZWN0IHdpZHRoPSIxMDAlIiBoZWlnaHQ9IjEwMCUiIGZpbGw9IiNmNWY1ZjUiLz48L3N2Zz4="
-                onError={(e) => {
-                  const target = e.target as HTMLImageElement;
-                  if (target.src !== "/Poster/Bento/2.webp") {
-                    target.src = "/Poster/Bento/2.webp";
-                  }
-                }}
+                onError={fallbackTo("/Poster/Bento/2.webp")}
               />
             </Link>
           )}
@@ -308,12 +297,7 @@ export default function BentoGrid({
                 className={imgProps.className}
                 placeholder="blur"
                 blurDataURL="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMSIgaGVpZ2h0PSIxIiB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciPjxyZWN0IHdpZHRoPSIxMDAlIiBoZWlnaHQ9IjEwMCUiIGZpbGw9IiNmNWY1ZjUiLz48L3N2Zz4="
-                onError={(e) => {
-                  const target = e.target as HTMLImageElement;
-                  if (target.src !== "/Poster/Bento/3.webp") {
-                    target.src = "/Poster/Bento/3.webp";
-                  }
-                }}
+                onError={fallbackTo("/Poster/Bento/3.webp")}
               />
             </Link>
           )}
@@ -336,12 +320,7 @@ export default function BentoGrid({
                 className={imgProps.className}
                 placeholder="blur"
                 blurDataURL="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMSIgaGVpZ2h0PSIxIiB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciPjxyZWN0IHdpZHRoPSIxMDAlIiBoZWlnaHQ9IjEwMCUiIGZpbGw9IiNmNWY1ZjUiLz48L3N2Zz4="
-                onError={(e) => {
-                  const target = e.target as HTMLImageElement;
-                  if (target.src !== "/Poster/Bento/4.webp") {
-                    target.src = "/Poster/Bento/4.webp";
-                  }
-                }}
+                onError={fallbackTo("/Poster/Bento/4.webp")}
               />
             </Link>
           )}
@@ -364,12 +343,7 @@ export default function BentoGrid({
                 className={imgProps.className}
                 placeholder="blur"
                 blurDataURL="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMSIgaGVpZ2h0PSIxIiB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciPjxyZWN0IHdpZHRoPSIxMDAlIiBoZWlnaHQ9IjEwMCUiIGZpbGw9IiNmNWY1ZjUiLz48L3N2Zz4="
-                onError={(e) => {
-                  const target = e.target as HTMLImageElement;
-                  if (target.src !== "/Poster/Bento/5.webp") {
-                    target.src = "/Poster/Bento/5.webp";
-                  }
-                }}
+                onError={fallbackTo("/Poster/Bento/5.webp")}
               />
             </Link>
           )}
@@ -392,12 +366,7 @@ export default function BentoGrid({
                 className={imgProps.className}
                 placeholder="blur"
                 blurDataURL="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMSIgaGVpZ2h0PSIxIiB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciPjxyZWN0IHdpZHRoPSIxMDAlIiBoZWlnaHQ9IjEwMCUiIGZpbGw9IiNmNWY1ZjUiLz48L3N2Zz4="
-                onError={(e) => {
-                  const target = e.target as HTMLImageElement;
-                  if (target.src !== "/Poster/Bento/6.webp") {
-                    target.src = "/Poster/Bento/6.webp";
-                  }
-                }}
+                onError={fallbackTo("/Poster/Bento/6.webp")}
               />
             </Link>
           )}
@@ -420,12 +389,7 @@ export default function BentoGrid({
                 className={imgProps.className}
                 placeholder="blur"
                 blurDataURL="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMSIgaGVpZ2h0PSIxIiB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciPjxyZWN0IHdpZHRoPSIxMDAlIiBoZWlnaHQ9IjEwMCUiIGZpbGw9IiNmNWY1ZjUiLz48L3N2Zz4="
-                onError={(e) => {
-                  const target = e.target as HTMLImageElement;
-                  if (target.src !== "/Poster/Bento/7.webp") {
-                    target.src = "/Poster/Bento/7.webp";
-                  }
-                }}
+                onError={fallbackTo("/Poster/Bento/7.webp")}
               />
             </Link>
           )}
@@ -448,12 +412,7 @@ export default function BentoGrid({
                 className={imgProps.className}
                 placeholder="blur"
                 blurDataURL="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMSIgaGVpZ2h0PSIxIiB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciPjxyZWN0IHdpZHRoPSIxMDAlIiBoZWlnaHQ9IjEwMCUiIGZpbGw9IiNmNWY1ZjUiLz48L3N2Zz4="
-                onError={(e) => {
-                  const target = e.target as HTMLImageElement;
-                  if (target.src !== "/Poster/Bento/8.webp") {
-                    target.src = "/Poster/Bento/8.webp";
-                  }
-                }}
+                onError={fallbackTo("/Poster/Bento/8.webp")}
               />
             </Link>
           )}

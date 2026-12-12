@@ -3,7 +3,7 @@
 import React from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { motion } from "framer-motion";
+import { m as motion } from "framer-motion";
 import { format } from "date-fns";
 import type { AIBlogCardProps } from "@/components/research/aiblogs/AIBlogCard";
 
@@ -44,6 +44,7 @@ export default function AIRecentPosts({ posts }: { posts: AIBlogCardProps[] }) {
                 {/* THUMBNAIL */}
                 <div className="relative w-20 h-20 sm:w-24 sm:h-24 overflow-hidden rounded-xl bg-gray-100 border border-black/5">
                   <Image
+                    sizes="96px"
                     src={post.image}
                     alt={post.imageAlt}
                     fill

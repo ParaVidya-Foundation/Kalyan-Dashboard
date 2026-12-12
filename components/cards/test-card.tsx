@@ -1,6 +1,6 @@
 "use client"
 
-import { motion } from "framer-motion"
+import { m as motion } from "framer-motion"
 import { ChevronRight, Play } from "lucide-react"
 
 import { Button } from "@/components/ui/button"

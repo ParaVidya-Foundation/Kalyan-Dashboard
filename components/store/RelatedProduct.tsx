@@ -3,7 +3,8 @@
 import React, { useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { motion } from "framer-motion";
+import { m as motion } from "framer-motion";
+import { PLACEHOLDER_IMAGE, fallbackTo } from "@/lib/image-fallback";
 
 type Product = {
   id: string | number;
@@ -106,7 +107,7 @@ export default function RelatedProducts({
           >
             <div className="relative h-48 w-full overflow-hidden">
               <Image
-                src={p.image || "/placeholder.png"}
+                src={p.image || "/placeholder.svg"}
                 alt={p.title}
                 fill
                 quality={90}
@@ -115,12 +116,7 @@ export default function RelatedProducts({
                 className="object-cover transition-transform duration-700 group-hover:scale-105"
                 placeholder="blur"
                 blurDataURL="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMSIgaGVpZ2h0PSIxIiB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciPjxyZWN0IHdpZHRoPSIxMDAlIiBoZWlnaHQ9IjEwMCUiIGZpbGw9IiNmNWY1ZjUiLz48L3N2Zz4="
-                onError={(e) => {
-                  const target = e.target as HTMLImageElement;
-                  if (target.src !== "/placeholder.png") {
-                    target.src = "/placeholder.png";
-                  }
-                }}
+                onError={fallbackTo(PLACEHOLDER_IMAGE)}
               />
             </div>
 

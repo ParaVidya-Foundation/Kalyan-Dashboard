@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { m as motion, AnimatePresence } from "framer-motion";
 
 export type EditKundliProps = {
   open: boolean;
@@ -89,8 +89,9 @@ export default function EditKundli({ open, onClose, data, onSave }: EditKundliPr
                   <span className="text-xs text-gray-500">Place</span>
                   <input
                     value={form.place ?? ""}
-                    onChange={(e) => updateField("place", e.target.value)}
-                    className="rounded-lg border border-yellow-100 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-yellow-200"
+                    readOnly
+                    title="Calculated from birth details"
+                    className="bg-gray-50 text-gray-500 rounded-lg border border-yellow-100 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-yellow-200"
                   />
                 </label>
               </div>
@@ -129,24 +130,27 @@ export default function EditKundli({ open, onClose, data, onSave }: EditKundliPr
                   <span className="text-xs text-gray-500">Rashi</span>
                   <input
                     value={form.rashi ?? ""}
-                    onChange={(e) => updateField("rashi", e.target.value)}
-                    className="rounded-lg border border-yellow-100 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-yellow-200"
+                    readOnly
+                    title="Calculated from birth details"
+                    className="bg-gray-50 text-gray-500 rounded-lg border border-yellow-100 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-yellow-200"
                   />
                 </label>
                 <label className="flex flex-col gap-1">
                   <span className="text-xs text-gray-500">Nakshatra</span>
                   <input
                     value={form.nakshatra ?? ""}
-                    onChange={(e) => updateField("nakshatra", e.target.value)}
-                    className="rounded-lg border border-yellow-100 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-yellow-200"
+                    readOnly
+                    title="Calculated from birth details"
+                    className="bg-gray-50 text-gray-500 rounded-lg border border-yellow-100 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-yellow-200"
                   />
                 </label>
                 <label className="flex flex-col gap-1">
                   <span className="text-xs text-gray-500">Lagna</span>
                   <input
                     value={form.lagna ?? ""}
-                    onChange={(e) => updateField("lagna", e.target.value)}
-                    className="rounded-lg border border-yellow-100 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-yellow-200"
+                    readOnly
+                    title="Calculated from birth details"
+                    className="bg-gray-50 text-gray-500 rounded-lg border border-yellow-100 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-yellow-200"
                   />
                 </label>
               </div>

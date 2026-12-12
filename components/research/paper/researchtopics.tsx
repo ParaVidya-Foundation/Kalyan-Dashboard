@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { motion } from "framer-motion";
+import { m as motion } from "framer-motion";
 import { cn } from "@/lib/utils";
 
 interface ResearchTopicsProps {
@@ -18,9 +18,6 @@ const topicsByRow = [
   // Row 3: 5 topics
   ["Ketu", "Moon", "Mars", "Mangal Badh", "Stree Shrap"],
 ];
-
-// Flattened array for compatibility
-const allTopics = topicsByRow.flat();
 
 export const ResearchTopics: React.FC<ResearchTopicsProps> = ({
   onTopicClick,

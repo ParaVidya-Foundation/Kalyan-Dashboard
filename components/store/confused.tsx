@@ -3,6 +3,7 @@
 import React from "react";
 import Image from "next/image";
 import { Playfair_Display, Inter } from "next/font/google";
+import { PLACEHOLDER_IMAGE, fallbackTo } from "@/lib/image-fallback";
 
 const playfair = Playfair_Display({
   weight: ["400", "700"],
@@ -52,7 +53,7 @@ export default function Confused({
       {/* Background image (cover) */}
       <div className="absolute inset-0 -z-10">
         <Image
-          src={imageSrc || "/placeholder.png"}
+          src={imageSrc || "/placeholder.svg"}
           alt={title}
           fill
           quality={85}
@@ -62,12 +63,7 @@ export default function Confused({
           className="object-cover object-right"
           placeholder="blur"
           blurDataURL="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMSIgaGVpZ2h0PSIxIiB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciPjxyZWN0IHdpZHRoPSIxMDAlIiBoZWlnaHQ9IjEwMCUiIGZpbGw9IiNmNWY1ZjUiLz48L3N2Zz4="
-          onError={(e) => {
-            const target = e.target as HTMLImageElement;
-            if (target.src !== "/placeholder.png") {
-              target.src = "/placeholder.png";
-            }
-          }}
+          onError={fallbackTo(PLACEHOLDER_IMAGE)}
         />
       </div>
 

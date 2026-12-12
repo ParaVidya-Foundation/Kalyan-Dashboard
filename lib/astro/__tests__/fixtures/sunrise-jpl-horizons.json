@@ -1,0 +1,251 @@
+{
+ "source": "NASA/JPL Horizons API (https://ssd.jpl.nasa.gov/api/horizons.api), ephemeris DE441, retrieved 2026-12-08",
+ "method": "The engine's sunrise and sunset instants for each mode were computed first (recorded below as input). Horizons then gave the Sun's AIRLESS (no refraction) apparent elevation of the centre (QUANTITIES 4) and angular diameter (13) at those instants for a topocentric site at sea level (CENTER coord@399, GEODETIC).",
+ "convention": "Expected geometric altitude of the Sun's centre at rise/set: upper-limb-refracted = -(34' + semi-diameter); centre-refracted = -34'; centre-geometric = 0. Refraction is not compared because Horizons' refraction model differs from the conventional 34'.",
+ "tolerance": {
+  "elevation_deg": 0.003,
+  "instant_seconds": 2
+ },
+ "cases": [
+  {
+   "id": "delhi-2024-06-21-upper-limb-refracted",
+   "input": {
+    "latitude": 28.6139,
+    "longitude": 77.209,
+    "aroundUtc": "2024-06-21T07:00:00Z",
+    "mode": "upper-limb-refracted",
+    "engineSunrise": "2024-06-20T23:54:01.230Z",
+    "engineSunset": "2024-06-21T13:52:03.195Z"
+   },
+   "expected": {
+    "sunriseAirlessElevation": -0.829089853,
+    "sunsetAirlessElevation": -0.828878825,
+    "semiDiameterDeg": 0.262195
+   }
+  },
+  {
+   "id": "delhi-2024-06-21-centre-refracted",
+   "input": {
+    "latitude": 28.6139,
+    "longitude": 77.209,
+    "aroundUtc": "2024-06-21T07:00:00Z",
+    "mode": "centre-refracted",
+    "engineSunrise": "2024-06-20T23:55:21.964Z",
+    "engineSunset": "2024-06-21T13:50:42.467Z"
+   },
+   "expected": {
+    "sunriseAirlessElevation": -0.566883785,
+    "sunsetAirlessElevation": -0.566683928,
+    "semiDiameterDeg": 0.262195
+   }
+  },
+  {
+   "id": "delhi-2024-06-21-centre-geometric",
+   "input": {
+    "latitude": 28.6139,
+    "longitude": 77.209,
+    "aroundUtc": "2024-06-21T07:00:00Z",
+    "mode": "centre-geometric",
+    "engineSunrise": "2024-06-20T23:58:16.138Z",
+    "engineSunset": "2024-06-21T13:47:48.394Z"
+   },
+   "expected": {
+    "sunriseAirlessElevation": 0.000096696,
+    "sunsetAirlessElevation": -0.000014425,
+    "semiDiameterDeg": 0.262195
+   }
+  },
+  {
+   "id": "chennai-2024-12-21-upper-limb-refracted",
+   "input": {
+    "latitude": 13.0827,
+    "longitude": 80.2707,
+    "aroundUtc": "2024-12-21T07:00:00Z",
+    "mode": "upper-limb-refracted",
+    "engineSunrise": "2024-12-21T00:56:21.354Z",
+    "engineSunset": "2024-12-21T12:17:50.404Z"
+   },
+   "expected": {
+    "sunriseAirlessElevation": -0.836967944,
+    "sunsetAirlessElevation": -0.837998304,
+    "semiDiameterDeg": 0.270862
+   }
+  },
+  {
+   "id": "chennai-2024-12-21-centre-refracted",
+   "input": {
+    "latitude": 13.0827,
+    "longitude": 80.2707,
+    "aroundUtc": "2024-12-21T07:00:00Z",
+    "mode": "centre-refracted",
+    "engineSunrise": "2024-12-21T00:57:34.390Z",
+    "engineSunset": "2024-12-21T12:16:37.366Z"
+   },
+   "expected": {
+    "sunriseAirlessElevation": -0.566114698,
+    "sunsetAirlessElevation": -0.56713712,
+    "semiDiameterDeg": 0.270862
+   }
+  },
+  {
+   "id": "chennai-2024-12-21-centre-geometric",
+   "input": {
+    "latitude": 13.0827,
+    "longitude": 80.2707,
+    "aroundUtc": "2024-12-21T07:00:00Z",
+    "mode": "centre-geometric",
+    "engineSunrise": "2024-12-21T01:00:07.315Z",
+    "engineSunset": "2024-12-21T12:14:04.439Z"
+   },
+   "expected": {
+    "sunriseAirlessElevation": 0.000543811,
+    "sunsetAirlessElevation": -0.000469671,
+    "semiDiameterDeg": 0.270862
+   }
+  },
+  {
+   "id": "london-2024-03-20-upper-limb-refracted",
+   "input": {
+    "latitude": 51.5074,
+    "longitude": -0.1278,
+    "aroundUtc": "2024-03-20T12:00:00Z",
+    "mode": "upper-limb-refracted",
+    "engineSunrise": "2024-03-20T06:02:18.305Z",
+    "engineSunset": "2024-03-20T18:14:20.533Z"
+   },
+   "expected": {
+    "sunriseAirlessElevation": -0.834125631,
+    "sunsetAirlessElevation": -0.834227971,
+    "semiDiameterDeg": 0.267513
+   }
+  },
+  {
+   "id": "london-2024-03-20-centre-refracted",
+   "input": {
+    "latitude": 51.5074,
+    "longitude": -0.1278,
+    "aroundUtc": "2024-03-20T12:00:00Z",
+    "mode": "centre-refracted",
+    "engineSunrise": "2024-03-20T06:04:01.322Z",
+    "engineSunset": "2024-03-20T18:12:37.234Z"
+   },
+   "expected": {
+    "sunriseAirlessElevation": -0.566576448,
+    "sunsetAirlessElevation": -0.566714424,
+    "semiDiameterDeg": 0.267513
+   }
+  },
+  {
+   "id": "london-2024-03-20-centre-geometric",
+   "input": {
+    "latitude": 51.5074,
+    "longitude": -0.1278,
+    "aroundUtc": "2024-03-20T12:00:00Z",
+    "mode": "centre-geometric",
+    "engineSunrise": "2024-03-20T06:07:39.488Z",
+    "engineSunset": "2024-03-20T18:08:58.453Z"
+   },
+   "expected": {
+    "sunriseAirlessElevation": 0.00009014,
+    "sunsetAirlessElevation": -0.000047789,
+    "semiDiameterDeg": 0.267514
+   }
+  },
+  {
+   "id": "sydney-2025-01-15-upper-limb-refracted",
+   "input": {
+    "latitude": -33.8688,
+    "longitude": 151.2093,
+    "aroundUtc": "2025-01-15T02:00:00Z",
+    "mode": "upper-limb-refracted",
+    "engineSunrise": "2025-01-14T18:59:42.347Z",
+    "engineSunset": "2025-01-15T09:08:56.680Z"
+   },
+   "expected": {
+    "sunriseAirlessElevation": -0.837226021,
+    "sunsetAirlessElevation": -0.837874256,
+    "semiDiameterDeg": 0.270884
+   }
+  },
+  {
+   "id": "sydney-2025-01-15-centre-refracted",
+   "input": {
+    "latitude": -33.8688,
+    "longitude": 151.2093,
+    "aroundUtc": "2025-01-15T02:00:00Z",
+    "mode": "centre-refracted",
+    "engineSunrise": "2025-01-14T19:01:09.737Z",
+    "engineSunset": "2025-01-15T09:07:29.469Z"
+   },
+   "expected": {
+    "sunriseAirlessElevation": -0.56632991,
+    "sunsetAirlessElevation": -0.566991378,
+    "semiDiameterDeg": 0.270884
+   }
+  },
+  {
+   "id": "sydney-2025-01-15-centre-geometric",
+   "input": {
+    "latitude": -33.8688,
+    "longitude": 151.2093,
+    "aroundUtc": "2025-01-15T02:00:00Z",
+    "mode": "centre-geometric",
+    "engineSunrise": "2025-01-14T19:04:12.048Z",
+    "engineSunset": "2025-01-15T09:04:27.516Z"
+   },
+   "expected": {
+    "sunriseAirlessElevation": 0.000334464,
+    "sunsetAirlessElevation": -0.000324363,
+    "semiDiameterDeg": 0.270884
+   }
+  },
+  {
+   "id": "oslo-2024-06-21-upper-limb-refracted",
+   "input": {
+    "latitude": 59.9139,
+    "longitude": 10.7522,
+    "aroundUtc": "2024-06-21T11:30:00Z",
+    "mode": "upper-limb-refracted",
+    "engineSunrise": "2024-06-21T01:53:54.183Z",
+    "engineSunset": "2024-06-21T20:43:51.970Z"
+   },
+   "expected": {
+    "sunriseAirlessElevation": -0.82905578,
+    "sunsetAirlessElevation": -0.829086134,
+    "semiDiameterDeg": 0.26219
+   }
+  },
+  {
+   "id": "oslo-2024-06-21-centre-refracted",
+   "input": {
+    "latitude": 59.9139,
+    "longitude": 10.7522,
+    "aroundUtc": "2024-06-21T11:30:00Z",
+    "mode": "centre-refracted",
+    "engineSunrise": "2024-06-21T01:57:30.584Z",
+    "engineSunset": "2024-06-21T20:40:15.652Z"
+   },
+   "expected": {
+    "sunriseAirlessElevation": -0.566851976,
+    "sunsetAirlessElevation": -0.566897693,
+    "semiDiameterDeg": 0.26219
+   }
+  },
+  {
+   "id": "oslo-2024-06-21-centre-geometric",
+   "input": {
+    "latitude": 59.9139,
+    "longitude": 10.7522,
+    "aroundUtc": "2024-06-21T11:30:00Z",
+    "mode": "centre-geometric",
+    "engineSunrise": "2024-06-21T02:05:04.873Z",
+    "engineSunset": "2024-06-21T20:32:41.503Z"
+   },
+   "expected": {
+    "sunriseAirlessElevation": -0.000183681,
+    "sunsetAirlessElevation": -0.000232322,
+    "semiDiameterDeg": 0.262191
+   }
+  }
+ ]
+}

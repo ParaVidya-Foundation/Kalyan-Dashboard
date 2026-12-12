@@ -1,22 +1,43 @@
 import type { MetadataRoute } from "next"
+import { SITE_URL } from "@/lib/site"
+
+const DIVISIONAL = [1, 2, 3, 4, 7, 9, 10, 12, 16, 20, 24, 30, 45, 60]
+
+const ROUTES = [
+  "/",
+  "/match-making",
+  "/education",
+  "/education/Books",
+  "/education/test",
+  "/research",
+  "/research/blogs",
+  "/research/aiblogs",
+  "/research/research-papers",
+  "/store",
+  "/store/gems",
+  "/store/poster",
+  "/store/accessories",
+  "/charts/planets",
+  "/charts/houses",
+  "/charts/aspects",
+  "/charts/yogas",
+  ...DIVISIONAL.map((d) => `/charts/d${d}`),
+  "/dasha",
+  "/dasha/vimshottari",
+  "/dasha/yogini",
+  "/dasha/chara",
+  "/dasha/varshphal",
+  "/contact",
+  "/privacy",
+  "/terms",
+]
 
 export default function sitemap(): MetadataRoute.Sitemap {
-	const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://www.kalyan.example"
-	const now = new Date()
-	const routes = [
-		"/",
-		"/dashboard",
-		"/education",
-		"/match-making",
-		"/paper-view",
-		"/settings",
-		"/store",
-		"/blogs",
-	]
-	return routes.map((route) => ({
-		url: `${baseUrl}${route}`,
-		lastModified: now,
-		changeFrequency: "weekly",
-		priority: route === "/" ? 1 : 0.7,
-	}))
+  const now = new Date()
+  return ROUTES.map((route) => ({
+    url: `${SITE_URL}${route}`,
+    lastModified: now,
+    changeFrequency: "weekly",
+    priority: route === "/" ? 1 : 0.7,
+  }))
 }

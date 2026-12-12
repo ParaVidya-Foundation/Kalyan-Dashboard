@@ -1,6 +1,6 @@
 "use client";
 
-import { motion } from "framer-motion";
+import { m as motion } from "framer-motion";
 import { Sparkles, Dna, Wrench, Users } from "lucide-react";
 import KundliButton from "./KundliButton";
 

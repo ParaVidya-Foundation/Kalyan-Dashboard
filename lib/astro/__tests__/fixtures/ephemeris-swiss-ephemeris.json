@@ -1,0 +1,78 @@
+{
+ "source": "Swiss Ephemeris 2.10.04 via the sweph npm package (local tool run, numbers only), generated in an earlier session and moved here from engine.test.ts on 2026-12-08",
+ "method": "swe_set_sid_mode(SE_SIDM_LAHIRI); swe_calc_ut(jd, body, SEFLG_MOSEPH | SEFLG_SIDEREAL) for longitudes; SE_MEAN_NODE for Rahu; swe_houses_ex2(jd, SEFLG_SIDEREAL, lat, lon, \"W\") point 0 for the ascendant; swe_get_ayanamsa_ex_ut(jd, SEFLG_MOSEPH) for the ayanamsa (with nutation). Values rounded to 5 decimals (ayanamsa 6).",
+ "convention": "Sidereal Lahiri, mean node, apparent positions (Moshier ephemeris inside Swiss Ephemeris).",
+ "tolerance": {
+  "longitude_arcsec": 20,
+  "ascendant_arcsec": 10,
+  "ayanamsa_arcsec": 2
+ },
+ "cases": [
+  {
+   "id": "1947-08-14",
+   "input": {
+    "utc": "1947-08-14T18:30:00Z",
+    "latitude": 28.6139,
+    "longitude": 77.209
+   },
+   "expected": {
+    "planets": {
+     "Sun": 117.98902,
+     "Moon": 93.98354,
+     "Mercury": 103.67428,
+     "Venus": 112.56121,
+     "Mars": 67.45623,
+     "Jupiter": 205.8777,
+     "Saturn": 110.47301,
+     "Rahu": 35.06972
+    },
+    "ascendant": 37.73227,
+    "ayanamsa": 23.121821
+   }
+  },
+  {
+   "id": "1990-06-15",
+   "input": {
+    "utc": "1990-06-15T04:20:00Z",
+    "latitude": 19.076,
+    "longitude": 72.8777
+   },
+   "expected": {
+    "planets": {
+     "Sun": 60.09717,
+     "Moon": 317.3803,
+     "Mercury": 41.41761,
+     "Venus": 24.67471,
+     "Mars": 347.0843,
+     "Jupiter": 82.09297,
+     "Saturn": 270.32335,
+     "Rahu": 285.98751
+    },
+    "ascendant": 110.75593,
+    "ayanamsa": 23.72729
+   }
+  },
+  {
+   "id": "2024-01-22",
+   "input": {
+    "utc": "2024-01-22T07:00:00Z",
+    "latitude": 26.7922,
+    "longitude": 82.1998
+   },
+   "expected": {
+    "planets": {
+     "Sun": 277.54109,
+     "Moon": 57.93753,
+     "Mercury": 255.77225,
+     "Venus": 244.48367,
+     "Mars": 259.06468,
+     "Jupiter": 12.22751,
+     "Saturn": 311.16414,
+     "Rahu": 355.55776
+    },
+    "ascendant": 25.89983,
+    "ayanamsa": 24.19192
+   }
+  }
+ ]
+}

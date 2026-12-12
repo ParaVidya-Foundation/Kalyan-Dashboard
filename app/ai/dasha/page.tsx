@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { motion } from "framer-motion";
+import { m as motion } from "framer-motion";
+import Image from "next/image";
 import {
   Select,
   SelectContent,
@@ -10,7 +11,6 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Button } from "@/components/ui/button";
-import AIChatBot from "@/components/Chatbot/AIChatBot";
 
 const fadeUp = (delay = 0) => ({
   initial: { opacity: 0, y: 6 },
@@ -42,9 +42,9 @@ export default function AIDashaPage() {
   ];
 
   return (
-    <main className="min-h-screen bg-white">
+    <section className="min-h-[calc(100dvh-var(--header-h,64px)-2.5rem)] rounded-3xl border border-gray-200/70 bg-white px-4 py-7 shadow-[0_8px_30px_rgba(0,0,0,0.03)] sm:px-7 sm:py-9 xl:px-9">
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 py-10 lg:py-14 font-mono">
-        <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_340px] gap-10 lg:gap-12">
+        <div className="grid grid-cols-1 gap-10 lg:gap-12">
           {/* LEFT MAIN CONTENT */}
           <div className="space-y-10">
             {/* Title */}
@@ -129,9 +129,12 @@ export default function AIDashaPage() {
               </div>
 
               <div className="relative flex justify-center">
-                <img
+                <Image
                   src="/showcase.svg"
                   alt="Dasha SVG Output"
+                  width={1600}
+                  height={900}
+                  unoptimized
                   className="w-full max-w-3xl h-auto drop-shadow-sm"
                 />
               </div>
@@ -154,9 +157,12 @@ export default function AIDashaPage() {
                 your Dasha into a simple visual rhythm you can read in seconds.
               </p>
 
-              <img
+              <Image
+                sizes="(max-width: 1024px) 100vw, 60vw"
                 src="/life-predictor-image.jpg"
                 alt="Dasha Chart"
+                width={1200}
+                height={675}
                 className="w-full rounded-xl shadow-sm border border-gray-200"
               />
 
@@ -175,15 +181,21 @@ export default function AIDashaPage() {
                 </h2>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
                   {["/1.jpg", "/2.jpg", "/3.jpg", "/4.jpg"].map((src, i) => (
-                    <motion.img
+                    <motion.div
                       key={src}
                       initial={{ opacity: 0 }}
                       animate={{ opacity: 1 }}
                       transition={{ duration: 0.4, delay: 0.1 * i }}
-                      src={src}
-                      alt="Perfect Predictions"
-                      className="w-full rounded-xl shadow-sm border border-gray-200"
-                    />
+                    >
+                      <Image
+                        sizes="(max-width: 1024px) 100vw, 60vw"
+                        src={src}
+                        alt="Perfect Predictions"
+                        width={1200}
+                        height={675}
+                        className="w-full rounded-xl shadow-sm border border-gray-200"
+                      />
+                    </motion.div>
                   ))}
                 </div>
               </div>
@@ -207,9 +219,12 @@ export default function AIDashaPage() {
                   choices and karma.
                 </p>
 
-                <img
+                <Image
+                  sizes="(max-width: 1024px) 100vw, 60vw"
                   src="/life-predictor-connection.jpg"
                   alt="Smart Summary"
+                  width={1200}
+                  height={675}
                   className="w-full rounded-xl shadow-sm border border-gray-200"
                 />
 
@@ -224,12 +239,8 @@ export default function AIDashaPage() {
             </motion.div>
           </div>
 
-          {/* RIGHT CHATBOT COLUMN */}
-          <aside className="hidden lg:flex lg:flex-col lg:sticky lg:top-20 h-fit">
-            <AIChatBot />
-          </aside>
         </div>
       </div>
-    </main>
+    </section>
   );
 }

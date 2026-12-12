@@ -1,7 +1,5 @@
 import { Metadata } from "next";
 
-// Force dynamic rendering to prevent SSR issues with client-only components
-export const dynamic = "force-dynamic";
 import { DivisionalChartHeader } from "@/components/charts/divisional-chart-header";
 import { ChartSwitcher } from "@/components/charts/ChartSwitcher";
 import { ChartSection } from "@/components/charts/chart-section";
@@ -14,29 +12,14 @@ export const metadata: Metadata = {
 
 export default function D9ChartPage() {
   return (
-    <main className="min-h-screen bg-white">
-      <div className="max-w-6xl mx-auto px-6 sm:px-8 lg:px-12 py-12 sm:py-16 lg:py-20">
+    <section className="min-h-[calc(100dvh-var(--header-h,64px)-2.5rem)] rounded-3xl border border-gray-200/70 bg-white px-4 py-7 shadow-[0_8px_30px_rgba(0,0,0,0.03)] sm:px-7 sm:py-9 xl:px-9">
+      <div className="mx-auto max-w-6xl">
         <DivisionalChartHeader
           title="D9 • Navamsa Chart"
           subtitle="Marriage, Dharma, and Spiritual Maturity. The most important divisional chart after D1, revealing spouse nature, marriage quality, dharma, spiritual growth, and karmic refinement."
         />
 
-        <ChartSwitcher 
-          chart={{
-            chartType: "D9 - Navamsa",
-            planets: [
-              { name: "Rahu", house: 1, abbreviation: "Ra" },
-              { name: "Sun", house: 2, abbreviation: "Su" },
-              { name: "Mercury", house: 3, abbreviation: "Me" },
-              { name: "Venus", house: 3, abbreviation: "Ve" },
-              { name: "Saturn", house: 4, abbreviation: "Sa" },
-              { name: "Mars", house: 5, abbreviation: "Ma" },
-              { name: "Ketu", house: 7, abbreviation: "Ke" },
-              { name: "Jupiter", house: 9, abbreviation: "Ju" },
-              { name: "Moon", house: 11, abbreviation: "Mo" },
-            ]
-          }}
-        />
+        <ChartSwitcher division={9} />
 
         <ChartSection title="What This Chart Represents">
           <ul className="space-y-3 list-disc list-inside text-gray-700">
@@ -117,6 +100,6 @@ export default function D9ChartPage() {
           </div>
         </ChartSection>
       </div>
-    </main>
+    </section>
   );
 }

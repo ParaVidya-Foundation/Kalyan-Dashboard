@@ -1,6 +1,6 @@
 "use client";
 
-import { motion } from "framer-motion";
+import { m as motion } from "framer-motion";
 import { Layers, CircleDot, Orbit, Sparkles, CalendarDays } from "lucide-react";
 import KundliButton from "./KundliButton";
 

@@ -1,12 +1,11 @@
 "use client";
 
 import { useState } from "react";
-import { motion } from "framer-motion";
+import { m as motion } from "framer-motion";
 import {
   Bell,
   Globe,
   KeyRound,
-  Moon,
   ShieldCheck,
   Lock,
   Database,
@@ -25,28 +24,15 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
-import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
 
 /* ------------------------------- OPTIONS ------------------------------ */
-
-const preferenceOptions = [
-  { label: "Career focus (10th house)", value: "Career" },
-  { label: "Healing & wellness (6th/8th)", value: "Wellness" },
-  { label: "Relationships & marriage (7th)", value: "Relationships" },
-  { label: "Inner growth & spirituality (12th)", value: "Spirituality" },
-];
-
-const motionConfig = { duration: 0.35, ease: [0.16, 1, 0.3, 1] };
 
 /* --------------------------------------------------------------------- */
 
 export default function SettingsClient() {
   const [language, setLanguage] = useState("english");
   const [timezone, setTimezone] = useState("asia/kolkata");
-  const [preference, setPreference] = useState(preferenceOptions[0].value);
-  const [intent, setIntent] = useState("");
-  const [apiVisible, setApiVisible] = useState(false);
 
   const [notifications, setNotifications] = useState({
     rituals: true,

@@ -2,7 +2,7 @@
 
 import React from "react";
 import Link from "next/link";
-import { motion } from "framer-motion";
+import { m as motion } from "framer-motion";
 
 const mono =
   "font-[family:'Geist_Mono','SFMono-Regular','Menlo','Roboto_Mono',monospace]";

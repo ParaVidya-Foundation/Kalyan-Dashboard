@@ -1,0 +1,390 @@
+{
+ "at": "2026-01-01T00:00:00.000Z",
+ "planets": [
+  {
+   "longitude": 256.346835461,
+   "sign": 8,
+   "signName": "Sagittarius",
+   "degree": 16.346835461,
+   "nakshatra": "Purva Ashadha",
+   "nakshatraIndex": 19,
+   "pada": 1,
+   "nakshatraLord": "Venus",
+   "id": "Sun",
+   "retrograde": false,
+   "houseFromLagna": 6,
+   "houseFromMoon": 11,
+   "sav": 32,
+   "bav": 4,
+   "kakshya": {
+    "index": 4,
+    "lord": "Venus",
+    "bindu": false
+   },
+   "vedha": {
+    "favourable": true,
+    "vedhaHouse": 5,
+    "obstructedBy": [
+     "Jupiter"
+    ]
+   },
+   "nextIngress": {
+    "at": "2026-01-14T09:37:06.588Z",
+    "sign": 9,
+    "direct": true
+   }
+  },
+  {
+   "longitude": 42.494850729,
+   "sign": 1,
+   "signName": "Taurus",
+   "degree": 12.494850729,
+   "nakshatra": "Rohini",
+   "nakshatraIndex": 3,
+   "pada": 1,
+   "nakshatraLord": "Moon",
+   "id": "Moon",
+   "retrograde": false,
+   "houseFromLagna": 11,
+   "houseFromMoon": 4,
+   "sav": 28,
+   "bav": 5,
+   "kakshya": {
+    "index": 3,
+    "lord": "Sun",
+    "bindu": false
+   },
+   "vedha": {
+    "favourable": false,
+    "vedhaHouse": null,
+    "obstructedBy": []
+   },
+   "nextIngress": {
+    "at": "2026-01-02T03:55:56.411Z",
+    "sign": 2,
+    "direct": true
+   }
+  },
+  {
+   "longitude": 258.4664713,
+   "sign": 8,
+   "signName": "Sagittarius",
+   "degree": 18.4664713,
+   "nakshatra": "Purva Ashadha",
+   "nakshatraIndex": 19,
+   "pada": 2,
+   "nakshatraLord": "Venus",
+   "id": "Mars",
+   "retrograde": false,
+   "houseFromLagna": 6,
+   "houseFromMoon": 11,
+   "sav": 32,
+   "bav": 3,
+   "kakshya": {
+    "index": 4,
+    "lord": "Venus",
+    "bindu": false
+   },
+   "vedha": {
+    "favourable": true,
+    "vedhaHouse": 5,
+    "obstructedBy": [
+     "Jupiter"
+    ]
+   },
+   "nextIngress": {
+    "at": "2026-01-15T22:58:08.809Z",
+    "sign": 9,
+    "direct": true
+   }
+  },
+  {
+   "longitude": 244.429443385,
+   "sign": 8,
+   "signName": "Sagittarius",
+   "degree": 4.429443385,
+   "nakshatra": "Mula",
+   "nakshatraIndex": 18,
+   "pada": 2,
+   "nakshatraLord": "Ketu",
+   "id": "Mercury",
+   "retrograde": false,
+   "houseFromLagna": 6,
+   "houseFromMoon": 11,
+   "sav": 32,
+   "bav": 4,
+   "kakshya": {
+    "index": 1,
+    "lord": "Jupiter",
+    "bindu": false
+   },
+   "vedha": {
+    "favourable": true,
+    "vedhaHouse": 12,
+    "obstructedBy": []
+   },
+   "nextIngress": {
+    "at": "2026-01-17T04:54:34.173Z",
+    "sign": 9,
+    "direct": true
+   }
+  },
+  {
+   "longitude": 87.134902305,
+   "sign": 2,
+   "signName": "Gemini",
+   "degree": 27.134902305,
+   "nakshatra": "Punarvasu",
+   "nakshatraIndex": 6,
+   "pada": 3,
+   "nakshatraLord": "Jupiter",
+   "id": "Jupiter",
+   "retrograde": true,
+   "houseFromLagna": 12,
+   "houseFromMoon": 5,
+   "sav": 19,
+   "bav": 6,
+   "kakshya": {
+    "index": 7,
+    "lord": "Lagna",
+    "bindu": false
+   },
+   "vedha": {
+    "favourable": true,
+    "vedhaHouse": 4,
+    "obstructedBy": [
+     "Moon"
+    ]
+   },
+   "nextIngress": {
+    "at": "2026-06-01T20:24:49.927Z",
+    "sign": 3,
+    "direct": true
+   }
+  },
+  {
+   "longitude": 254.985279032,
+   "sign": 8,
+   "signName": "Sagittarius",
+   "degree": 14.985279032,
+   "nakshatra": "Purva Ashadha",
+   "nakshatraIndex": 19,
+   "pada": 1,
+   "nakshatraLord": "Venus",
+   "id": "Venus",
+   "retrograde": false,
+   "houseFromLagna": 6,
+   "houseFromMoon": 11,
+   "sav": 32,
+   "bav": 2,
+   "kakshya": {
+    "index": 3,
+    "lord": "Sun",
+    "bindu": false
+   },
+   "vedha": {
+    "favourable": true,
+    "vedhaHouse": 3,
+    "obstructedBy": []
+   },
+   "nextIngress": {
+    "at": "2026-01-12T22:27:28.546Z",
+    "sign": 9,
+    "direct": true
+   }
+  },
+  {
+   "longitude": 331.943244323,
+   "sign": 11,
+   "signName": "Pisces",
+   "degree": 1.943244323,
+   "nakshatra": "Purva Bhadrapada",
+   "nakshatraIndex": 24,
+   "pada": 4,
+   "nakshatraLord": "Jupiter",
+   "id": "Saturn",
+   "retrograde": false,
+   "houseFromLagna": 9,
+   "houseFromMoon": 2,
+   "sav": 32,
+   "bav": 4,
+   "kakshya": {
+    "index": 0,
+    "lord": "Saturn",
+    "bindu": true
+   },
+   "vedha": {
+    "favourable": false,
+    "vedhaHouse": null,
+    "obstructedBy": []
+   },
+   "nextIngress": {
+    "at": "2027-06-03T00:33:55.848Z",
+    "sign": 0,
+    "direct": true
+   }
+  },
+  {
+   "longitude": 317.948881335,
+   "sign": 10,
+   "signName": "Aquarius",
+   "degree": 17.948881335,
+   "nakshatra": "Shatabhisha",
+   "nakshatraIndex": 23,
+   "pada": 4,
+   "nakshatraLord": "Rahu",
+   "id": "Rahu",
+   "retrograde": true,
+   "houseFromLagna": 8,
+   "houseFromMoon": 1,
+   "sav": 24,
+   "vedha": {
+    "favourable": false,
+    "vedhaHouse": null,
+    "obstructedBy": []
+   },
+   "nextIngress": {
+    "at": "2026-12-05T17:01:27.050Z",
+    "sign": 9,
+    "direct": false
+   }
+  },
+  {
+   "longitude": 137.948881335,
+   "sign": 4,
+   "signName": "Leo",
+   "degree": 17.948881335,
+   "nakshatra": "Purva Phalguni",
+   "nakshatraIndex": 10,
+   "pada": 2,
+   "nakshatraLord": "Venus",
+   "id": "Ketu",
+   "retrograde": true,
+   "houseFromLagna": 2,
+   "houseFromMoon": 7,
+   "sav": 22,
+   "vedha": {
+    "favourable": false,
+    "vedhaHouse": null,
+    "obstructedBy": []
+   },
+   "nextIngress": {
+    "at": "2026-12-05T17:01:27.050Z",
+    "sign": 3,
+    "direct": false
+   }
+  }
+ ],
+ "tarabala": {
+  "count": 8,
+  "tara": 8,
+  "name": "Mitra",
+  "round": 1,
+  "favourable": true
+ },
+ "chandrabala": {
+  "house": 4,
+  "favourable": false,
+  "obstructedBy": []
+ },
+ "sadeSati": {
+  "active": true,
+  "phase": "setting"
+ },
+ "kantakaShani": false,
+ "ashtamaShani": false,
+ "sadeSatiPeriods": [
+  {
+   "start": "2020-01-24T04:33:44.498Z",
+   "end": "2027-06-03T00:33:55.848Z",
+   "clippedStart": false,
+   "clippedEnd": false,
+   "phases": [
+    {
+     "phase": "rising",
+     "start": "2020-01-24T04:33:44.498Z",
+     "end": "2022-04-29T02:21:05.919Z"
+    },
+    {
+     "phase": "peak",
+     "start": "2022-04-29T02:21:05.919Z",
+     "end": "2022-07-12T09:17:35.556Z"
+    },
+    {
+     "phase": "rising",
+     "start": "2022-07-12T09:17:35.556Z",
+     "end": "2023-01-17T12:37:24.996Z"
+    },
+    {
+     "phase": "peak",
+     "start": "2023-01-17T12:37:24.996Z",
+     "end": "2025-03-29T16:37:40.775Z"
+    },
+    {
+     "phase": "setting",
+     "start": "2025-03-29T16:37:40.775Z",
+     "end": "2027-06-03T00:33:55.848Z"
+    }
+   ]
+  },
+  {
+   "start": "2027-10-20T00:48:17.167Z",
+   "end": "2028-02-23T14:29:46.475Z",
+   "clippedStart": false,
+   "clippedEnd": false,
+   "phases": [
+    {
+     "phase": "setting",
+     "start": "2027-10-20T00:48:17.167Z",
+     "end": "2028-02-23T14:29:46.475Z"
+    }
+   ]
+  },
+  {
+   "start": "2049-03-06T11:26:03.471Z",
+   "end": "2049-07-09T19:24:39.915Z",
+   "clippedStart": false,
+   "clippedEnd": false,
+   "phases": [
+    {
+     "phase": "rising",
+     "start": "2049-03-06T11:26:03.471Z",
+     "end": "2049-07-09T19:24:39.915Z"
+    }
+   ]
+  },
+  {
+   "start": "2049-12-04T02:33:35.893Z",
+   "end": "2056-01-01T12:00:00.000Z",
+   "clippedStart": false,
+   "clippedEnd": true,
+   "phases": [
+    {
+     "phase": "rising",
+     "start": "2049-12-04T02:33:35.893Z",
+     "end": "2052-02-24T22:39:54.787Z"
+    },
+    {
+     "phase": "peak",
+     "start": "2052-02-24T22:39:54.787Z",
+     "end": "2054-05-14T15:04:55.851Z"
+    },
+    {
+     "phase": "setting",
+     "start": "2054-05-14T15:04:55.851Z",
+     "end": "2054-09-01T22:58:32.381Z"
+    },
+    {
+     "phase": "peak",
+     "start": "2054-09-01T22:58:32.381Z",
+     "end": "2055-02-05T12:47:53.760Z"
+    },
+    {
+     "phase": "setting",
+     "start": "2055-02-05T12:47:53.760Z",
+     "end": "2056-01-01T12:00:00.000Z"
+    }
+   ]
+  }
+ ]
+}
