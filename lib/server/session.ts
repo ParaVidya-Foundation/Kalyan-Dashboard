@@ -1,4 +1,5 @@
 import "server-only"
+import { parsePreferences, type Preferences } from "@/lib/account/preferences"
 import type { AccountStatus, AppRole } from "./database.types"
 import { isSupabaseConfigured } from "./env"
 import { createSupabaseServerClient } from "./supabase"
@@ -11,6 +12,9 @@ export type SessionUser = {
   avatarUrl: string | null
   status: AccountStatus
   roles: AppRole[]
+  preferences: Preferences
+  /** False until the welcome steps are finished or skipped. */
+  onboarded: boolean
 }
 
 /**
@@ -27,18 +31,23 @@ export async function getSessionUser(): Promise<SessionUser | null> {
   const claims = data?.claims
   if (error || !claims?.sub) return null
 
-  const [profile, roles] = await Promise.all([
-    supabase.from("profiles").select("display_name, avatar_url, status").eq("id", claims.sub).maybeSingle(),
+  const [profile, roles, details] = await Promise.all([
+    supabase.from("profiles").select("display_name, avatar_url, status, locale, timezone, preferences").eq("id", claims.sub).maybeSingle(),
     supabase.from("user_roles").select("role").eq("user_id", claims.sub),
+    supabase.from("profile_details").select("avatar_path, onboarded_at").eq("user_id", claims.sub).maybeSingle(),
   ])
   if (!profile.data) return null
+  // An uploaded photo is served by our own route; the file name only busts the browser cache.
+  const photo = details.data?.avatar_path?.split("/")[1]?.replace(".webp", "")
 
   return {
     id: claims.sub,
     email: typeof claims.email === "string" ? claims.email : null,
     name: profile.data.display_name,
-    avatarUrl: profile.data.avatar_url,
+    avatarUrl: photo ? `/api/account/photo?v=${photo}` : profile.data.avatar_url,
     status: profile.data.status,
     roles: (roles.data ?? []).map((r) => r.role),
+    preferences: parsePreferences(profile.data.preferences, profile.data),
+    onboarded: !!details.error || !!details.data?.onboarded_at,
   }
 }

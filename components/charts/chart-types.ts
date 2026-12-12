@@ -22,6 +22,19 @@ export const PLANET_COLORS: Record<string, string> = {
   Ketu: "#4F46E5",
 }
 
+/** Planet names as drawn in charts when the user chooses Hindi. */
+export const PLANET_HINDI: Record<PlanetId, string> = {
+  Sun: "सूर्य",
+  Moon: "चंद्र",
+  Mars: "मंगल",
+  Mercury: "बुध",
+  Jupiter: "गुरु",
+  Venus: "शुक्र",
+  Saturn: "शनि",
+  Rahu: "राहु",
+  Ketu: "केतु",
+}
+
 /** Planets of a divisional chart (D1 includes degrees). */
 export function chartPlanets(chart: BirthChart, division = 1, withDegrees = false): { ascendantSign: number; planets: ChartPlanet[] } {
   const varga = chart.vargas[`D${division}`]

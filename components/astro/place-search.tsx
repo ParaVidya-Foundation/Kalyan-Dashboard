@@ -11,10 +11,12 @@ interface PlaceSearchProps {
   onChange: (place: BirthPlace | null) => void
   placeholder?: string
   id?: string
+  invalid?: boolean
+  noMatch?: string
 }
 
 /** Birthplace autocomplete backed by /api/places (offline GeoNames data). */
-export function PlaceSearch({ value, onChange, placeholder = "Start typing a city…", id }: PlaceSearchProps) {
+export function PlaceSearch({ value, onChange, placeholder = "Start typing a city…", id, invalid, noMatch = "No match. Try a nearby larger town, or enter coordinates under “Advanced”." }: PlaceSearchProps) {
   const [query, setQuery] = useState(value?.name ?? "")
   const [results, setResults] = useState<PlaceResult[]>([])
   const [open, setOpen] = useState(false)
@@ -68,6 +70,7 @@ export function PlaceSearch({ value, onChange, placeholder = "Start typing a cit
         aria-controls={listId}
         aria-autocomplete="list"
         autoComplete="off"
+        aria-invalid={invalid || undefined}
         placeholder={placeholder}
         value={query}
         onChange={(e) => {
@@ -121,7 +124,7 @@ export function PlaceSearch({ value, onChange, placeholder = "Start typing a cit
       )}
       {open && !loading && query.trim().length >= 2 && results.length === 0 && (
         <div className="absolute z-20 mt-1 w-full rounded-md border bg-white px-3 py-2 text-sm text-gray-500 shadow">
-          No match. Try a nearby larger town, or enter coordinates under “Advanced”.
+          {noMatch}
         </div>
       )}
     </div>

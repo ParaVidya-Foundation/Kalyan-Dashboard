@@ -8,34 +8,39 @@ export function jsonError(message: string, status: number, details?: unknown) {
   return NextResponse.json({ error: message, ...(details ? { details } : {}) }, { status })
 }
 
-/** Body text, or null once it passes the limit (Content-Length can be absent or wrong). */
-async function readLimited(request: Request): Promise<string | null> {
-  if (!request.body) return ""
+/** The request body, or null once it passes the limit (Content-Length can be absent or wrong). */
+export async function readLimited(request: Request, limit: number): Promise<Uint8Array | null> {
+  if (Number(request.headers.get("content-length") ?? 0) > limit) return null
+  if (!request.body) return new Uint8Array()
   const reader = request.body.getReader()
-  const decoder = new TextDecoder()
+  const chunks: Uint8Array[] = []
   let size = 0
-  let text = ""
   for (;;) {
     const { done, value } = await reader.read()
-    if (done) return text + decoder.decode()
+    if (done) break
     size += value.byteLength
-    if (size > MAX_BODY_BYTES) {
+    if (size > limit) {
       await reader.cancel()
       return null
     }
-    text += decoder.decode(value, { stream: true })
+    chunks.push(value)
   }
+  const bytes = new Uint8Array(size)
+  let offset = 0
+  for (const chunk of chunks) {
+    bytes.set(chunk, offset)
+    offset += chunk.byteLength
+  }
+  return bytes
 }
 
 /** Parse and validate a JSON request body. Returns either data or a ready error response. */
 export async function parseJson<T>(request: Request, schema: ZodSchema<T>): Promise<{ data: T } | { response: NextResponse }> {
-  const length = Number(request.headers.get("content-length") ?? 0)
-  if (length > MAX_BODY_BYTES) return { response: jsonError("Request body too large", 413) }
   let body: unknown
   try {
-    const text = await readLimited(request)
-    if (text === null) return { response: jsonError("Request body too large", 413) }
-    body = JSON.parse(text)
+    const bytes = await readLimited(request, MAX_BODY_BYTES)
+    if (!bytes) return { response: jsonError("Request body too large", 413) }
+    body = JSON.parse(new TextDecoder().decode(bytes))
   } catch {
     return { response: jsonError("Request body must be valid JSON", 400) }
   }

@@ -1,15 +1,18 @@
 "use client"
 
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { AnimatePresence, m as motion } from "framer-motion"
 import { ChartStyleToggle } from "./ChartStyleToggle"
-import { NorthIndianChart } from "./north/NorthIndianChart"
-import { SouthIndianChart } from "./south/SouthIndianChart"
+import { AskableChart } from "./chart-diagram"
 import { chartPlanets } from "./chart-types"
 import { BirthSummary, WithChart } from "@/components/astro/chart-guard"
+import { usePreferences } from "@/components/auth/auth-provider"
+import { useAssistantStore } from "@/lib/assistant-store"
 import { SIGNS } from "@/lib/astro/constants"
 import { VARGA_NAMES, type VargaDivision } from "@/lib/astro/varga"
-import type { BirthChart } from "@/lib/astro/types"
+import { useCurrentChart } from "@/lib/store"
+
+export { ChartDiagram } from "./chart-diagram"
 
 interface ChartSwitcherProps {
   /** Divisional chart number: 1 = Rashi, 9 = Navamsa, … */
@@ -18,18 +21,17 @@ interface ChartSwitcherProps {
   chart?: { chartType?: string }
 }
 
-export function ChartDiagram({ chart, division = 1, style }: { chart: BirthChart; division?: number; style: "north" | "south" }) {
-  const { ascendantSign, planets } = chartPlanets(chart, division)
-  const title = division === 1 ? "Rashi" : `D${division}`
-  return style === "north" ? (
-    <NorthIndianChart ascendantSign={ascendantSign} planets={planets} title={title} />
-  ) : (
-    <SouthIndianChart ascendantSign={ascendantSign} planets={planets} title={title} />
-  )
-}
-
 export function ChartSwitcher({ division = 1, chart: legacy }: ChartSwitcherProps) {
-  const [chartStyle, setChartStyle] = useState<"north" | "south">("north")
+  const prefs = usePreferences()
+  const [styleChoice, setChartStyle] = useState<"north" | "south" | null>(null)
+  const chartStyle = styleChoice ?? prefs.chartStyle
+
+  // Opening a chart page puts that chart in the chat, ready for questions.
+  const { chart: current } = useCurrentChart()
+  const showChart = useAssistantStore((s) => s.showChart)
+  useEffect(() => {
+    if (current) showChart(current, division)
+  }, [current, division, showChart])
   const label = legacy?.chartType ?? `D${division} - ${VARGA_NAMES[division].name}`
 
   return (
@@ -60,7 +62,7 @@ export function ChartSwitcher({ division = 1, chart: legacy }: ChartSwitcherProp
                     transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
                     className="flex w-full justify-center"
                   >
-                    <ChartDiagram chart={chart} division={division} style={chartStyle} />
+                    <AskableChart chart={chart} division={division} style={chartStyle} />
                   </motion.div>
                 </AnimatePresence>
               </div>

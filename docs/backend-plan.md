@@ -463,6 +463,14 @@ Each phase ends with tests passing, a production build, a manual browser check, 
   - Export contains only the user's own data.
   - Deletion: immediate sign-out, cancel on re-login within the grace period, hard delete after it (job tested with a shortened interval).
 - **Acceptance:** everything editable persists; deletion is fully verifiable.
+- **Status (13 Dec 2026):** built, with a first-run welcome flow (`/welcome`) and account-saved charts on top of the original scope.
+  - Migration `20261212100000_profile_details_and_birth_charts.sql` adds `profile_details`, `birth_charts` and the private `avatars` bucket. All are owner-only: there is deliberately no admin read policy. Applied to the hosted project on 13 Dec 2026. The secret key (`service_role`) also has no access to these tables, so server code must read them as the signed-in user.
+  - Birth data can be written only while consent is on record (checked by RLS). Withdrawing consent deletes every stored chart.
+  - Only birth details, chart options and a short summary are stored. The engine recalculates the full chart when it is opened.
+  - Uploaded photos are decoded and re-encoded by the server (512 px WebP, no metadata) and streamed only to their owner.
+  - Charts opened from an account are removed from the browser at sign-out.
+  - Changed from the plan: account deletion is immediate, after re-entering the password, with no 30-day grace period.
+  - Not built: recent sign-ins list, changing the sign-in email, sending notification emails.
 
 ### Phase 5: Admin dashboard
 - **Tasks:**

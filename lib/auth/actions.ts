@@ -3,7 +3,8 @@
 import { redirect } from "next/navigation"
 import { SITE_URL } from "@/lib/site"
 import { isSupabaseConfigured } from "@/lib/server/env"
-import { getAccountStatus } from "@/lib/server/accounts"
+import { afterSignIn } from "@/lib/account/details"
+import { getAccountStatus, isOnboarded } from "@/lib/server/accounts"
 import { createRequestAuthClient } from "@/lib/server/supabase"
 import { MSG, messageForAuthError } from "./messages"
 import { safeNextPath } from "./redirect"
@@ -87,7 +88,7 @@ export async function signInAction(_prev: AuthFormState, form: FormData): Promis
     return { ok: false, message: MSG.accountUnavailable }
   }
 
-  redirect(safeNextPath(form.get("next")))
+  redirect(afterSignIn(safeNextPath(form.get("next")), await isOnboarded(data.session)))
 }
 
 export async function resendVerificationAction(_prev: AuthFormState, form: FormData): Promise<AuthFormState> {

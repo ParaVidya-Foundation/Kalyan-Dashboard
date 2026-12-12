@@ -8,6 +8,8 @@ interface NorthIndianChartProps {
   planets: ChartPlanet[]
   title?: string
   className?: string
+  /** Larger planet names, for charts drawn in a narrow space such as the chat. */
+  compact?: boolean
 }
 
 type Pt = [number, number]
@@ -41,7 +43,7 @@ const HOUSES: { poly: Pt[]; center: Pt; signAt: Pt }[] = [
   { poly: [TR, q2, T], center: [300, 38], signAt: [300, 86] },
 ]
 
-export function NorthIndianChart({ ascendantSign, planets, title, className }: NorthIndianChartProps) {
+export function NorthIndianChart({ ascendantSign, planets, title, className, compact }: NorthIndianChartProps) {
   return (
     <svg viewBox="-4 -4 408 408" className={className ?? "w-full max-w-[520px] h-auto"} role="img" aria-label={title ?? "North Indian chart"}>
       <rect x="0" y="0" width="400" height="400" fill="#FFFDF5" stroke="#B8860B" strokeWidth="2.5" rx="4" />
@@ -51,7 +53,8 @@ export function NorthIndianChart({ ascendantSign, planets, title, className }: N
       {HOUSES.map((h, i) => {
         const sign = (ascendantSign + i) % 12
         const inHouse = planets.filter((p) => p.sign === sign)
-        const lineH = 15
+        const big = compact && inHouse.length <= 4
+        const lineH = big ? 20 : 15
         const startY = h.center[1] - ((inHouse.length - 1) * lineH) / 2
         return (
           <g key={`h${i}`}>
@@ -70,7 +73,7 @@ export function NorthIndianChart({ ascendantSign, planets, title, className }: N
                 y={startY + k * lineH}
                 textAnchor="middle"
                 dominantBaseline="middle"
-                fontSize="13"
+                fontSize={big ? 19 : compact ? 15 : 13}
                 fontWeight="700"
                 fill={PLANET_COLORS[p.id] ?? "#1F2937"}
               >

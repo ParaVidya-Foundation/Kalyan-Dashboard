@@ -1,0 +1,292 @@
+"use client"
+
+import { useEffect, useRef, useState, useTransition, type FormEvent, type ReactNode } from "react"
+import Link from "next/link"
+import { useRouter } from "next/navigation"
+import { ArrowLeft, ArrowRight, Compass, GraduationCap, Loader2, ScrollText, Sparkles } from "lucide-react"
+import { type BirthDraft, ExperienceField, InterestsField, WhenFields, WhereFields, birthDraftFrom, whenErrors, whereErrors } from "@/components/account/profile-fields"
+import { useFocusFirstError } from "@/components/account/parts"
+import { useAuth } from "@/components/auth/auth-provider"
+import { Field, FormMessage } from "@/components/auth/form-parts"
+import { ChartDiagram } from "@/components/charts/chart-diagram"
+import { Button } from "@/components/ui/button"
+import { updateAccountAction, type AccountResult } from "@/lib/account/actions"
+import { PERSONAS, type Persona, type ProfileDetails } from "@/lib/account/details"
+import { finishOnboardingAction, saveDetailsAction, saveOwnBirthAction } from "@/lib/account/profile-actions"
+import type { BirthChart } from "@/lib/astro/types"
+import type { Account } from "@/lib/server/account"
+import { useKundliStore, useStoreHydrated } from "@/lib/store"
+import { cn } from "@/lib/utils"
+import { ZodiacWheel } from "./zodiac-wheel"
+
+const STEPS = ["name", "persona", "when", "where", "interests"] as const
+type Step = (typeof STEPS)[number] | "done"
+
+const COPY: Record<(typeof STEPS)[number], { title: string; why: string }> = {
+  name: { title: "Welcome to Kalyan", why: "Let's set up your space. It takes about a minute. First, what should we call you?" },
+  persona: { title: "What brings you here?", why: "This helps us understand who uses Kalyan. You'll have every tool either way." },
+  when: { title: "When were you born?", why: "The date places the planets. The time sets your Lagna, which changes about every two hours." },
+  where: { title: "Where were you born?", why: "The place tells us the horizon and local time at your birth. The rest of your chart follows from it." },
+  interests: { title: "A little about your interests", why: "These go on your private profile. You can change them whenever you like." },
+}
+const PERSONA_ICONS: Record<Persona, typeof Compass> = { student: GraduationCap, enthusiast: Sparkles, professional: ScrollText, other: Compass }
+
+/** Errors shown beside their field; any other goes above the buttons. */
+const SHOWN = ["name", "date", "time", "place", "consent"]
+
+const offline = (): AccountResult => ({ ok: false, message: "Couldn't reach the server. Check your connection and try again." })
+
+/** Start at the first thing not answered yet, so leaving halfway never means starting over. */
+function firstOpenStep(account: Account, details: ProfileDetails): Step {
+  if (!details.persona) return "name"
+  return account.charts?.some((c) => c.isSelf) ? "interests" : "when"
+}
+
+/** Short first-run setup. Each step saves on its own; everything but the name can be skipped. */
+export function Onboarding({ account, details, next }: { account: Account; details: ProfileDetails; next: string }) {
+  const router = useRouter()
+  const { refresh } = useAuth()
+  useStoreHydrated()
+  const openChart = useKundliStore((s) => s.openAccountChart)
+  const own = account.charts?.find((c) => c.isSelf)
+
+  const [step, setStep] = useState<Step>(() => firstOpenStep(account, details))
+  const [name, setName] = useState(account.name ?? "")
+  const [persona, setPersona] = useState(details.persona)
+  const [birth, setBirth] = useState<BirthDraft>(() => birthDraftFrom(own, !!details.birthConsentAt))
+  const [experience, setExperience] = useState(details.experience)
+  const [interests, setInterests] = useState(details.interests)
+  const [chart, setChart] = useState<BirthChart | null>(null)
+  const [result, setResult] = useState<AccountResult | null>(null)
+  const [pending, start] = useTransition()
+
+  // Move focus to the new step's heading, so screen readers announce it and Tab continues from there.
+  const heading = useRef<HTMLHeadingElement>(null)
+  const shown = useRef(step)
+  useEffect(() => {
+    if (shown.current === step) return
+    shown.current = step
+    window.scrollTo({ top: 0 })
+    heading.current?.focus({ preventScroll: true })
+  }, [step])
+
+  useFocusFirstError(result)
+
+  const go = (to: Step) => {
+    setResult(null)
+    setStep(to)
+  }
+  const index = step === "done" ? STEPS.length : STEPS.indexOf(step)
+
+  const finish = async () => {
+    const r = await finishOnboardingAction().catch(offline)
+    if (!r.ok) return setResult(r)
+    await refresh()
+    go("done")
+  }
+  const leave = () =>
+    start(async () => {
+      const r = await finishOnboardingAction().catch(offline)
+      if (!r.ok) return setResult(r)
+      await refresh()
+      router.replace(next)
+    })
+  const save = (action: () => Promise<AccountResult>, to: Step) =>
+    start(async () => {
+      const r = await action().catch(offline)
+      if (!r.ok) return setResult(r)
+      go(to)
+    })
+
+  const submit = (e: FormEvent) => {
+    e.preventDefault()
+    if (pending) return
+    setResult(null)
+    if (step === "name") return save(() => updateAccountAction({ name }), "persona")
+    if (step === "persona") return persona ? save(() => saveDetailsAction({ persona }), "when") : go("when")
+    if (step === "when") {
+      const fieldErrors = whenErrors(birth)
+      return Object.keys(fieldErrors).length ? setResult({ ok: false, fieldErrors }) : go("where")
+    }
+    if (step === "where") {
+      const fieldErrors = whereErrors(birth)
+      if (Object.keys(fieldErrors).length || !birth.place) return setResult({ ok: false, fieldErrors })
+      const { date, time, place, gender, utcOffsetMinutes, consent } = birth
+      const { ayanamsa, nodeType, dashaYear } = account.preferences
+      return start(async () => {
+        const r = await saveOwnBirthAction({ input: { name: name.trim() || "Me", gender, date, time, place, utcOffsetMinutes }, options: { ayanamsa, nodeType, dashaYear } }, consent).catch(offline)
+        if (!r.ok || !("chart" in r) || !r.chart) {
+          if (r.fieldErrors?.date || r.fieldErrors?.time) setStep("when")
+          return setResult(r)
+        }
+        openChart(r.chart, account.id)
+        setChart(r.chart)
+        go("interests")
+      })
+    }
+    start(async () => {
+      const r = await saveDetailsAction({ experience, interests }).catch(offline)
+      if (!r.ok) return setResult(r)
+      await finish()
+    })
+  }
+
+  const skip = step === "persona" ? () => go("when") : step === "when" || step === "where" ? () => go("interests") : step === "interests" ? () => start(finish) : null
+  const moon = chart?.planets.find((p) => p.id === "Moon")
+  const errors = result?.fieldErrors
+
+  return (
+    <div className="grid min-h-dvh grid-rows-[auto_1fr] bg-[#fffbf2] font-inter text-stone-900 lg:grid-rows-1 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+      {/* Night sky: the wheel is the progress indicator. Decorative for assistive tech. */}
+      <div className="relative h-44 overflow-hidden bg-[radial-gradient(120%_90%_at_50%_0%,#3b3767_0%,#1b1a38_60%,#12112a_100%)] sm:h-56 lg:sticky lg:top-0 lg:h-dvh">
+        <div className="absolute left-5 top-5 font-playfair text-xl text-[#fff3cf] lg:left-9 lg:top-8">Kalyan</div>
+        <ZodiacWheel
+          progress={index / STEPS.length}
+          marked={step === "done" && chart && moon ? [chart.ascendant.sign, moon.sign] : undefined}
+          className="absolute left-1/2 top-6 w-[26rem] max-w-none -translate-x-1/2 sm:w-[34rem] lg:top-1/2 lg:w-[min(86%,32rem)] lg:-translate-y-1/2"
+        />
+      </div>
+
+      <div className="flex flex-col px-5 pb-10 pt-6 sm:px-10 lg:px-16 lg:pt-9">
+        <div className="flex min-h-10 items-center justify-between gap-4 text-sm">
+          {step === "done" ? (
+            <span />
+          ) : (
+            <>
+              <div className="flex items-center gap-3">
+                {index > 0 && (
+                  <button type="button" onClick={() => go(STEPS[index - 1])} disabled={pending} aria-label="Back" className="-ml-2 rounded-full p-2 text-stone-600 hover:bg-stone-200/60 hover:text-stone-900">
+                    <ArrowLeft className="h-5 w-5" aria-hidden />
+                  </button>
+                )}
+                <p className="tabular-nums text-stone-600">
+                  Step {index + 1} of {STEPS.length}
+                </p>
+              </div>
+              <button type="button" onClick={leave} disabled={pending} className="rounded-full px-3 py-2 text-stone-600 underline-offset-4 hover:text-stone-900 hover:underline">
+                Finish later
+              </button>
+            </>
+          )}
+        </div>
+
+        <div key={step} className="mx-auto flex w-full max-w-xl flex-1 flex-col py-8 lg:justify-center motion-safe:animate-[fade-in-up_.45s_ease-out_both]">
+          {step === "done" ? (
+            <Done headingRef={heading} name={name.trim()} chart={chart} hasBirth={!!chart || !!own} next={next} />
+          ) : (
+            <form onSubmit={submit} noValidate>
+              <h1 ref={heading} tabIndex={-1} className="text-balance font-playfair text-4xl leading-tight text-stone-900 outline-none sm:text-5xl">
+                {COPY[step].title}
+              </h1>
+              <p className="mt-4 max-w-prose text-base leading-relaxed text-stone-600">{COPY[step].why}</p>
+
+              <div className="mt-8 space-y-7">
+                {step === "name" && <Field label="Your name" name="name" autoComplete="name" maxLength={80} autoFocus className="h-12 text-base" value={name} onChange={(e) => setName(e.target.value)} error={errors?.name} />}
+                {step === "persona" && <PersonaCards value={persona} onChange={setPersona} />}
+                {step === "when" && <WhenFields value={birth} onChange={(p) => setBirth((b) => ({ ...b, ...p }))} errors={errors} />}
+                {step === "where" && <WhereFields value={birth} onChange={(p) => setBirth((b) => ({ ...b, ...p }))} errors={errors} />}
+                {step === "interests" && (
+                  <>
+                    <ExperienceField value={experience} onChange={setExperience} />
+                    <InterestsField value={interests} onChange={setInterests} />
+                  </>
+                )}
+              </div>
+
+              {result && !result.ok && !SHOWN.some((k) => errors?.[k]) && (
+                <div className="mt-6">
+                  <FormMessage ok={false}>{result.message}</FormMessage>
+                </div>
+              )}
+              <div className="mt-9 flex flex-wrap items-center gap-x-5 gap-y-3">
+                <Button type="submit" disabled={pending} className="h-12 rounded-full bg-yellow-500 px-8 text-base text-gray-900 hover:bg-yellow-400 max-sm:w-full">
+                  {pending ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : null}
+                  {step === "where" ? (pending ? "Calculating…" : "Create my chart") : step === "interests" ? "Finish" : "Continue"}
+                  {!pending && <ArrowRight className="h-4 w-4" aria-hidden />}
+                </Button>
+                {skip && (
+                  <button type="button" onClick={skip} disabled={pending} className="rounded-full px-3 py-2 text-sm text-stone-600 underline-offset-4 hover:text-stone-900 hover:underline max-sm:w-full">
+                    {step === "when" ? "I don't have this now, skip" : "Skip for now"}
+                  </button>
+                )}
+              </div>
+            </form>
+          )}
+        </div>
+      </div>
+    </div>
+  )
+}
+
+function PersonaCards({ value, onChange }: { value: Persona | null; onChange: (p: Persona) => void }) {
+  return (
+    <fieldset>
+      <legend className="sr-only">What brings you here?</legend>
+      <div className="grid gap-3 sm:grid-cols-2">
+        {(Object.keys(PERSONAS) as Persona[]).map((k) => {
+          const Icon = PERSONA_ICONS[k]
+          return (
+            <label
+              key={k}
+              className={cn(
+                "flex cursor-pointer items-center gap-4 rounded-2xl border p-4 transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-amber-500 has-[:focus-visible]:ring-offset-2",
+                value === k ? "border-amber-500 bg-amber-100" : "border-stone-300 bg-white hover:border-amber-400",
+              )}
+            >
+              <input type="radio" name="persona" value={k} checked={value === k} onChange={() => onChange(k)} className="sr-only" />
+              <Icon className={cn("h-5 w-5 shrink-0", value === k ? "text-amber-800" : "text-stone-500")} aria-hidden />
+              <span className="font-medium">{PERSONAS[k]}</span>
+            </label>
+          )
+        })}
+      </div>
+    </fieldset>
+  )
+}
+
+function Done({ headingRef, name, chart, hasBirth, next }: { headingRef: React.Ref<HTMLHeadingElement>; name: string; chart: BirthChart | null; hasBirth: boolean; next: string }) {
+  const moon = chart?.planets.find((p) => p.id === "Moon")
+  const link = (href: string, label: ReactNode, primary = false) => (
+    <Button asChild variant={primary ? "default" : "outline"} className={cn("h-12 rounded-full px-8 text-base max-sm:w-full", primary ? "bg-yellow-500 text-gray-900 hover:bg-yellow-400" : "border-stone-300 bg-white")}>
+      <Link href={href}>{label}</Link>
+    </Button>
+  )
+  return (
+    <div>
+      <h1 ref={headingRef} tabIndex={-1} className="text-balance break-words font-playfair text-4xl leading-tight outline-none sm:text-5xl">
+        {name ? `You're all set, ${name.split(/\s+/)[0]}` : "You're all set"}
+      </h1>
+      {chart && moon ? (
+        <>
+          <p className="mt-4 text-base text-stone-600">Here is the sky at the moment you were born.</p>
+          <div className="mt-7 grid items-center gap-7 sm:grid-cols-[minmax(0,15rem)_1fr]">
+            <div className="overflow-hidden rounded-2xl border border-amber-200 bg-white p-2">
+              <ChartDiagram chart={chart} compact />
+            </div>
+            <dl className="space-y-4">
+              {[
+                ["Lagna", chart.ascendant.signName, "The sign rising on the eastern horizon"],
+                ["Moon sign", moon.signName, "Your Rashi"],
+                ["Nakshatra", `${moon.nakshatra}, pada ${moon.pada}`, "The Moon's star"],
+              ].map(([term, value, note]) => (
+                <div key={term}>
+                  <dt className="text-sm text-stone-600">{term}</dt>
+                  <dd className="font-playfair text-2xl text-stone-900">{value}</dd>
+                  <dd className="text-xs text-stone-600">{note}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+        </>
+      ) : (
+        <p className="mt-4 max-w-prose text-base leading-relaxed text-stone-600">
+          {hasBirth ? "Your birth details are saved. Open your chart from your profile whenever you like." : "Add your birth details from your profile when you have them, and your chart will be ready in a moment."}
+        </p>
+      )}
+      <div className="mt-9 flex flex-wrap gap-3">
+        {chart ? link(next, next === "/dashboard" ? "Open my dashboard" : "Continue", true) : link(next === "/dashboard" ? "/" : next, "Start exploring", true)}
+        {link("/profile", "See my profile")}
+      </div>
+    </div>
+  )
+}

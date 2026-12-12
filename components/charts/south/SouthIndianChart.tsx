@@ -9,6 +9,8 @@ interface SouthIndianChartProps {
   planets: ChartPlanet[]
   title?: string
   className?: string
+  /** Larger planet names, for charts drawn in a narrow space such as the chat. */
+  compact?: boolean
 }
 
 /** Fixed sign positions in the 4×4 grid: [sign, column, row]. */
@@ -29,7 +31,7 @@ const CELLS: [number, number, number][] = [
 
 const S = 100
 
-export function SouthIndianChart({ ascendantSign, planets, title, className }: SouthIndianChartProps) {
+export function SouthIndianChart({ ascendantSign, planets, title, className, compact }: SouthIndianChartProps) {
   return (
     <svg viewBox="-4 -4 408 408" className={className ?? "w-full max-w-[520px] h-auto"} role="img" aria-label={title ?? "South Indian chart"}>
       <rect x="0" y="0" width="400" height="400" fill="#FFFDF5" stroke="#B8860B" strokeWidth="2.5" rx="4" />
@@ -38,6 +40,7 @@ export function SouthIndianChart({ ascendantSign, planets, title, className }: S
         const y = row * S
         const isAsc = sign === ascendantSign
         const inSign = planets.filter((p) => p.sign === sign)
+        const big = compact && inSign.length <= 3
         return (
           <g key={sign}>
             <rect x={x} y={y} width={S} height={S} fill={isAsc ? "#FEF3C7" : "transparent"} stroke="#D4AF37" strokeWidth="1.2" />
@@ -54,9 +57,9 @@ export function SouthIndianChart({ ascendantSign, planets, title, className }: S
               <text
                 key={p.id}
                 x={x + S / 2}
-                y={y + 30 + k * 15}
+                y={y + 34 + k * (big ? 20 : 15)}
                 textAnchor="middle"
-                fontSize="13"
+                fontSize={big ? 19 : compact ? 15 : 13}
                 fontWeight="700"
                 fill={PLANET_COLORS[p.id] ?? "#1F2937"}
               >

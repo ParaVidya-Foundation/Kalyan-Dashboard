@@ -1,327 +1,227 @@
-"use client";
+"use client"
 
-import { useState } from "react";
-import { m as motion } from "framer-motion";
-import {
-  Bell,
-  Globe,
-  KeyRound,
-  ShieldCheck,
-  Lock,
-  Database,
-  AlertTriangle,
-} from "lucide-react";
+import Link from "next/link"
+import { useActionState, useState, useSyncExternalStore, useTransition, type ReactNode } from "react"
+import { AlertTriangle, Bell, Database, Lock, Orbit, User } from "lucide-react"
+import { Panel, SaveBar, SelectField, SignInPrompt, useSaveAccount } from "@/components/account/parts"
+import { Field, FormMessage, PasswordField, SubmitButton } from "@/components/auth/form-parts"
+import { Turnstile } from "@/components/auth/turnstile"
+import { DashboardShell } from "@/components/dashboard/dashboard-shell"
+import { Button } from "@/components/ui/button"
+import { Switch } from "@/components/ui/switch"
+import { deleteAccountAction, signOutOthersAction, type AccountResult } from "@/lib/account/actions"
+import { AYANAMSA_OPTIONS, CHART_LANGUAGES, CHART_STYLES, NODE_OPTIONS, type Preferences } from "@/lib/account/preferences"
+import { DASHA_YEARS, type DashaYearId } from "@/lib/astro/dasha"
+import type { Account } from "@/lib/server/account"
+import { useKundliStore, useStoreHydrated } from "@/lib/store"
 
-import { DashboardShell } from "@/components/dashboard/dashboard-shell";
-import { QuickActionsPanel } from "@/components/dashboard/quick-actions-panel";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import { Switch } from "@/components/ui/switch";
-import { cn } from "@/lib/utils";
+const DASHA_YEAR_OPTIONS = Object.fromEntries((Object.keys(DASHA_YEARS) as DashaYearId[]).map((id) => [id, DASHA_YEARS[id].label]))
+const ICON = "h-5 w-5 text-yellow-600"
 
-/* ------------------------------- OPTIONS ------------------------------ */
-
-/* --------------------------------------------------------------------- */
-
-export default function SettingsClient() {
-  const [language, setLanguage] = useState("english");
-  const [timezone, setTimezone] = useState("asia/kolkata");
-
-  const [notifications, setNotifications] = useState({
-    rituals: true,
-    tests: true,
-    store: false,
-    loginAlerts: true,
-  });
-
-  const [security, setSecurity] = useState({
-    twoFA: false,
-    newDeviceAlerts: true,
-  });
-
-  /* ------------------------ CLEANER CARD CLASS ------------------------ */
-
-  const cardClass =
-    "rounded-3xl border border-yellow-100 bg-gradient-to-b from-yellow-50 to-white p-6 shadow-sm backdrop-blur-xl";
-
-  const rightPanel = (
-    <QuickActionsPanel
-      actions={[
-        {
-          icon: ShieldCheck,
-          label: "Reset layout",
-          description: "Restore clean defaults.",
-          actionLabel: "Reset",
-        },
-        {
-          icon: Globe,
-          label: "Privacy report",
-          description: "Download your privacy summary.",
-          actionLabel: "Export",
-        },
-      ]}
-    />
-  );
-
+export default function SettingsClient({ account }: { account: Account | null }) {
   return (
-    <DashboardShell
-      title="Settings"
-      description="Manage your account & astrologic preferences with a clean experience."
-      rightPanel={rightPanel}
-    >
-      {/* ------------------------------ ACCOUNT ------------------------------ */}
-      <motion.section
-        initial={{ opacity: 0, y: 12 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
-        className={cardClass}
-      >
-        <div className="flex items-center justify-between">
-          <div>
-            <p className="text-[11px] uppercase tracking-[0.25em] text-yellow-700/70">
-              Account
-            </p>
-            <h3 className="font-mono text-xl text-gray-900 mt-1">
-              Profile Details
-            </h3>
-          </div>
-          <Globe className="h-5 w-5 text-yellow-500/80" />
-        </div>
-
-        {/* Inputs */}
-        <div className="mt-4 grid gap-4 md:grid-cols-2">
-          <InputGroup label="Full name">
-            <Input
-              defaultValue="Aarav Desai"
-              className="rounded-2xl border-yellow-100 bg-white"
-            />
-          </InputGroup>
-
-          <InputGroup label="Email">
-            <Input
-              type="email"
-              defaultValue="aarav@kalyan.ai"
-              className="rounded-2xl border-yellow-100 bg-white"
-            />
-          </InputGroup>
-
-          <InputGroup label="Language">
-            <Select value={language} onValueChange={setLanguage}>
-              <SelectTrigger className="rounded-2xl border-yellow-100 bg-white">
-                <SelectValue placeholder="English" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="english">English</SelectItem>
-                <SelectItem value="hindi">हिंदी</SelectItem>
-                <SelectItem value="sanskrit">संस्कृत</SelectItem>
-              </SelectContent>
-            </Select>
-          </InputGroup>
-
-          <InputGroup label="Timezone">
-            <Select value={timezone} onValueChange={setTimezone}>
-              <SelectTrigger className="rounded-2xl border-yellow-100 bg-white">
-                <SelectValue placeholder="Asia/Kolkata" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="asia/kolkata">Asia/Kolkata</SelectItem>
-                <SelectItem value="europe/london">Europe/London</SelectItem>
-                <SelectItem value="america/new_york">
-                  America/New York
-                </SelectItem>
-              </SelectContent>
-            </Select>
-          </InputGroup>
-        </div>
-
-        <div className="mt-6 flex justify-end">
-          <Button className="rounded-full bg-yellow-500 text-gray-900 px-6 text-xs">
-            Save Profile
-          </Button>
-        </div>
-      </motion.section>
-
-      {/* --------------------------- NOTIFICATIONS --------------------------- */}
-      <motion.section
-        initial={{ opacity: 0, y: 12 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
-        className={cn(cardClass, "space-y-5")}
-      >
-        <SectionHeading icon={Bell} title="Notifications" subtitle="Reminders & alerts" />
-
-        {[
-          {
-            key: "rituals",
-            title: "Daily rituals",
-            desc: "Transit-based reminders & remedies.",
-          },
-          {
-            key: "tests",
-            title: "Test reminders",
-            desc: "Continue your learning journey.",
-          },
-          {
-            key: "store",
-            title: "Store updates",
-            desc: "Perfumes, posters, gems & offers.",
-          },
-          {
-            key: "loginAlerts",
-            title: "Login alerts",
-            desc: "Security notifications for new logins.",
-          },
-        ].map((item) => (
-          <SettingRow
-            key={item.key}
-            title={item.title}
-            desc={item.desc}
-            checked={notifications[item.key as keyof typeof notifications]}
-            onChange={(checked: boolean) =>
-              setNotifications((prev) => ({ ...prev, [item.key]: checked }))
-            }
-          />
-        ))}
-      </motion.section>
-
-      {/* ------------------------------ SECURITY ------------------------------ */}
-      <motion.section
-        initial={{ opacity: 0, y: 12 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
-        className={cn(cardClass, "space-y-5")}
-      >
-        <SectionHeading icon={Lock} title="Security" subtitle="Protection & sessions" />
-
-        <SettingRow
-          title="Two-factor authentication"
-          desc="Extra security layer for login."
-          checked={security.twoFA}
-          onChange={(v: boolean) => setSecurity((prev) => ({ ...prev, twoFA: v }))}
-        />
-
-        <SettingRow
-          title="New device alerts"
-          desc="Email alert when logged in from a new device."
-          checked={security.newDeviceAlerts}
-          onChange={(v: boolean) => setSecurity((prev) => ({ ...prev, newDeviceAlerts: v }))}
-        />
-
-        <div className="rounded-2xl border border-yellow-100 bg-yellow-50 p-4 flex items-start gap-3">
-          <ShieldCheck className="h-5 w-5 text-yellow-600 mt-0.5" />
-          <div>
-            <p className="text-xs font-semibold text-gray-900">
-              Active sessions
-            </p>
-            <p className="text-xs text-gray-600">
-              Session management coming soon.
-            </p>
-          </div>
-        </div>
-      </motion.section>
-
-      {/* --------------------------- DATA MANAGEMENT --------------------------- */}
-      <motion.section
-        initial={{ opacity: 0, y: 12 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
-        className={cn(cardClass, "space-y-6")}
-      >
-        <SectionHeading icon={KeyRound} title="Data & API" subtitle="Your account archive" />
-
-        <div className="grid gap-4 md:grid-cols-2">
-          <CardMini icon={Database} title="Export account data" desc="Download Kundlis, logs & settings.">
-            <Button
-              variant="outline"
-              className="rounded-full border-yellow-200 text-xs text-gray-800"
-            >
-              Export data
-            </Button>
-          </CardMini>
-
-          <CardMini
-            icon={AlertTriangle}
-            title="Delete account"
-            desc="This action is permanent."
-            danger
-          >
-            <Button
-              variant="outline"
-              className="rounded-full border-red-300 text-xs text-red-600 hover:bg-red-100"
-            >
-              Request deletion
-            </Button>
-          </CardMini>
-        </div>
-      </motion.section>
-    </DashboardShell>
-  );
-}
-
-/* ======================================================================= */
-/*                           REUSABLE COMPONENTS                            */
-/* ======================================================================= */
-
-function InputGroup({ label, children }: any) {
-  return (
-    <div>
-      <label className="text-[11px] uppercase tracking-[0.25em] text-gray-500">
-        {label}
-      </label>
-      <div className="mt-2">{children}</div>
-    </div>
-  );
-}
-
-function SectionHeading({ icon: Icon, title, subtitle }: any) {
-  return (
-    <div className="flex items-center gap-3">
-      <Icon className="h-5 w-5 text-yellow-600/80" />
-      <div>
-        <p className="text-[11px] uppercase tracking-[0.25em] text-gray-500">
-          {title}
-        </p>
-        <h3 className="font-mono text-xl text-gray-900">{subtitle}</h3>
-      </div>
-    </div>
-  );
-}
-
-function SettingRow({ title, desc, checked, onChange }: any) {
-  return (
-    <div className="flex items-center justify-between rounded-2xl border border-yellow-100 bg-white p-4">
-      <div>
-        <p className="text-sm font-semibold text-gray-900">{title}</p>
-        <p className="text-xs text-gray-600">{desc}</p>
-      </div>
-      <Switch checked={checked} onCheckedChange={onChange} />
-    </div>
-  );
-}
-
-function CardMini({ icon: Icon, title, desc, children, danger = false }: any) {
-  return (
-    <div
-      className={cn(
-        "rounded-2xl border p-4 flex items-start gap-3",
-        danger
-          ? "border-red-200 bg-red-50"
-          : "border-yellow-100 bg-white"
+    <DashboardShell title="Settings" description="Your account, chart defaults, security and data.">
+      {account ? (
+        <>
+          <AccountSection account={account} />
+          <ChartSection prefs={account.preferences} />
+          <EmailSection prefs={account.preferences} />
+          <SecuritySection />
+          <DataSection account={account} />
+        </>
+      ) : (
+        <SignInPrompt next="/settings">Sign in to set your chart defaults, change your password, or download and delete your data.</SignInPrompt>
       )}
-    >
-      <Icon className={cn("h-5 w-5", danger ? "text-red-500" : "text-yellow-600")} />
-      <div>
-        <p className="text-xs font-semibold text-gray-900">{title}</p>
-        <p className="text-xs text-gray-600">{desc}</p>
-        <div className="mt-3">{children}</div>
+    </DashboardShell>
+  )
+}
+
+/** Time zones this browser knows (Chrome still lists Kolkata by its old name); only the saved one while the server's HTML is being hydrated. */
+let zoneCache: string[] | null = null
+const browserZones = () => (zoneCache ??= typeof Intl.supportedValuesOf === "function" ? Intl.supportedValuesOf("timeZone").map((z) => (z === "Asia/Calcutta" ? "Asia/Kolkata" : z)) : [])
+const noZones: string[] = []
+const neverChanges = () => () => {}
+
+function AccountSection({ account }: { account: Account }) {
+  const { save, pending, result } = useSaveAccount()
+  const [name, setName] = useState(account.name ?? "")
+  const [timezone, setTimezone] = useState(account.preferences.timezone)
+  const zones = useSyncExternalStore(neverChanges, browserZones, () => noZones)
+  const options = Object.fromEntries(Array.from(new Set([...zones, account.preferences.timezone])).sort().map((z) => [z, z.replaceAll("_", " ")]))
+  return (
+    <Panel eyebrow="Account" title="Your details" icon={<User className={ICON} aria-hidden />}>
+      <form
+        noValidate
+        onSubmit={(e) => {
+          e.preventDefault()
+          save({ name, timezone })
+        }}
+      >
+        <div className="grid gap-4 md:grid-cols-2">
+          <Field label="Full name" name="name" autoComplete="name" maxLength={80} value={name} onChange={(e) => setName(e.target.value)} error={result?.fieldErrors?.name} />
+          <Field label="Email" name="email" type="email" value={account.email ?? ""} readOnly className="bg-gray-50 text-gray-600" hint="Your sign-in email. It can't be changed here yet." />
+          <SelectField label="Time zone" value={timezone} options={options} onChange={setTimezone} hint="For dates on your profile. Charts always use the birth place's time zone." />
+        </div>
+        <SaveBar pending={pending} result={result?.fieldErrors?.name ? null : result} label="Save details" />
+      </form>
+    </Panel>
+  )
+}
+
+function ChartSection({ prefs }: { prefs: Preferences }) {
+  const { save, pending, result } = useSaveAccount()
+  const [form, setForm] = useState({ chartStyle: prefs.chartStyle, locale: prefs.locale, ayanamsa: prefs.ayanamsa, nodeType: prefs.nodeType, dashaYear: prefs.dashaYear })
+  const set = (key: keyof typeof form) => (v: string) => setForm((f) => ({ ...f, [key]: v }))
+  return (
+    <Panel eyebrow="Charts" title="Chart defaults" icon={<Orbit className={ICON} aria-hidden />}>
+      <form
+        onSubmit={(e) => {
+          e.preventDefault()
+          save(form)
+        }}
+      >
+        <div className="grid gap-4 md:grid-cols-2">
+          <SelectField label="Chart style" value={form.chartStyle} options={CHART_STYLES} onChange={set("chartStyle")} />
+          <SelectField label="Planet names in charts" value={form.locale} options={CHART_LANGUAGES} onChange={set("locale")} />
+          <SelectField label="Ayanamsa" value={form.ayanamsa} options={AYANAMSA_OPTIONS} onChange={set("ayanamsa")} />
+          <SelectField label="Rahu/Ketu" value={form.nodeType} options={NODE_OPTIONS} onChange={set("nodeType")} />
+          <SelectField label="Dasha year" value={form.dashaYear} options={DASHA_YEAR_OPTIONS} onChange={set("dashaYear")} />
+        </div>
+        <p className="mt-4 text-xs text-gray-600">Style and planet names apply to every chart. Ayanamsa, Rahu/Ketu and dasha year apply to new kundlis; saved ones keep the settings they were made with.</p>
+        <SaveBar pending={pending} result={result} label="Save chart defaults" />
+      </form>
+    </Panel>
+  )
+}
+
+const EMAILS = [
+  { key: "emailRituals", title: "Daily rituals", desc: "Transit-based reminders and remedies." },
+  { key: "emailTests", title: "Test reminders", desc: "Continue your learning journey." },
+  { key: "emailStore", title: "Store updates", desc: "Perfumes, posters, gems and offers." },
+] as const
+
+function EmailSection({ prefs }: { prefs: Preferences }) {
+  const { save, pending, result } = useSaveAccount()
+  const [form, setForm] = useState({ emailRituals: prefs.emailRituals, emailTests: prefs.emailTests, emailStore: prefs.emailStore })
+  return (
+    <Panel eyebrow="Notifications" title="Email choices" icon={<Bell className={ICON} aria-hidden />}>
+      <p className="mb-4 text-sm text-gray-600">Kalyan doesn&apos;t send these emails yet. Your choices are saved for when it does.</p>
+      <form
+        onSubmit={(e) => {
+          e.preventDefault()
+          save(form)
+        }}
+      >
+        <div className="space-y-3">
+          {EMAILS.map(({ key, title, desc }) => (
+            <div key={key} className="flex items-center justify-between gap-4 rounded-2xl border border-yellow-100 bg-white p-4">
+              <div>
+                <p className="text-sm font-semibold text-gray-900">{title}</p>
+                <p className="text-xs text-gray-600">{desc}</p>
+              </div>
+              <Switch checked={form[key]} onCheckedChange={(v) => setForm((f) => ({ ...f, [key]: v }))} aria-label={title} />
+            </div>
+          ))}
+        </div>
+        <SaveBar pending={pending} result={result} label="Save email choices" />
+      </form>
+    </Panel>
+  )
+}
+
+function SecuritySection() {
+  const [pending, start] = useTransition()
+  const [result, setResult] = useState<AccountResult | null>(null)
+  const signOutOthers = () =>
+    start(async () => setResult(await signOutOthersAction().catch((): AccountResult => ({ ok: false, message: "Couldn't reach the server. Please try again." }))))
+  return (
+    <Panel eyebrow="Security" title="Password and devices" icon={<Lock className={ICON} aria-hidden />}>
+      <div className="grid gap-4 md:grid-cols-2">
+        <Card title="Password" desc="Changing it signs you out on your other devices.">
+          <Button asChild variant="outline" className="rounded-full border-yellow-200">
+            <Link href="/account/update-password">Change password</Link>
+          </Button>
+        </Card>
+        <Card title="Other devices" desc="Sign out everywhere except this browser.">
+          <Button variant="outline" className="rounded-full border-yellow-200" disabled={pending} onClick={signOutOthers}>
+            {pending ? "Signing out…" : "Sign out other devices"}
+          </Button>
+          {result && (
+            <div className="mt-3">
+              <FormMessage ok={result.ok}>{result.message}</FormMessage>
+            </div>
+          )}
+        </Card>
       </div>
+      <p className="mt-4 text-xs text-gray-600">Two-factor sign-in and new-device alerts aren&apos;t available yet.</p>
+    </Panel>
+  )
+}
+
+function DataSection({ account }: { account: Account }) {
+  const ready = useStoreHydrated()
+  const savedKundlis = useKundliStore((s) => s.savedCharts)
+  const [confirming, setConfirming] = useState(false)
+
+  const exportData = () => {
+    const exportedAt = new Date().toISOString()
+    const url = URL.createObjectURL(new Blob([JSON.stringify({ exportedAt, account, savedKundlis }, null, 2)], { type: "application/json" }))
+    const a = document.createElement("a")
+    a.href = url
+    a.download = `kalyan-data-${exportedAt.slice(0, 10)}.json`
+    a.click()
+    setTimeout(() => URL.revokeObjectURL(url), 1000)
+  }
+
+  return (
+    <Panel eyebrow="Data" title="Your data" icon={<Database className={ICON} aria-hidden />}>
+      <div className="grid items-start gap-4 md:grid-cols-2">
+        <Card title="Download my data" desc="Your account, settings, saved charts and the kundlis in this browser, as a JSON file. Your photo is not included.">
+          <Button variant="outline" className="rounded-full border-yellow-200" disabled={!ready} onClick={exportData}>
+            Download
+          </Button>
+        </Card>
+        <Card title="Delete account" desc="Deletes your account, photo, birth details and saved charts for good. Kundlis you made in this browser stay here." danger>
+          {confirming ? (
+            <DeleteForm onCancel={() => setConfirming(false)} />
+          ) : (
+            <Button variant="outline" className="rounded-full border-red-300 text-red-700 hover:bg-red-100" onClick={() => setConfirming(true)}>
+              Delete account…
+            </Button>
+          )}
+        </Card>
+      </div>
+    </Panel>
+  )
+}
+
+function DeleteForm({ onCancel }: { onCancel: () => void }) {
+  const [state, action] = useActionState(deleteAccountAction, { ok: false })
+  return (
+    <form action={action} className="space-y-3" noValidate>
+      <PasswordField label="Your password" name="password" autoComplete="current-password" error={state.fieldErrors?.password} />
+      <Field label="Type DELETE to confirm" name="confirm" autoComplete="off" error={state.fieldErrors?.confirm} />
+      <Turnstile resetKey={state} />
+      <FormMessage ok={false}>{state.message}</FormMessage>
+      <div className="[&_button]:bg-red-600 [&_button]:hover:bg-red-700">
+        <SubmitButton pendingLabel="Deleting…">Delete my account permanently</SubmitButton>
+      </div>
+      <button type="button" onClick={onCancel} className="w-full text-center text-sm text-gray-600 hover:underline">
+        Keep my account
+      </button>
+    </form>
+  )
+}
+
+function Card({ title, desc, danger, children }: { title: string; desc: string; danger?: boolean; children: ReactNode }) {
+  return (
+    <div className={`rounded-2xl border p-4 ${danger ? "border-red-200 bg-red-50" : "border-yellow-100 bg-white"}`}>
+      <p className="flex items-center gap-2 text-sm font-semibold text-gray-900">
+        {danger && <AlertTriangle className="h-4 w-4 text-red-600" aria-hidden />}
+        {title}
+      </p>
+      <p className="mb-3 mt-1 text-xs text-gray-600">{desc}</p>
+      {children}
     </div>
-  );
+  )
 }

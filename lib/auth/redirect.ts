@@ -37,7 +37,7 @@ export function safeNextPath(next: unknown, fallback = "/"): string {
 export const AUTH_ROUTES = ["/login", "/signup", "/forgot-password", "/auth"] as const
 
 /** Pages that need a signed-in user; the middleware sends guests to /login?next=… */
-export const PROTECTED_ROUTES = ["/account"] as const
+export const PROTECTED_ROUTES = ["/account", "/welcome"] as const
 
 export function matchesRoute(pathname: string, routes: readonly string[]): boolean {
   return routes.some((route) => pathname === route || pathname.startsWith(`${route}/`))

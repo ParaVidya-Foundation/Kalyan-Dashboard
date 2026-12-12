@@ -1,13 +1,15 @@
 import { useEffect, useSyncExternalStore } from "react"
 import { create } from "zustand"
 import { createJSONStorage, persist, type StateStorage } from "zustand/middleware"
-import type { BirthChart } from "./astro/types"
+import type { BirthChart, BirthInput, ChartOptions } from "./astro/types"
 
 export interface SavedChart {
   id: string
   chart: BirthChart
   savedAt: string
   tags: string[]
+  /** Set on charts opened from an account: they leave this browser when that user signs out. */
+  accountId?: string
 }
 
 interface KundliStore {
@@ -20,6 +22,10 @@ interface KundliStore {
   setCurrentKundli: (kundli: BirthChart) => void
   clearCurrentKundli: () => void
   saveChart: (chart: BirthChart, tags?: string[]) => string
+  /** Open a chart that is stored in an account (it is kept here only while that user is signed in). */
+  openAccountChart: (chart: BirthChart, accountId: string) => void
+  /** Remove charts that came from an account, except those of `keepAccountId`. */
+  forgetAccountCharts: (keepAccountId: string | null) => void
   removeChart: (id: string) => void
   updateChartTags: (id: string, tags: string[]) => void
   setLoading: (loading: boolean) => void
@@ -77,9 +83,13 @@ const safeLocalStorage: StateStorage = {
   },
 }
 
-function chartKey(c: BirthChart): string {
-  const i = c.input
-  return [i.name.trim().toLowerCase(), i.date, i.time, i.place.latitude.toFixed(3), i.place.longitude.toFixed(3), c.meta.ayanamsa, c.meta.nodeType, c.meta.dashaYear ?? "julian"].join("|")
+export function chartKey(c: BirthChart): string {
+  return birthKey(c.input, c.meta)
+}
+
+/** Same person, moment, place and settings → same key. */
+export function birthKey(i: BirthInput, o: ChartOptions = {}): string {
+  return [i.name.trim().toLowerCase(), i.date, i.time, i.place.latitude.toFixed(3), i.place.longitude.toFixed(3), o.ayanamsa ?? "lahiri", o.nodeType ?? "mean", o.dashaYear ?? "julian"].join("|")
 }
 
 function newId(): string {
@@ -111,6 +121,20 @@ export const useKundliStore = create<KundliStore>()(
         const id = newId()
         set({ savedCharts: [{ id, chart, savedAt: new Date().toISOString(), tags }, ...get().savedCharts].slice(0, MAX_SAVED) })
         return id
+      },
+      openAccountChart: (chart, accountId) => {
+        const known = get().savedCharts.some((s) => chartKey(s.chart) === chartKey(chart))
+        get().setCurrentKundli(chart)
+        if (!known) set({ savedCharts: get().savedCharts.map((s) => (s.chart === chart ? { ...s, accountId } : s)) })
+      },
+      forgetAccountCharts: (keep) => {
+        const gone = get().savedCharts.filter((s) => s.accountId && s.accountId !== keep)
+        if (!gone.length) return
+        const current = get().currentKundli
+        set({
+          savedCharts: get().savedCharts.filter((s) => !gone.includes(s)),
+          currentKundli: current && gone.some((s) => chartKey(s.chart) === chartKey(current)) ? null : current,
+        })
       },
       removeChart: (id) => set({ savedCharts: get().savedCharts.filter((s) => s.id !== id) }),
       updateChartTags: (id, tags) => set({ savedCharts: get().savedCharts.map((s) => (s.id === id ? { ...s, tags } : s)) }),
@@ -151,6 +175,23 @@ export const useKundliStore = create<KundliStore>()(
     },
   ),
 )
+
+/** After a chart is changed or deleted in the account, drop the copy of it opened in this browser. */
+export function dropAccountCopy(input: BirthInput, options?: ChartOptions) {
+  const { savedCharts, removeChart, currentKundli, clearCurrentKundli } = useKundliStore.getState()
+  const key = birthKey(input, options)
+  const copy = savedCharts.find((s) => s.accountId && chartKey(s.chart) === key)
+  if (!copy) return
+  if (currentKundli && chartKey(currentKundli) === key) clearCurrentKundli()
+  removeChart(copy.id)
+}
+
+/** Remove an account's charts from this browser, loading the store only if it holds any. */
+export async function forgetAccountCharts(keepAccountId: string | null) {
+  if (!safeLocalStorage.getItem(STORAGE_KEY)?.toString().includes('"accountId"')) return
+  if (!useKundliStore.persist.hasHydrated()) await useKundliStore.persist.rehydrate()
+  useKundliStore.getState().forgetAccountCharts(keepAccountId)
+}
 
 const subscribeHydration = (onChange: () => void) => useKundliStore.persist.onFinishHydration(onChange)
 const isHydrated = () => useKundliStore.persist?.hasHydrated?.() ?? false

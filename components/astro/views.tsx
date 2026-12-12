@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react"
 import { ChartDiagram } from "@/components/charts/ChartSwitcher"
+import { usePreferences } from "@/components/auth/auth-provider"
 import { ChartStyleToggle } from "@/components/charts/ChartStyleToggle"
 import { astroAPI } from "@/lib/api"
 import { SEVEN_PLANETS, SIGNS } from "@/lib/astro/constants"
@@ -424,7 +425,9 @@ function VarshphalContent({ chart }: { chart: BirthChart }) {
   const [year, setYear] = useState(() => Math.max(birthYear, new Date().getFullYear()))
   const [data, setData] = useState<Varshaphala | null>(null)
   const [error, setError] = useState<string | null>(null)
-  const [style, setStyle] = useState<"north" | "south">("north")
+  const prefs = usePreferences()
+  const [styleChoice, setStyle] = useState<"north" | "south" | null>(null)
+  const style = styleChoice ?? prefs.chartStyle
 
   useEffect(() => {
     let cancelled = false

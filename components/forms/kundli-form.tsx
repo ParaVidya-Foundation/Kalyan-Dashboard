@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
+import { usePreferences } from "@/components/auth/auth-provider"
 import { PlaceSearch } from "@/components/astro/place-search"
 import { astroAPI } from "@/lib/api"
 import type { AyanamsaId } from "@/lib/astro/ayanamsa"
@@ -35,9 +36,14 @@ export function KundliForm({ title = "Generate Your Kundli", isFirstTime = false
   const [gender, setGender] = useState<Gender>("male")
   const [place, setPlace] = useState<BirthPlace | null>(null)
   const [showAdvanced, setShowAdvanced] = useState(false)
-  const [ayanamsa, setAyanamsa] = useState<AyanamsaId>("lahiri")
-  const [nodeType, setNodeType] = useState<NodeType>("mean")
-  const [dashaYear, setDashaYear] = useState<DashaYearId>("julian")
+  // Null until the user picks one here; the defaults come from their settings.
+  const prefs = usePreferences()
+  const [ayanamsaChoice, setAyanamsa] = useState<AyanamsaId | null>(null)
+  const [nodeChoice, setNodeType] = useState<NodeType | null>(null)
+  const [dashaYearChoice, setDashaYear] = useState<DashaYearId | null>(null)
+  const ayanamsa = ayanamsaChoice ?? prefs.ayanamsa
+  const nodeType = nodeChoice ?? prefs.nodeType
+  const dashaYear = dashaYearChoice ?? prefs.dashaYear
   const [manual, setManual] = useState({ lat: "", lon: "", tz: "" })
   const [errors, setErrors] = useState<FormErrors>({})
   const [submitError, setSubmitError] = useState<string | null>(null)
