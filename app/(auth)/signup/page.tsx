@@ -11,7 +11,7 @@ export default async function SignUpPage({ searchParams }: { searchParams: Promi
   return (
     <AuthCard
       title="Create your account"
-      subtitle="Free. Your tools and charts stay available as a guest too."
+      subtitle="Free. Generate Kundlis and keep them across your devices."
       footer={
         <>
           Already have an account?{" "}

@@ -87,6 +87,13 @@ const SIDEBAR_SECTIONS: { title?: string; items: NavItem[] }[] = [
     ],
   },
   {
+    title: "Today",
+    items: [
+      { name: "Daily Panchang", href: "/panchang", icon: "Calendar" },
+      { name: "Muhurta", href: "/muhurta", icon: "SunMoon" },
+    ],
+  },
+  {
     title: "Divisional Charts",
     items: [
       { name: "D2 - Hora", href: "/charts/d2" },

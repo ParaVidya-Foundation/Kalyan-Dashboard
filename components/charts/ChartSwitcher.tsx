@@ -1,12 +1,12 @@
 "use client"
 
 import { useEffect, useState } from "react"
-import { AnimatePresence, m as motion } from "framer-motion"
-import { ChartStyleToggle } from "./ChartStyleToggle"
-import { AskableChart } from "./chart-diagram"
+import { Columns2 } from "lucide-react"
 import { chartPlanets } from "./chart-types"
 import { BirthSummary, WithChart } from "@/components/astro/chart-guard"
-import { usePreferences } from "@/components/auth/auth-provider"
+import { ChartCompare } from "@/components/viz/chart-compare"
+import { Panel, PlanetName } from "@/components/viz/kit"
+import { KundliExplorer } from "@/components/viz/kundli-explorer"
 import { useAssistantStore } from "@/lib/assistant-store"
 import { SIGNS } from "@/lib/astro/constants"
 import { VARGA_NAMES, type VargaDivision } from "@/lib/astro/varga"
@@ -22,9 +22,7 @@ interface ChartSwitcherProps {
 }
 
 export function ChartSwitcher({ division = 1, chart: legacy }: ChartSwitcherProps) {
-  const prefs = usePreferences()
-  const [styleChoice, setChartStyle] = useState<"north" | "south" | null>(null)
-  const chartStyle = styleChoice ?? prefs.chartStyle
+  const [comparing, setComparing] = useState(false)
 
   // Opening a chart page puts that chart in the chat, ready for questions.
   const { chart: current } = useCurrentChart()
@@ -36,38 +34,33 @@ export function ChartSwitcher({ division = 1, chart: legacy }: ChartSwitcherProp
 
   return (
     <div className="mb-16">
-      <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h3 className="mb-1 text-lg font-semibold text-gray-900">{label}</h3>
-          <p className="text-sm text-gray-500">{chartStyle === "north" ? "North Indian Style" : "South Indian Style"}</p>
-        </div>
-        <ChartStyleToggle currentStyle={chartStyle} onToggle={setChartStyle} />
-      </div>
-
       <WithChart>
         {(chart) => {
           const { ascendantSign, planets } = chartPlanets(chart, division)
           return (
-            <>
-              <div className="mb-4">
-                <BirthSummary chart={chart} />
-              </div>
-              <div className="relative flex min-h-[420px] items-center justify-center overflow-hidden rounded-3xl border border-yellow-100/80 bg-gradient-to-br from-yellow-50/30 via-white to-yellow-50/20 p-4 shadow-[0_8px_32px_rgba(255,244,194,0.12)] sm:p-10">
-                <AnimatePresence mode="wait" initial={false}>
-                  <motion.div
-                    key={chartStyle}
-                    initial={{ opacity: 0, scale: 0.98 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    exit={{ opacity: 0, scale: 0.98 }}
-                    transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
-                    className="flex w-full justify-center"
+            <div className="space-y-6">
+              <BirthSummary chart={chart} />
+              <Panel
+                title={label}
+                note={VARGA_NAMES[division].signifies}
+                actions={
+                  <button
+                    type="button"
+                    aria-pressed={comparing}
+                    onClick={() => setComparing((v) => !v)}
+                    className="inline-flex min-h-10 items-center gap-2 rounded-2xl bg-gray-900 px-4 text-sm font-semibold text-white transition hover:bg-gray-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-2"
                   >
-                    <AskableChart chart={chart} division={division} style={chartStyle} />
-                  </motion.div>
-                </AnimatePresence>
-              </div>
+                    <Columns2 className="h-4 w-4" aria-hidden />
+                    {comparing ? "Close comparison" : "Compare"}
+                  </button>
+                }
+              >
+                <KundliExplorer key={division} chart={chart} division={division} />
+              </Panel>
 
-              <div className="mt-6 overflow-x-auto rounded-2xl border border-gray-100">
+              {comparing && <ChartCompare chart={chart} division={division} />}
+
+              <div className="overflow-x-auto rounded-2xl border border-gray-100">
                 <table className="w-full text-sm">
                   <thead className="bg-gray-50 text-left text-gray-600">
                     <tr>
@@ -85,8 +78,7 @@ export function ChartSwitcher({ division = 1, chart: legacy }: ChartSwitcherProp
                     {planets.map((p) => (
                       <tr key={p.id} className="border-t border-gray-100">
                         <td className="px-4 py-2 font-medium">
-                          {p.id}
-                          {p.retrograde && p.id !== "Rahu" && p.id !== "Ketu" ? " (R)" : ""}
+                          <PlanetName id={p.id}>{p.retrograde && p.id !== "Rahu" && p.id !== "Ketu" ? " (R)" : ""}</PlanetName>
                         </td>
                         <td className="px-4 py-2">
                           {SIGNS[p.sign].name}
@@ -100,13 +92,13 @@ export function ChartSwitcher({ division = 1, chart: legacy }: ChartSwitcherProp
                   </tbody>
                 </table>
               </div>
-            </>
+            </div>
           )
         }}
       </WithChart>
 
       <p className="mt-6 text-center text-xs font-medium tracking-wide text-gray-500">
-        Sidereal zodiac · whole-sign houses · {chartStyle === "north" ? "North" : "South"} Indian style
+        Sidereal zodiac · whole-sign houses
       </p>
     </div>
   )

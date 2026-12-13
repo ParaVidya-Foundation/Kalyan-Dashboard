@@ -143,6 +143,26 @@ run locally as a cross-check; none of its code is used.
 | Dhuma group | Dhuma = Sun + 133°20′; Vyatipata = 360 − Dhuma; Parivesha = Vyatipata + 180; Indrachapa = 360 − Parivesha; Upaketu = Indrachapa + 16°40′ | Checked |
 | Gulika, Mandi | Day (or night) split into 8 parts ruled by weekday lords from the day lord (night: from the 5th weekday lord). Gulika = ascendant at the **start** of Saturn's part, Mandi = ascendant at its **middle** (one of several schools) | Needs validation |
 
+## Panchang of a day and Muhurta (`day.ts`, `muhurta.ts`)
+
+Reference: the times Drik Panchang prints for New Delhi, 13–19 December 2026 (fixture
+`day-panchang-drikpanchang.json`). One city and one week: it covers every weekday once, not every season.
+
+| Item | Convention | Status |
+| --- | --- | --- |
+| Day | Sunrise to next sunrise (upper limb, refraction). Places where the Sun doesn't rise and set that day are refused | Verified by test |
+| Moonrise, moonset | Moon's centre on the true horizon, no refraction: the reference uses this (14 of 14 within 30 s; the upper-limb definition is about 4 min off) | Verified by test |
+| Rahu Kalam, Yamaganda, Gulika Kalam | Eighths of daylight. Sunday to Saturday: 8 2 7 5 6 4 3; 5 4 3 2 1 7 6; 7 6 5 4 3 2 1 | Verified by test. Some websites shift Yamaganda by one part |
+| Dur Muhurtam | Fifteenths of daylight. Sunday to Saturday: 14; 9, 12; 4 and the night's 7th; 8; 6, 12; 4, 9; 1, 2 | Verified by test. Other tables exist |
+| Abhijit | 8th fifteenth of daylight; none on Wednesday | Verified by test |
+| Choghadiya | Eighths of day and night; the night has its own order | Sunday verified by test; the other weekdays follow published starting tables |
+| Hora | Twelfths of day and night, from the weekday lord | Sunday verified by test |
+| Panchaka | (tithi 1–30 + weekday, Sunday 1 + nakshatra + lagna, Aries 1) mod 9: 1 Mrityu, 2 Agni, 4 Raja, 6 Chora, 8 Roga | Verified by test: 14 of 14 windows of 13 December 2026 |
+| Muhurta grades | Kalyan's own combination, described at the top of `muhurta.ts` and on the page | Own rule, not classical |
+
+Not implemented: Varjyam and Amrit Kalam (no reliable ghati table at hand) and event dates such as
+weddings (sources disagree; a chosen book is needed).
+
 ## Dashas (`dasha.ts`)
 
 | Item | Convention | Status |
@@ -243,6 +263,31 @@ Capricorn split at 15°; Tara counted both ways (remainders 3, 5, 7 bad); Yoni, 
 Vashya by fixed tables; Graha Maitri from natural relationships; Bhakoot bad for 2/12,
 5/9, 6/8; Nadi 0 if same. Verdict thresholds 32 / 25 / 18.
 
+### Marriage reading (`compatibility.ts`) and the 24 checks (`match-checks.ts`)
+
+Both are returned by `POST /api/match` beside the 36 points (`analysis`, `checks`) and never change
+the score or its verdict. Both charts use one ayanamsa and node type: the saved ones when two
+unedited imports share them, otherwise Lahiri and the mean node.
+
+- **Marriage reading.** Manglik, Nadi and Bhakoot exceptions, the 7th house and lord, Venus,
+  Jupiter, D9 and planets placed over the other chart. Every finding carries its source (BPHS
+  18, 29.30-37, 80.47-49; Phaladeepika 10, 2.27; Narada Purana 56.34) or shows "Common practice"
+  when no text was checked. BPHS 80.47 counts Mars only in the 4th, 7th, 8th and 12th from the Lagna
+  without a benefic, so it is narrower than the engine's `manglik` flag; 80.48-49 lifts it only
+  when both charts have that form. Nadi exceptions are common practice.
+- **24 checks.** The table of VedAstro's Match Checker (Good, Neutral, Bad). The first 15 follow
+  `MatchReportFactory.cs` (MIT, Copyright (c) VedAstro, github.com/VedAstro/VedAstro), which follows
+  B.V. Raman. The last nine aren't in its published source: they are written from the rule stated in
+  its table, and require validation. Where a rule left a choice, the row's `reading` says so.
+  Deliberate differences from VedAstro: the same Moon-sign lord is full Graha Maitram (its code
+  falls through to Bad); Dina counts birth stars, as its own comment says (its code counts signs);
+  Kuja Dosa gives exalted planets the exalted units and uses whole-sign houses; default ayanamsa
+  Lahiri, not Raman. Compared with one published report (both Moons in Dhanishta 3): the 12 rows
+  asserted in `compatibility.test.ts` agree, Graha Maitram differs as above.
+  Yoni star sexes are the common list; Uttarashada (mongoose) is male here, and some lists call it female.
+- Rows can disagree with the 36 points (for example Stree Deergha accepts a count of 9 here, more
+  than 9 above; Vasya and Gana use different tables). The report says so.
+
 ## Traditional utilities (`traditional.ts`, client-safe)
 
 | Item | Rule | Source | Status |
@@ -251,7 +296,7 @@ Vashya by fixed tables; Graha Maitri from natural relationships; Bhakoot bad for
 | Tarabala | Count from the birth nakshatra to the transiting Moon's, inclusive; tara = count mod 9 (Janma … Atimitra); the 1st, 3rd, 5th and 7th are unfavourable | Narada Purana 56.21.286–287 | Checked; applying it to every round of nine and the tara names are the common reading (K21) |
 | Chandrabala | Transiting Moon in the 1st, 3rd, 6th, 7th, 10th or 11th from the natal Moon, not obstructed (vedha table and Mercury exemption as for transits) | Narada Purana 56.20.272 | Checked |
 
-Not implemented in Phase 7 (deferred): Muhurta and the Good Time Finder (need rules for
+Not implemented in Phase 7 (deferred): Muhurta for events (needs rules for
 events, lagna shuddhi and many doshas; a large phase of its own), Dasha Sandhi (no agreed
 definition of the junction span found), Numerology (not a Jyotisha calculation; no source
 chosen), Pancha Pakshi and Ghataka Chakra (no source available here).

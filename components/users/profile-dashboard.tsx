@@ -8,7 +8,6 @@ import { PhotoDialog } from "@/components/account/photo-dialog"
 import { FormMessage } from "@/components/auth/form-parts"
 import { DashboardShell } from "@/components/dashboard/dashboard-shell"
 import { BirthSection } from "@/components/users/birth-section"
-import { PreviousKundli } from "@/components/users/previous-kundli"
 import { Completion, EditProfile, PrivacyPanel } from "@/components/users/profile-sections"
 import { SavedCharts } from "@/components/users/saved-charts"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
@@ -28,7 +27,6 @@ export function ProfileDashboard({ account }: { account: Account | null }) {
     return (
       <DashboardShell title="Profile" description="Your details and saved kundlis.">
         <SignInPrompt next="/profile">Sign in to keep your name, birth details and charts in a private account. You can use every chart and calculation without one.</SignInPrompt>
-        <PreviousKundli listClassName="max-h-96" />
       </DashboardShell>
     )
   }

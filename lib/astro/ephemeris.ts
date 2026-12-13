@@ -243,6 +243,17 @@ export function sunEvents(date: Date, latitude: number, longitude: number, mode:
   }
 }
 
+/**
+ * First moonrise and moonset in [from, to), null when there is none. As in Panchang almanacs, the
+ * Moon's centre is on the true horizon (no refraction); its edge is visible about 4 minutes earlier.
+ */
+export function moonEvents(from: Date, to: Date, latitude: number, longitude: number): { moonrise: Date | null; moonset: Date | null } {
+  const observer = new A.Observer(latitude, longitude, 0)
+  const days = (to.getTime() - from.getTime()) / 86400000
+  const find = (direction: 1 | -1) => A.SearchAltitude(A.Body.Moon, observer, direction, A.MakeTime(from), days, 0)?.date ?? null
+  return { moonrise: find(1), moonset: find(-1) }
+}
+
 const DAY_MS = 86400000
 
 /**

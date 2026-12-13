@@ -5,19 +5,19 @@ import { usePreferences } from "@/components/auth/auth-provider"
 import { useAssistantStore } from "@/lib/assistant-store"
 import { chartLabel } from "@/lib/astro/chart-reading"
 import type { BirthChart } from "@/lib/astro/types"
-import { PLANET_HINDI, chartPlanets } from "./chart-types"
+import { PLANET_HINDI, chartPlanets, type ChartInteraction } from "./chart-types"
 import { NorthIndianChart } from "./north/NorthIndianChart"
 import { SouthIndianChart } from "./south/SouthIndianChart"
 
-type ChartDiagramProps = { chart: BirthChart; division?: number; /** Defaults to the user's saved chart style. */ style?: "north" | "south"; compact?: boolean }
+type ChartDiagramProps = { chart: BirthChart; division?: number; /** Defaults to the user's saved chart style. */ style?: "north" | "south"; compact?: boolean; /** Whole degrees beside each planet (D1 only). */ degrees?: boolean; interaction?: ChartInteraction }
 
-export function ChartDiagram({ chart, division = 1, style, compact }: ChartDiagramProps) {
+export function ChartDiagram({ chart, division = 1, style, compact, degrees, interaction }: ChartDiagramProps) {
   const prefs = usePreferences()
-  const { ascendantSign, planets } = chartPlanets(chart, division)
+  const { ascendantSign, planets } = chartPlanets(chart, division, degrees && division === 1)
   const title = division === 1 ? "Rashi" : `D${division}`
   const named = prefs.locale === "hi" ? planets.map((p) => ({ ...p, abbr: PLANET_HINDI[p.id] })) : planets
   const Chart = (style ?? prefs.chartStyle) === "north" ? NorthIndianChart : SouthIndianChart
-  return <Chart ascendantSign={ascendantSign} planets={named} title={title} compact={compact} />
+  return <Chart ascendantSign={ascendantSign} planets={named} title={title} compact={compact} interaction={interaction} />
 }
 
 /** A chart that opens in the chat when clicked, so questions are answered from it. */

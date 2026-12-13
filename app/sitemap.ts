@@ -22,6 +22,8 @@ const ROUTES = [
   "/charts/aspects",
   "/charts/yogas",
   ...DIVISIONAL.map((d) => `/charts/d${d}`),
+  "/panchang",
+  "/muhurta",
   "/dasha",
   "/dasha/vimshottari",
   "/dasha/yogini",

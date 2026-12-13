@@ -4,6 +4,7 @@
  * (CC BY 4.0, GeoNames). Time zones resolved from coordinates with tz-lookup.
  */
 import tzLookup from "@photostructure/tz-lookup"
+import { INDIA_ALIASES } from "./place-aliases"
 
 export interface PlaceResult {
   id: number
@@ -16,6 +17,8 @@ export interface PlaceResult {
   timezone: string
   population: number
   label: string
+  /** Set when the search matched another name of this place, e.g. "Bombay" for Mumbai. */
+  alias?: string
 }
 
 interface RawCity {
@@ -32,6 +35,7 @@ interface IndexedCity {
   raw: RawCity
   key: string
   altKey: string
+  aliases: { name: string; key: string }[]
 }
 
 const INDIA_STATES: Record<string, string> = {
@@ -92,7 +96,11 @@ function getIndex(): IndexedCity[] {
     // eslint-disable-next-line @typescript-eslint/no-require-imports
     const cities = require("all-the-cities") as RawCity[]
     index = cities
-      .map((raw) => ({ raw, key: normalizePlaceQuery(raw.name), altKey: normalizePlaceQuery(raw.altName || "") }))
+      .map((raw) => {
+        const key = normalizePlaceQuery(raw.name)
+        const aliases = raw.country === "IN" ? INDIA_ALIASES[`${key}|${raw.adminCode}`] : undefined
+        return { raw, key, altKey: normalizePlaceQuery(raw.altName || ""), aliases: aliases?.map((name) => ({ name, key: normalizePlaceQuery(name) })) ?? [] }
+      })
       .sort((a, b) => b.raw.population - a.raw.population)
   }
   return index
@@ -109,7 +117,8 @@ function countryName(code: string): string {
 
 function toResult(c: RawCity): PlaceResult {
   const [longitude, latitude] = c.loc.coordinates
-  const region = c.country === "IN" ? INDIA_STATES[c.adminCode] : undefined
+  // US codes are the familiar state letters; without them, every "Delhi, United States" looks alike.
+  const region = c.country === "IN" ? INDIA_STATES[c.adminCode] : c.country === "US" ? c.adminCode : undefined
   const country = countryName(c.country)
   let timezone = "UTC"
   try {
@@ -145,8 +154,8 @@ export function searchPlaces(query: string, limit = 8): PlaceResult[] {
   const prefix: IndexedCity[] = []
   const contains: IndexedCity[] = []
   for (const c of getIndex()) {
-    if (c.key === q || c.altKey === q) exact.push(c)
-    else if (c.key.startsWith(q) || c.altKey.startsWith(q)) prefix.push(c)
+    if (c.key === q || c.altKey === q || c.aliases.some((a) => a.key === q)) exact.push(c)
+    else if (c.key.startsWith(q) || c.altKey.startsWith(q) || c.aliases.some((a) => a.key.startsWith(q))) prefix.push(c)
     else if (q.length >= 4 && c.key.includes(q)) contains.push(c)
     if (exact.length >= 50 && prefix.length >= 50) break
   }
@@ -159,5 +168,8 @@ export function searchPlaces(query: string, limit = 8): PlaceResult[] {
     })
     if (filtered.length) ranked = filtered
   }
-  return ranked.slice(0, limit).map((c) => toResult(c.raw))
+  return ranked.slice(0, limit).map((c) => {
+    const alias = c.key.startsWith(q) ? undefined : c.aliases.find((a) => a.key.startsWith(q))?.name
+    return { ...toResult(c.raw), ...(alias && { alias }) }
+  })
 }

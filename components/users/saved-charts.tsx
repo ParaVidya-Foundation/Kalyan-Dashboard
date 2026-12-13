@@ -5,11 +5,12 @@ import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { CloudUpload, FolderOpen, Trash2 } from "lucide-react"
 import { Panel } from "@/components/account/parts"
+import { TermsNote } from "@/components/account/profile-fields"
 import { FormMessage } from "@/components/auth/form-parts"
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import type { AccountResult } from "@/lib/account/actions"
-import { BIRTH_CONSENT_TEXT, type AccountChart } from "@/lib/account/details"
+import type { AccountChart } from "@/lib/account/details"
 import { deleteChartAction, saveChartAction } from "@/lib/account/profile-actions"
 import { useOpenAccountChart } from "@/lib/account-charts"
 import type { BirthInput } from "@/lib/astro/types"
@@ -26,7 +27,6 @@ export function SavedCharts({ account }: { account: Account }) {
   const local = useKundliStore((s) => s.savedCharts)
   const openLocal = useKundliStore((s) => s.setCurrentKundli)
   const openAccount = useOpenAccountChart()
-  const [consent, setConsent] = useState(!!account.details?.birthConsentAt)
   const [result, setResult] = useState<AccountResult | null>(null)
   const [deleting, setDeleting] = useState<string | null>(null)
   const [pending, start] = useTransition()
@@ -34,8 +34,6 @@ export function SavedCharts({ account }: { account: Account }) {
   const stored = account.charts ?? []
   const storedKeys = new Set(stored.map((c) => birthKey(c.input, c.options)))
   const browserOnly = local.filter((s) => !s.accountId && !storedKeys.has(chartKey(s.chart)))
-  // Agreement can be withdrawn elsewhere on this page, so ask again whenever none is on record.
-  const agreed = !!account.details?.birthConsentAt
 
   const run = (action: () => Promise<AccountResult>, after?: () => void) =>
     start(async () => {
@@ -114,12 +112,7 @@ export function SavedCharts({ account }: { account: Account }) {
         </p>
       ) : (
         <>
-          {!agreed && (
-            <label className="mt-3 flex cursor-pointer items-start gap-3 rounded-2xl border border-stone-200 bg-white p-3 text-sm text-stone-700">
-              <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} className="mt-0.5 h-5 w-5 shrink-0 accent-amber-600" />
-              {BIRTH_CONSENT_TEXT}
-            </label>
-          )}
+          <TermsNote className="mt-2" />
           <ul className="mt-2 max-h-96 divide-y divide-stone-200 overflow-y-auto">
             {browserOnly.map(({ id, chart }) => (
               <li key={id} className="flex items-center gap-3 py-3">
@@ -139,14 +132,13 @@ export function SavedCharts({ account }: { account: Account }) {
                 <Button
                   size="sm"
                   variant="ghost"
-                  disabled={pending || !(agreed || consent)}
+                  disabled={pending}
                   className="shrink-0 rounded-full text-stone-700"
                   aria-label={`Save ${chart.input.name} to your account`}
                   onClick={() =>
                     run(() =>
                       saveChartAction(
                         { input: chart.input, options: { ayanamsa: chart.meta.ayanamsa, nodeType: chart.meta.nodeType, dashaYear: chart.meta.dashaYear, sunrise: chart.meta.sunrise } },
-                        agreed || consent,
                       ),
                     )
                   }

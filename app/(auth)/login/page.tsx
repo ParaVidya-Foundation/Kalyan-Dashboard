@@ -24,7 +24,6 @@ export default async function LoginPage({ searchParams }: Props) {
           <Link href={`/signup?next=${encodeURIComponent(next)}`} className="font-medium text-amber-700 hover:underline">
             Create an account
           </Link>
-          <p className="mt-2 text-xs text-gray-500">All tools keep working without an account.</p>
         </>
       }
     >

@@ -349,3 +349,11 @@ body{
     transform-origin: center;
   }
 }
+
+/* Entrance for glass cards and dialogs; used behind motion-safe. */
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.985);
+  }
+}

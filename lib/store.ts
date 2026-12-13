@@ -2,6 +2,7 @@ import { useEffect, useSyncExternalStore } from "react"
 import { create } from "zustand"
 import { createJSONStorage, persist, type StateStorage } from "zustand/middleware"
 import type { BirthChart, BirthInput, ChartOptions } from "./astro/types"
+import { forgetAccountMatch } from "./match-store"
 
 export interface SavedChart {
   id: string
@@ -188,6 +189,7 @@ export function dropAccountCopy(input: BirthInput, options?: ChartOptions) {
 
 /** Remove an account's charts from this browser, loading the store only if it holds any. */
 export async function forgetAccountCharts(keepAccountId: string | null) {
+  await forgetAccountMatch(keepAccountId)
   if (!safeLocalStorage.getItem(STORAGE_KEY)?.toString().includes('"accountId"')) return
   if (!useKundliStore.persist.hasHydrated()) await useKundliStore.persist.rehydrate()
   useKundliStore.getState().forgetAccountCharts(keepAccountId)

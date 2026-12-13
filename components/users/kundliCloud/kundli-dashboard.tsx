@@ -8,9 +8,13 @@ import { DashboardShell } from "@/components/dashboard/dashboard-shell";
 import AstroProfileCard, { AstroProfileProps } from "../../cards/AstroProfileCard";
 import EditKundli from "./EditKundli";
 import { useRouter } from "next/navigation";
+import { SignInDialog } from "@/components/auth/sign-in-dialog";
+import { deleteChartAction } from "@/lib/account/profile-actions";
+import { forgetAccountChart, useAccountChartList } from "@/lib/account-charts";
+import { ApiError } from "@/lib/services/http";
 import { astroAPI } from "@/lib/api";
 import type { SavedChart } from "@/lib/store";
-import { useKundliStore, useStoreHydrated } from "@/lib/store";
+import { birthKey, chartKey, useKundliStore, useStoreHydrated } from "@/lib/store";
 
 function toProfile(s: SavedChart): AstroProfileProps {
   const c = s.chart;
@@ -45,6 +49,32 @@ export function KundliDashboard() {
 
   const [editing, setEditing] = useState<null | { id: string; payload: Record<string, string> }>(null);
 
+  // An edit that needs a new calculation, waiting for its owner to sign in.
+  const [waiting, setWaiting] = useState<Record<string, string> | null>(null);
+  const account = useAccountChartList();
+  const accountCopy = (s: SavedChart | undefined) => s && account.charts.find((c) => birthKey(c.input, c.options) === chartKey(s.chart));
+
+  async function onDelete(id: string): Promise<string | void> {
+    const saved = savedCharts.find((x) => x.id === id);
+    if (saved) {
+      const stored = accountCopy(saved);
+      // Deleting only this copy would let the account's one come back.
+      if (!stored && saved.accountId && account.status !== "ready") {
+        account.retry();
+        return "Your account couldn't be reached. Please try again.";
+      }
+      if (stored) {
+        const r = await deleteChartAction(stored.id).catch(() => null);
+        if (!r?.ok) return r?.message ?? "Couldn't reach the server. Please try again.";
+        forgetAccountChart(stored.id);
+      }
+      const { currentKundli, clearCurrentKundli } = useKundliStore.getState();
+      if (currentKundli && chartKey(currentKundli) === chartKey(saved.chart)) clearCurrentKundli();
+      removeChart(id);
+    }
+    setEditing(null);
+  }
+
   // TAG LIST
   const allTags = useMemo(() => {
     const t = new Set<string>();
@@ -68,6 +98,7 @@ export function KundliDashboard() {
       removeChart(saved.id);
       saveChart(chart, tags);
     } catch (e) {
+      if (e instanceof ApiError && e.status === 401) return setWaiting(updated);
       alert(e instanceof Error ? e.message : "Could not recalculate this chart");
     }
   }
@@ -244,8 +275,19 @@ export function KundliDashboard() {
               onSave({ ...updated, id: editing.id });
               setEditing(null);
             }}
+            onDelete={() => onDelete(editing.id)}
+            inAccount={!!accountCopy(savedCharts.find((x) => x.id === editing.id))}
           />
         )}
+        <SignInDialog
+          open={!!waiting}
+          next="/KundliCloud"
+          onClose={() => setWaiting(null)}
+          onSignedIn={() => {
+            setWaiting(null);
+            if (waiting) void onSave(waiting);
+          }}
+        />
       </div>
     </DashboardShell>
   );

@@ -6,6 +6,7 @@ import {
   requestPasswordResetAction,
   resendVerificationAction,
   signInAction,
+  signInHereAction,
   signUpAction,
   updatePasswordAction,
   type AuthFormState,
@@ -16,8 +17,12 @@ import { Turnstile } from "./turnstile"
 
 const initial: AuthFormState = { ok: false }
 
-export function LoginForm({ next, initialError }: { next: string; initialError?: string }) {
-  const [state, action] = useActionState(signInAction, initial)
+/** With `onSignedIn` the form stays on its page and reports back; without it the server redirects to `next`. */
+export function LoginForm({ next, initialError, onSignedIn }: { next: string; initialError?: string; onSignedIn?: () => void }) {
+  const [state, action] = useActionState(onSignedIn ? signInHereAction : signInAction, initial)
+  useEffect(() => {
+    if (state.signedIn) onSignedIn?.()
+  }, [state, onSignedIn])
   const [email, setEmail] = useState("")
   const message = state === initial ? initialError : state.message
 
@@ -28,7 +33,7 @@ export function LoginForm({ next, initialError }: { next: string; initialError?:
         <Field label="Email" name="email" type="email" autoComplete="email" inputMode="email" required value={email} onChange={(e) => setEmail(e.target.value)} error={state.fieldErrors?.email} />
         <PasswordField label="Password" name="password" autoComplete="current-password" required error={state.fieldErrors?.password} />
         <div className="flex justify-end">
-          <Link href="/forgot-password" className="text-xs font-medium text-amber-700 hover:underline">
+          <Link href="/forgot-password" target={onSignedIn ? "_blank" : undefined} className="text-xs font-medium text-amber-700 hover:underline">
             Forgot password?
           </Link>
         </div>
@@ -54,11 +59,24 @@ function ResendVerification({ email, next }: { email: string; next: string }) {
   )
 }
 
-export function SignUpForm({ next }: { next: string }) {
+type SignUpProps = {
+  next: string
+  onSignedIn?: () => void
+  onConfirmSent?: () => void
+  /** Shows the sign-in form in place of a link to /login. */
+  onSwitch?: () => void
+}
+
+export function SignUpForm({ next, onSignedIn, onConfirmSent, onSwitch }: SignUpProps) {
   const [state, action] = useActionState(signUpAction, initial)
   const formRef = useRef<HTMLFormElement>(null)
   useEffect(() => {
-    if (state.ok) formRef.current?.reset()
+    if (!state.ok) return
+    formRef.current?.reset()
+    if (state.signedIn && onSignedIn) onSignedIn()
+    else onConfirmSent?.()
+    // Once per answer from the server, whatever the parent passes on later renders.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [state])
 
   if (state.ok) {
@@ -66,9 +84,18 @@ export function SignUpForm({ next }: { next: string }) {
       <div className="space-y-4 text-center">
         <FormMessage ok>{state.message}</FormMessage>
         <p className="text-sm text-gray-600">The link expires in 1 hour. Didn&apos;t get it? Check your spam folder, then try signing in to resend it.</p>
-        <Link href={`/login?next=${encodeURIComponent(next)}`} className="text-sm font-medium text-amber-700 hover:underline">
-          Back to sign in
-        </Link>
+        {onSwitch ? (
+          <>
+            <p className="text-sm text-gray-600">Open the link in this browser and your Kundli will be ready. If you open it on another device, sign in here afterwards.</p>
+            <button type="button" onClick={onSwitch} className="min-h-11 text-sm font-medium text-amber-800 hover:underline">
+              I&apos;ve confirmed, sign in
+            </button>
+          </>
+        ) : (
+          <Link href={`/login?next=${encodeURIComponent(next)}`} className="text-sm font-medium text-amber-700 hover:underline">
+            Back to sign in
+          </Link>
+        )}
       </div>
     )
   }

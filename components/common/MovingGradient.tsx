@@ -41,8 +41,15 @@ export default function MovingGradient() {
     let targetY = 50;
     let curX = 50;
     let curY = 50;
-    let last = performance.now();
     let raf = 0;
+
+    // Nothing follows the cursor for people who ask for less motion.
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    // Runs only while the orbs are catching up with the cursor, then rests.
+    function wake() {
+      if (!raf) raf = requestAnimationFrame(animate);
+    }
 
     function onMouseMove(e: MouseEvent) {
       targetX = (e.clientX / window.innerWidth) * 100;
@@ -52,17 +59,17 @@ export default function MovingGradient() {
       const dy = Math.abs(targetY - curY);
       const v = Math.min(1.08, 1 + Math.max(dx, dy) * 0.006);
       el.style.setProperty("--v-scale", String(v));
+      wake();
     }
     function onTouchMove(e: TouchEvent) {
       const t = e.touches[0];
       if (!t) return;
       targetX = (t.clientX / window.innerWidth) * 100;
       targetY = (t.clientY / window.innerHeight) * 100;
+      wake();
     }
 
-    function animate(now: number) {
-      const _dt = Math.min(0.05, (now - last) / 1000);
-      last = now;
+    function animate() {
 
       // lerp current toward target
       curX += (targetX - curX) * LERP;
@@ -72,16 +79,12 @@ export default function MovingGradient() {
       el.style.setProperty("--mx", String(curX));
       el.style.setProperty("--my", String(curY));
 
-      // subtle slow drift for orbs
-      el.style.setProperty("--time", String(now * 0.001));
-
-      raf = requestAnimationFrame(animate);
+      const moving = Math.abs(targetX - curX) > 0.05 || Math.abs(targetY - curY) > 0.05;
+      raf = moving ? requestAnimationFrame(animate) : 0;
     }
 
     window.addEventListener("mousemove", onMouseMove, { passive: true });
     window.addEventListener("touchmove", onTouchMove, { passive: true });
-
-    raf = requestAnimationFrame(animate);
 
     return () => {
       cancelAnimationFrame(raf);
@@ -140,9 +143,9 @@ export default function MovingGradient() {
               width: "760px",
               height: "760px",
               left:
-                "calc( (95% - var(--mx,50)% * 0.7) - 380px + sin(var(--time,0)/6.7)*12px )",
+                "calc( (95% - var(--mx,50) * 1% * 0.7) - 380px + sin(var(--time,0)/6.7)*12px )",
               top:
-                "calc( (10% + var(--my,50)% * 0.2) - 380px + cos(var(--time,0)/7.2)*22px )",
+                "calc( (10% + var(--my,50) * 1% * 0.2) - 380px + cos(var(--time,0)/7.2)*22px )",
               background:
                 "radial-gradient(circle at 40% 40%, rgba(255,165,140,0.38) 0%, rgba(255,205,175,0.22) 45%, transparent 80%)",
               filter: "blur(36px)",
@@ -156,9 +159,9 @@ export default function MovingGradient() {
               width: "540px",
               height: "540px",
               left:
-                "calc( (20% + var(--mx,50)% * 0.3) - 270px + sin(var(--time,0)/8.2)*8px )",
+                "calc( (20% + var(--mx,50) * 1% * 0.3) - 270px + sin(var(--time,0)/8.2)*8px )",
               top:
-                "calc( (60% - var(--my,50)% * 0.2) - 270px + cos(var(--time,0)/5.1)*15px )",
+                "calc( (60% - var(--my,50) * 1% * 0.2) - 270px + cos(var(--time,0)/5.1)*15px )",
               background:
                 "radial-gradient(circle at 50% 50%, rgba(255,190,160,0.34) 0%, rgba(255,220,200,0.18) 60%, transparent 90%)",
               filter: "blur(28px)",
@@ -172,9 +175,9 @@ export default function MovingGradient() {
               width: "480px",
               height: "480px",
               left:
-                "calc( (70% - var(--mx,50)% * 0.15) - 240px + cos(var(--time,0)/9.5)*10px )",
+                "calc( (70% - var(--mx,50) * 1% * 0.15) - 240px + cos(var(--time,0)/9.5)*10px )",
               top:
-                "calc( (30% + var(--my,50)% * 0.12) - 240px + sin(var(--time,0)/6.3)*12px )",
+                "calc( (30% + var(--my,50) * 1% * 0.12) - 240px + sin(var(--time,0)/6.3)*12px )",
               background:
                 "radial-gradient(circle at 40% 40%, rgba(255,175,150,0.32) 0%, rgba(255,200,175,0.16) 60%, transparent 94%)",
               filter: "blur(30px)",

@@ -8,14 +8,14 @@ import {
   EXALTATION,
   EXALTATION_RANGE_END,
   MOOLATRIKONA,
-  MOVABLE_KARANAS,
+  karanaName,
   NAKSHATRAS,
   NAKSHATRA_SPAN,
   NATURAL_RELATIONS,
   PLANET_ABBR,
   PLANET_IDS,
   SIGNS,
-  TITHI_NAMES,
+  tithiName,
   WEEKDAY_LORDS,
   WEEKDAY_NAMES,
   YOGA_NAMES,
@@ -120,15 +120,11 @@ function computePanchang(
 ): Panchang {
   const diff = norm360(moonLon - sunLon)
   const tithiIndex = Math.floor(diff / 12) // 0..29
-  const paksha = tithiIndex < 15 ? "Shukla" : "Krishna"
-  const inPaksha = tithiIndex % 15
-  const tithiName = inPaksha === 14 ? (paksha === "Shukla" ? "Purnima" : "Amavasya") : TITHI_NAMES[inPaksha]
 
   const nak = pointPosition(moonLon)
   const yogaIndex = Math.floor((norm360(sunLon + moonLon) * 27) / 360) % 27
 
   const k = Math.floor(diff / 6) // 0..59
-  const karanaName = k === 0 ? "Kimstughna" : k >= 57 ? ["Shakuni", "Chatushpada", "Naga"][k - 57] : MOVABLE_KARANAS[(k - 1) % 7]
 
   // Start and end instants of each limb (engine 1.7.0), from the same index shown.
   const limits = (q: PanchangQuantity, span: number, index: number) => {
@@ -144,7 +140,7 @@ function computePanchang(
 
   return {
     vara: { index: weekday, name: WEEKDAY_NAMES[weekday], lord: WEEKDAY_LORDS[weekday] },
-    tithi: { index: tithiIndex + 1, name: tithiName, paksha, elapsed: (diff % 12) / 12, ...limits("elongation", 12, tithiIndex) },
+    tithi: { index: tithiIndex + 1, ...tithiName(tithiIndex), elapsed: (diff % 12) / 12, ...limits("elongation", 12, tithiIndex) },
     nakshatra: {
       index: nak.nakshatraIndex + 1,
       name: nak.nakshatra,
@@ -154,7 +150,7 @@ function computePanchang(
       ...limits("moon", NAKSHATRA_SPAN, nak.nakshatraIndex),
     },
     yoga: { index: yogaIndex + 1, name: YOGA_NAMES[yogaIndex], ...limits("sunPlusMoon", NAKSHATRA_SPAN, yogaIndex) },
-    karana: { index: k + 1, name: karanaName, ...limits("elongation", 6, k) },
+    karana: { index: k + 1, name: karanaName(k), ...limits("elongation", 6, k) },
     sunrise: ev.sunrise?.toISOString() ?? null,
     sunset: ev.sunset?.toISOString() ?? null,
   }

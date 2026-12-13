@@ -1,11 +1,12 @@
 "use client"
 
 import { useId, type ReactNode } from "react"
+import Link from "next/link"
 import { Check } from "lucide-react"
 import { PlaceSearch } from "@/components/astro/place-search"
 import { Field } from "@/components/auth/form-parts"
 import { Label } from "@/components/ui/label"
-import { BIRTH_CONSENT_TEXT, EXPERIENCE_LEVELS, INTERESTS, type AccountChart, type Experience, type Interest } from "@/lib/account/details"
+import { EXPERIENCE_LEVELS, INTERESTS, type AccountChart, type Experience, type Interest } from "@/lib/account/details"
 import type { FieldErrors } from "@/lib/auth/schemas"
 import type { BirthInput, BirthPlace } from "@/lib/astro/types"
 import { cn } from "@/lib/utils"
@@ -55,12 +56,12 @@ export function InterestsField({ value, onChange }: { value: Interest[]; onChang
 }
 
 // ---------------------------------------------------------------- birth details
-export type BirthDraft = { date: string; time: string; place: BirthPlace | null; gender: BirthInput["gender"]; utcOffsetMinutes?: number; consent: boolean }
+export type BirthDraft = { date: string; time: string; place: BirthPlace | null; gender: BirthInput["gender"]; utcOffsetMinutes?: number }
 
-export const birthDraftFrom = (chart: AccountChart | undefined, consent: boolean): BirthDraft =>
+export const birthDraftFrom = (chart: AccountChart | undefined): BirthDraft =>
   chart
-    ? { date: chart.input.date, time: chart.input.time, place: chart.input.place, gender: chart.input.gender, utcOffsetMinutes: chart.input.utcOffsetMinutes, consent }
-    : { date: "", time: "", place: null, gender: "other", consent }
+    ? { date: chart.input.date, time: chart.input.time, place: chart.input.place, gender: chart.input.gender, utcOffsetMinutes: chart.input.utcOffsetMinutes }
+    : { date: "", time: "", place: null, gender: "other" }
 
 type BirthProps = { value: BirthDraft; onChange: (patch: Partial<BirthDraft>) => void; errors?: FieldErrors }
 
@@ -74,8 +75,25 @@ export function whenErrors(v: BirthDraft): FieldErrors {
 }
 export const whereErrors = (v: BirthDraft): FieldErrors => ({
   ...(!v.place && { place: "Choose your birth place from the list." }),
-  ...(!v.consent && { consent: "Tick the box so we may store these birth details." }),
 })
+
+/** Shown wherever birth details are saved to the account. */
+export function TermsNote({ className }: { className?: string }) {
+  const link = "font-medium text-stone-900 underline underline-offset-2"
+  return (
+    <p className={cn("text-xs text-stone-600", className)}>
+      By saving, you agree to our{" "}
+      <Link href="/terms" target="_blank" className={link}>
+        Terms
+      </Link>{" "}
+      and{" "}
+      <Link href="/privacy" target="_blank" className={link}>
+        Privacy Policy
+      </Link>
+      .
+    </p>
+  )
+}
 
 export function WhenFields({ value, onChange, errors }: BirthProps) {
   return (
@@ -98,13 +116,7 @@ export function WhereFields({ value, onChange, errors }: BirthProps) {
         {errors?.place ? <p role="alert" className="text-xs text-red-600">{errors.place}</p> : <p className="text-xs text-stone-600">Can&apos;t find it? The nearest larger town works.</p>}
       </div>
       <Choice legend={<>Gender <span className="font-normal text-stone-600">(not used to calculate your chart)</span></>} name="gender" options={GENDERS} value={value.gender} onChange={(gender) => onChange({ gender })} />
-      <div>
-        <label className="flex cursor-pointer items-start gap-3 rounded-2xl border border-stone-200 bg-white p-4 text-sm text-stone-700">
-          <input type="checkbox" checked={value.consent} onChange={(e) => onChange({ consent: e.target.checked })} aria-invalid={errors?.consent ? true : undefined} className="mt-0.5 h-5 w-5 shrink-0 accent-amber-600" />
-          {BIRTH_CONSENT_TEXT}
-        </label>
-        {errors?.consent && <p role="alert" className="mt-1.5 text-xs text-red-600">{errors.consent}</p>}
-      </div>
+      <TermsNote />
     </div>
   )
 }

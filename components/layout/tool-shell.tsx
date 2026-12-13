@@ -7,7 +7,6 @@ import { AnimatePresence, m as motion } from "framer-motion"
 import { MessageCircle, X } from "lucide-react"
 import Sidebar from "@/components/layout/sidebar"
 import ChartAssistant from "@/components/Chatbot/ChartAssistant"
-import { PreviousKundli } from "@/components/users/previous-kundli"
 import { useAssistantStore } from "@/lib/assistant-store"
 import { isToolPath } from "@/lib/tool-sections"
 
@@ -23,7 +22,6 @@ export function ToolShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname() || ""
   const showChat = !NO_CHAT.some((p) => pathname.startsWith(p))
   const { open, setOpen, sheet, setSheet } = useAssistantStore()
-  const isDashboard = pathname === "/dashboard"
   const chatOpen = showChat && open
 
   // A link followed from the chatbot closes the mobile sheet.
@@ -47,12 +45,11 @@ export function ToolShell({ children }: { children: React.ReactNode }) {
       <div className="flex min-w-0 flex-1 gap-5 px-3 py-5 sm:px-5 xl:gap-6 xl:px-6">
         <div className="min-w-0 flex-1">{children}</div>
 
-        {(chatOpen || isDashboard) && (
-          <aside className="hidden w-[300px] shrink-0 lg:block 2xl:w-[360px]" aria-label={isDashboard ? "Previous kundlis and chat" : "Chat"}>
-            {isDashboard && <PreviousKundli className="mb-5" />}
-            {chatOpen && <div className="sticky top-[calc(var(--header-h,64px)+1.25rem)] h-[calc(100dvh-var(--header-h,64px)-2.5rem)] max-h-[860px] min-h-[420px]">
+        {chatOpen && (
+          <aside className="hidden w-[300px] shrink-0 lg:block 2xl:w-[360px]" aria-label="Chat">
+            <div className="sticky top-[calc(var(--header-h,64px)+1.25rem)] h-[calc(100dvh-var(--header-h,64px)-2.5rem)] max-h-[860px] min-h-[420px]">
               <ChartAssistant onClose={() => setOpen(false)} />
-            </div>}
+            </div>
           </aside>
         )}
       </div>

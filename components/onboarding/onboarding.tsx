@@ -32,7 +32,7 @@ const COPY: Record<(typeof STEPS)[number], { title: string; why: string }> = {
 const PERSONA_ICONS: Record<Persona, typeof Compass> = { student: GraduationCap, enthusiast: Sparkles, professional: ScrollText, other: Compass }
 
 /** Errors shown beside their field; any other goes above the buttons. */
-const SHOWN = ["name", "date", "time", "place", "consent"]
+const SHOWN = ["name", "date", "time", "place"]
 
 const offline = (): AccountResult => ({ ok: false, message: "Couldn't reach the server. Check your connection and try again." })
 
@@ -53,7 +53,7 @@ export function Onboarding({ account, details, next }: { account: Account; detai
   const [step, setStep] = useState<Step>(() => firstOpenStep(account, details))
   const [name, setName] = useState(account.name ?? "")
   const [persona, setPersona] = useState(details.persona)
-  const [birth, setBirth] = useState<BirthDraft>(() => birthDraftFrom(own, !!details.birthConsentAt))
+  const [birth, setBirth] = useState<BirthDraft>(() => birthDraftFrom(own))
   const [experience, setExperience] = useState(details.experience)
   const [interests, setInterests] = useState(details.interests)
   const [chart, setChart] = useState<BirthChart | null>(null)
@@ -111,10 +111,10 @@ export function Onboarding({ account, details, next }: { account: Account; detai
     if (step === "where") {
       const fieldErrors = whereErrors(birth)
       if (Object.keys(fieldErrors).length || !birth.place) return setResult({ ok: false, fieldErrors })
-      const { date, time, place, gender, utcOffsetMinutes, consent } = birth
+      const { date, time, place, gender, utcOffsetMinutes } = birth
       const { ayanamsa, nodeType, dashaYear } = account.preferences
       return start(async () => {
-        const r = await saveOwnBirthAction({ input: { name: name.trim() || "Me", gender, date, time, place, utcOffsetMinutes }, options: { ayanamsa, nodeType, dashaYear } }, consent).catch(offline)
+        const r = await saveOwnBirthAction({ input: { name: name.trim() || "Me", gender, date, time, place, utcOffsetMinutes }, options: { ayanamsa, nodeType, dashaYear } }).catch(offline)
         if (!r.ok || !("chart" in r) || !r.chart) {
           if (r.fieldErrors?.date || r.fieldErrors?.time) setStep("when")
           return setResult(r)

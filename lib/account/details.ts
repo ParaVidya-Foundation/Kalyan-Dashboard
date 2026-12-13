@@ -27,9 +27,8 @@ export type Interest = keyof typeof INTERESTS
 
 const keys = <T extends Record<string, string>>(o: T) => Object.keys(o) as [keyof T & string, ...(keyof T & string)[]]
 
-/** Version of the birth-data consent wording shown next to the checkbox. Change it when the wording changes. */
-export const BIRTH_CONSENT_VERSION = "2026-12-12"
-export const BIRTH_CONSENT_TEXT = "Store these birth details in my private account. Only I can see them, and I can delete them at any time."
+/** Version of the terms line (TermsNote) shown where birth details are saved. Change it when the wording changes. */
+export const BIRTH_CONSENT_VERSION = "2026-12-13"
 
 /** Trim, and drop control and text-direction characters that could disguise what others see. */
 export const cleanText = (s: string) => s.replace(/[\u0000-\u0009\u000b-\u001f\u007f\u200e\u200f\u202a-\u202e\u2066-\u2069]/g, "").trim()

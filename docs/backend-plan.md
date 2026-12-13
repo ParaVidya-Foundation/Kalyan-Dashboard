@@ -27,7 +27,7 @@ Date: 2026-12-11.
 | Import boundary | `.eslintrc.json` `no-restricted-imports` | Already keeps server-only modules out of the browser. Reuse it for secrets and admin code. |
 | Security headers | `next.config.js` | HSTS, frame-ancestors none, nosniff, COOP/CORP, and a CSP (see §5 for gaps). |
 | HTTPS redirect | `middleware.ts` | Will be merged with session refresh. |
-| Guest usage | `lib/store.ts` | Every tool works without an account. **This must stay true.** |
+| Guest usage | `lib/store.ts` | Generating a Kundli needs an account (decided 2026-12-13). Kundlis already in the browser, and matchmaking, work without one. |
 
 ### What is mocked or missing
 | Item | Today | Problem |
@@ -139,7 +139,7 @@ Supabase (Mumbai)
 2. **Server Action or route handler:** `requireUser()` or `requirePermission('users.manage')`. This is the real gate.
 3. **Postgres RLS:** enforces ownership and roles even if a server bug slips through.
 
-**Guest mode is unchanged.** Calculation pages and APIs stay usable without an account. Accounts add features; they don't gate existing ones.
+**Generating a Kundli needs an account (changed 2026-12-13).** `POST /api/kundli/generate` answers 401 to guests, and the form opens a sign-in popup that keeps the birth details and continues afterwards. Matchmaking, transits, annual charts and predictions stay open to guests.
 
 ---
 
