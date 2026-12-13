@@ -24,13 +24,13 @@ export function BirthSection({ account }: { account: Account }) {
   const remember = useKundliStore((s) => s.openAccountChart)
   const [editing, setEditing] = useState(false)
   const [confirming, setConfirming] = useState(false)
-  const [draft, setDraft] = useState(() => birthDraftFrom(own, !!account.details?.birthConsentAt))
+  const [draft, setDraft] = useState(() => birthDraftFrom(own))
   const [result, setResult] = useState<AccountResult | null>(null)
   const [pending, start] = useTransition()
   useFocusFirstError(result)
 
   const edit = () => {
-    setDraft(birthDraftFrom(own, !!account.details?.birthConsentAt))
+    setDraft(birthDraftFrom(own))
     setResult(null)
     setConfirming(false)
     setEditing(true)
@@ -38,10 +38,10 @@ export function BirthSection({ account }: { account: Account }) {
   const save = () => {
     const fieldErrors = { ...whenErrors(draft), ...whereErrors(draft) }
     if (Object.keys(fieldErrors).length || !draft.place) return setResult({ ok: false, fieldErrors })
-    const { consent, place, ...rest } = draft
+    const { place, ...rest } = draft
     const { ayanamsa, nodeType, dashaYear } = account.preferences
     start(async () => {
-      const r = await saveOwnBirthAction({ input: { ...rest, place, name: account.name || "Me" }, options: { ayanamsa, nodeType, dashaYear } }, consent).catch(offline)
+      const r = await saveOwnBirthAction({ input: { ...rest, place, name: account.name || "Me" }, options: { ayanamsa, nodeType, dashaYear } }).catch(offline)
       setResult(r)
       if (!r.ok) return
       if (own) dropAccountCopy(own.input, own.options)

@@ -1,41 +1,43 @@
 "use client"
 
-import { useState } from "react"
+import { useCallback, useEffect, useRef, useState } from "react"
 import { useRouter } from "next/navigation"
-import { Calendar, ChevronDown, Clock, MapPin, User } from "lucide-react"
-import { Button } from "@/components/ui/button"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
-import { usePreferences } from "@/components/auth/auth-provider"
-import { PlaceSearch } from "@/components/astro/place-search"
+import { ChevronDown } from "lucide-react"
+import { useAuth, usePreferences } from "@/components/auth/auth-provider"
+import { SignInDialog } from "@/components/auth/sign-in-dialog"
+import { BirthFields } from "@/components/forms/birth-fields"
+import { CONTROL, FormAlert, FormField, PrimaryButton, RequiredNote, SelectInput, focusFirstInvalid } from "@/components/forms/form-kit"
+import { AYANAMSA_OPTIONS, NODE_OPTIONS } from "@/lib/account/preferences"
 import { astroAPI } from "@/lib/api"
 import type { AyanamsaId } from "@/lib/astro/ayanamsa"
 import { DASHA_YEARS, type DashaYearId } from "@/lib/astro/dasha"
 import type { NodeType } from "@/lib/astro/ephemeris"
-import type { BirthInput, BirthPlace } from "@/lib/astro/types"
-import { isValidTimeZone } from "@/lib/astro/time"
+import type { GenerateRequest } from "@/lib/astro/schema"
+import { EMPTY_MANUAL, emptyBirth, parseManualPlace, requestErrorMessage, toBirthInput, validateBirth, type BirthFormErrors, type BirthFormValue, type ManualPlace } from "@/lib/birth-form"
+import { RESUME_PATH, dropDraft, isResumeUrl, keepDraft, takeDraft } from "@/lib/kundli-draft"
+import { ApiError } from "@/lib/services/http"
 import { useKundliStore } from "@/lib/store"
+import { cn } from "@/lib/utils"
 
-type Gender = BirthInput["gender"]
+const DASHA_YEAR_OPTIONS = Object.fromEntries(Object.entries(DASHA_YEARS).map(([id, y]) => [id, y.label]))
 
-interface FormErrors {
-  name?: string
-  date?: string
-  time?: string
-  place?: string
-}
-
-export function KundliForm({ title = "Generate Your Kundli", isFirstTime = false }) {
+export function KundliForm({ title = "Generate your Kundli" }: { title?: string }) {
   const router = useRouter()
-  const { setCurrentKundli, setLoading, isLoading } = useKundliStore()
+  const setCurrentKundli = useKundliStore((s) => s.setCurrentKundli)
+  const formRef = useRef<HTMLFormElement>(null)
 
-  const [name, setName] = useState("")
-  const [date, setDate] = useState("")
-  const [time, setTime] = useState("")
-  const [gender, setGender] = useState<Gender>("male")
-  const [place, setPlace] = useState<BirthPlace | null>(null)
+  const [birth, setBirth] = useState<BirthFormValue>(() => emptyBirth())
+  const [manual, setManual] = useState<ManualPlace>(EMPTY_MANUAL)
   const [showAdvanced, setShowAdvanced] = useState(false)
+  const [errors, setErrors] = useState<BirthFormErrors>({})
+  const [manualError, setManualError] = useState<string>()
+  const [submitError, setSubmitError] = useState<string | null>(null)
+  const [busy, setBusy] = useState(false)
+  const sending = useRef(false)
+  // A checked request that is waiting for its owner to sign in.
+  const { status, refresh } = useAuth()
+  const [waiting, setWaiting] = useState<GenerateRequest | null>(null)
+
   // Null until the user picks one here; the defaults come from their settings.
   const prefs = usePreferences()
   const [ayanamsaChoice, setAyanamsa] = useState<AyanamsaId | null>(null)
@@ -44,154 +46,175 @@ export function KundliForm({ title = "Generate Your Kundli", isFirstTime = false
   const ayanamsa = ayanamsaChoice ?? prefs.ayanamsa
   const nodeType = nodeChoice ?? prefs.nodeType
   const dashaYear = dashaYearChoice ?? prefs.dashaYear
-  const [manual, setManual] = useState({ lat: "", lon: "", tz: "" })
-  const [errors, setErrors] = useState<FormErrors>({})
-  const [submitError, setSubmitError] = useState<string | null>(null)
 
-  const resolvePlace = (): BirthPlace | null => {
-    if (place) return place
-    const lat = Number(manual.lat)
-    const lon = Number(manual.lon)
-    if (manual.lat && manual.lon && manual.tz && Number.isFinite(lat) && Number.isFinite(lon) && isValidTimeZone(manual.tz)) {
-      return { name: `${lat.toFixed(4)}, ${lon.toFixed(4)}`, latitude: lat, longitude: lon, timezone: manual.tz }
-    }
-    return null
+  const change = useCallback((patch: Partial<BirthFormValue>) => {
+    setBirth((b) => ({ ...b, ...patch }))
+    // An error goes away as soon as its field is edited.
+    setErrors((e) => (Object.keys(patch).some((k) => k in e) ? Object.fromEntries(Object.entries(e).filter(([k]) => !(k in patch))) : e))
+    if (patch.place) setManualError(undefined)
+  }, [])
+  const changeManual = (patch: Partial<ManualPlace>) => {
+    setManual((m) => ({ ...m, ...patch }))
+    setManualError(undefined)
+    setErrors(({ place: _place, ...rest }) => rest)
   }
 
-  const onSubmit = async (e: React.FormEvent) => {
-    e.preventDefault()
-    const p = resolvePlace()
-    const next: FormErrors = {}
-    if (!name.trim()) next.name = "Full name is required"
-    if (!date) next.date = "Date of birth is required"
-    if (!time) next.time = "Time of birth is required"
-    if (!p) next.place = "Choose a place from the list, or enter latitude, longitude and time zone under Advanced"
-    setErrors(next)
-    if (Object.keys(next).length || !p) return
+  const generate = useCallback(
+    async ({ options, ...input }: GenerateRequest) => {
+      if (sending.current) return
+      sending.current = true
+      setBusy(true)
+      setSubmitError(null)
+      try {
+        setCurrentKundli(await astroAPI.generateChart(input, options))
+        dropDraft()
+        // Stay busy until the dashboard replaces this page, so a second press can't send again.
+        router.push("/dashboard")
+      } catch (err) {
+        sending.current = false
+        setBusy(false)
+        if (err instanceof ApiError && err.status === 401) {
+          // The session ended since this page last checked.
+          void refresh()
+          setWaiting({ ...input, options })
+        } else setSubmitError(requestErrorMessage(err, "The Kundli couldn't be generated. Please try again."))
+      }
+    },
+    [refresh, router, setCurrentKundli],
+  )
 
-    setLoading(true)
+  const closeSignIn = useCallback(() => {
+    setWaiting(null)
+    dropDraft()
+  }, [])
+  const signedIn = useCallback(() => {
+    setWaiting(null)
+    if (waiting) void generate(waiting)
+  }, [generate, waiting])
+
+  // Back from the confirmation email: put the details back and carry on.
+  useEffect(() => {
+    if (status === "loading" || !isResumeUrl(window.location.search)) return
+    window.history.replaceState(null, "", window.location.pathname)
+    const draft = takeDraft()
+    if (!draft) return
+    setBirth({ name: draft.name, date: draft.date, time: draft.time, gender: draft.gender, place: draft.place })
+    if (draft.options?.ayanamsa) setAyanamsa(draft.options.ayanamsa)
+    if (draft.options?.nodeType) setNodeType(draft.options.nodeType)
+    if (draft.options?.dashaYear) setDashaYear(draft.options.dashaYear)
+    if (status === "signed-in") void generate(draft)
+    else setWaiting(draft)
+  }, [status, generate])
+
+  const onSubmit = (e: React.FormEvent) => {
+    e.preventDefault()
+    if (sending.current) return
+    const typed = birth.place ? null : parseManualPlace(manual)
+    const place = birth.place ?? (typed && "place" in typed ? typed.place : null)
+    const badCoordinates = typed && "error" in typed ? typed.error : undefined
+    const next = validateBirth({ ...birth, place })
+    if (badCoordinates) delete next.place
+    setErrors(next)
+    setManualError(badCoordinates)
     setSubmitError(null)
-    try {
-      const chart = await astroAPI.generateChart({ name: name.trim(), gender, date, time, place: p }, { ayanamsa, nodeType, dashaYear })
-      setCurrentKundli(chart)
-      router.push("/dashboard")
-    } catch (err) {
-      setSubmitError(err instanceof Error ? err.message : "Failed to generate Kundli")
-    } finally {
-      setLoading(false)
+    if (badCoordinates) setShowAdvanced(true)
+    if (Object.keys(next).length || badCoordinates || !place) {
+      focusFirstInvalid(formRef.current)
+      return
     }
+
+    const request: GenerateRequest = { ...toBirthInput(birth, place), options: { ayanamsa, nodeType, dashaYear } }
+    if (status === "guest") setWaiting(request)
+    else void generate(request)
   }
 
   return (
-    <Card className="mx-auto w-full max-w-md">
-      <CardHeader className="text-center">
-        <CardTitle className="text-xl font-semibold">{title}</CardTitle>
-        {isFirstTime && <p className="text-sm text-muted-foreground">Welcome! Let&apos;s create your first Kundli</p>}
-      </CardHeader>
-      <CardContent>
-        <form onSubmit={onSubmit} className="space-y-4" noValidate>
-          <div className="space-y-2">
-            <Label htmlFor="name" className="flex items-center gap-2">
-              <User className="h-4 w-4" /> Full Name
-            </Label>
-            <Input id="name" placeholder="Enter your full name" value={name} onChange={(e) => setName(e.target.value)} maxLength={120} />
-            {errors.name && <p className="text-sm text-red-500">{errors.name}</p>}
-          </div>
+    <section aria-labelledby="kundli-form-title" className="w-full rounded-3xl border border-white bg-white/90 p-5 shadow-[0_1px_2px_rgba(68,50,10,0.05),0_24px_60px_-24px_rgba(120,80,10,0.28)] sm:p-8">
+      <div className="mb-6 flex items-baseline justify-between gap-4">
+        <h2 id="kundli-form-title" className="font-playfair text-[22px] leading-tight text-stone-900 sm:text-2xl">
+          {title}
+        </h2>
+        <RequiredNote />
+      </div>
 
-          <div className="grid grid-cols-2 gap-3">
-            <div className="space-y-2">
-              <Label htmlFor="dob" className="flex items-center gap-2">
-                <Calendar className="h-4 w-4" /> Date of Birth
-              </Label>
-              <Input id="dob" type="date" min="1800-01-01" max="2200-12-31" value={date} onChange={(e) => setDate(e.target.value)} />
-              {errors.date && <p className="text-sm text-red-500">{errors.date}</p>}
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="tob" className="flex items-center gap-2">
-                <Clock className="h-4 w-4" /> Time of Birth
-              </Label>
-              <Input id="tob" type="time" step={1} value={time} onChange={(e) => setTime(e.target.value)} />
-              {errors.time && <p className="text-sm text-red-500">{errors.time}</p>}
-            </div>
-          </div>
+      <form ref={formRef} onSubmit={onSubmit} noValidate aria-busy={busy}>
+        <BirthFields value={birth} errors={errors} onChange={change} />
 
-          <div className="space-y-2">
-            <Label htmlFor="pob" className="flex items-center gap-2">
-              <MapPin className="h-4 w-4" /> Place of Birth
-            </Label>
-            <PlaceSearch id="pob" value={place} onChange={setPlace} />
-            {place && (
-              <p className="text-xs text-gray-500">
-                {place.latitude.toFixed(4)}°, {place.longitude.toFixed(4)}° · {place.timezone}
-              </p>
-            )}
-            {errors.place && <p className="text-sm text-red-500">{errors.place}</p>}
-          </div>
-
-          <div className="space-y-2">
-            <Label>Gender</Label>
-            <div className="flex gap-4 text-sm">
-              {(["male", "female", "other"] as Gender[]).map((g) => (
-                <label key={g} className="flex items-center gap-2 capitalize">
-                  <input type="radio" name="gender" value={g} checked={gender === g} onChange={() => setGender(g)} /> {g}
-                </label>
-              ))}
-            </div>
-          </div>
-
-          <button type="button" onClick={() => setShowAdvanced((s) => !s)} className="flex items-center gap-1 text-sm text-gray-600 hover:text-gray-900">
-            <ChevronDown className={`h-4 w-4 transition-transform ${showAdvanced ? "rotate-180" : ""}`} /> Advanced
+        <div className="mt-5 border-t border-stone-200">
+          <button
+            type="button"
+            onClick={() => setShowAdvanced((s) => !s)}
+            aria-expanded={showAdvanced}
+            aria-controls="kundli-advanced"
+            className="flex min-h-12 w-full items-center gap-2 rounded-lg py-3 text-left text-sm outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
+          >
+            <span className="font-medium text-stone-800">Advanced</span>
+            <span className="min-w-0 flex-1 truncate text-right text-[13px] text-stone-600">
+              {AYANAMSA_OPTIONS[ayanamsa]}, {NODE_OPTIONS[nodeType].toLowerCase()}
+            </span>
+            <ChevronDown aria-hidden className={cn("h-4 w-4 shrink-0 text-stone-500 transition-transform duration-200 motion-reduce:transition-none", showAdvanced && "rotate-180")} />
           </button>
-          {showAdvanced && (
-            <div className="space-y-3 rounded-md border border-gray-100 bg-gray-50/60 p-3 text-sm">
-              <div className="grid grid-cols-2 gap-3">
-                <label className="space-y-1">
-                  <span className="text-gray-600">Ayanamsa</span>
-                  <select className="w-full rounded border bg-white p-2" value={ayanamsa} onChange={(e) => setAyanamsa(e.target.value as AyanamsaId)}>
-                    <option value="lahiri">Lahiri (Chitrapaksha)</option>
-                    <option value="raman">B.V. Raman</option>
-                    <option value="krishnamurti">Krishnamurti (KP)</option>
-                    <option value="fagan_bradley">Fagan/Bradley</option>
-                  </select>
-                </label>
-                <label className="space-y-1">
-                  <span className="text-gray-600">Rahu/Ketu</span>
-                  <select className="w-full rounded border bg-white p-2" value={nodeType} onChange={(e) => setNodeType(e.target.value as NodeType)}>
-                    <option value="mean">Mean node</option>
-                    <option value="true">True node</option>
-                  </select>
-                </label>
-                <label className="col-span-2 space-y-1">
-                  <span className="text-gray-600">Dasha year</span>
-                  <select className="w-full rounded border bg-white p-2" value={dashaYear} onChange={(e) => setDashaYear(e.target.value as DashaYearId)}>
-                    {(Object.keys(DASHA_YEARS) as DashaYearId[]).map((id) => (
-                      <option key={id} value={id}>
-                        {DASHA_YEARS[id].label}
-                      </option>
+          <div id="kundli-advanced" inert={!showAdvanced} className={cn("grid transition-[grid-template-rows,opacity] duration-200 ease-out motion-reduce:transition-none", showAdvanced ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0")}>
+            {/* The negative margin leaves room for focus rings, which overflow-hidden would cut off. */}
+            <div className="-mx-1 overflow-hidden px-1">
+              <div className="grid gap-4 pb-5 pt-1 min-[420px]:grid-cols-2 min-[420px]:gap-x-3">
+                <FormField label="Ayanamsa">{(p) => <SelectInput {...p} options={AYANAMSA_OPTIONS} value={ayanamsa} onChange={(v) => setAyanamsa(v as AyanamsaId)} />}</FormField>
+                <FormField label="Rahu/Ketu">{(p) => <SelectInput {...p} options={NODE_OPTIONS} value={nodeType} onChange={(v) => setNodeType(v as NodeType)} />}</FormField>
+                <FormField label="Dasha year" className="min-[420px]:col-span-2">
+                  {(p) => <SelectInput {...p} options={DASHA_YEAR_OPTIONS} value={dashaYear} onChange={(v) => setDashaYear(v as DashaYearId)} />}
+                </FormField>
+                <fieldset disabled={!!birth.place} className="min-w-0 min-[420px]:col-span-2">
+                  <legend className="mb-1 text-sm font-medium text-stone-800">Place not listed?</legend>
+                  <p className="mb-3 text-[13px] text-stone-600">
+                    {birth.place ? "Not needed: you've chosen a place. Clear it to enter coordinates." : "Enter its coordinates instead. Use minus for south and west."}
+                  </p>
+                  <div className="grid gap-3 min-[420px]:grid-cols-3">
+                    {(
+                      [
+                        ["lat", "Latitude", "28.0444"],
+                        ["lon", "Longitude", "76.1083"],
+                        ["tz", "Time zone", "Asia/Kolkata"],
+                      ] as const
+                    ).map(([key, label, example]) => (
+                      <FormField key={key} label={label}>
+                        {(p) => (
+                          <input
+                            {...p}
+                            aria-invalid={manualError ? true : undefined}
+                            aria-describedby={manualError ? "kundli-manual-error" : undefined}
+                            // "decimal" keypads on phones have no minus sign.
+                            inputMode="text"
+                            autoComplete="off"
+                            autoCapitalize="off"
+                            spellCheck={false}
+                            placeholder={example}
+                            value={manual[key]}
+                            onChange={(e) => changeManual({ [key]: e.target.value })}
+                            className={CONTROL}
+                          />
+                        )}
+                      </FormField>
                     ))}
-                  </select>
-                </label>
-              </div>
-              <p className="text-xs text-gray-500">Place not listed? Enter coordinates (north/east positive) and an IANA time zone such as Asia/Kolkata.</p>
-              <div className="grid grid-cols-3 gap-2">
-                <Input placeholder="Latitude" inputMode="decimal" value={manual.lat} onChange={(e) => setManual({ ...manual, lat: e.target.value })} disabled={!!place} />
-                <Input placeholder="Longitude" inputMode="decimal" value={manual.lon} onChange={(e) => setManual({ ...manual, lon: e.target.value })} disabled={!!place} />
-                <Input placeholder="Asia/Kolkata" value={manual.tz} onChange={(e) => setManual({ ...manual, tz: e.target.value })} disabled={!!place} />
+                  </div>
+                  {manualError && (
+                    <p id="kundli-manual-error" role="alert" className="mt-1.5 text-[13px] text-red-700">
+                      {manualError}
+                    </p>
+                  )}
+                </fieldset>
               </div>
             </div>
-          )}
+          </div>
+        </div>
 
-          {submitError && (
-            <div className="rounded border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700" role="alert">
-              {submitError}
-            </div>
-          )}
-
-          <Button type="submit" className="w-full" disabled={isLoading}>
-            {isLoading ? "Calculating…" : "Generate Kundli"}
-          </Button>
-        </form>
-      </CardContent>
-    </Card>
+        <div className="space-y-4 pt-2">
+          <FormAlert>{submitError}</FormAlert>
+          <PrimaryButton busy={busy} busyLabel="Calculating your chart…">
+            Generate Kundli
+          </PrimaryButton>
+        </div>
+      </form>
+      <SignInDialog open={!!waiting} next={RESUME_PATH} onClose={closeSignIn} onSignedIn={signedIn} onConfirmSent={() => waiting && keepDraft(waiting)} />
+    </section>
   )
 }

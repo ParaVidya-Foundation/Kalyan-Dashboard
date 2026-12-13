@@ -1,6 +1,7 @@
 "use server"
 
 import { redirect } from "next/navigation"
+import type { Session } from "@supabase/supabase-js"
 import { SITE_URL } from "@/lib/site"
 import { isSupabaseConfigured } from "@/lib/server/env"
 import { afterSignIn } from "@/lib/account/details"
@@ -34,6 +35,8 @@ export type AuthFormState = {
   redirectTo?: string
   /** Shown when sign-in failed only because the email isn't confirmed yet. */
   canResend?: boolean
+  /** The session started, for forms that stay on their page instead of redirecting. */
+  signedIn?: boolean
 }
 
 const confirmUrl = (next: string) => `${SITE_URL}/auth/confirm?next=${encodeURIComponent(next)}`
@@ -51,7 +54,7 @@ export async function signUpAction(_prev: AuthFormState, form: FormData): Promis
   const next = safeNextPath(form.get("next"))
 
   const auth = await createRequestAuthClient()
-  const { error } = await auth.signUp({
+  const { data, error } = await auth.signUp({
     email,
     password,
     options: {
@@ -66,29 +69,40 @@ export async function signUpAction(_prev: AuthFormState, form: FormData): Promis
     return { ok: false, message: messageForAuthError(error) }
   }
   // Same answer whether or not the email was already registered (no account enumeration).
-  return { ok: true, message: MSG.checkInbox }
+  return { ok: true, message: MSG.checkInbox, signedIn: !!data.session }
 }
 
-export async function signInAction(_prev: AuthFormState, form: FormData): Promise<AuthFormState> {
+async function startSession(form: FormData): Promise<{ failed: AuthFormState } | { session: Session }> {
   const blocked = notConfigured()
-  if (blocked) return blocked
+  if (blocked) return { failed: blocked }
   const parsed = signInSchema.safeParse(formToObject(form))
-  if (!parsed.success) return { ok: false, fieldErrors: fieldErrorsOf(parsed.error) }
+  if (!parsed.success) return { failed: { ok: false, fieldErrors: fieldErrorsOf(parsed.error) } }
   const { email, password, captchaToken } = parsed.data
 
   const auth = await createRequestAuthClient()
   const { data, error } = await auth.signInWithPassword({ email, password, options: { captchaToken } })
   if (error || !data.user) {
-    return { ok: false, message: messageForAuthError(error, MSG.invalidCredentials), canResend: error?.code === "email_not_confirmed" }
+    return { failed: { ok: false, message: messageForAuthError(error, MSG.invalidCredentials), canResend: error?.code === "email_not_confirmed" } }
   }
 
   // Suspended or pending-deletion accounts may not start a session.
   if ((await getAccountStatus(data.user.id)) !== "active") {
     await auth.signOut({ scope: "local" })
-    return { ok: false, message: MSG.accountUnavailable }
+    return { failed: { ok: false, message: MSG.accountUnavailable } }
   }
+  return { session: data.session }
+}
 
-  redirect(afterSignIn(safeNextPath(form.get("next")), await isOnboarded(data.session)))
+export async function signInAction(_prev: AuthFormState, form: FormData): Promise<AuthFormState> {
+  const result = await startSession(form)
+  if ("failed" in result) return result.failed
+  redirect(afterSignIn(safeNextPath(form.get("next")), await isOnboarded(result.session)))
+}
+
+/** Sign in from a dialog: the page underneath stays as it is and carries on. */
+export async function signInHereAction(_prev: AuthFormState, form: FormData): Promise<AuthFormState> {
+  const result = await startSession(form)
+  return "failed" in result ? result.failed : { ok: true, signedIn: true }
 }
 
 export async function resendVerificationAction(_prev: AuthFormState, form: FormData): Promise<AuthFormState> {

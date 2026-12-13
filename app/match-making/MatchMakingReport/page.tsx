@@ -2,8 +2,7 @@
 
 import { useEffect, useState } from "react"
 import Link from "next/link"
-import CoupleScore from "@/components/MatchMaking/Summary"
-import MatchTable from "@/components/MatchMaking/MatchTable"
+import { MatchReport } from "@/components/MatchMaking/report"
 import { ChartLoading } from "@/components/astro/chart-guard"
 import { Button } from "@/components/ui/button"
 import { useMatchStore } from "@/lib/match-store"
@@ -29,10 +28,5 @@ export default function MatchingPage() {
     )
   }
 
-  return (
-    <div className="flex min-h-screen flex-col items-center gap-12 px-2 sm:px-6">
-      <CoupleScore name1={result.boy.name} name2={result.girl.name} summary={result.match.verdict} score={result.match.total} max={result.match.max} />
-      <MatchTable result={result} />
-    </div>
-  )
+  return <MatchReport result={result} />
 }

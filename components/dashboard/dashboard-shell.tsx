@@ -114,7 +114,7 @@ export function DashboardShell({
   /* ---------------- Main Layout ---------------- */
 
   return (
-    <div className="relative isolate min-h-[100vh] bg-white font-inter">
+    <div className="relative isolate z-[1] min-h-[100vh] bg-white font-inter">
 
       {/* Light radial background */}
       <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_top,rgba(255,245,200,0.18)_0%,transparent_55%)]" />

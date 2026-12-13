@@ -290,5 +290,16 @@ export const YOGA_NAMES = [
 
 export const MOVABLE_KARANAS = ["Bava", "Balava", "Kaulava", "Taitila", "Gara", "Vanija", "Vishti"]
 
+/** Tithi 0–29 counted from the new Moon. */
+export function tithiName(index: number): { name: string; paksha: "Shukla" | "Krishna" } {
+  const paksha = index < 15 ? "Shukla" : "Krishna"
+  const day = index % 15
+  return { name: day === 14 ? (paksha === "Shukla" ? "Purnima" : "Amavasya") : TITHI_NAMES[day], paksha }
+}
+
+/** Karana 0–59 counted from the new Moon. */
+export const karanaName = (index: number) =>
+  index === 0 ? "Kimstughna" : index >= 57 ? ["Shakuni", "Chatushpada", "Naga"][index - 57] : MOVABLE_KARANAS[(index - 1) % 7]
+
 export const WEEKDAY_LORDS: SevenPlanet[] = ["Sun", "Moon", "Mars", "Mercury", "Jupiter", "Venus", "Saturn"]
 export const WEEKDAY_NAMES = ["Ravivara", "Somavara", "Mangalavara", "Budhavara", "Guruvara", "Shukravara", "Shanivara"]

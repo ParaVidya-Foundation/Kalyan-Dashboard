@@ -1,6 +1,5 @@
 import type { PlanetId } from "@/lib/astro/constants"
 import type { BirthChart } from "@/lib/astro/types"
-import { formatDms } from "@/lib/astro/math"
 
 export interface ChartPlanet {
   id: PlanetId
@@ -10,16 +9,24 @@ export interface ChartPlanet {
   degreeLabel?: string
 }
 
-export const PLANET_COLORS: Record<string, string> = {
-  Sun: "#D97706",
-  Moon: "#2563EB",
-  Mars: "#DC2626",
-  Mercury: "#059669",
-  Jupiter: "#7C3AED",
-  Venus: "#DB2777",
-  Saturn: "#475569",
-  Rahu: "#6D28D9",
-  Ketu: "#4F46E5",
+export { PLANET_COLORS } from "@/lib/viz/planets"
+
+/** What the reader has picked in a chart: a whole sign (house) or one planet. */
+export type ChartSelection = { kind: "sign"; sign: number } | { kind: "planet"; id: PlanetId } | null
+
+/** Turns a diagram into an interactive one. Without it the diagrams draw exactly as a static picture. */
+export interface ChartInteraction {
+  selection: ChartSelection
+  onSelect: (s: ChartSelection) => void
+  /** Pointer and focus handlers that open a tooltip for a sign or planet. */
+  tip: (s: NonNullable<ChartSelection>) => Record<string, unknown>
+  /** Spoken name of a sign's house or of a planet. */
+  describe: (s: NonNullable<ChartSelection>) => string
+  /** Signs to light up, e.g. those a chosen planet aspects. */
+  lit?: { signs: readonly number[]; color: string }
+  /** Numbers by sign, drawn instead of planets (Ashtakavarga bindus), with the fill of each sign. */
+  values?: readonly number[]
+  fill?: (sign: number) => string
 }
 
 /** Planet names as drawn in charts when the user chooses Hindi. */
@@ -45,7 +52,7 @@ export function chartPlanets(chart: BirthChart, division = 1, withDegrees = fals
       abbr: p.abbr,
       sign: varga ? varga.planets[p.id] : p.sign,
       retrograde: p.retrograde,
-      degreeLabel: withDegrees ? formatDms(p.degree, false) : undefined,
+      degreeLabel: withDegrees ? `${Math.floor(p.degree)}°` : undefined,
     })),
   }
 }

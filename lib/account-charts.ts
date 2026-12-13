@@ -1,4 +1,4 @@
-import { useCallback, useEffect } from "react"
+import { useCallback, useEffect, useState } from "react"
 import { useRouter } from "next/navigation"
 import { create } from "zustand"
 import { useAuth } from "@/components/auth/auth-provider"
@@ -10,22 +10,45 @@ type State = { userId: string | null; charts: AccountChart[]; set: (userId: stri
 const useAccountChartsStore = create<State>((set) => ({ userId: null, charts: [], set: (userId, charts) => set({ userId, charts }) }))
 
 /** Charts saved to the signed-in user's account. Held in memory only, and only for that user. */
-export function useAccountCharts(): AccountChart[] {
-  const userId = useAuth().user?.id ?? null
+export const useAccountCharts = (): AccountChart[] => useAccountChartList().charts
+
+/** The same charts, with whether they are loading or couldn't be loaded. */
+export function useAccountChartList(): { charts: AccountChart[]; status: "guest" | "loading" | "ready" | "failed"; retry: () => void } {
+  const auth = useAuth()
+  const userId = auth.user?.id ?? null
+  const [attempt, setAttempt] = useState(0)
+  const [failed, setFailed] = useState(false)
   const state = useAccountChartsStore()
   const { set } = state
   useEffect(() => {
     if (!userId) return
     const ctrl = new AbortController()
     fetch("/api/account/charts", { cache: "no-store", signal: ctrl.signal })
-      .then((r) => (r.ok ? r.json() : null))
-      .then((body: { charts: AccountChart[] } | null) => body && set(userId, body.charts))
-      .catch(() => {
-        /* offline or left the page: this browser's own list still shows */
+      .then((r) => {
+        if (!r.ok) throw new Error("Saved charts are unavailable")
+        return r.json()
       })
+      .then((body: { charts: AccountChart[] }) => {
+        set(userId, body.charts)
+        setFailed(false)
+      })
+      // Offline: this browser's own list still shows.
+      .catch(() => !ctrl.signal.aborted && setFailed(true))
     return () => ctrl.abort()
-  }, [userId, set])
-  return userId && state.userId === userId ? state.charts : []
+  }, [userId, set, attempt])
+  const loaded = !!userId && state.userId === userId
+  const retry = useCallback(() => {
+    setFailed(false)
+    setAttempt((n) => n + 1)
+  }, [])
+  const status = auth.status === "guest" ? "guest" : loaded ? "ready" : failed ? "failed" : "loading"
+  return { charts: loaded ? state.charts : [], status, retry }
+}
+
+/** Drop a chart that was just deleted from the account, without asking the server for the list again. */
+export function forgetAccountChart(id: string) {
+  const { userId, charts, set } = useAccountChartsStore.getState()
+  set(userId, charts.filter((c) => c.id !== id))
 }
 
 /** Recalculate an account chart with the engine and open it on the dashboard. */

@@ -12,7 +12,6 @@ import { accountChartSchema, detailsUpdateSchema, ownBirthSchema, type AccountCh
 
 /** Server Actions for onboarding and the profile page. Inputs are re-validated here; RLS decides what may be written. */
 const FAILED = "That couldn't be saved. Please try again."
-const CONSENT = "Tick the box so we may store these birth details."
 
 const signedIn = async () => (await getSessionUser().catch(() => null))?.status === "active"
 const invalid = (error: z.ZodError): AccountResult => ({ ok: false, fieldErrors: fieldErrorsOf(error), message: error.issues[0]?.message })
@@ -33,8 +32,7 @@ export async function saveDetailsAction(input: DetailsUpdate): Promise<AccountRe
 }
 
 /** Save the user's own birth details and return the calculated chart. */
-export async function saveOwnBirthAction(item: AccountChartInput, consent: boolean): Promise<AccountResult & { chart?: BirthChart }> {
-  if (consent !== true) return { ok: false, fieldErrors: { consent: CONSENT } }
+export async function saveOwnBirthAction(item: AccountChartInput): Promise<AccountResult & { chart?: BirthChart }> {
   const input = ownBirthSchema.safeParse(item?.input)
   if (!input.success) return invalid(input.error)
   const options = accountChartSchema.shape.options.safeParse(item.options)
@@ -49,8 +47,7 @@ export async function saveOwnBirthAction(item: AccountChartInput, consent: boole
 }
 
 /** Save a kundli from this browser to the account. */
-export async function saveChartAction(item: AccountChartInput, consent: boolean): Promise<AccountResult> {
-  if (consent !== true) return { ok: false, message: CONSENT }
+export async function saveChartAction(item: AccountChartInput): Promise<AccountResult> {
   const parsed = accountChartSchema.safeParse(item)
   if (!parsed.success) return invalid(parsed.error)
   if (!(await signedIn())) return { ok: false, message: MSG.sessionExpired }

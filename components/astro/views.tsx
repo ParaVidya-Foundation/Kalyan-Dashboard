@@ -3,7 +3,6 @@
 import { useEffect, useState } from "react"
 import { ChartDiagram } from "@/components/charts/ChartSwitcher"
 import { usePreferences } from "@/components/auth/auth-provider"
-import { ChartStyleToggle } from "@/components/charts/ChartStyleToggle"
 import { astroAPI } from "@/lib/api"
 import { SEVEN_PLANETS, SIGNS } from "@/lib/astro/constants"
 import { DASHA_YEARS, VIMSHOTTARI_LEVELS, VIMSHOTTARI_MAX_DEPTH, vimshottariChildren } from "@/lib/astro/dasha"
@@ -11,15 +10,24 @@ import { formatDms } from "@/lib/astro/math"
 import type { TransitReport, Varshaphala } from "@/lib/astro/predictive"
 import type { PredictionReport } from "@/lib/astro/prediction/engine"
 import type { BirthChart } from "@/lib/astro/types"
-import { VARGA_NAMES } from "@/lib/astro/varga"
+import { AshtakavargaExplorer } from "@/components/viz/ashtakavarga"
+import { DashaTimeline } from "@/components/viz/dasha-timeline"
+import { Disclosure, Panel, PlanetName, Segmented, ToneTag } from "@/components/viz/kit"
+import { KundliExplorer } from "@/components/viz/kundli-explorer"
+import { AspectGrid, HouseCards, PanchangVisual, PlanetCards, VargaGrid } from "@/components/viz/placements"
+import { BhavaBalaGraph, ShadbalaExplorer } from "@/components/viz/shadbala"
+import { TransitWheel } from "@/components/viz/transit-wheel"
+import { WindowTimeline } from "@/components/viz/window-timeline"
+import { ZodiacWheel, planetPoint } from "@/components/viz/zodiac-wheel"
+import { savTone } from "@/lib/viz/read"
 import { BirthSummary, ChartLoading, WithChart } from "./chart-guard"
-import { AshtakavargaTable, DashaTable, HouseTable, PanchangCard, PlanetTable, PrastarakaTable, ShodhanaTable, TableShell } from "./tables"
+import { DashaTable, HouseTable, PanchangCard, PlanetTable, PrastarakaTable, ShodhanaTable, TableShell } from "./tables"
 
-function PageFrame({ title, intro, children }: { title: string; intro?: string; children: React.ReactNode }) {
+export function PageFrame({ title, intro, children }: { title: string; intro?: string; children: React.ReactNode }) {
   return (
     <section className="min-h-[calc(100dvh-var(--header-h,64px)-2.5rem)] rounded-3xl border border-gray-200/70 bg-white px-4 py-7 shadow-[0_8px_30px_rgba(0,0,0,0.03)] sm:px-7 sm:py-9 xl:px-9">
-      <div className="mx-auto max-w-6xl">
-        <h1 className="text-2xl font-bold tracking-tight text-gray-900 sm:text-3xl">{title}</h1>
+      <div className="@container mx-auto max-w-6xl">
+        <h1 className="text-balance text-2xl font-bold tracking-tight text-gray-900 sm:text-3xl">{title}</h1>
         {intro && <p className="mt-2 max-w-3xl text-gray-600">{intro}</p>}
         <div className="mt-8 space-y-8">{children}</div>
       </div>
@@ -49,31 +57,23 @@ export function PlanetsView() {
         {(chart) => (
           <>
             <BirthSummary chart={chart} />
-            <PlanetTable chart={chart} />
-            <Section title="Panchang at birth">
+            <Panel>
+              <KundliExplorer chart={chart} initialView="wheel" />
+            </Panel>
+            <PlanetCards chart={chart} />
+            <Disclosure title="All positions as a table" open>
+              <PlanetTable chart={chart} />
+            </Disclosure>
+            <PanchangVisual chart={chart} />
+            <Disclosure title="Panchang as a table">
               <PanchangCard chart={chart} />
-            </Section>
+            </Disclosure>
           </>
         )}
       </WithChart>
     </PageFrame>
   )
 }
-
-const HOUSE_MEANINGS = [
-  "Lagna — self, body, personality",
-  "Dhana — wealth, family, speech",
-  "Sahaja — siblings, courage, communication",
-  "Sukha — mother, home, property, comforts",
-  "Putra — children, intelligence, creativity",
-  "Ripu — health, enemies, service, debts",
-  "Kalatra — marriage, partnerships",
-  "Ayu — longevity, transformation, hidden matters",
-  "Bhagya — fortune, father, dharma, teachers",
-  "Karma — career, status, actions",
-  "Labha — gains, income, friends, aspirations",
-  "Vyaya — losses, expenses, foreign lands, moksha",
-]
 
 export function HousesView() {
   return (
@@ -82,10 +82,16 @@ export function HousesView() {
         {(chart) => (
           <>
             <BirthSummary chart={chart} />
-            <HouseTable chart={chart} />
+            <Panel>
+              <KundliExplorer chart={chart} />
+            </Panel>
+            <HouseCards chart={chart} />
+            <Disclosure title="All houses as a table">
+              <HouseTable chart={chart} />
+            </Disclosure>
             {chart.bhavaChalit && <BhavaChalitTable chart={chart} />}
             {chart.arudhas && (
-              <Section
+              <Disclosure
                 title="Arudha padas"
                 note="BPHS ch. 29–30: count from the house to its lord, then as many signs again; a pada falling in the house or the 7th from it moves to the 10th or 4th. Scorpio and Aquarius use Mars and Saturn."
               >
@@ -113,17 +119,8 @@ export function HousesView() {
                     ))}
                   </tbody>
                 </TableShell>
-              </Section>
+              </Disclosure>
             )}
-            <Section title="What each house governs">
-              <ul className="grid gap-2 text-sm text-gray-700 sm:grid-cols-2">
-                {HOUSE_MEANINGS.map((m, i) => (
-                  <li key={i} className="rounded-lg bg-gray-50 px-3 py-2">
-                    <span className="font-semibold">{i + 1}.</span> {m}
-                  </li>
-                ))}
-              </ul>
-            </Section>
           </>
         )}
       </WithChart>
@@ -136,7 +133,7 @@ const signDegree = (lon: number) => `${SIGNS[Math.floor(lon / 30) % 12].name} ${
 function BhavaChalitTable({ chart }: { chart: BirthChart }) {
   const bc = chart.bhavaChalit!
   return (
-    <Section
+    <Disclosure
       title="Bhava Chalit (Sripati)"
       note="Unequal bhavas: the Lagna and MC are the 1st and 10th bhava madhyas, each quadrant is divided in three, and a bhava runs from the sandhi midway to the previous madhya. A planet can sit in a different bhava here than in the whole-sign table above."
     >
@@ -165,7 +162,7 @@ function BhavaChalitTable({ chart }: { chart: BirthChart }) {
           ))}
         </tbody>
       </TableShell>
-    </Section>
+    </Disclosure>
   )
 }
 
@@ -178,12 +175,23 @@ export function AspectsView() {
           return (
             <>
               <BirthSummary chart={chart} />
+              <Panel>
+                <KundliExplorer chart={chart} />
+              </Panel>
+              <AspectGrid chart={chart} />
               <Section title="Conjunctions (same sign)">
                 {conj.length ? (
                   <ul className="space-y-2 text-sm">
                     {conj.map((h) => (
                       <li key={h.house} className="rounded-lg bg-yellow-50/60 px-3 py-2">
-                        <span className="font-medium">{h.planets.join(" + ")}</span> in {h.signName} (house {h.house})
+                        <span className="inline-flex flex-wrap items-center gap-x-3 gap-y-1.5">
+                          {h.planets.map((p) => (
+                            <PlanetName key={p} id={p} />
+                          ))}
+                          <span className="text-gray-700">
+                            in {h.signName} (house {h.house})
+                          </span>
+                        </span>
                       </li>
                     ))}
                   </ul>
@@ -191,7 +199,7 @@ export function AspectsView() {
                   <p className="text-sm text-gray-500">No two planets share a sign.</p>
                 )}
               </Section>
-              <Section title="Planetary aspects">
+              <Disclosure title="All aspects as a table">
                 <TableShell>
                   <thead className="bg-gray-50">
                     <tr>
@@ -214,7 +222,7 @@ export function AspectsView() {
                     ))}
                   </tbody>
                 </TableShell>
-              </Section>
+              </Disclosure>
             </>
           )
         }}
@@ -245,6 +253,34 @@ function YogaDetails({ yoga }: { yoga: BirthChart["yogas"][number] }) {
   )
 }
 
+const YOGA_GROUPS: { id: string; label: string; has: (c: BirthChart["yogas"][number]["category"]) => boolean }[] = [
+  { id: "all", label: "All", has: () => true },
+  { id: "raja", label: "Power and status", has: (c) => c === "raja" || c === "mahapurusha" },
+  { id: "dhana", label: "Wealth", has: (c) => c === "dhana" },
+  { id: "lights", label: "Sun and Moon", has: (c) => c === "solar" || c === "lunar" },
+  { id: "other", label: "Other", has: (c) => c === "other" },
+  { id: "dosha", label: "Doshas", has: (c) => c === "dosha" },
+]
+
+function YogaGroups({ yogas, children }: { yogas: BirthChart["yogas"]; children: (y: BirthChart["yogas"][number]) => React.ReactNode }) {
+  const [group, setGroup] = useState("all")
+  const groups = YOGA_GROUPS.map((g) => ({ ...g, n: yogas.filter((y) => g.has(y.category)).length })).filter((g) => g.n > 0)
+  const active = groups.find((g) => g.id === group) ?? groups[0]
+  if (!active) return <p className="text-sm text-gray-600">None of the combinations checked are present in this chart.</p>
+  return (
+    <Section title={`Present (${yogas.length})`}>
+      <Segmented label="Kind of yoga" value={active.id} onChange={setGroup} className="w-fit" options={groups.map((g) => ({ value: g.id, label: `${g.label} ${g.n}` }))} />
+      <ul key={active.id} className="grid gap-3 motion-safe:animate-[rise_.3s_ease-out_both] @xl:grid-cols-2">
+        {yogas
+          .filter((y) => active.has(y.category))
+          .map((y) => (
+            <li key={y.name}>{children(y)}</li>
+          ))}
+      </ul>
+    </Section>
+  )
+}
+
 export function YogasView() {
   return (
     <PageFrame title="Yogas & Doshas" intro="Classical combinations detected in the birth chart.">
@@ -256,10 +292,9 @@ export function YogasView() {
           return (
             <>
               <BirthSummary chart={chart} />
-              <Section title={`Present (${present.length})`}>
-                <div className="grid gap-3 sm:grid-cols-2">
-                  {present.map((y) => (
-                    <div key={y.name} className={`rounded-xl border p-4 ${y.category === "dosha" ? "border-red-200 bg-red-50/50" : "border-green-200 bg-green-50/50"}`}>
+              <YogaGroups yogas={present}>
+                  {(y) => (
+                    <div className={`h-full rounded-2xl border p-4 ${y.category === "dosha" ? "border-red-200 bg-red-50/50" : "border-green-200 bg-green-50/50"}`}>
                       <div className="flex items-start justify-between gap-2">
                         <p className="font-semibold text-gray-900">{y.name}</p>
                         {y.status && (
@@ -269,12 +304,17 @@ export function YogasView() {
                         )}
                       </div>
                       <p className="mt-1 text-sm text-gray-700">{y.description}</p>
-                      {y.planets.length > 0 && <p className="mt-2 text-xs text-gray-500">Planets: {y.planets.join(", ")}</p>}
+                      {y.planets.length > 0 && (
+                        <p className="mt-3 flex flex-wrap gap-x-3 gap-y-1.5 text-sm text-gray-800">
+                          {y.planets.map((p) => (
+                            <PlanetName key={p} id={p} size={22} />
+                          ))}
+                        </p>
+                      )}
                       <YogaDetails yoga={y} />
                     </div>
-                  ))}
-                </div>
-              </Section>
+                  )}
+              </YogaGroups>
               <Section title="Mangal (Kuja) dosha">
                 <p className="text-sm text-gray-700">
                   Mars is in house {m.marsHouse} from the Lagna. From Lagna: <b>{m.fromLagna ? "yes" : "no"}</b> · from Moon: <b>{m.fromMoon ? "yes" : "no"}</b> · from Venus:{" "}
@@ -323,8 +363,13 @@ export function VimshottariView() {
               Birth nakshatra <b>{chart.panchang.nakshatra.name}</b> (lord {chart.panchang.nakshatra.lord}); balance of {chart.dashas.vimshottari.periods[0].lord} dasha at birth:{" "}
               <b>{chart.dashas.vimshottari.balanceYears.toFixed(2)} years</b>.
             </p>
-            <VimshottariTable chart={chart} />
-            <DashaYearNote chart={chart} />
+            <Panel title="Your periods on a timeline" note="Widths are true to length. Tap a period to open the next level.">
+              <DashaTimeline periods={chart.dashas.vimshottari.periods} getChildren={vimshottariChildren} maxDepth={VIMSHOTTARI_MAX_DEPTH} levels={VIMSHOTTARI_LEVELS} birth={chart.meta.utc} />
+            </Panel>
+            <Section title="Every period and date">
+              <VimshottariTable chart={chart} />
+              <DashaYearNote chart={chart} />
+            </Section>
           </>
         )}
       </WithChart>
@@ -342,6 +387,9 @@ export function YoginiView() {
             <p className="text-sm text-gray-700">
               Balance of {chart.dashas.yogini.periods[0].lord} at birth: <b>{chart.dashas.yogini.balanceYears.toFixed(2)} years</b>.
             </p>
+            <Panel title="Your periods on a timeline" note="Each yogini is coloured by her planet. Tap a period to open its sub-periods.">
+              <DashaTimeline periods={chart.dashas.yogini.periods} birth={chart.meta.utc} />
+            </Panel>
             <DashaTable periods={chart.dashas.yogini.periods} />
             <DashaYearNote chart={chart} />
           </>
@@ -361,6 +409,9 @@ export function CharaView() {
             <p className="text-sm text-gray-700">
               Dasha order runs <b>{chart.dashas.chara.direction}</b> from {chart.ascendant.signName}.
             </p>
+            <Panel title="Your periods on a timeline" note="Each sign is coloured by its lord. Tap a period to open its sub-periods.">
+              <DashaTimeline periods={chart.dashas.chara.periods} birth={chart.meta.utc} />
+            </Panel>
             <DashaTable periods={chart.dashas.chara.periods} />
             <p className="text-xs text-gray-500">
               K.N. Rao's rules: no extra year for an exalted lord or deduction for a debilitated one; later cycles repeat the first cycle's years; each mahadasha's antardashas run in that sign's own direction and end with the sign itself.
@@ -387,7 +438,7 @@ export function DashaOverviewView() {
           return (
             <>
               <BirthSummary chart={chart} />
-              <div className="grid gap-4 md:grid-cols-3">
+              <div className="grid gap-4 @xl:grid-cols-3">
                 {systems.map((s) => {
                   const md = s.periods.find((p) => p.start <= now && now < p.end)
                   const ad = md?.sub?.find((p) => p.start <= now && now < p.end)
@@ -404,6 +455,11 @@ export function DashaOverviewView() {
                   )
                 })}
               </div>
+              {systems.map((s) => (
+                <Panel key={s.name} title={s.name}>
+                  <DashaTimeline periods={s.periods} birth={chart.meta.utc} />
+                </Panel>
+              ))}
             </>
           )
         }}
@@ -452,18 +508,30 @@ function VarshphalContent({ chart }: { chart: BirthChart }) {
         <input
           id="vy"
           type="number"
-          className="w-28 rounded border px-2 py-1"
+          className="h-10 w-28 rounded-xl border border-amber-200 px-3"
           min={birthYear}
           max={birthYear + 120}
           value={year}
           onChange={(e) => setYear(Number(e.target.value) || year)}
         />
-        <ChartStyleToggle currentStyle={style} onToggle={setStyle} />
+        <Segmented
+          label="Chart style"
+          value={style}
+          onChange={setStyle}
+          options={[
+            { value: "north", label: "North" },
+            { value: "south", label: "South" },
+          ]}
+        />
       </div>
       {error && <p className="text-sm text-red-600">{error}</p>}
       {!data && !error && <ChartLoading />}
       {data && (
-        <div className="grid gap-8 lg:grid-cols-2">
+        <>
+        <Panel title={`Mudda dasha: the periods of ${year}`} note="The year split among the planets, drawn to scale.">
+          <DashaTimeline periods={data.muddaDasha} />
+        </Panel>
+        <div className="grid gap-8 @3xl:grid-cols-2">
           <div className="flex justify-center">
             <ChartDiagram chart={data.chart} style={style} />
           </div>
@@ -487,6 +555,7 @@ function VarshphalContent({ chart }: { chart: BirthChart }) {
             <DashaTable periods={data.muddaDasha} />
           </div>
         </div>
+        </>
       )}
     </>
   )
@@ -498,22 +567,22 @@ export function AshtakavargaView() {
   return (
     <PageFrame
       title="Ashtakavarga"
-      intro="Bhinnashtakavarga bindus of each planet by sign, and the Sarvashtakavarga total. Signs with 28+ bindus are strong for transits; below 25 are weak."
+      intro="How much support each part of your chart gives to the planets passing through it, counted in points called bindus."
     >
       <WithChart>
         {(chart) => (
           <>
             <BirthSummary chart={chart} />
-            <AshtakavargaTable chart={chart} />
-            <Section
+            <AshtakavargaExplorer chart={chart} />
+            <Disclosure
               title="Shodhana and Pindas"
               note="Each BAV after Trikona Shodhana (trine signs reduced by their smallest count) and Ekadhipatya Shodhana (pairs of signs with one lord; a sign counts as occupied if it holds one of the seven planets or the Lagna). Pindas use the standard rasi and graha multipliers. The Shodhana rules and Pindas reproduce P.V.R. Narasimha Rao's worked examples."
             >
               <ShodhanaTable chart={chart} />
-            </Section>
-            <Section title="Prastaraka" note="Which contributor gave each bindu of a planet's BAV (1 = bindu). Used for the kakshya test of transits.">
+            </Disclosure>
+            <Disclosure title="Prastaraka" note="Which contributor gave each bindu of a planet's BAV (1 = bindu). Used for the kakshya test of transits.">
               <PrastarakaTable chart={chart} />
-            </Section>
+            </Disclosure>
             <p className="text-xs text-gray-500">
               Bindu rules: BPHS as tabulated by B.V. Raman. Some authors (e.g. P.V.R. Narasimha Rao) use different rows for the Moon (from the Moon, Mars and Jupiter) and for Venus (from Mars); totals are the same.
             </p>
@@ -524,51 +593,14 @@ export function AshtakavargaView() {
   )
 }
 
-const SAPTAVARGA = [1, 2, 3, 7, 9, 12, 30] as const
-
 export function SaptavargaView() {
   return (
-    <PageFrame title="Saptavarga" intro="Placement of each planet in the seven principal divisional charts (D1, D2, D3, D7, D9, D12, D30).">
+    <PageFrame title="Saptavarga" intro="Where each planet falls in the divisional charts, and how comfortable it is there. Saptavarga is the principal seven: D1, D2, D3, D7, D9, D12 and D30.">
       <WithChart>
         {(chart) => (
           <>
             <BirthSummary chart={chart} />
-            <TableShell>
-              <thead className="bg-gray-50">
-                <tr>
-                  <th className={th}>Planet</th>
-                  {SAPTAVARGA.map((d) => (
-                    <th key={d} className={th} title={VARGA_NAMES[d].signifies}>
-                      D{d} {VARGA_NAMES[d].name}
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                <tr className="border-t border-gray-100 bg-yellow-50/40">
-                  <td className={`${td} font-medium`}>Ascendant</td>
-                  {SAPTAVARGA.map((d) => (
-                    <td key={d} className={td}>
-                      {SIGNS[chart.vargas[`D${d}`].ascendantSign].name}
-                    </td>
-                  ))}
-                </tr>
-                {chart.planets.map((p) => (
-                  <tr key={p.id} className="border-t border-gray-100">
-                    <td className={`${td} font-medium`}>{p.id}</td>
-                    {SAPTAVARGA.map((d) => {
-                      const s = chart.vargas[`D${d}`].planets[p.id]
-                      return (
-                        <td key={d} className={`${td} ${d === 9 && s === p.sign ? "font-semibold text-yellow-800" : ""}`}>
-                          {SIGNS[s].name}
-                        </td>
-                      )
-                    })}
-                  </tr>
-                ))}
-              </tbody>
-            </TableShell>
-            <p className="text-xs text-gray-500">Highlighted D9 cells are vargottama: the planet occupies the same sign in D1 and D9.</p>
+            <VargaGrid chart={chart} />
           </>
         )}
       </WithChart>
@@ -609,7 +641,7 @@ export function ShadbalaView() {
   return (
     <PageFrame
       title="Shadbala & Bhava Bala"
-      intro="The six sources of planetary strength (positional, directional, temporal, motional, natural and aspectual) and the strength of the twelve bhavas, in virupas (60 virupas = 1 rupa)."
+      intro="How able each planet is to deliver its results, from six sources of strength, and how strong each house is. Measured in virupas; 60 virupas make 1 rupa."
     >
       <WithChart>
         {(chart) => {
@@ -631,7 +663,9 @@ export function ShadbalaView() {
           return (
             <>
               <BirthSummary chart={chart} />
-              <Section title="Shadbala" note="A ratio of 1 or more means the planet reaches the minimum strength given in BPHS.">
+              <ShadbalaExplorer shadbala={sb} />
+              <BhavaBalaGraph bhavas={s.bhavaBala} />
+              <Disclosure title="Shadbala: every number" note="A ratio of 1 or more means the planet reaches the minimum strength given in BPHS.">
                 <NumberTable
                   head={["Planet", "Sthana", "Dig", "Kala", "Cheshta", "Naisargika", "Drik", "Total", "Rupas", "Required", "Ratio"]}
                   rows={SEVEN_PLANETS.map((p) => {
@@ -639,8 +673,8 @@ export function ShadbalaView() {
                     return [p, x.sthana.total, x.dig, x.kala.total, x.cheshta, x.naisargika, x.drik, x.total, x.rupas, x.required, x.ratio]
                   })}
                 />
-              </Section>
-              <Section title="Sthana Bala (positional)">
+              </Disclosure>
+              <Disclosure title="Sthana Bala (positional)">
                 <NumberTable
                   head={["Planet", "Uchcha", "Saptavargaja", "Ojayugma", "Kendradi", "Drekkana", "Total"]}
                   rows={SEVEN_PLANETS.map((p) => {
@@ -648,8 +682,8 @@ export function ShadbalaView() {
                     return [p, x.uchcha, x.saptavargaja, x.ojayugma, x.kendradi, x.drekkana, x.total]
                   })}
                 />
-              </Section>
-              <Section title="Kala Bala (temporal)">
+              </Disclosure>
+              <Disclosure title="Kala Bala (temporal)">
                 <NumberTable
                   head={["Planet", "Nathonnatha", "Paksha", "Tribhaga", "Abda", "Masa", "Vara", "Hora", "Ayana", "Total"]}
                   rows={SEVEN_PLANETS.map((p) => {
@@ -662,16 +696,16 @@ export function ShadbalaView() {
                     Planetary war (within 1°): {sb.planetaryWars.map((w) => w.join(" and ")).join("; ")}. Yuddha Bala is not applied, because the rule for the winner has not been validated.
                   </p>
                 )}
-              </Section>
-              <Section
-                title="Bhava Bala"
+              </Disclosure>
+              <Disclosure
+                title="Bhava Bala: every number"
                 note="For each Sripati bhava: the Shadbala of the lord of the madhya's sign, directional strength by the sign's nature, and aspects on the madhya. Requires validation: no reference example has been checked yet."
               >
                 <NumberTable
                   head={["Bhava", "Sign", "Lord", "Adhipati", "Dig", "Drishti", "Total", "Rupas"]}
                   rows={s.bhavaBala.map((b) => [String(b.bhava), SIGNS[b.sign].name, b.lord, b.adhipati, b.dig, b.drishti, b.total, b.rupas])}
                 />
-              </Section>
+              </Disclosure>
               <p className="text-xs text-gray-500">
                 Shadbala is checked against the worked examples of B.V. Raman (Graha and Bhava Balas) and V.P. Jain. Cheshta Bala uses modern mean planetary longitudes; the books use Surya Siddhanta values, which differ most for Mercury.
               </p>
@@ -693,6 +727,16 @@ export function ShadowPlanetsView() {
         {(chart) => (
           <>
             <BirthSummary chart={chart} />
+            <Panel title="Where they fall" note="Inner ring: the nine planets. Outer ring: the shadow points, at their exact degrees.">
+              <div className="flex justify-center">
+                <ZodiacWheel
+                  ascendant={chart.ascendant.longitude}
+                  points={chart.planets.map(planetPoint)}
+                  outer={chart.upagrahas.map((u) => ({ id: u.name, abbr: u.name === "Mandi" ? "Mn" : u.name.slice(0, 2), longitude: u.position.longitude, color: "#57534E" }))}
+                  label="Shadow points and planets on one zodiac"
+                />
+              </div>
+            </Panel>
             <TableShell>
               <thead className="bg-gray-50">
                 <tr>
@@ -779,6 +823,7 @@ function TransitsContent({ chart }: { chart: BirthChart }) {
           </span>
         )}
       </div>
+      <TransitWheel chart={chart} data={data} />
       <TableShell>
         <thead className="bg-gray-50">
           <tr>
@@ -799,15 +844,16 @@ function TransitsContent({ chart }: { chart: BirthChart }) {
           {data.planets.map((p) => (
             <tr key={p.id} className="border-t border-gray-100">
               <td className={`${td} font-medium`}>
-                {p.id}
-                {p.retrograde && p.id !== "Rahu" && p.id !== "Ketu" ? " (R)" : ""}
+                <PlanetName id={p.id}>{p.retrograde && p.id !== "Rahu" && p.id !== "Ketu" ? " (R)" : ""}</PlanetName>
               </td>
               <td className={td}>{p.signName}</td>
               <td className={`${td} tabular-nums`}>{formatDms(p.degree, false)}</td>
               <td className={td}>{p.nakshatra}</td>
               <td className={td}>{p.houseFromLagna}</td>
               <td className={td}>{p.houseFromMoon}</td>
-              <td className={`${td} tabular-nums`}>{p.sav ?? sav[p.sign]}</td>
+              <td className={`${td} tabular-nums`}>
+                <ToneTag tone={savTone(p.sav ?? sav[p.sign])} label={String(p.sav ?? sav[p.sign])} />
+              </td>
               <td className={`${td} tabular-nums`}>{p.bav ?? "—"}</td>
               <td className={`${td} whitespace-nowrap`}>{p.kakshya ? `${p.kakshya.lord}${p.kakshya.bindu ? " ✓" : ""}` : "—"}</td>
               <td className={td}>
@@ -952,6 +998,8 @@ function PredictionsContent({ chart }: { chart: BirthChart }) {
           {c.windows.length === 0 ? (
             <p className="text-sm text-gray-500">No supported window in this range.</p>
           ) : (
+            <>
+            <WindowTimeline windows={c.windows} years={years} format={fmt} />
             <TableShell>
               <thead className="bg-gray-50">
                 <tr>
@@ -989,6 +1037,7 @@ function PredictionsContent({ chart }: { chart: BirthChart }) {
                 ))}
               </tbody>
             </TableShell>
+            </>
           )}
           {c.changes.length > 0 && (
             <p className="text-sm text-gray-600">

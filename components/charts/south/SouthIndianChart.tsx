@@ -1,8 +1,8 @@
 "use client"
 
 import { SIGNS } from "@/lib/astro/constants"
-import type { ChartPlanet } from "../chart-types"
-import { PLANET_COLORS } from "../chart-types"
+import type { ChartInteraction, ChartPlanet } from "../chart-types"
+import { HouseShape, PlanetLabel } from "../chart-parts"
 
 interface SouthIndianChartProps {
   ascendantSign: number
@@ -11,6 +11,7 @@ interface SouthIndianChartProps {
   className?: string
   /** Larger planet names, for charts drawn in a narrow space such as the chat. */
   compact?: boolean
+  interaction?: ChartInteraction
 }
 
 /** Fixed sign positions in the 4×4 grid: [sign, column, row]. */
@@ -30,44 +31,38 @@ const CELLS: [number, number, number][] = [
 ]
 
 const S = 100
+/** Text size and line height for the planets of one 100 × 100 cell; five or more go in two columns. */
+const fit = (n: number, compact?: boolean) => (n <= 3 ? [compact ? 19 : 17, 20] : n === 4 ? [15, 18] : [13, 15])
 
-export function SouthIndianChart({ ascendantSign, planets, title, className, compact }: SouthIndianChartProps) {
+export function SouthIndianChart({ ascendantSign, planets, title, className, compact, interaction: ix }: SouthIndianChartProps) {
   return (
-    <svg viewBox="-4 -4 408 408" className={className ?? "w-full max-w-[520px] h-auto"} role="img" aria-label={title ?? "South Indian chart"}>
+    <svg viewBox="-4 -4 408 408" className={className ?? "h-auto w-full max-w-[520px]"} role={ix ? "group" : "img"} aria-label={title ?? "South Indian chart"}>
       <rect x="0" y="0" width="400" height="400" fill="#FFFDF5" stroke="#B8860B" strokeWidth="2.5" rx="4" />
       {CELLS.map(([sign, col, row]) => {
         const x = col * S
         const y = row * S
         const isAsc = sign === ascendantSign
-        const inSign = planets.filter((p) => p.sign === sign)
-        const big = compact && inSign.length <= 3
+        const inSign = ix?.values ? [] : planets.filter((p) => p.sign === sign)
+        const [size, lineH] = fit(inSign.length, compact)
         return (
           <g key={sign}>
-            <rect x={x} y={y} width={S} height={S} fill={isAsc ? "#FEF3C7" : "transparent"} stroke="#D4AF37" strokeWidth="1.2" />
-            {isAsc && <line x1={x} y1={y + 22} x2={x + 22} y2={y} stroke="#B45309" strokeWidth="1.5" />}
-            <text x={x + S - 6} y={y + 13} textAnchor="end" fontSize="10" fill="#92400E" opacity="0.7" fontWeight="600">
+            <HouseShape sign={sign} base={isAsc ? "#FEF3C7" : "#FFFDF5"} ix={ix} draw={(p) => <rect x={x} y={y} width={S} height={S} stroke="#D4AF37" strokeWidth="1.2" {...p} />} />
+            {isAsc && <line x1={x} y1={y + 22} x2={x + 22} y2={y} stroke="#B45309" strokeWidth="1.5" className="pointer-events-none" />}
+            <text x={x + S - 6} y={y + 15} textAnchor="end" fontSize="12.5" fill="#78350F" fontWeight="600" className="pointer-events-none">
               {SIGNS[sign].abbr}
             </text>
             {isAsc && (
-              <text x={x + 6} y={y + S - 8} fontSize="10" fill="#B45309" fontWeight="700">
+              <text x={x + 6} y={y + S - 8} fontSize="12.5" fill="#B45309" fontWeight="700">
                 Asc
               </text>
             )}
-            {inSign.map((p, k) => (
-              <text
-                key={p.id}
-                x={x + S / 2}
-                y={y + 34 + k * (big ? 20 : 15)}
-                textAnchor="middle"
-                fontSize={big ? 19 : compact ? 15 : 13}
-                fontWeight="700"
-                fill={PLANET_COLORS[p.id] ?? "#1F2937"}
-              >
-                <title>{`${p.id}${p.degreeLabel ? ` ${p.degreeLabel}` : ""}${p.retrograde ? " (retrograde)" : ""}`}</title>
-                {p.abbr}
-                {p.retrograde && p.id !== "Rahu" && p.id !== "Ketu" ? "ᴿ" : ""}
-                {p.degreeLabel ? <tspan fontSize="9" fontWeight="500" fill="#6B7280">{` ${p.degreeLabel}`}</tspan> : null}
+            {ix?.values && (
+              <text x={x + S / 2} y={y + S / 2 + 4} textAnchor="middle" dominantBaseline="middle" fontSize="24" fontWeight="700" fill="#292524" className="pointer-events-none">
+                {ix.values[sign]}
               </text>
+            )}
+            {inSign.map((p, k) => (
+              <PlanetLabel key={p.id} planet={p} x={x + S / 2 + (inSign.length < 5 ? 0 : k < Math.ceil(inSign.length / 2) ? -23 : 23)} y={y + 28 + (inSign.length < 5 ? k : k % Math.ceil(inSign.length / 2)) * lineH} size={size} ix={ix} />
             ))}
           </g>
         )
@@ -75,7 +70,7 @@ export function SouthIndianChart({ ascendantSign, planets, title, className, com
       <text x="200" y="196" textAnchor="middle" fontSize="15" fontWeight="700" fill="#92400E">
         {title ?? "Rashi"}
       </text>
-      <text x="200" y="216" textAnchor="middle" fontSize="10" fill="#B45309" opacity="0.8">
+      <text x="200" y="216" textAnchor="middle" fontSize="12" fill="#92400E">
         South Indian
       </text>
     </svg>

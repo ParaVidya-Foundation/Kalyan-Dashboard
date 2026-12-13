@@ -18,3 +18,10 @@ export function formatBirthTime(time: string): string {
 export function formatDay(iso: string, timeZone: string): string {
   return new Intl.DateTimeFormat("en-GB", { timeZone, day: "numeric", month: "short", year: "numeric" }).format(new Date(iso))
 }
+
+const SIGN_NAMES = ["Aries", "Taurus", "Gemini", "Cancer", "Leo", "Virgo", "Libra", "Scorpio", "Sagittarius", "Capricorn", "Aquarius", "Pisces"]
+/** A sign's symbol, drawn as text rather than as an emoji. */
+export const signGlyph = (sign?: string) => {
+  const i = sign ? SIGN_NAMES.indexOf(sign) : -1
+  return i < 0 ? "✦" : String.fromCodePoint(0x2648 + i) + "︎"
+}

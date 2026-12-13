@@ -7,13 +7,14 @@ import { SEVEN_PLANETS, SIGNS, type SevenPlanet } from "@/lib/astro/constants"
 import { activePeriods, type DashaPeriod } from "@/lib/astro/dasha"
 import { formatDms } from "@/lib/astro/math"
 import type { BirthChart } from "@/lib/astro/types"
+import { PlanetName } from "@/components/viz/kit"
 
 const th = "px-3 py-2 text-left font-medium text-gray-600"
 const td = "px-3 py-2"
 
 export function TableShell({ children }: { children: React.ReactNode }) {
   return (
-    <div className="overflow-x-auto rounded-2xl border border-gray-100 bg-white">
+    <div className="relative overflow-x-auto rounded-2xl border border-gray-100 bg-white">
       <table className="w-full text-sm">{children}</table>
     </div>
   )
@@ -58,7 +59,9 @@ export function PlanetTable({ chart }: { chart: BirthChart }) {
         </tr>
         {chart.planets.map((p) => (
           <tr key={p.id} className="border-t border-gray-100">
-            <td className={`${td} font-medium`}>{p.id}</td>
+            <td className={`${td} font-medium`}>
+              <PlanetName id={p.id} />
+            </td>
             <td className={td}>{p.signName}</td>
             <td className={`${td} tabular-nums`}>{formatDms(p.degree)}</td>
             <td className={td}>{p.nakshatra}</td>
@@ -205,50 +208,6 @@ export function DashaTable({ periods, getChildren, maxDepth = 1 }: { periods: Da
       </thead>
       <tbody>
         <DashaRows periods={periods} depth={0} activeChain={chain} getChildren={getChildren} maxDepth={maxDepth} />
-      </tbody>
-    </TableShell>
-  )
-}
-
-export function AshtakavargaTable({ chart }: { chart: BirthChart }) {
-  const { bav, sav } = chart.ashtakavarga
-  return (
-    <TableShell>
-      <thead className="bg-gray-50">
-        <tr>
-          <th className={th}>Sign</th>
-          {SEVEN_PLANETS.map((p) => (
-            <th key={p} className={th}>
-              {p.slice(0, 3)}
-            </th>
-          ))}
-          <th className={`${th} text-gray-900`}>SAV</th>
-        </tr>
-      </thead>
-      <tbody>
-        {SIGNS.map((s) => (
-          <tr key={s.index} className={`border-t border-gray-100 ${s.index === chart.ascendant.sign ? "bg-yellow-50/60" : ""}`}>
-            <td className={`${td} font-medium`}>
-              {s.name}
-              {s.index === chart.ascendant.sign ? <span className="ml-1 text-xs text-yellow-700">(Asc)</span> : null}
-            </td>
-            {SEVEN_PLANETS.map((p) => (
-              <td key={p} className={`${td} tabular-nums`}>
-                {bav[p][s.index]}
-              </td>
-            ))}
-            <td className={`${td} font-semibold tabular-nums ${sav[s.index] >= 28 ? "text-green-700" : sav[s.index] < 25 ? "text-red-700" : ""}`}>{sav[s.index]}</td>
-          </tr>
-        ))}
-        <tr className="border-t-2 border-gray-200 bg-gray-50">
-          <td className={`${td} font-medium`}>Total</td>
-          {SEVEN_PLANETS.map((p) => (
-            <td key={p} className={`${td} font-medium tabular-nums`}>
-              {bav[p].reduce((a, b) => a + b, 0)}
-            </td>
-          ))}
-          <td className={`${td} font-semibold tabular-nums`}>{sav.reduce((a, b) => a + b, 0)}</td>
-        </tr>
       </tbody>
     </TableShell>
   )

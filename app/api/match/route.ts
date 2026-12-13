@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server"
 import { z } from "zod"
 import { computeBirthChart } from "@/lib/astro/chart"
+import { compatibility } from "@/lib/astro/compatibility"
+import { matchChecks } from "@/lib/astro/match-checks"
 import { ashtakoota } from "@/lib/astro/matching"
 import { birthInputSchema, chartOptionsSchema } from "@/lib/astro/schema"
 import { handleRouteError, parseJson } from "@/lib/api-helpers"
@@ -14,12 +16,18 @@ function summary(chart: ReturnType<typeof computeBirthChart>) {
   const moon = chart.planets.find((p) => p.id === "Moon")!
   return {
     name: chart.input.name,
+    gender: chart.input.gender,
     ascendant: chart.ascendant.signName,
     moonSign: moon.signName,
     nakshatra: moon.nakshatra,
     pada: moon.pada,
     manglik: chart.manglik,
   }
+}
+
+/** Uncertain birth moments, by person. */
+function warnings(...charts: ReturnType<typeof computeBirthChart>[]) {
+  return charts.flatMap((c) => (c.meta.warnings ?? []).filter((w) => w.code !== "strength-unavailable").map((w) => ({ name: c.input.name, message: w.message })))
 }
 
 function manglikNote(boy: boolean, girl: boolean): string {
@@ -44,7 +52,7 @@ export async function POST(request: Request) {
     )
     // Convention: Manglik = Mars in 1, 2, 4, 7, 8 or 12 from the Lagna or the Moon. The Venus
     // check is reported per person (`boy.manglik.fromVenus`) but not counted here.
-    // Cancellation rules (Mars in own sign, aspects, age) are not yet evaluated.
+    // `analysis.boy.manglik` adds the classical form and what eases it; this summary is unchanged.
     const bm = b.manglik.fromLagna || b.manglik.fromMoon
     const gm = g.manglik.fromLagna || g.manglik.fromMoon
     return NextResponse.json(
@@ -52,6 +60,9 @@ export async function POST(request: Request) {
         boy: summary(b),
         girl: summary(g),
         match,
+        checks: matchChecks(b, g),
+        analysis: compatibility(b, g, match),
+        settings: { ayanamsa: b.meta.ayanamsaName, node: b.meta.nodeType, warnings: warnings(b, g) },
         manglik: {
           boy: bm,
           girl: gm,

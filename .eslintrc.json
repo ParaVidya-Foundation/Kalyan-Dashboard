@@ -48,6 +48,7 @@
                 "group": [
                   "@/lib/astro/chart",
                   "@/lib/astro/ephemeris",
+                  "@/lib/astro/day",
                   "@/lib/astro/ayanamsa",
                   "@/lib/astro/predictive",
                   "@/lib/astro/prediction/engine",
@@ -56,6 +57,7 @@
                   "@/lib/places",
                   "*/astro/chart",
                   "*/astro/ephemeris",
+                  "*/astro/day",
                   "*/astro/predictive",
                   "*/astro/matching",
                   "*/places"
@@ -94,6 +96,7 @@
                 "group": [
                   "@/lib/astro/chart",
                   "@/lib/astro/ephemeris",
+                  "@/lib/astro/day",
                   "@/lib/astro/ayanamsa",
                   "@/lib/astro/predictive",
                   "@/lib/astro/prediction/engine",
@@ -102,6 +105,7 @@
                   "@/lib/places",
                   "*/astro/chart",
                   "*/astro/ephemeris",
+                  "*/astro/day",
                   "*/astro/predictive",
                   "*/astro/matching",
                   "*/places"
@@ -142,6 +146,7 @@
                 "group": [
                   "@/lib/astro/chart",
                   "@/lib/astro/ephemeris",
+                  "@/lib/astro/day",
                   "@/lib/astro/ayanamsa",
                   "@/lib/astro/predictive",
                   "@/lib/astro/prediction/engine",
@@ -150,6 +155,7 @@
                   "@/lib/places",
                   "*/astro/chart",
                   "*/astro/ephemeris",
+                  "*/astro/day",
                   "*/astro/predictive",
                   "*/astro/matching",
                   "*/places"

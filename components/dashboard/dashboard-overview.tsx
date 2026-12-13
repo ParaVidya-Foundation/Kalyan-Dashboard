@@ -13,6 +13,7 @@ import { ChartSection } from "@/components/dashboard/MainChartSection";
 import { DivisionalChartSection } from "@/components/dashboard/DivisionalChartSection";
 import AdvancedChartSection from "@/components/dashboard/AdvancedChartSection";
 import { CalculationSection } from "./CalculationSection";
+import { ChartGlance } from "@/components/viz/glance";
 
 type SectionWrapperProps = {
   title: string;
@@ -62,6 +63,10 @@ export function DashboardOverview() {
       {/* MAIN CHARTS */}
       <SectionWrapper title="Main Charts">
         <ChartSection />
+      </SectionWrapper>
+
+      <SectionWrapper title="Strengths and timing">
+        <ChartGlance chart={currentKundli} />
       </SectionWrapper>
 
       {/* DIVISIONAL */}
