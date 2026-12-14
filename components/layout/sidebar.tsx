@@ -1,426 +1,478 @@
-"use client";
+"use client"
 
-import React, { useState, useEffect } from "react";
-import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
-import { m as motion } from "framer-motion";
-import {
-  Search,
-  Home,
-  BarChart3,
-  FileText,
-  User,
-  Settings,
-  ChevronLeft,
-  ChevronRight,
-  Calendar,
-  ShoppingCart,
-  BookOpen,
-  Layers,
-  PieChart,
-  Cpu,
-  SunMoon,
-  LogOut,
-  LogIn,
-  Grid,
-  MapPin,
-  Database,
-  Layers2,
-  Menu,
-} from "lucide-react";
-import clsx from "clsx";
-import { useAuth } from "@/components/auth/auth-provider";
+import { type KeyboardEvent as ReactKeyboardEvent, memo, useCallback, useEffect, useId, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react"
+import Link from "next/link"
+import { usePathname } from "next/navigation"
+import { ChevronDown, Menu, PanelLeftClose, PanelLeftOpen, Search, X } from "lucide-react"
+import { cn } from "@/lib/utils"
+import { NAV_SECTIONS, moduleForPath, sectionOf, type NavModule, type NavSection } from "@/lib/nav/modules"
+import { useNavStore } from "@/lib/nav/nav-store"
+import { ModuleIcon, SidebarSearch, type SidebarSearchHandle } from "@/components/layout/sidebar-search"
 
-/* Icon registry */
-const Icons: Record<string, React.ComponentType<any>> = {
-  Search,
-  Home,
-  BarChart3,
-  FileText,
-  User,
-  Settings,
-  Calendar,
-  ShoppingCart,
-  BookOpen,
-  Layers,
-  PieChart,
-  Cpu,
-  SunMoon,
-  LogOut,
-  Grid,
-  MapPin,
-  Database,
-  Layers2,
-  Menu,
-};
+type Device = "mobile" | "tablet" | "laptop" | "desktop"
 
-/* Type definitions */
-type NavItem = {
-  name: string;
-  href?: string;
-  icon?: keyof typeof Icons;
-  children?: NavItem[];
-};
-
-const SIDEBAR_SECTIONS: { title?: string; items: NavItem[] }[] = [
-
-  {
-    title: "Main",
-    items: [
-      { name: "Home", href: "/", icon: "Home" },
-      { name: "Profile", href: "/profile", icon: "User" },
-      { name: "Store", href: "/store", icon: "ShoppingCart" },
-      { name: "Research", href: "/research", icon: "FileText" },
-      { name: "Education", href: "/education", icon: "BookOpen" },
-    ],
-  },
-  {
-    title: "Kundli & Charts",
-    items: [
-
-          { name: "D1 - Lagna Chart", href: "/charts/d1" },
-          { name: "Planetary Positions", href: "/charts/planets" },
-          { name: "House Report", href: "/charts/houses" },
-          { name: "Aspects & Conjunctions", href: "/charts/aspects" },
-          { name: "Yogas & Doshas", href: "/charts/yogas" },
-  
-    ],
-  },
-  {
-    title: "Today",
-    items: [
-      { name: "Daily Panchang", href: "/panchang", icon: "Calendar" },
-      { name: "Muhurta", href: "/muhurta", icon: "SunMoon" },
-    ],
-  },
-  {
-    title: "Divisional Charts",
-    items: [
-      { name: "D2 - Hora", href: "/charts/d2" },
-      { name: "D3 - Drekkana", href: "/charts/d3" },
-      { name: "D4 - Chaturthamsa", href: "/charts/d4" },
-      { name: "D7 - Saptamsa", href: "/charts/d7" },
-      { name: "D9 - Navamsa", href: "/charts/d9" },
-      { name: "D10 - Dasamsa", href: "/charts/d10" },
-      { name: "D12 - Dwadashamsa", href: "/charts/d12" },
-      { name: "D16 - Kalamsa", href: "/charts/d16" },
-      { name: "D20 - Vimsamsa", href: "/charts/d20" },
-      { name: "D24 - Chaturvimshamsa", href: "/charts/d24" },
-      { name: "D30 - Trimshamsa", href: "/charts/d30" },
-      { name: "D45 - Akshavedamsa", href: "/charts/d45" },
-      { name: "D60 - Shashtiamsa", href: "/charts/d60" },
-    ],
-  },
-  {
-    title: "Advanced Charts",
-    items: [
-      { name: "Life Prediction Chart", href: "/advanced/life-prediction" },
-      { name: "Cosmic DNA Chart", href: "/advanced/cosmic-dna" },
-      { name: "Rectification Tools", href: "/advanced/rectification" },
-      { name: "Famous Comparison", href: "/advanced/celebrity-compare" },
-    ],
-  },
-  {
-    title: "Dasha System",
-    items: [
-      { name: "All Dasha Overview", href: "/dasha" },
-      { name: "Vimshottari Dasha", href: "/dasha/vimshottari" },
-      { name: "Chara Dasha", href: "/dasha/chara" },
-      { name: "Yogini Dasha", href: "/dasha/yogini" },
-      { name: "Varshphal (Annual)", href: "/dasha/varshphal" },
-    ],
-  },
-  {
-    title: "AI Features",
-    items: [
-      { name: "AI Dasha Predictions", href: "/ai/dasha" },
-      { name: "AI Remedies & Solutions", href: "/ai/remedies" },
-      { name: "AI Chatbot", href: "/ai/chat" },
-      { name: "PDF Summary Generator", href: "/ai/pdf" },
-    ],
-  },
-  {
-    title: "Calculations",
-    items: [
-      { name: "Saptavarga", href: "/calculations/saptavarga" },
-      { name: "Ashtakavarga", href: "/calculations/ashtakavarga" },
-      { name: "Shadbala", href: "/calculations/shadbala" },
-      { name: "Shadow Planets", href: "/calculations/shadow-planets" },
-      { name: "Transits", href: "/calculations/transits" },
-    ],
-  },
-  {
-    title: "Learning & Research",
-    items: [
-      { name: "Education Books", href: "/education/Books" },
-      { name: "Research Papers", href: "/research/research-papers" },
-      { name: "AI Blogs", href: "/research/aiblogs" },
-      { name: "Blogs", href: "/research/blogs" },
-      { name: "Saved Papers", href: "/SavedPaper" },
-    ],
-  },
-  {
-    title: "Store",
-    items: [
-      { name: "All Products", href: "/store" },
-      { name: "Gemstones", href: "/store/gems" },
-      { name: "Accessories", href: "/store/accessories" },
-      { name: "Perfume", href: "https://anandrasa.com" },
-      { name: "Poster", href: "/store/poster" },
-      { name: "Bracelet", href: "/store/accessories" },
-      { name: "Cart", href: "/Cart" },
-    ],
-  },
-  {
-    title: "Preferences",
-    items: [
-      { name: "Settings", href: "/settings", icon: "Settings" },
-      { name: "Privacy", href: "/privacy" },
-      { name: "Terms", href: "/terms" },
-      { name: "Contact", href: "/contact" },
-    ],
-  },
-];
-
-/** Saved collapse choice. (The old "sidebarCollapsed" key was written but never read, so it is ignored.) */
-const COLLAPSE_KEY = "kalyan-sidebar-collapsed";
-
-/** Compact label for collapsed links without an icon: "D9 - Navamsa" → "D9", "Life Prediction Chart" → "LP". */
-function shortLabel(name: string): string {
-  const code = name.match(/^(D\d+)\b/);
-  if (code) return code[1];
-  return name.replace(/[^A-Za-z ]/g, "").split(" ").filter(Boolean).slice(0, 2).map((w) => w[0]).join("").toUpperCase();
+const QUERIES = ["(min-width: 768px)", "(min-width: 1024px)", "(min-width: 1440px)"]
+const watchDevice = (onChange: () => void) => {
+  const lists = QUERIES.map((q) => window.matchMedia(q))
+  lists.forEach((l) => l.addEventListener("change", onChange))
+  return () => lists.forEach((l) => l.removeEventListener("change", onChange))
+}
+const readDevice = (): Device => {
+  const [md, lg, wide] = QUERIES.map((q) => window.matchMedia(q).matches)
+  return wide ? "desktop" : lg ? "laptop" : md ? "tablet" : "mobile"
 }
 
-export default function Sidebar({ className }: { className?: string }) {
-  const pathname = usePathname() || "/";
-  const router = useRouter();
-  const { status, signOut } = useAuth();
-  const [collapsed, setCollapsed] = useState(false);
-  const [query, setQuery] = useState("");
-  const [isMobile, setIsMobile] = useState(false);
-  const [mobileOpen, setMobileOpen] = useState(false);
+/** Sections open until the visitor says otherwise. The one holding the current page always opens. */
+const OPEN_BY_DEFAULT = new Set(["kundli", "birth-chart", "today"])
+
+const iconButton =
+  "grid h-11 w-11 shrink-0 place-items-center rounded-2xl text-indigo-900/65 outline-none transition duration-200 hover:bg-white hover:text-indigo-950 hover:shadow-[0_4px_14px_-6px_rgba(30,27,75,0.3)] focus-visible:ring-2 focus-visible:ring-amber-500"
+
+const NavLink = memo(function NavLink({ item, active, onNavigate }: { item: NavModule; active: boolean; onNavigate: () => void }) {
+  return (
+    <Link
+      href={item.href}
+      aria-current={active ? "page" : undefined}
+      onClick={onNavigate}
+      className={cn(
+        "group relative flex min-h-11 items-center gap-3 rounded-xl px-2 text-sm outline-none transition-[background-color,color,box-shadow] duration-200 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-amber-500 md:min-h-10",
+        active
+          ? "bg-gradient-to-r from-indigo-950 to-indigo-900 font-medium text-white shadow-[0_8px_20px_-10px_rgba(30,27,75,0.75)]"
+          : "text-indigo-950/80 hover:bg-white/85 hover:text-indigo-950 hover:shadow-[0_4px_14px_-8px_rgba(30,27,75,0.3)]",
+      )}
+    >
+      <ModuleIcon item={item} active={active} />
+      <span className="min-w-0 flex-1 truncate transition-transform duration-200 group-hover:translate-x-0.5 motion-reduce:transform-none">{item.label}</span>
+      {item.soon && (
+        <span className={cn("shrink-0 rounded-full px-1.5 py-0.5 text-[11px]", active ? "bg-white/15 text-white" : "bg-indigo-950/[0.06] text-indigo-950/70")}>Soon</span>
+      )}
+    </Link>
+  )
+})
+
+const Section = memo(function Section({
+  section,
+  activeHref,
+  open,
+  onToggle,
+  onNavigate,
+}: {
+  section: NavSection
+  /** Set only when the current page is in this section, so other sections don't re-render. */
+  activeHref?: string
+  open: boolean
+  onToggle: (id: string, open: boolean) => void
+  onNavigate: () => void
+}) {
+  const id = useId()
+  const Icon = section.icon
+  return (
+    <div>
+      <button
+        type="button"
+        aria-expanded={open}
+        aria-controls={id}
+        onClick={() => onToggle(section.id, !open)}
+        className="flex h-11 w-full items-center gap-3 rounded-xl px-2 text-left text-[13px] font-semibold text-indigo-950 outline-none transition-colors hover:bg-indigo-950/[0.04] focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-amber-500 md:h-10"
+      >
+        <span className="grid w-8 shrink-0 place-items-center">
+          <Icon aria-hidden className={cn("h-4 w-4", activeHref ? "text-amber-600" : "text-indigo-900/55")} strokeWidth={1.75} />
+        </span>
+        <span className="flex-1 truncate">{section.title}</span>
+        {!open && activeHref && <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-amber-500" />}
+        <ChevronDown aria-hidden className={cn("h-4 w-4 text-indigo-900/45 transition-transform duration-300 motion-reduce:transition-none", !open && "-rotate-90")} />
+      </button>
+      <div
+        id={id}
+        inert={!open}
+        className={cn(
+          "grid transition-[grid-template-rows,opacity] duration-300 ease-out motion-reduce:transition-none",
+          open ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0",
+        )}
+      >
+        <ul className="min-h-0 space-y-0.5 overflow-hidden">
+          {section.items.map((item) => (
+            <li key={item.href} className="last:pb-2">
+              <NavLink item={item} active={item.href === activeHref} onNavigate={onNavigate} />
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  )
+})
+
+/** Label that appears beside a compact-mode button on hover or keyboard focus. */
+function Tooltip({ children }: { children: string }) {
+  return (
+    <span
+      aria-hidden
+      className="pointer-events-none absolute left-full top-1/2 z-10 ml-3 -translate-x-1 -translate-y-1/2 whitespace-nowrap rounded-lg bg-indigo-950 px-2.5 py-1.5 text-xs font-medium text-white opacity-0 shadow-lg transition duration-150 group-hover/tip:translate-x-0 group-hover/tip:opacity-100 group-has-[:focus-visible]/tip:translate-x-0 group-has-[:focus-visible]/tip:opacity-100"
+    >
+      {children}
+    </span>
+  )
+}
+
+/**
+ * Compact mode: one button per category. Hovering or tapping it opens that category's links
+ * beside the rail, so every module stays one step away without a 40-icon column.
+ */
+function Rail({ current, onSearch, onExpand }: { current?: NavModule; onSearch: () => void; onExpand: () => void }) {
+  const root = useRef<HTMLDivElement>(null)
+  const panel = useRef<HTMLDivElement>(null)
+  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
+  const [flyout, setFlyout] = useState<{ id: string; top: number } | null>(null)
+  const [top, setTop] = useState(0)
+  const section = NAV_SECTIONS.find((s) => s.id === flyout?.id)
+  const currentSection = current && sectionOf(current.href)?.id
+
+  const show = (id: string, button: HTMLElement) => {
+    clearTimeout(timer.current)
+    const offset = button.getBoundingClientRect().top - (root.current?.getBoundingClientRect().top ?? 0)
+    setFlyout((f) => (f?.id === id ? f : { id, top: offset }))
+  }
+  const hide = useCallback(() => {
+    clearTimeout(timer.current)
+    setFlyout(null)
+  }, [])
+  const hideSoon = () => {
+    clearTimeout(timer.current)
+    timer.current = setTimeout(() => setFlyout(null), 180)
+  }
+
+  useEffect(() => () => clearTimeout(timer.current), [])
+
+  // Keep tall categories inside the rail's height.
+  useLayoutEffect(() => {
+    if (!flyout || !panel.current || !root.current) return
+    setTop(Math.min(flyout.top, Math.max(8, root.current.clientHeight - panel.current.offsetHeight - 8)))
+  }, [flyout])
 
   useEffect(() => {
-    const checkMobile = () => {
-      setIsMobile(window.innerWidth < 768);
-      if (window.innerWidth >= 768) {
-        setMobileOpen(false);
-      }
-    };
-    checkMobile();
-    window.addEventListener("resize", checkMobile);
-    return () => window.removeEventListener("resize", checkMobile);
-  }, []);
-
-  // Restore the saved choice; with none, start collapsed on narrower laptops so the page
-  // and the chatbot both have room.
-  const [restored, setRestored] = useState(false);
-  useEffect(() => {
-    const saved = localStorage.getItem(COLLAPSE_KEY);
-    setCollapsed(saved === null ? window.innerWidth < 1440 : saved === "true");
-    setRestored(true);
-  }, []);
-
-  useEffect(() => {
-    if (restored) localStorage.setItem(COLLAPSE_KEY, collapsed.toString());
-  }, [collapsed, restored]);
-
-  // The sidebar stays mounted across navigations: keep the active link visible in its list.
-  useEffect(() => {
-    document
-      .querySelector('nav[aria-label="Sidebar"] [aria-current="page"]')
-      ?.scrollIntoView({ block: "nearest" });
-  }, [pathname]);
-
-  const toggleSidebar = () => {
-    if (isMobile) {
-      setMobileOpen(!mobileOpen);
-    } else {
-      setCollapsed(!collapsed);
+    if (!flyout) return
+    const outside = (e: PointerEvent) => {
+      if (!root.current?.contains(e.target as Node)) hide()
     }
-  };
+    document.addEventListener("pointerdown", outside)
+    return () => document.removeEventListener("pointerdown", outside)
+  }, [flyout, hide])
 
+  return (
+    <div
+      ref={root}
+      className="relative flex h-full flex-col"
+      onKeyDown={(e) => {
+        if (e.key !== "Escape" || !flyout) return
+        root.current?.querySelector<HTMLElement>(`[data-section="${flyout.id}"]`)?.focus()
+        hide()
+      }}
+      onBlur={(e) => {
+        if (e.relatedTarget && !root.current?.contains(e.relatedTarget)) hide()
+      }}
+    >
+      <div className="flex flex-col items-center gap-1 pb-2 pt-3">
+        <div className="group/tip relative">
+          <button type="button" aria-label="Expand sidebar" onClick={onExpand} onMouseEnter={hide} className={iconButton}>
+            <PanelLeftOpen className="h-5 w-5" strokeWidth={1.75} />
+          </button>
+          <Tooltip>Expand sidebar</Tooltip>
+        </div>
+        <div className="group/tip relative">
+          <button type="button" aria-label="Search astrology tools" onClick={onSearch} onMouseEnter={hide} className={iconButton}>
+            <Search className="h-5 w-5" strokeWidth={1.75} />
+          </button>
+          <Tooltip>Search (Ctrl K)</Tooltip>
+        </div>
+      </div>
+      <nav
+        aria-label="Astrology tools"
+        className="flex min-h-0 flex-1 flex-col items-center gap-1 overflow-y-auto border-t border-indigo-950/[0.07] py-2 [scrollbar-width:none]"
+      >
+        {NAV_SECTIONS.map((s) => {
+          const Icon = s.icon
+          const on = s.id === currentSection
+          const opened = flyout?.id === s.id
+          return (
+            <button
+              key={s.id}
+              type="button"
+              data-section={s.id}
+              aria-label={s.title}
+              aria-expanded={opened}
+              aria-controls={opened ? "nav-flyout" : undefined}
+              onPointerEnter={(e) => e.pointerType === "mouse" && show(s.id, e.currentTarget)}
+              onPointerLeave={(e) => e.pointerType === "mouse" && hideSoon()}
+              onClick={(e) => {
+                show(s.id, e.currentTarget)
+                // Opened from the keyboard: step into the links.
+                if (e.detail === 0) requestAnimationFrame(() => panel.current?.querySelector("a")?.focus())
+              }}
+              className={cn(
+                iconButton,
+                on &&
+                  "bg-gradient-to-br from-indigo-950 to-indigo-900 text-amber-300 shadow-[0_8px_20px_-10px_rgba(30,27,75,0.75)] hover:text-amber-200",
+                opened && !on && "bg-white text-indigo-950",
+              )}
+            >
+              <Icon className="h-5 w-5" strokeWidth={1.75} />
+            </button>
+          )
+        })}
+      </nav>
 
-  const handleSearchSubmit = (e?: React.FormEvent) => {
-    e?.preventDefault();
-    if (!query.trim()) return;
-    router.push(`/search?q=${encodeURIComponent(query.trim())}`);
-    setQuery("");
-  };
+      {section && (
+        <div
+          id="nav-flyout"
+          ref={panel}
+          key={section.id}
+          role="group"
+          aria-label={section.title}
+          onPointerEnter={() => clearTimeout(timer.current)}
+          onPointerLeave={(e) => e.pointerType === "mouse" && hideSoon()}
+          style={{ top }}
+          className="nav-scroll absolute left-full ml-2 max-h-[calc(100%-1rem)] w-64 nav-in overflow-y-auto overscroll-contain rounded-2xl border border-white/80 bg-white/95 p-2 shadow-[0_24px_60px_-20px_rgba(30,27,75,0.4)] ring-1 ring-indigo-950/[0.06] backdrop-blur-xl"
+        >
+          <p className="px-2 pb-1.5 pt-1 text-[13px] font-semibold text-indigo-950">{section.title}</p>
+          <ul className="space-y-0.5">
+            {section.items.map((item) => (
+              <li key={item.href}>
+                <NavLink item={item} active={item.href === current?.href} onNavigate={hide} />
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+    </div>
+  )
+}
+
+/**
+ * Navigation for the astrology tools. Wide screens: full sidebar, or a compact rail if the
+ * visitor collapses it. Tablets: the rail, with the full sidebar opening over the page.
+ * Phones: a drawer behind the "Tools" button.
+ */
+export default function Sidebar({ className }: { className?: string }) {
+  const pathname = usePathname() || "/"
+  const current = moduleForPath(pathname)
+  const currentHref = current?.href
+  const currentSection = currentHref ? sectionOf(currentHref)?.id : undefined
+
+  const device = useSyncExternalStore<Device>(watchDevice, readDevice, () => "desktop")
+  const [ready, setReady] = useState(false)
+  /** Opened over the page: the phone drawer, or the full sidebar on top of the compact rail. */
+  const [overlay, setOverlay] = useState(false)
+  const collapsed = useNavStore((s) => s.collapsed)
+  const setCollapsed = useNavStore((s) => s.setCollapsed)
+  const openSections = useNavStore((s) => s.openSections)
+  const setSection = useNavStore((s) => s.setSection)
+  const addVisit = useNavStore((s) => s.addVisit)
+
+  const aside = useRef<HTMLElement>(null)
+  const search = useRef<SidebarSearchHandle>(null)
+  const navBox = useRef<HTMLElement>(null)
+  const menuButton = useRef<HTMLButtonElement>(null)
+  const wantsSearch = useRef(false)
+
+  const mobile = device === "mobile"
+  const compact = ready && !mobile && (device === "tablet" || (collapsed ?? device === "laptop"))
+  const railOnly = compact && !overlay
+  const drawerOpen = mobile && overlay
+
+  useLayoutEffect(() => {
+    void useNavStore.persist.rehydrate()
+    setReady(true)
+  }, [])
+
+  const closeOverlay = useCallback(() => setOverlay(false), [])
+
+  const openSearch = useCallback(() => {
+    if (search.current && (!mobile || overlay)) return search.current.focus()
+    wantsSearch.current = true
+    setOverlay(true)
+  }, [mobile, overlay])
+
+  // A layout change (rotation, window resize) starts from the closed state.
+  useEffect(() => setOverlay(false), [device])
+
+  // Count visits for "Frequently used".
+  useEffect(() => {
+    if (ready && currentHref) addVisit(currentHref)
+  }, [ready, currentHref, addVisit])
+
+  // Open the section of the page being shown.
+  useEffect(() => {
+    if (ready && currentSection) setSection(currentSection, true)
+  }, [ready, currentSection, currentHref, setSection])
+
+  // Bring the current page's link into view inside the list, without moving the page itself.
+  useEffect(() => {
+    if (railOnly || (mobile && !overlay)) return
+    const t = setTimeout(() => {
+      const box = navBox.current
+      const link = box?.querySelector<HTMLElement>('[aria-current="page"]')
+      if (!box || !link) return
+      const b = box.getBoundingClientRect()
+      const l = link.getBoundingClientRect()
+      if (l.top < b.top || l.bottom > b.bottom) box.scrollTo({ top: box.scrollTop + l.top - b.top - b.height / 3, behavior: "smooth" })
+    }, 320) // after the section has finished opening
+    return () => clearTimeout(t)
+  }, [currentHref, railOnly, mobile, overlay])
+
+  // Ctrl/⌘ K anywhere, or "/" when not typing.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement | null
+      const typing = !!target?.closest?.("input, textarea, select, [contenteditable='true']")
+      const combo = (e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase() === "k"
+      const slash = e.key === "/" && !typing && !e.ctrlKey && !e.metaKey && !e.altKey
+      if (!combo && !slash) return
+      e.preventDefault()
+      openSearch()
+    }
+    window.addEventListener("keydown", onKey)
+    return () => window.removeEventListener("keydown", onKey)
+  }, [openSearch])
+
+  // Move focus into whatever just opened.
+  useEffect(() => {
+    if (!overlay) return
+    if (wantsSearch.current) {
+      wantsSearch.current = false
+      search.current?.focus()
+    } else aside.current?.querySelector<HTMLElement>("[data-close]")?.focus({ preventScroll: true })
+  }, [overlay])
+
+  // Phone drawer: hold the page still until it closes, then give focus back.
+  useEffect(() => {
+    if (!drawerOpen) return
+    const button = menuButton.current
+    const before = document.body.style.overflow
+    document.body.style.overflow = "hidden"
+    return () => {
+      document.body.style.overflow = before
+      button?.focus({ preventScroll: true })
+    }
+  }, [drawerOpen])
+
+  const onKeyDown = (e: ReactKeyboardEvent) => {
+    if (!overlay) return
+    if (e.key === "Escape") return closeOverlay()
+    // Phone drawer: keep Tab inside it.
+    if (e.key !== "Tab" || !mobile || !aside.current) return
+    const stops = [...aside.current.querySelectorAll<HTMLElement>("a[href], button, input")].filter(
+      (el) => el.tabIndex >= 0 && !el.closest("[inert]") && getComputedStyle(el).visibility !== "hidden",
+    )
+    const first = stops[0]
+    const last = stops[stops.length - 1]
+    if (document.activeElement !== (e.shiftKey ? first : last)) return
+    e.preventDefault()
+    ;(e.shiftKey ? last : first)?.focus()
+  }
 
   return (
     <>
-      {/* Mobile Overlay */}
-      {isMobile && mobileOpen && (
-        <div
-          className="fixed inset-0 bg-black/40 z-[55] md:hidden"
-          onClick={() => setMobileOpen(false)}
-        />
-      )}
-      
-      {/* Mobile Menu Button */}
-      {isMobile && (
-        <button
-          onClick={toggleSidebar}
-          className="fixed bottom-5 left-5 z-40 p-3 bg-white rounded-full shadow-lg ring-1 ring-gray-200 md:hidden"
-          aria-label="Toggle sidebar"
-        >
-          <Menu className="h-5 w-5 text-gray-700" />
-        </button>
-      )}
+      {/* Behind the drawer (phones) or the full sidebar opened over the page (compact mode) */}
+      <div
+        aria-hidden
+        onClick={closeOverlay}
+        className={cn(
+          "fixed inset-0 bg-indigo-950/30 backdrop-blur-[2px] transition-opacity duration-300 motion-reduce:transition-none",
+          mobile ? "z-[59]" : "z-[44]",
+          overlay ? "opacity-100" : "pointer-events-none opacity-0",
+        )}
+      />
+
+      <button
+        ref={menuButton}
+        type="button"
+        onClick={() => setOverlay(true)}
+        aria-label="Open astrology tools"
+        aria-expanded={drawerOpen}
+        className="fixed bottom-5 left-5 z-40 inline-flex h-14 items-center gap-2 rounded-full bg-indigo-950 px-5 text-sm font-medium text-white shadow-[0_14px_34px_-10px_rgba(30,27,75,0.75)] outline-none transition focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-2 active:scale-95 md:hidden"
+      >
+        <Menu aria-hidden className="h-5 w-5 text-amber-300" />
+        Tools
+      </button>
 
       <aside
-        style={{ width: collapsed && !isMobile ? 80 : 288 }}
-        className={clsx(
-          "fixed top-0 left-0 z-[60] flex h-[100dvh] shrink-0 flex-col overflow-hidden",
-          "transition-[width,transform] duration-300 ease-[cubic-bezier(0.19,1,0.22,1)]",
-          "md:sticky md:top-[var(--header-h,64px)] md:z-30 md:h-[calc(100dvh-var(--header-h,64px))]",
-          "bg-white/95 backdrop-blur-xl border-r border-gray-100/80",
-          "shadow-[0_0_24px_rgba(255,244,194,0.08)]",
-          // Off-canvas drawer below md (CSS-driven so the first paint is already correct).
-          !mobileOpen && "-translate-x-full md:translate-x-0",
-          className
+        ref={aside}
+        onKeyDown={onKeyDown}
+        inert={ready && mobile && !overlay}
+        role={drawerOpen ? "dialog" : undefined}
+        aria-modal={drawerOpen || undefined}
+        aria-label="Astrology tools"
+        className={cn(
+          "fixed inset-y-0 left-0 z-[60] w-[min(20rem,88vw)] shrink-0 duration-300 ease-out motion-reduce:transition-none",
+          "md:sticky md:bottom-auto md:top-[var(--header-h,64px)] md:h-[calc(100dvh-var(--header-h,64px))]",
+          // The server can't know the screen: until the script runs, CSS picks the usual width.
+          !ready ? "md:w-[76px] min-[1440px]:w-72" : compact ? "md:w-[76px]" : "md:w-72",
+          ready && (mobile ? "transition-transform" : "transition-[width]"),
+          !overlay && "-translate-x-full md:translate-x-0",
+          overlay ? "md:z-[45]" : "md:z-30",
+          className,
         )}
       >
-      {/* Header */}
-      <div className="flex items-center justify-between px-4 py-4 border-b border-gray-100/60">
-        <div className={clsx("flex items-center", collapsed && "justify-center w-full")}>
-          {!collapsed ? (
-            <Link href="/" className="flex items-center gap-2">
-              <motion.div
-                whileHover={{ scale: 1.05 }}
-                whileTap={{ scale: 0.95 }}
-                className="h-9 w-9 bg-gradient-to-br from-yellow-400 to-yellow-600 rounded-lg flex items-center justify-center text-white font-semibold shadow-[0_4px_12px_rgba(255,244,194,0.4)]"
-              >
-                K
-              </motion.div>
-              <span className="text-lg font-semibold text-gray-900 tracking-tight">
-                Kalyan
-              </span>
-            </Link>
+        <div
+          className={cn(
+            "absolute inset-y-0 left-0 isolate border-r border-white/70 bg-gradient-to-b from-white/90 via-[#fbf8f1]/90 to-[#efeffa]/90 shadow-[1px_0_0_rgba(30,27,75,0.06),12px_0_40px_-28px_rgba(30,27,75,0.35)] backdrop-blur-xl",
+            overlay && !mobile ? "w-72 nav-in" : "w-full",
+            // The rail's flyout and tooltips sit outside its edge.
+            !railOnly && "overflow-hidden",
+          )}
+        >
+          <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
+            <div className="absolute -left-20 -top-24 h-56 w-56 rounded-full bg-amber-200/35 blur-3xl" />
+            <svg viewBox="0 0 200 200" className="absolute -bottom-20 -right-24 h-72 w-72 text-indigo-900/[0.07]" fill="none" stroke="currentColor" strokeWidth="0.8">
+              <circle cx="100" cy="100" r="98" />
+              <circle cx="100" cy="100" r="74" />
+              <circle cx="100" cy="100" r="40" />
+              {Array.from({ length: 12 }, (_, i) => (
+                <line key={i} x1="100" y1="2" x2="100" y2="26" transform={`rotate(${i * 30} 100 100)`} />
+              ))}
+            </svg>
+          </div>
+
+          {railOnly ? (
+            <Rail current={current} onSearch={openSearch} onExpand={() => (device === "tablet" ? setOverlay(true) : setCollapsed(false))} />
           ) : (
-            <motion.div
-              whileHover={{ scale: 1.05 }}
-              whileTap={{ scale: 0.95 }}
-              className="h-9 w-9 bg-gradient-to-br from-yellow-400 to-yellow-600 rounded-lg flex items-center justify-center text-white font-semibold shadow-[0_4px_12px_rgba(255,244,194,0.4)]"
-            >
-              K
-            </motion.div>
+            <div className="flex h-full flex-col">
+              <SidebarSearch
+                ref={search}
+                onNavigate={closeOverlay}
+                onDismiss={() => {
+                  if (!mobile) closeOverlay()
+                }}
+                action={
+                  <button
+                    type="button"
+                    data-close
+                    aria-label={overlay ? "Close sidebar" : "Collapse sidebar"}
+                    title={overlay ? "Close" : "Collapse"}
+                    onClick={() => (overlay || mobile ? closeOverlay() : setCollapsed(true))}
+                    className={iconButton}
+                  >
+                    {overlay ? <X className="h-5 w-5" strokeWidth={1.75} /> : <PanelLeftClose className="h-5 w-5" strokeWidth={1.75} />}
+                  </button>
+                }
+              >
+                <nav ref={navBox} aria-label="Astrology tools" className="nav-scroll h-full overflow-y-auto overscroll-contain px-3 pb-8">
+                  {NAV_SECTIONS.map((s) => (
+                    <Section
+                      key={s.id}
+                      section={s}
+                      activeHref={s.id === currentSection ? currentHref : undefined}
+                      open={openSections[s.id] ?? OPEN_BY_DEFAULT.has(s.id)}
+                      onToggle={setSection}
+                      onNavigate={closeOverlay}
+                    />
+                  ))}
+                </nav>
+              </SidebarSearch>
+            </div>
           )}
         </div>
-        {!isMobile && (
-          <motion.button
-            whileHover={{ scale: 1.05 }}
-            whileTap={{ scale: 0.95 }}
-            onClick={toggleSidebar}
-            className="p-1.5 rounded-lg hover:bg-gray-100/80 transition-colors"
-            aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
-          >
-            {collapsed ? (
-              <ChevronRight className="h-5 w-5 text-gray-600" />
-            ) : (
-              <ChevronLeft className="h-5 w-5 text-gray-600" />
-            )}
-          </motion.button>
-        )}
-      </div>
-
-      {/* Search */}
-      <div className="px-4 py-3 border-b border-gray-100/60">
-        <form onSubmit={handleSearchSubmit} className="relative">
-          {!collapsed && (
-            <input
-              type="text"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search..."
-              className="w-full rounded-lg border border-gray-200/60 bg-gray-50/50 px-3 py-2 text-sm text-gray-800 placeholder-gray-400 focus:ring-2 focus:ring-yellow-400/30 focus:border-yellow-300/50 focus:outline-none transition-all"
-            />
-          )}
-          <Search
-            onClick={() => !collapsed && handleSearchSubmit()}
-            className={clsx(
-              "absolute right-3 top-1/2 -translate-y-1/2 cursor-pointer text-gray-400",
-              collapsed && "left-1/2 -translate-x-1/2"
-            )}
-            size={18}
-          />
-        </form>
-      </div>
-
-      {/* Navigation */}
-      <nav className="flex-1 overflow-y-auto p-3 space-y-4" role="navigation" aria-label="Sidebar">
-        {SIDEBAR_SECTIONS.map((section, i) => (
-          <div key={section.title || `section-${i}`}>
-            {i > 0 && <div className="h-px bg-gray-200 dark:bg-neutral-800 my-2" />}
-            {section.title && !collapsed && (
-              <div className="px-2 py-1 text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
-                {section.title}
-              </div>
-            )}
-
-            <div className="mt-1 space-y-1">
-              {section.items.flatMap((item) => {
-                const Icon = item.icon ? Icons[item.icon] : null;
-                const entries = item.children && item.children.length > 0 ? item.children : [item];
-                return entries.map((linkItem) => {
-                  const targetHref = linkItem.href || item.href || "#";
-                  const isActive = pathname === targetHref;
-                  return (
-                    <motion.div
-                      key={`${item.name}-${linkItem.name || targetHref}`}
-                      whileHover={{ x: 2 }}
-                      transition={{ duration: 0.2 }}
-                    >
-                      <Link
-                        href={targetHref}
-                        className={clsx(
-                          "flex items-center gap-3 px-2 py-2 rounded-lg text-sm transition-all",
-                          isActive
-                            ? "bg-yellow-50/80 text-gray-900 font-medium shadow-[0_2px_8px_rgba(255,244,194,0.3)] border border-yellow-200/40"
-                            : "text-gray-700 hover:bg-gray-50/80",
-                          collapsed && "justify-center"
-                        )}
-                        aria-current={isActive ? "page" : undefined}
-                        title={collapsed ? linkItem.name || item.name : undefined}
-                        onClick={() => isMobile && setMobileOpen(false)}
-                      >
-                        {Icon ? (
-                          <Icon className="h-4 w-4 shrink-0" />
-                        ) : (
-                          collapsed && (
-                            <span className="flex h-7 w-9 items-center justify-center rounded-md bg-gray-100 text-[10px] font-semibold text-gray-600">
-                              {shortLabel(linkItem.name || item.name)}
-                            </span>
-                          )
-                        )}
-                        {!collapsed && (linkItem.name || item.name)}
-                      </Link>
-                    </motion.div>
-                  );
-                });
-              })}
-            </div>
-          </div>
-        ))}
-      </nav>
-
-      {/* Footer */}
-      <div className="p-3 border-t border-gray-100/60 space-y-2">
-        <motion.button
-          whileHover={{ x: 2 }}
-          whileTap={{ scale: 0.98 }}
-          onClick={() => (status === "signed-in" ? void signOut() : router.push(`/login?next=${encodeURIComponent(pathname)}`))}
-          disabled={status === "loading"}
-          aria-label={status === "signed-in" ? "Log out" : "Sign in"}
-          className="flex items-center gap-2 rounded-lg px-3 py-2 hover:bg-gray-100/80 transition-colors w-full text-sm text-gray-700 disabled:opacity-60"
-        >
-          {status === "signed-in" ? <LogOut className="h-4 w-4" /> : <LogIn className="h-4 w-4" />}
-          {!collapsed && (status === "signed-in" ? "Log out" : "Sign in")}
-        </motion.button>
-      </div>
-    </aside>
+      </aside>
     </>
-  );
+  )
 }

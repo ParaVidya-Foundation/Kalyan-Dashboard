@@ -383,6 +383,9 @@ export function Footer() {
               <Link href="/terms" className="text-xs text-gray-500 hover:text-yellow-700">
                 Terms of Service
               </Link>
+              <Link href="/contact" className="text-xs text-gray-500 hover:text-yellow-700">
+                Contact
+              </Link>
             </div>
           </div>
         </motion.div>
