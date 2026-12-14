@@ -357,3 +357,20 @@ body{
     transform: translateY(14px) scale(0.985);
   }
 }
+
+/* ---------- Sidebar lists: a slim scrollbar that shows on hover ---------- */
+.nav-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: transparent transparent;
+}
+.nav-scroll:hover,
+.nav-scroll:focus-within {
+  scrollbar-color: rgba(30, 27, 75, 0.2) transparent;
+}
+@keyframes nav-in {
+  from { opacity: 0; transform: translateX(-6px); }
+}
+.nav-in { animation: nav-in 0.18s ease-out; }
+@media (prefers-reduced-motion: reduce) {
+  .nav-in { animation: none; }
+}
