@@ -10,15 +10,18 @@ import { DashboardShell } from "@/components/dashboard/dashboard-shell"
 import { Button } from "@/components/ui/button"
 import { Switch } from "@/components/ui/switch"
 import { deleteAccountAction, signOutOthersAction, type AccountResult } from "@/lib/account/actions"
+import { setChartStyle } from "@/lib/i18n/store"
 import { AYANAMSA_OPTIONS, CHART_LANGUAGES, CHART_STYLES, NODE_OPTIONS, type Preferences } from "@/lib/account/preferences"
 import { DASHA_YEARS, type DashaYearId } from "@/lib/astro/dasha"
 import type { Account } from "@/lib/server/account"
 import { useKundliStore, useStoreHydrated } from "@/lib/store"
+import { useLocale, useTr } from "@/lib/i18n"
 
 const DASHA_YEAR_OPTIONS = Object.fromEntries((Object.keys(DASHA_YEARS) as DashaYearId[]).map((id) => [id, DASHA_YEARS[id].label]))
 const ICON = "h-5 w-5 text-yellow-600"
 
 export default function SettingsClient({ account }: { account: Account | null }) {
+  const tr = useTr()
   return (
     <DashboardShell title="Settings" description="Your account, chart defaults, security and data.">
       {account ? (
@@ -30,7 +33,7 @@ export default function SettingsClient({ account }: { account: Account | null })
           <DataSection account={account} />
         </>
       ) : (
-        <SignInPrompt next="/settings">Sign in to set your chart defaults, change your password, or download and delete your data.</SignInPrompt>
+        <SignInPrompt next="/settings">{tr("Sign in to set your chart defaults, change your password, or download and delete your data.")}</SignInPrompt>
       )}
     </DashboardShell>
   )
@@ -69,6 +72,8 @@ function AccountSection({ account }: { account: Account }) {
 }
 
 function ChartSection({ prefs }: { prefs: Preferences }) {
+  const tr = useTr()
+  const english = useLocale() === "en"
   const { save, pending, result } = useSaveAccount()
   const [form, setForm] = useState({ chartStyle: prefs.chartStyle, locale: prefs.locale, ayanamsa: prefs.ayanamsa, nodeType: prefs.nodeType, dashaYear: prefs.dashaYear })
   const set = (key: keyof typeof form) => (v: string) => setForm((f) => ({ ...f, [key]: v }))
@@ -77,17 +82,18 @@ function ChartSection({ prefs }: { prefs: Preferences }) {
       <form
         onSubmit={(e) => {
           e.preventDefault()
+          setChartStyle(form.chartStyle === "auto" ? null : form.chartStyle)
           save(form)
         }}
       >
         <div className="grid gap-4 md:grid-cols-2">
           <SelectField label="Chart style" value={form.chartStyle} options={CHART_STYLES} onChange={set("chartStyle")} />
-          <SelectField label="Planet names in charts" value={form.locale} options={CHART_LANGUAGES} onChange={set("locale")} />
+          {english && <SelectField label="Planet names in charts" value={form.locale} options={CHART_LANGUAGES} onChange={set("locale")} />}
           <SelectField label="Ayanamsa" value={form.ayanamsa} options={AYANAMSA_OPTIONS} onChange={set("ayanamsa")} />
           <SelectField label="Rahu/Ketu" value={form.nodeType} options={NODE_OPTIONS} onChange={set("nodeType")} />
           <SelectField label="Dasha year" value={form.dashaYear} options={DASHA_YEAR_OPTIONS} onChange={set("dashaYear")} />
         </div>
-        <p className="mt-4 text-xs text-gray-600">Style and planet names apply to every chart. Ayanamsa, Rahu/Ketu and dasha year apply to new kundlis; saved ones keep the settings they were made with.</p>
+        <p className="mt-4 text-xs text-gray-600">{tr("Style and planet names apply to every chart. Ayanamsa, Rahu/Ketu and dasha year apply to new kundlis; saved ones keep the settings they were made with.")}</p>
         <SaveBar pending={pending} result={result} label="Save chart defaults" />
       </form>
     </Panel>
@@ -101,11 +107,12 @@ const EMAILS = [
 ] as const
 
 function EmailSection({ prefs }: { prefs: Preferences }) {
+  const tr = useTr()
   const { save, pending, result } = useSaveAccount()
   const [form, setForm] = useState({ emailRituals: prefs.emailRituals, emailTests: prefs.emailTests, emailStore: prefs.emailStore })
   return (
     <Panel eyebrow="Notifications" title="Email choices" icon={<Bell className={ICON} aria-hidden />}>
-      <p className="mb-4 text-sm text-gray-600">Kalyan doesn&apos;t send these emails yet. Your choices are saved for when it does.</p>
+      <p className="mb-4 text-sm text-gray-600">{tr("Kalyan doesn't send these emails yet. Your choices are saved for when it does.")}</p>
       <form
         onSubmit={(e) => {
           e.preventDefault()
@@ -116,8 +123,8 @@ function EmailSection({ prefs }: { prefs: Preferences }) {
           {EMAILS.map(({ key, title, desc }) => (
             <div key={key} className="flex items-center justify-between gap-4 rounded-2xl border border-yellow-100 bg-white p-4">
               <div>
-                <p className="text-sm font-semibold text-gray-900">{title}</p>
-                <p className="text-xs text-gray-600">{desc}</p>
+                <p className="text-sm font-semibold text-gray-900">{tr(title)}</p>
+                <p className="text-xs text-gray-600">{tr(desc)}</p>
               </div>
               <Switch checked={form[key]} onCheckedChange={(v) => setForm((f) => ({ ...f, [key]: v }))} aria-label={title} />
             </div>
@@ -130,6 +137,7 @@ function EmailSection({ prefs }: { prefs: Preferences }) {
 }
 
 function SecuritySection() {
+  const tr = useTr()
   const [pending, start] = useTransition()
   const [result, setResult] = useState<AccountResult | null>(null)
   const signOutOthers = () =>
@@ -139,26 +147,27 @@ function SecuritySection() {
       <div className="grid gap-4 md:grid-cols-2">
         <Card title="Password" desc="Changing it signs you out on your other devices.">
           <Button asChild variant="outline" className="rounded-full border-yellow-200">
-            <Link href="/account/update-password">Change password</Link>
+            <Link href="/account/update-password">{tr("Change password")}</Link>
           </Button>
         </Card>
         <Card title="Other devices" desc="Sign out everywhere except this browser.">
           <Button variant="outline" className="rounded-full border-yellow-200" disabled={pending} onClick={signOutOthers}>
-            {pending ? "Signing out…" : "Sign out other devices"}
+            {pending ? tr("Signing out…") : tr("Sign out other devices")}
           </Button>
           {result && (
             <div className="mt-3">
-              <FormMessage ok={result.ok}>{result.message}</FormMessage>
+              <FormMessage ok={result.ok}>{tr(result.message)}</FormMessage>
             </div>
           )}
         </Card>
       </div>
-      <p className="mt-4 text-xs text-gray-600">Two-factor sign-in and new-device alerts aren&apos;t available yet.</p>
+      <p className="mt-4 text-xs text-gray-600">{tr("Two-factor sign-in and new-device alerts aren't available yet.")}</p>
     </Panel>
   )
 }
 
 function DataSection({ account }: { account: Account }) {
+  const tr = useTr()
   const ready = useStoreHydrated()
   const savedKundlis = useKundliStore((s) => s.savedCharts)
   const [confirming, setConfirming] = useState(false)
@@ -178,7 +187,7 @@ function DataSection({ account }: { account: Account }) {
       <div className="grid items-start gap-4 md:grid-cols-2">
         <Card title="Download my data" desc="Your account, settings, saved charts and the kundlis in this browser, as a JSON file. Your photo is not included.">
           <Button variant="outline" className="rounded-full border-yellow-200" disabled={!ready} onClick={exportData}>
-            Download
+            {tr("Download")}
           </Button>
         </Card>
         <Card title="Delete account" desc="Deletes your account, photo, birth details and saved charts for good. Kundlis you made in this browser stay here." danger>
@@ -186,7 +195,7 @@ function DataSection({ account }: { account: Account }) {
             <DeleteForm onCancel={() => setConfirming(false)} />
           ) : (
             <Button variant="outline" className="rounded-full border-red-300 text-red-700 hover:bg-red-100" onClick={() => setConfirming(true)}>
-              Delete account…
+              {tr("Delete account…")}
             </Button>
           )}
         </Card>
@@ -196,31 +205,33 @@ function DataSection({ account }: { account: Account }) {
 }
 
 function DeleteForm({ onCancel }: { onCancel: () => void }) {
+  const tr = useTr()
   const [state, action] = useActionState(deleteAccountAction, { ok: false })
   return (
     <form action={action} className="space-y-3" noValidate>
       <PasswordField label="Your password" name="password" autoComplete="current-password" error={state.fieldErrors?.password} />
       <Field label="Type DELETE to confirm" name="confirm" autoComplete="off" error={state.fieldErrors?.confirm} />
       <Turnstile resetKey={state} />
-      <FormMessage ok={false}>{state.message}</FormMessage>
+      <FormMessage ok={false}>{tr(state.message)}</FormMessage>
       <div className="[&_button]:bg-red-600 [&_button]:hover:bg-red-700">
-        <SubmitButton pendingLabel="Deleting…">Delete my account permanently</SubmitButton>
+        <SubmitButton pendingLabel="Deleting…">{tr("Delete my account permanently")}</SubmitButton>
       </div>
       <button type="button" onClick={onCancel} className="w-full text-center text-sm text-gray-600 hover:underline">
-        Keep my account
+        {tr("Keep my account")}
       </button>
     </form>
   )
 }
 
 function Card({ title, desc, danger, children }: { title: string; desc: string; danger?: boolean; children: ReactNode }) {
+  const tr = useTr()
   return (
     <div className={`rounded-2xl border p-4 ${danger ? "border-red-200 bg-red-50" : "border-yellow-100 bg-white"}`}>
       <p className="flex items-center gap-2 text-sm font-semibold text-gray-900">
         {danger && <AlertTriangle className="h-4 w-4 text-red-600" aria-hidden />}
-        {title}
+        {tr(title)}
       </p>
-      <p className="mb-3 mt-1 text-xs text-gray-600">{desc}</p>
+      <p className="mb-3 mt-1 text-xs text-gray-600">{tr(desc)}</p>
       {children}
     </div>
   )

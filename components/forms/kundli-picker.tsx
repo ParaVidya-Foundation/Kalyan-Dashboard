@@ -10,12 +10,14 @@ import { formatBirthDate, formatBirthTime, signGlyph } from "@/lib/format-birth"
 import { mergeKundlis, searchKundlis, type SavedKundli } from "@/lib/saved-kundlis"
 import { useKundliStore, useStoreHydrated } from "@/lib/store"
 import { cn } from "@/lib/utils"
+import { useTr } from "@/lib/i18n"
 
 /**
  * Choose one of the saved kundlis for a person. Lists this browser's charts and, when signed in,
  * the account's. `taken` is the other person's kundli: it is shown but can't be chosen twice.
  */
 export function KundliPicker({ person, selected, taken, onPick, onClose }: { person: 1 | 2; selected: string | null; taken: string | null; onPick: (k: SavedKundli) => void; onClose: () => void }) {
+  const tr = useTr()
   const dialog = useRef<HTMLDialogElement>(null)
   const rows = useRef<HTMLUListElement>(null)
   const ready = useStoreHydrated()
@@ -63,11 +65,11 @@ export function KundliPicker({ person, selected, taken, onPick, onClose }: { per
         <div className="flex items-start justify-between gap-3 px-5 pb-4 pt-5 sm:px-6">
           <div>
             <h2 id="picker-title" className="font-playfair text-2xl leading-tight">
-              Import Kundli
+              {tr("Import Kundli")}
             </h2>
-            <p className="mt-1 text-sm text-stone-700">Choose a saved kundli for Person {person}.</p>
+            <p className="mt-1 text-sm text-stone-700">{tr("Choose a saved kundli for Person {person}.", { person })}</p>
           </div>
-          <button type="button" onClick={onClose} aria-label="Close" className="-mr-1 grid h-10 w-10 shrink-0 place-items-center rounded-full text-stone-600 outline-none transition-colors hover:bg-white/80 hover:text-stone-900 focus-visible:ring-2 focus-visible:ring-amber-500">
+          <button type="button" onClick={onClose} aria-label={tr("Close")} className="-mr-1 grid h-10 w-10 shrink-0 place-items-center rounded-full text-stone-600 outline-none transition-colors hover:bg-white/80 hover:text-stone-900 focus-visible:ring-2 focus-visible:ring-amber-500">
             <X aria-hidden className="h-5 w-5" />
           </button>
         </div>
@@ -75,11 +77,11 @@ export function KundliPicker({ person, selected, taken, onPick, onClose }: { per
         {(all.length > 0 || loading) && (
           <div className="relative mx-5 mb-3 sm:mx-6">
             <Search aria-hidden className="pointer-events-none absolute left-3 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-stone-500" />
-            <input autoFocus type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search by name, place or date" aria-label="Search saved kundlis" className={cn(CONTROL, "bg-white/80 pl-10 [&::-webkit-search-cancel-button]:hidden")} />
+            <input autoFocus type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder={tr("Search by name, place or date")} aria-label={tr("Search saved kundlis")} className={cn(CONTROL, "bg-white/80 pl-10 [&::-webkit-search-cancel-button]:hidden")} />
           </div>
         )}
         <p aria-live="polite" className="sr-only">
-          {loading ? "Loading saved kundlis" : `${shown.length} ${shown.length === 1 ? "kundli" : "kundlis"}`}
+          {loading ? tr("Loading saved kundlis") : tr(`${shown.length} ${shown.length === 1 ? "kundli" : "kundlis"}`)}
         </p>
 
         <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 pb-4 [scrollbar-color:rgba(120,80,20,0.35)_transparent] [scrollbar-width:thin] sm:px-6">
@@ -100,21 +102,21 @@ export function KundliPicker({ person, selected, taken, onPick, onClose }: { per
           {!loading && all.length === 0 && status !== "failed" && (
             <div className="rounded-2xl border border-white/80 bg-white/55 px-5 py-9 text-center">
               <Sparkles aria-hidden className="mx-auto h-7 w-7 text-amber-700" />
-              <p className="mt-3 font-playfair text-xl">No saved kundlis yet</p>
-              <p className="mx-auto mt-1 max-w-xs text-pretty text-sm text-stone-700">Create one and it will be kept here, or close this and type the birth details.</p>
+              <p className="mt-3 font-playfair text-xl">{tr("No saved kundlis yet")}</p>
+              <p className="mx-auto mt-1 max-w-xs text-pretty text-sm text-stone-700">{tr("Create one and it will be kept here, or close this and type the birth details.")}</p>
               <Link href="/" className="mt-5 inline-flex h-11 items-center gap-2 rounded-xl bg-yellow-500 px-5 text-sm font-semibold text-stone-900 outline-none transition-colors hover:bg-yellow-400 focus-visible:ring-4 focus-visible:ring-amber-500/50">
                 <Plus aria-hidden className="h-4 w-4" />
-                Create a kundli
+                {tr("Create a kundli")}
               </Link>
             </div>
           )}
-          {!loading && all.length > 0 && shown.length === 0 && <p className="rounded-2xl border border-white/80 bg-white/55 px-5 py-8 text-center text-sm text-stone-700">No saved kundli matches “{query.trim()}”.</p>}
+          {!loading && all.length > 0 && shown.length === 0 && <p className="rounded-2xl border border-white/80 bg-white/55 px-5 py-8 text-center text-sm text-stone-700">{tr("No saved kundli matches “{value}”.", { value: query.trim() })}</p>}
           {status === "failed" && (
             <p role="alert" className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 rounded-2xl border border-amber-200 bg-amber-50/90 px-4 py-3 text-sm text-stone-800">
               <CloudOff aria-hidden className="h-4 w-4 shrink-0 text-amber-800" />
-              Your account&apos;s kundlis couldn&apos;t be loaded.
+              {tr("Your account's kundlis couldn't be loaded.")}
               <button type="button" onClick={retry} className="rounded font-medium underline underline-offset-2 outline-none focus-visible:ring-2 focus-visible:ring-amber-500">
-                Try again
+                {tr("Try again")}
               </button>
             </p>
           )}
@@ -125,15 +127,15 @@ export function KundliPicker({ person, selected, taken, onPick, onClose }: { per
             {all.length > 0 && (
               <Link href="/" className="inline-flex min-h-9 items-center gap-1.5 rounded font-medium text-stone-800 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-amber-500">
                 <Plus aria-hidden className="h-4 w-4" />
-                Create a kundli
+                {tr("Create a kundli")}
               </Link>
             )}
             {status === "guest" && (
               <p className="text-stone-700">
                 <Link href="/login?next=/match-making" className="rounded font-medium text-stone-900 underline underline-offset-2 outline-none focus-visible:ring-2 focus-visible:ring-amber-500">
-                  Sign in
+                  {tr("Sign in")}
                 </Link>{" "}
-                to see your account&apos;s kundlis.
+                {tr("to see your account's kundlis.")}
               </p>
             )}
           </div>
@@ -144,6 +146,7 @@ export function KundliPicker({ person, selected, taken, onPick, onClose }: { per
 }
 
 function Row({ kundli, selected, taken, other, onPick }: { kundli: SavedKundli; selected: boolean; taken: boolean; other: 1 | 2; onPick: (k: SavedKundli) => void }) {
+  const tr = useTr()
   const { input, facts, isSelf } = kundli
   return (
     <li>
@@ -161,7 +164,7 @@ function Row({ kundli, selected, taken, other, onPick }: { kundli: SavedKundli; 
         <span className="min-w-0 flex-1">
           <span className="flex items-center gap-2">
             <span className="truncate font-medium">{input.name}</span>
-            {(isSelf || taken || selected) && <span className="shrink-0 rounded-full bg-amber-100 px-2 py-0.5 text-xs text-amber-900">{taken ? `Person ${other}` : selected ? "Chosen" : "You"}</span>}
+            {(isSelf || taken || selected) && <span className="shrink-0 rounded-full bg-amber-100 px-2 py-0.5 text-xs text-amber-900">{taken ? tr("Person {other}", { other }) : selected ? tr("Chosen") : tr("You")}</span>}
           </span>
           <span className="mt-0.5 flex flex-wrap gap-x-3 text-[13px] tabular-nums text-stone-700">
             <span>{formatBirthDate(input.date)}</span>
@@ -175,8 +178,11 @@ function Row({ kundli, selected, taken, other, onPick }: { kundli: SavedKundli; 
   )
 }
 
-export const SignBadge = ({ sign }: { sign?: string }) => (
-  <span title={sign ? `Moon in ${sign}` : undefined} className="grid h-11 w-11 shrink-0 place-items-center rounded-full border border-white/80 bg-gradient-to-br from-white/90 to-amber-100/70 text-xl leading-none text-amber-800 shadow-[inset_0_1px_0_#fff,0_4px_10px_-4px_rgba(150,90,20,0.4)]">
+export const SignBadge = ({ sign }: { sign?: string }) => {
+  const tr = useTr()
+  return (
+  <span title={sign ? tr("Moon in {sign}", { sign }) : undefined} className="grid h-11 w-11 shrink-0 place-items-center rounded-full border border-white/80 bg-gradient-to-br from-white/90 to-amber-100/70 text-xl leading-none text-amber-800 shadow-[inset_0_1px_0_#fff,0_4px_10px_-4px_rgba(150,90,20,0.4)]">
     <span aria-hidden>{signGlyph(sign)}</span>
   </span>
 )
+}

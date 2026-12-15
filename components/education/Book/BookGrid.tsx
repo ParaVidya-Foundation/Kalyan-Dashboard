@@ -4,16 +4,10 @@ import React, { useMemo } from "react";
 import { useRouter } from "next/navigation";
 import { m as motion, AnimatePresence } from "framer-motion";
 import BookCard from "./BookCard";
+import type { CatalogBook } from "@/lib/books/catalog";
 
-export interface Book {
-  id: number;
-  image: string;
-  title: string;
-  author: string;
-  description?: string;
-  category?: string;
-  tags?: string[];
-}
+/** Without a slug, "Ask AI" opens the chat about the whole library. */
+export type Book = Omit<CatalogBook, "slug"> & { slug?: string };
 
 interface BookGridProps {
   books: Book[];
@@ -99,7 +93,7 @@ const BookGrid: React.FC<BookGridProps> = ({ books, searchQuery = "" }) => {
                   title={book.title}
                   author={book.author}
                   description={book.description}
-                  onAskAI={() => router.push("/education/chat")}
+                  onAskAI={() => router.push(book.slug ? `/education/chat?book=${book.slug}` : "/education/chat")}
                 />
               </motion.div>
             ))}

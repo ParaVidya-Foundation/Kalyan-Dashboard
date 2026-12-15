@@ -1,9 +1,12 @@
+
+import { T } from "@/lib/i18n"
+
 export default function RectificationPage() {
   return (
     <section className="min-h-[calc(100dvh-var(--header-h,64px)-2.5rem)] rounded-3xl border border-gray-200/70 bg-white px-4 py-7 shadow-[0_8px_30px_rgba(0,0,0,0.03)] sm:px-7 sm:py-9 xl:px-9">
       <div className="mx-auto max-w-3xl">
-        <h1 className="text-3xl font-bold text-gray-900">Rectification Tools</h1>
-        <p className="mt-3 text-gray-600">Birth time rectification tools coming soon.</p>
+        <h1 className="text-3xl font-bold text-gray-900"><T>Rectification Tools</T></h1>
+        <p className="mt-3 text-gray-600"><T>Birth time rectification tools coming soon.</T></p>
       </div>
     </section>
   )

@@ -6,12 +6,14 @@ import Link from "next/link";
 import { m as motion } from "framer-motion";
 import { ChevronRight } from "lucide-react";
 import type { BlogCardProps } from "../BlogCard";
+import { useTr } from "@/lib/i18n"
 
 interface RelatedPostsProps {
   posts: BlogCardProps[];
 }
 
 export default function RelatedPosts({ posts }: RelatedPostsProps) {
+  const tr = useTr()
   const scrollContainerRef = useRef<HTMLDivElement>(null);
 
   const scrollRight = () => {
@@ -28,14 +30,14 @@ export default function RelatedPosts({ posts }: RelatedPostsProps) {
   }
 
   return (
-    <section className="mt-12 lg:mt-16" aria-label="Related blog posts">
+    <section className="mt-12 lg:mt-16" aria-label={tr("Related blog posts")}>
       <motion.h2
         initial={{ opacity: 0, y: 20 }}
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true }}
         className="text-2xl sm:text-3xl font-bold text-gray-900 mb-6"
       >
-        Related Posts
+        {tr("Related Posts")}
       </motion.h2>
 
       <div className="relative">
@@ -56,7 +58,7 @@ export default function RelatedPosts({ posts }: RelatedPostsProps) {
               <Link
                 href={post.href || `/research/blogs/${post.id || "BlogPage"}`}
                 className="block group"
-                aria-label={`Read related post: ${post.title}`}
+                aria-label={tr("Read related post: {title}", { title: post.title })}
               >
                 {/* Card */}
                 <div className="bg-white rounded-lg border border-gray-200 overflow-hidden shadow-sm hover:shadow-lg transition-all duration-300 group-hover:-translate-y-1">
@@ -89,7 +91,7 @@ export default function RelatedPosts({ posts }: RelatedPostsProps) {
           <button
             onClick={scrollRight}
             className="absolute right-0 top-1/2 -translate-y-1/2 -translate-x-4 bg-white rounded-full p-3 shadow-lg border border-gray-200 hover:bg-gray-50 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-sky-500 focus:ring-offset-2"
-            aria-label="Scroll to see more related posts"
+            aria-label={tr("Scroll to see more related posts")}
           >
             <ChevronRight className="w-6 h-6 text-gray-700" />
           </button>

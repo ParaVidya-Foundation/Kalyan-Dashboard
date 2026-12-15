@@ -12,6 +12,7 @@ import AIBlogRelatedPosts from "@/components/research/aiblogs/AIBlogPage/airelat
 import AIRecentPosts from "@/components/research/aiblogs/AIBlogPage/airecentpost";
 import AICategories from "@/components/research/aiblogs/AIBlogPage/aicategories";
 import type { AIBlogCardProps } from "@/components/research/aiblogs/AIBlogCard";
+import { useTr } from "@/lib/i18n"
 
 /* ---------------------------
    FEATURED POST
@@ -153,6 +154,7 @@ const moreArticles: AIBlogCardProps[] = [
    PAGE
 --------------------------- */
 export default function AIBlogPage() {
+  const tr = useTr()
   return (
     <main className="bg-white text-black antialiased">
       <section className="px-6 sm:px-10 lg:px-20 py-10">
@@ -197,7 +199,7 @@ export default function AIBlogPage() {
 
       {/* FOOTER */}
       <footer className="py-14 text-center text-sm tracking-wide text-[#666]">
-        © 2025 Soham Vashist • All rights reserved
+        {tr("© 2025 Soham Vashist • All rights reserved")}
       </footer>
     </main>
   );

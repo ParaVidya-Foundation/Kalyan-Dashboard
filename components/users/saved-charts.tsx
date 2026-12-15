@@ -17,11 +17,13 @@ import type { BirthInput } from "@/lib/astro/types"
 import { formatBirthDate, formatBirthTime } from "@/lib/format-birth"
 import type { Account } from "@/lib/server/account"
 import { birthKey, chartKey, dropAccountCopy, useKundliStore, useStoreHydrated } from "@/lib/store"
+import { useTr } from "@/lib/i18n"
 
 const offline = (): AccountResult => ({ ok: false, message: "Couldn't reach the server. Please try again." })
 
 /** Charts kept in the account, and those that are only in this browser with the choice to save them. */
 export function SavedCharts({ account }: { account: Account }) {
+  const tr = useTr()
   const router = useRouter()
   const ready = useStoreHydrated()
   const local = useKundliStore((s) => s.savedCharts)
@@ -57,13 +59,13 @@ export function SavedCharts({ account }: { account: Account }) {
     <Panel eyebrow="Saved birth charts" title="Your kundlis" icon={<FolderOpen className="h-5 w-5 text-yellow-600" aria-hidden />}>
       {result && (
         <div className="mb-4">
-          <FormMessage ok={result.ok}>{result.message}</FormMessage>
+          <FormMessage ok={result.ok}>{tr(result.message)}</FormMessage>
         </div>
       )}
 
-      <h3 className="text-sm font-medium text-stone-900">In your account</h3>
+      <h3 className="text-sm font-medium text-stone-900">{tr("In your account")}</h3>
       {stored.length === 0 ? (
-        <p className="mt-2 text-sm text-stone-600">Nothing saved yet. Charts you save here open on any device you sign in on.</p>
+        <p className="mt-2 text-sm text-stone-600">{tr("Nothing saved yet. Charts you save here open on any device you sign in on.")}</p>
       ) : (
         <ul className="mt-2 divide-y divide-stone-200">
           {stored.map((c) => (
@@ -72,10 +74,10 @@ export function SavedCharts({ account }: { account: Account }) {
               {deleting === c.id ? (
                 <span className="flex shrink-0 items-center gap-1">
                   <Button size="sm" disabled={pending} onClick={() => remove(c)} className="rounded-full bg-red-600 text-white hover:bg-red-700">
-                    Delete
+                    {tr("Delete")}
                   </Button>
                   <Button size="sm" variant="ghost" disabled={pending} onClick={() => setDeleting(null)} className="rounded-full">
-                    Keep
+                    {tr("Keep")}
                   </Button>
                 </span>
               ) : (
@@ -86,11 +88,11 @@ export function SavedCharts({ account }: { account: Account }) {
                     disabled={pending}
                     onClick={() => start(async () => openAccount(c).catch(() => setResult(offline())))}
                     className="rounded-full border-yellow-200"
-                    aria-label={`Open ${c.input.name}`}
+                    aria-label={tr("Open {name}", { name: c.input.name })}
                   >
-                    Open
+                    {tr("Open")}
                   </Button>
-                  <Button size="icon" variant="ghost" disabled={pending} onClick={() => setDeleting(c.id)} className="rounded-full text-stone-500 hover:bg-red-50 hover:text-red-700" aria-label={`Delete ${c.input.name}`}>
+                  <Button size="icon" variant="ghost" disabled={pending} onClick={() => setDeleting(c.id)} className="rounded-full text-stone-500 hover:bg-red-50 hover:text-red-700" aria-label={tr("Delete {name}", { name: c.input.name })}>
                     <Trash2 className="h-4 w-4" aria-hidden />
                   </Button>
                 </span>
@@ -100,14 +102,14 @@ export function SavedCharts({ account }: { account: Account }) {
         </ul>
       )}
 
-      <h3 className="mt-6 text-sm font-medium text-stone-900">Only in this browser</h3>
+      <h3 className="mt-6 text-sm font-medium text-stone-900">{tr("Only in this browser")}</h3>
       {!ready ? (
         <Skeleton className="mt-3 h-12 w-full rounded-xl" />
       ) : browserOnly.length === 0 ? (
         <p className="mt-2 text-sm text-stone-600">
-          {local.length ? "Everything here is in your account too." : "Kundlis you generate appear here."}{" "}
+          {local.length ? tr("Everything here is in your account too.") : tr("Kundlis you generate appear here.")}{" "}
           <Link href="/" className="font-medium text-stone-900 underline underline-offset-2">
-            New kundli
+            {tr("New kundli")}
           </Link>
         </p>
       ) : (
@@ -121,20 +123,20 @@ export function SavedCharts({ account }: { account: Account }) {
                   size="sm"
                   variant="outline"
                   className="shrink-0 rounded-full border-yellow-200"
-                  aria-label={`Open ${chart.input.name}`}
+                  aria-label={tr("Open {name}", { name: chart.input.name })}
                   onClick={() => {
                     openLocal(chart)
                     router.push("/dashboard")
                   }}
                 >
-                  Open
+                  {tr("Open")}
                 </Button>
                 <Button
                   size="sm"
                   variant="ghost"
                   disabled={pending}
                   className="shrink-0 rounded-full text-stone-700"
-                  aria-label={`Save ${chart.input.name} to your account`}
+                  aria-label={tr("Save {name} to your account", { name: chart.input.name })}
                   onClick={() =>
                     run(() =>
                       saveChartAction(
@@ -144,7 +146,7 @@ export function SavedCharts({ account }: { account: Account }) {
                   }
                 >
                   <CloudUpload className="h-4 w-4" aria-hidden />
-                  Save
+                  {tr("Save")}
                 </Button>
               </li>
             ))}
@@ -156,11 +158,12 @@ export function SavedCharts({ account }: { account: Account }) {
 }
 
 function Row({ input, badge }: { input: BirthInput; badge?: string }) {
+  const tr = useTr()
   return (
     <div className="min-w-0 flex-1">
       <p className="flex items-center gap-2 text-[15px] font-medium text-stone-900">
         <span className="truncate">{input.name}</span>
-        {badge && <span className="rounded-full bg-amber-100 px-2 py-0.5 text-xs text-amber-900">{badge}</span>}
+        {badge && <span className="rounded-full bg-amber-100 px-2 py-0.5 text-xs text-amber-900">{tr(badge)}</span>}
       </p>
       <p className="truncate text-xs text-stone-600">
         {formatBirthDate(input.date)}, {formatBirthTime(input.time)}, {input.place.name.split(",")[0]}

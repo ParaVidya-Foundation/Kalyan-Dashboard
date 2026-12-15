@@ -4,6 +4,7 @@ import React, { useMemo } from "react";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { m as motion } from "framer-motion";
+import { useTr } from "@/lib/i18n"
 
 export interface AIBlogSidebarProps {
   categories: string[];
@@ -16,6 +17,7 @@ export default function AIBlogSidebar({
   activeCategory,
   onCategoryChange,
 }: AIBlogSidebarProps) {
+  const tr = useTr()
   const now = useMemo(() => new Date(), []);
 
   const handleCatClick = (cat?: string) => onCategoryChange?.(cat);
@@ -40,7 +42,7 @@ export default function AIBlogSidebar({
       animate="show"
       variants={container}
       className="w-full font-mono"
-      aria-label="Blog sidebar"
+      aria-label={tr("Blog sidebar")}
       itemScope
       itemType="https://schema.org/WPSideBar"
     >
@@ -54,17 +56,17 @@ export default function AIBlogSidebar({
           aria-labelledby="filter-heading"
         >
           <h2 id="filter-heading" className="text-sm font-semibold text-gray-800 tracking-tight">
-            Filter
+            {tr("Filter")}
           </h2>
 
           <div className="mt-3 h-px bg-gray-100" />
 
-          <p className="mt-3 text-xs text-gray-500">By topic</p>
+          <p className="mt-3 text-xs text-gray-500">{tr("By topic")}</p>
 
           <motion.ul
             className="mt-3 space-y-2"
             role="listbox"
-            aria-label="Topics"
+            aria-label={tr("Topics")}
             tabIndex={-1}
           >
             <motion.li>
@@ -77,7 +79,7 @@ export default function AIBlogSidebar({
                 }`}
                 aria-current={!activeCategory ? "page" : undefined}
               >
-                • All
+                {tr("• All")}
               </button>
             </motion.li>
 
@@ -107,18 +109,18 @@ export default function AIBlogSidebar({
           aria-labelledby="cta-heading"
         >
           <h3 id="cta-heading" className="text-base font-semibold text-gray-800">
-            Got an idea?
+            {tr("Got an idea?")}
           </h3>
           <p className="mt-2 text-sm text-gray-600">
-            Think it. Build it. Ship it — fast.
+            {tr("Think it. Build it. Ship it — fast.")}
           </p>
 
           <Link
             href="/contact"
             className="mt-4 inline-flex items-center justify-between w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm text-gray-800 hover:bg-sky-600 hover:text-white transition-colors"
-            aria-label="Reach out"
+            aria-label={tr("Reach out")}
           >
-            <span>Reach out</span>
+            <span>{tr("Reach out")}</span>
             <ArrowRight className="w-4 h-4" />
           </Link>
         </motion.section>
@@ -133,19 +135,18 @@ export default function AIBlogSidebar({
           aria-labelledby="about-heading"
         >
           <h3 id="about-heading" className="text-base font-semibold text-gray-800">
-            About
+            {tr("About")}
           </h3>
           <p className="mt-2 text-sm text-gray-600 leading-relaxed">
-            I'm <strong className="font-medium">Kalyan</strong> — weaving AI with Vedic
-            Astrology to build thoughtful products.
+            I'm <strong className="font-medium">{tr("Kalyan")}</strong>{" "}{tr("— weaving AI with Vedic Astrology to build thoughtful products.")}
           </p>
 
           <Link
             href="/research/blogs"
             className="mt-4 inline-block text-sm font-medium text-sky-600 hover:underline"
-            aria-label="Read more about Kalyan"
+            aria-label={tr("Read more about Kalyan")}
           >
-            Learn more →
+            {tr("Learn more →")}
           </Link>
 
           <div className="mt-4 text-xs text-gray-400">

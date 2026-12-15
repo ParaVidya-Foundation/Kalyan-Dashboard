@@ -11,9 +11,11 @@ import { placementOf, savTone } from "@/lib/viz/read"
 import { Panel, PlanetBadge, TipBody, ToneTag, useTip } from "./kit"
 import { useKundliInteraction } from "./kundli-explorer"
 import { ZodiacWheel, planetPoint } from "./zodiac-wheel"
+import { useTr } from "@/lib/i18n"
 
 /** The birth chart inside, the sky now outside, on one zodiac. */
 export function TransitWheel({ chart, data }: { chart: BirthChart; data: TransitReport }) {
+  const tr = useTr()
   const placement = placementOf(chart, 1)!
   const shared = useState<ChartSelection>(null)
   const [selection, onSelect] = shared
@@ -21,19 +23,19 @@ export function TransitWheel({ chart, data }: { chart: BirthChart; data: Transit
   const tip = useTip()
   const t = (id: string) => data.planets.find((p) => p.id === id)!
 
-  const inner: ChartInteraction = { ...interaction, lit: undefined, describe: (s) => (s.kind === "planet" ? `Birth ${interaction.describe(s)}` : interaction.describe(s)) }
+  const inner: ChartInteraction = { ...interaction, lit: undefined, describe: (s) => (s.kind === "planet" ? tr("Birth {s}", { s: interaction.describe(s) }) : interaction.describe(s)) }
   const outer: ChartInteraction = {
     ...inner,
-    describe: (s) => (s.kind === "planet" ? `${s.id} now in ${t(s.id).signName}, house ${t(s.id).houseFromLagna}` : interaction.describe(s)),
+    describe: (s) => (s.kind === "planet" ? tr("{id} now in {signName}, house {houseFromLagna}", { id: s.id, signName: t(s.id).signName, houseFromLagna: t(s.id).houseFromLagna }) : interaction.describe(s)),
     tip: (s) => {
       if (s.kind === "sign") return interaction.tip(s)
       const p = t(s.id)
       return tip.on(
-        <TipBody title={`${p.id} now`}>
+        <TipBody title={tr("{id} now", { id: p.id })}>
           <p>
-            {p.signName} {formatDms(p.degree, false)}, house {p.houseFromLagna}
+            {tr("{signName} {degree}, house {houseFromLagna}", { signName: p.signName, degree: formatDms(p.degree, false), houseFromLagna: p.houseFromLagna })}
           </p>
-          <p>{p.nakshatra}</p>
+          <p>{tr(p.nakshatra)}</p>
         </TipBody>,
       )
     },
@@ -55,7 +57,7 @@ export function TransitWheel({ chart, data }: { chart: BirthChart; data: Transit
           <div key={picked} aria-live="polite" className="rounded-2xl border bg-gradient-to-b from-white to-amber-50/40 p-5 motion-safe:animate-[rise_.3s_ease-out_both]" style={{ borderColor: `${PLANET_COLORS[now.id]}66` }}>
             <div className="flex items-center gap-3">
               <PlanetBadge id={now.id} size={40} />
-              <h3 className="text-lg font-semibold text-gray-900">{now.id} now and at birth</h3>
+              <h3 className="text-lg font-semibold text-gray-900">{tr("{id} now and at birth", { id: now.id })}</h3>
             </div>
             <dl className="mt-4 grid grid-cols-2 gap-3 text-sm">
               {[
@@ -63,42 +65,42 @@ export function TransitWheel({ chart, data }: { chart: BirthChart; data: Transit
                 { k: "At birth", s: natal.signName, d: natal.degree, h: natal.house },
               ].map((c) => (
                 <div key={c.k} className="rounded-xl bg-white p-3 ring-1 ring-amber-100">
-                  <dt className="text-xs text-gray-600">{c.k}</dt>
+                  <dt className="text-xs text-gray-600">{tr(c.k)}</dt>
                   <dd className="mt-0.5 font-semibold text-gray-900">
-                    {c.s} {formatDms(c.d, false)}
+                    {tr(c.s)} {tr(formatDms(c.d, false))}
                   </dd>
-                  <dd className="text-gray-700">House {c.h}</dd>
+                  <dd className="text-gray-700">{tr("House {h}", { h: c.h })}</dd>
                 </div>
               ))}
             </dl>
             <p className="mt-4 text-sm leading-relaxed text-gray-700">
-              It is passing through your house {now.houseFromLagna}: {HOUSES[now.houseFromLagna - 1].governs}. Counted from your Moon, that is house {now.houseFromMoon}.
+              {tr("It is passing through your house {houseFromLagna}: {governs}. Counted from your Moon, that is house {houseFromMoon}.", { houseFromLagna: now.houseFromLagna, governs: HOUSES[now.houseFromLagna - 1].governs, houseFromMoon: now.houseFromMoon })}
             </p>
             <p className="mt-2 flex flex-wrap items-center gap-2 text-sm text-gray-700">
-              {now.signName} has {chart.ashtakavarga.sav[now.sign]} bindus in your chart <ToneTag tone={savTone(chart.ashtakavarga.sav[now.sign])} />
+              {tr("{signName} has {value} bindus in your chart", { signName: now.signName, value: chart.ashtakavarga.sav[now.sign] })}{" "}<ToneTag tone={savTone(chart.ashtakavarga.sav[now.sign])} />
             </p>
           </div>
         ) : sign ? (
           <div key={sign.index} aria-live="polite" className="rounded-2xl border border-amber-200 bg-gradient-to-b from-amber-50 to-white p-5 text-sm leading-relaxed text-gray-700 motion-safe:animate-[rise_.3s_ease-out_both]">
             <h3 className="text-lg font-semibold text-gray-900">
-              House {((sign.index - placement.ascendant + 12) % 12) + 1} · {sign.name}
+              {tr("House {value} · {label}", { value: ((sign.index - placement.ascendant + 12) % 12) + 1, label: sign.name })}
             </h3>
-            <p>{HOUSES[(sign.index - placement.ascendant + 12) % 12].governs}</p>
+            <p>{tr(HOUSES[(sign.index - placement.ascendant + 12) % 12].governs)}</p>
             <p className="mt-3">
-              <b className="text-gray-900">Passing through now:</b> {through.length ? listOf(through) : "no planet"}
+              <b className="text-gray-900">{tr("Passing through now:")}</b> {through.length ? tr(listOf(through)) : tr("no planet")}
             </p>
             <p>
-              <b className="text-gray-900">There at birth:</b> {listOf(chart.planets.filter((p) => p.sign === sign.index).map((p) => p.id)) || "no planet"}
+              <b className="text-gray-900">{tr("There at birth:")}</b> {tr(listOf(chart.planets.filter((p) => p.sign === sign.index).map((p) => p.id)) || "no planet")}
             </p>
           </div>
         ) : (
           <div className="rounded-2xl border border-dashed border-amber-200 bg-amber-50/40 p-5">
-            <p className="text-sm font-semibold text-gray-900">Pick a planet to compare now with birth</p>
+            <p className="text-sm font-semibold text-gray-900">{tr("Pick a planet to compare now with birth")}</p>
             <div className="mt-4 flex flex-wrap gap-2">
               {data.planets.map((p) => (
                 <button key={p.id} type="button" onClick={() => onSelect({ kind: "planet", id: p.id })} className="inline-flex min-h-9 items-center gap-1.5 rounded-full bg-white py-1 pl-1 pr-3 text-sm font-medium text-gray-800 ring-1 ring-amber-200/70 transition hover:ring-amber-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500">
                   <PlanetBadge id={p.id} size={26} />
-                  {p.id}
+                  {tr(p.id)}
                 </button>
               ))}
             </div>

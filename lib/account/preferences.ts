@@ -1,6 +1,7 @@
 import { z } from "zod"
 import { DEFAULT_CHART_OPTIONS } from "@/lib/astro/options"
 import { isValidTimeZone } from "@/lib/astro/time"
+import { LOCALES } from "@/lib/i18n/config"
 import { cleanText } from "./details"
 
 /**
@@ -10,8 +11,9 @@ import { cleanText } from "./details"
 export const AYANAMSA_OPTIONS = { lahiri: "Lahiri (Chitrapaksha)", raman: "B.V. Raman", krishnamurti: "Krishnamurti (KP)", fagan_bradley: "Fagan/Bradley" } as const
 export const NODE_OPTIONS = { mean: "Mean node", true: "True node" } as const
 export const DASHA_YEAR_IDS = ["julian", "sidereal", "tropical", "savana"] as const
-export const CHART_STYLES = { north: "North Indian", south: "South Indian" } as const
-/** Language of the planet names drawn inside charts. */
+/** "auto" follows the interface language: South Indian for Telugu and Tamil, North Indian for the others. */
+export const CHART_STYLES = { auto: "Match the language", north: "North Indian", south: "South Indian" } as const
+/** Planet names drawn inside charts while the interface is in English; other languages use their own. */
 export const CHART_LANGUAGES = { en: "English (Su, Mo, Ma)", hi: "हिंदी (सूर्य, चंद्र, मंगल)" } as const
 
 const keys = <T extends Record<string, string>>(o: T) => Object.keys(o) as [keyof T & string, ...(keyof T & string)[]]
@@ -19,13 +21,16 @@ const ayanamsa = z.enum(keys(AYANAMSA_OPTIONS))
 const nodeType = z.enum(keys(NODE_OPTIONS))
 const dashaYear = z.enum(DASHA_YEAR_IDS)
 const chartStyle = z.enum(keys(CHART_STYLES))
+const language = z.enum(LOCALES).nullable()
 const locale = z.enum(keys(CHART_LANGUAGES))
 
 /** Stored shape. Every field falls back on its own, so one bad value never loses the rest. */
 const storedSchema = z.object({
   location: z.string().catch(""),
   bio: z.string().catch(""),
-  chartStyle: chartStyle.catch("north"),
+  chartStyle: chartStyle.catch("auto"),
+  /** Interface language; null until the user picks one (English is shown). */
+  language: language.catch(null),
   ayanamsa: ayanamsa.catch(DEFAULT_CHART_OPTIONS.ayanamsa),
   nodeType: nodeType.catch(DEFAULT_CHART_OPTIONS.nodeType),
   dashaYear: dashaYear.catch(DEFAULT_CHART_OPTIONS.dashaYear),
@@ -57,6 +62,7 @@ export const accountUpdateSchema = z
     locale,
     timezone: z.string().max(64).refine(isValidTimeZone, "Choose a time zone from the list."),
     chartStyle,
+    language,
     ayanamsa,
     nodeType,
     dashaYear,

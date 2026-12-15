@@ -3,6 +3,7 @@
 import React from "react";
 import { m as motion, AnimatePresence } from "framer-motion";
 import { BlogCard, BlogCardProps } from "./BlogCard";
+import { useTr } from "@/lib/i18n"
 
 export interface BlogGridProps {
   blogs: BlogCardProps[];
@@ -15,6 +16,7 @@ export const BlogGrid: React.FC<BlogGridProps> = ({
   selectedTopic,
   searchQuery = "",
 }) => {
+  const tr = useTr()
   // Filter blogs based on search query and selected topic
   const filteredBlogs = React.useMemo(() => {
     let filtered = [...blogs];
@@ -45,7 +47,7 @@ export const BlogGrid: React.FC<BlogGridProps> = ({
 
   if (filteredBlogs.length === 0) {
     return (
-      <section className="py-12 px-4 sm:px-6 lg:px-8" aria-label="Blog posts">
+      <section className="py-12 px-4 sm:px-6 lg:px-8" aria-label={tr("Blog posts")}>
         <motion.div
           initial={{ opacity: 0, scale: 0.95 }}
           animate={{ opacity: 1, scale: 1 }}
@@ -68,16 +70,16 @@ export const BlogGrid: React.FC<BlogGridProps> = ({
             </svg>
           </div>
           <h2 className="text-xl font-semibold text-gray-900 mb-2">
-            No blog posts found
+            {tr("No blog posts found")}
           </h2>
           <p className="text-gray-600 max-w-md">
             {searchQuery
-              ? `We couldn't find any blog posts matching "${searchQuery}".`
+              ? tr("We couldn't find any blog posts matching \"{searchQuery}\".", { searchQuery })
               : selectedTopic
-              ? `We couldn't find any blog posts for "${selectedTopic}".`
-              : "No blog posts available at the moment."}
+              ? tr("We couldn't find any blog posts for \"{selectedTopic}\".", { selectedTopic })
+              : tr("No blog posts available at the moment.")}
             {searchQuery || selectedTopic
-              ? " Try adjusting your search or selecting a different topic."
+              ? tr(" Try adjusting your search or selecting a different topic.")
               : ""}
           </p>
         </motion.div>
@@ -88,7 +90,7 @@ export const BlogGrid: React.FC<BlogGridProps> = ({
   return (
     <section
       className="py-12 px-4 sm:px-6 lg:px-8 bg-white"
-      aria-label="Blog posts"
+      aria-label={tr("Blog posts")}
       itemScope
       itemType="https://schema.org/CollectionPage"
     >
@@ -128,8 +130,7 @@ export const BlogGrid: React.FC<BlogGridProps> = ({
             className="mt-8 text-center text-sm text-gray-600"
             aria-live="polite"
           >
-            Showing {filteredBlogs.length} of {blogs.length} blog post
-            {blogs.length !== 1 ? "s" : ""}
+            {blogs.length === 1 ? tr("Showing {count} of {count2} blog post", { count: filteredBlogs.length, count2: blogs.length }) : tr("Showing {count} of {count2} blog posts", { count: filteredBlogs.length, count2: blogs.length })}
           </motion.p>
         )}
       </div>

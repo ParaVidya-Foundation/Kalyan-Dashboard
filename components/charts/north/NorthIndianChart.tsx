@@ -2,6 +2,7 @@
 
 import type { ChartInteraction, ChartPlanet } from "../chart-types"
 import { HouseShape, PlanetLabel } from "../chart-parts"
+import { useTr } from "@/lib/i18n"
 
 interface NorthIndianChartProps {
   ascendantSign: number
@@ -76,8 +77,9 @@ function slots(h: (typeof HOUSES)[number], n: number, size: number, withDegrees:
 }
 
 export function NorthIndianChart({ ascendantSign, planets, title, className, compact, interaction: ix }: NorthIndianChartProps) {
+  const tr = useTr()
   return (
-    <svg viewBox="-4 -4 408 408" className={className ?? "h-auto w-full max-w-[520px]"} role={ix ? "group" : "img"} aria-label={title ?? "North Indian chart"}>
+    <svg viewBox="-4 -4 408 408" className={className ?? "h-auto w-full max-w-[520px]"} role={ix ? "group" : "img"} aria-label={tr(title ?? "North Indian chart")}>
       <rect x="0" y="0" width="400" height="400" fill="#FFFDF5" stroke="#B8860B" strokeWidth="2.5" rx="4" />
       {HOUSES.map((h, i) => (
         <HouseShape
@@ -100,7 +102,7 @@ export function NorthIndianChart({ ascendantSign, planets, title, className, com
             </text>
             {i === 0 && (
               <text x={200} y={inHouse.length || ix?.values ? 40 : 95} textAnchor="middle" fontSize="13" fill="#B45309" fontWeight="700" className="pointer-events-none">
-                Asc
+                {tr("Asc")}
               </text>
             )}
             {ix?.values && (

@@ -14,6 +14,7 @@ import { useMatchStore } from "@/lib/match-store"
 import { importedValue, isUnedited, sharedOptions, type SavedKundli } from "@/lib/saved-kundlis"
 import { birthKey } from "@/lib/store"
 import { cn } from "@/lib/utils"
+import { useTr } from "@/lib/i18n"
 
 const GENDERS = [["male", "Male"], ["female", "Female"]] as const
 const NO_MATCH = "No match. Try the nearest larger town."
@@ -53,6 +54,7 @@ function usePerson(gender: "male" | "female") {
 type PersonState = ReturnType<typeof usePerson>
 
 export function MatchMakingForm() {
+  const tr = useTr()
   const router = useRouter()
   const setResult = useMatchStore((s) => s.setResult)
   const formRef = useRef<HTMLFormElement>(null)
@@ -106,9 +108,9 @@ export function MatchMakingForm() {
         </div>
 
         <div className="mx-auto mt-7 w-full max-w-md space-y-4">
-          <FormAlert>{error}</FormAlert>
+          <FormAlert>{tr(error)}</FormAlert>
           <PrimaryButton busy={busy} busyLabel="Matching the charts…">
-            Generate match report
+            {tr("Generate match report")}
           </PrimaryButton>
         </div>
       </form>
@@ -132,14 +134,15 @@ export function MatchMakingForm() {
 }
 
 function Person({ n, tone, person, onImport }: { n: 1 | 2; tone: string; person: PersonState; onImport: () => void }) {
+  const tr = useTr()
   return (
     // Raised while in use, so its list of places opens above the card that follows.
     <fieldset className="relative min-w-0 rounded-[28px] border border-white/80 bg-gradient-to-br from-white/70 via-white/45 to-white/60 p-5 shadow-[inset_0_1px_0_rgba(255,255,255,0.95),0_30px_70px_-32px_rgba(150,80,20,0.4)] backdrop-blur-2xl backdrop-saturate-150 focus-within:z-20 motion-safe:animate-[rise_0.5s_cubic-bezier(0.22,1,0.36,1)] sm:p-7 md:px-6 lg:p-8">
-      <legend className="sr-only">Person {n}</legend>
+      <legend className="sr-only">{tr("Person {n}", { n })}</legend>
       <div className="mb-5 flex items-center justify-between gap-3">
         <h2 aria-hidden className="flex items-center gap-3 font-playfair text-2xl text-stone-900">
           <span className={cn("grid h-9 w-9 place-items-center rounded-full border border-white bg-gradient-to-br font-inter text-sm font-semibold", tone)}>{n}</span>
-          Person {n}
+          {tr("Person {n}", { n })}
         </h2>
         <RequiredNote />
       </div>
@@ -153,17 +156,18 @@ const SMALL = "min-h-9 rounded-lg px-2 text-sm font-medium text-stone-800 outlin
 
 /** The import button, or the kundli the details came from. */
 function ImportBar({ n, person: { imported, source, value, fill }, onImport }: { n: 1 | 2; person: PersonState; onImport: () => void }) {
+  const tr = useTr()
   if (!imported)
     return (
       <button
         type="button"
         onClick={onImport}
         aria-haspopup="dialog"
-        aria-label={`Import Kundli for Person ${n}`}
+        aria-label={tr("Import Kundli for Person {n}", { n })}
         className="mb-6 flex h-[68px] w-full items-center justify-center gap-2.5 rounded-2xl border border-amber-300/80 bg-gradient-to-r from-amber-100/80 via-yellow-50/80 to-orange-100/70 px-4 text-[15px] font-semibold text-stone-900 shadow-[inset_0_1px_0_rgba(255,255,255,0.9),0_10px_24px_-16px_rgba(180,110,10,0.7)] outline-none transition-[border-color,box-shadow,transform] duration-150 hover:border-amber-400 hover:shadow-[inset_0_1px_0_#fff,0_14px_28px_-14px_rgba(180,110,10,0.75)] focus-visible:ring-4 focus-visible:ring-amber-400/40 motion-safe:active:scale-[0.99]"
       >
         <Download aria-hidden className="h-[18px] w-[18px] text-amber-800" />
-        Import Kundli
+        {tr("Import Kundli")}
       </button>
     )
   const facts = source?.facts
@@ -172,17 +176,17 @@ function ImportBar({ n, person: { imported, source, value, fill }, onImport }: {
     <div className="mb-6 flex min-h-[68px] flex-wrap items-center gap-x-3 gap-y-1 rounded-2xl border border-white/90 bg-white/60 px-3 py-2 shadow-[inset_0_1px_0_#fff]">
       <SignBadge sign={facts?.moonSign} />
       <p className="min-w-0 flex-1 basis-36 text-[13px] leading-snug text-stone-700" aria-live="polite">
-        <span className="block truncate text-sm font-medium text-stone-900">{source ? `Imported: ${imported.input.name}` : "Edited after import"}</span>
-        {facts ? `${facts.moonSign} Moon · ${facts.nakshatra} ${facts.pada} · ${facts.lagna} Lagna` : source ? "Chart will be calculated in the report." : "The chart will be recalculated from these details."}
-        {ayanamsa !== "lahiri" && ` · saved with ${{ raman: "B.V. Raman", krishnamurti: "KP", fagan_bradley: "Fagan/Bradley" }[ayanamsa]} ayanamsa`}
-        {imported.input.gender === "other" && ` · matched as ${value.gender}`}
+        <span className="block truncate text-sm font-medium text-stone-900">{source ? tr("Imported: {name}", { name: imported.input.name }) : tr("Edited after import")}</span>
+        {facts ? tr("{moonSign} Moon · {nakshatra} {pada} · {lagna} Lagna", { moonSign: facts.moonSign, nakshatra: facts.nakshatra, pada: facts.pada, lagna: facts.lagna }) : source ? tr("Chart will be calculated in the report.") : tr("The chart will be recalculated from these details.")}
+        {ayanamsa !== "lahiri" && tr(" · saved with {value} ayanamsa", { value: { raman: "B.V. Raman", krishnamurti: "KP", fagan_bradley: "Fagan/Bradley" }[ayanamsa] })}
+        {imported.input.gender === "other" && tr(" · matched as {gender}", { gender: value.gender })}
       </p>
       <span className="flex gap-0.5">
-        <button type="button" onClick={onImport} aria-haspopup="dialog" aria-label={`Replace the kundli for Person ${n}`} className={SMALL}>
-          Replace
+        <button type="button" onClick={onImport} aria-haspopup="dialog" aria-label={tr("Replace the kundli for Person {n}", { n })} className={SMALL}>
+          {tr("Replace")}
         </button>
-        <button type="button" onClick={() => fill(null)} aria-label={`Clear Person ${n}`} className={SMALL}>
-          Clear
+        <button type="button" onClick={() => fill(null)} aria-label={tr("Clear Person {n}", { n })} className={SMALL}>
+          {tr("Clear")}
         </button>
       </span>
     </div>

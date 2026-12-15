@@ -6,6 +6,7 @@ import { matchChecks } from "@/lib/astro/match-checks"
 import { ashtakoota } from "@/lib/astro/matching"
 import { birthInputSchema, chartOptionsSchema } from "@/lib/astro/schema"
 import { handleRouteError, parseJson } from "@/lib/api-helpers"
+import { tooMany } from "@/lib/server/rate-limit"
 
 export const runtime = "nodejs"
 export const dynamic = "force-dynamic"
@@ -40,6 +41,8 @@ function manglikNote(boy: boolean, girl: boolean): string {
 
 /** POST /api/match — Ashtakoota guna milan plus Mangal dosha for two birth charts. */
 export async function POST(request: Request) {
+  const limited = tooMany(request, "calculation")
+  if (limited) return limited
   const parsed = await parseJson(request, schema)
   if ("response" in parsed) return parsed.response
   const { boy, girl, options } = parsed.data

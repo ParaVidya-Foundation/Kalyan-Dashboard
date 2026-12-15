@@ -16,9 +16,11 @@ import {
 
 import { cn } from "@/lib/utils";
 import { dashboardNavLinks, type DashboardNavLink } from "@/lib/dashboard-data";
+import { useTr } from "@/lib/i18n"
 
 type DashboardShellProps = {
-  title: string;
+  /** Leave out on pages that show their own heading. */
+  title?: string;
   description?: string;
   actions?: ReactNode;
   children: ReactNode;
@@ -41,6 +43,7 @@ export function DashboardShell({
   children,
   rightPanel: _rightPanel,
 }: DashboardShellProps) {
+  const tr = useTr()
   const pathname = usePathname();
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -73,7 +76,7 @@ export function DashboardShell({
           }}
         >
           <Menu className="h-4 w-4" />
-          {!collapsed && <span>Menu</span>}
+          {!collapsed && <span>{tr("Menu")}</span>}
         </motion.button>
 
         {/* Nav Links */}
@@ -101,7 +104,7 @@ export function DashboardShell({
                   )}
                 >
                   <Icon className="h-4 w-4 text-gray-400 group-hover:text-yellow-700" />
-                  {!collapsed && <span>{link.label}</span>}
+                  {!collapsed && <span>{tr(link.label)}</span>}
                 </Link>
               </motion.div>
             );
@@ -167,11 +170,11 @@ export function DashboardShell({
               "
             >
               <Menu className="h-4 w-4" />
-              Menu
+              {tr("Menu")}
             </motion.button>
 
             {/* Page Header */}
-            <motion.div
+            {title && <motion.div
               initial={{ opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.35 }}
@@ -179,16 +182,16 @@ export function DashboardShell({
             >
               <div>
                 <p className="text-xs font-semibold uppercase tracking-[0.3em] text-gray-400">
-                  Dashboard
+                  {tr("Dashboard")}
                 </p>
-                <h1 className="font-playfair text-4xl text-gray-900">{title}</h1>
+                <h1 className="font-playfair text-4xl text-gray-900">{tr(title)}</h1>
                 {description && (
-                  <p className="mt-2 text-base text-gray-500">{description}</p>
+                  <p className="mt-2 text-base text-gray-500">{tr(description)}</p>
                 )}
               </div>
 
               {actions}
-            </motion.div>
+            </motion.div>}
 
             {/* Page transition */}
             <AnimatePresence mode="wait">

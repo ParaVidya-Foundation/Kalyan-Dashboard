@@ -5,8 +5,10 @@ import Image from "next/image";
 import { m as motion } from "framer-motion";
 import { Home, Grid, ShoppingBag, GraduationCap, FileText, ArrowRight } from "lucide-react";
 import { fallbackTo } from "@/lib/image-fallback";
+import { useTr } from "@/lib/i18n"
 
 export default function NotFound() {
+  const tr = useTr()
   const links = [
     { href: "/", label: "Home", icon: Home },
     { href: "/research", label: "Research", icon: FileText },
@@ -25,7 +27,7 @@ export default function NotFound() {
       <div className="pointer-events-none absolute inset-0 -z-10 opacity-[0.08] mix-blend-screen">
         <Image
           src="/gridbg.png"
-          alt="background grid"
+          alt={tr("background grid")}
           fill
           quality={85}
           sizes="100vw"
@@ -41,12 +43,12 @@ export default function NotFound() {
         />
       </div>
 
-      <section aria-label="Page not found" className="relative mx-auto flex max-w-7xl flex-col items-center px-6 py-20 sm:py-28 md:py-32">
+      <section aria-label={tr("Page not found")} className="relative mx-auto flex max-w-7xl flex-col items-center px-6 py-20 sm:py-28 md:py-32">
         {/* Logo */}
         <Link href="/" className="mb-10 inline-flex items-center gap-3 opacity-90 hover:opacity-100">
           <Image
             src="/Logo/Logo.svg"
-            alt="Kalyan Logo"
+            alt={tr("Kalyan Logo")}
             width={40}
             height={40}
             quality={90}
@@ -56,7 +58,7 @@ export default function NotFound() {
             blurDataURL="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMSIgaGVpZ2h0PSIxIiB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciPjxyZWN0IHdpZHRoPSIxMDAlIiBoZWlnaHQ9IjEwMCUiIGZpbGw9IiNmNWY1ZjUiLz48L3N2Zz4="
             onError={fallbackTo("/Logo/Logo.png")}
           />
-          <span className="hidden sm:block text-base font-semibold tracking-wide text-white/90">Kalyan</span>
+          <span className="hidden sm:block text-base font-semibold tracking-wide text-white/90">{tr("Kalyan")}</span>
         </Link>
 
         {/* 404 headline */}
@@ -75,7 +77,7 @@ export default function NotFound() {
           transition={{ delay: 0.1, duration: 0.6 }}
           className="mt-6 max-w-2xl text-center text-base text-white/80 sm:text-lg"
         >
-          The page you’re looking for has drifted into another constellation. Choose a destination below and continue your journey.
+          {tr("The page you’re looking for has drifted into another constellation. Choose a destination below and continue your journey.")}
         </motion.p>
 
         {/* Primary actions */}
@@ -89,14 +91,14 @@ export default function NotFound() {
             href="/"
             className="inline-flex items-center gap-2 rounded-xl bg-white px-5 py-3 text-sm font-semibold text-gray-900 shadow-[0_0_24px_rgba(255,255,255,0.2)] transition hover:brightness-95"
           >
-            Go Home
+            {tr("Go Home")}
             <ArrowRight className="h-4 w-4" />
           </Link>
           <Link
             href="/research/aiblogs"
             className="inline-flex items-center gap-2 rounded-xl bg-[#FF1A1A] px-5 py-3 text-sm font-semibold text-white shadow-[0_0_24px_#FF1A1A] transition hover:brightness-110"
           >
-            Explore AI Blogs
+            {tr("Explore AI Blogs")}
           </Link>
         </motion.div>
 
@@ -119,7 +121,7 @@ export default function NotFound() {
                   <span className="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-white/10">
                     <Icon className="h-5 w-5 text-white" />
                   </span>
-                  <span className="text-sm font-medium text-white/90 group-hover:text-white">{l.label}</span>
+                  <span className="text-sm font-medium text-white/90 group-hover:text-white">{tr(l.label)}</span>
                 </div>
                 <div className="pointer-events-none absolute inset-0 -z-10 opacity-0 group-hover:opacity-100 transition" />
               </Link>
@@ -129,7 +131,7 @@ export default function NotFound() {
 
         {/* Footer hint */}
         <p className="mt-12 text-center text-xs text-white/60">
-          If you believe this is an error, please reach out via the contact link in the footer.
+          {tr("If you believe this is an error, please reach out via the contact link in the footer.")}
         </p>
       </section>
     </main>

@@ -3,8 +3,10 @@
 import { m as motion } from "framer-motion";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import Orb from "@/components/ui/bits/LazyOrb";
+import { useTr } from "@/lib/i18n"
 
 export default function TestHero() {
+  const tr = useTr()
   // Loose typing because Orb is an external component with optional imperative API
   const orbRef = useRef<{
     setHoverState?: (s: boolean) => void;
@@ -27,7 +29,7 @@ export default function TestHero() {
   return (
     <section
       className="text-black font-[Inter] relative isolate flex min-h-[90vh] w-full items-center justify-center overflow-hidden z-10 px-6 py-16 sm:py-20"
-      aria-label="AI-Powered Astrology Test"
+      aria-label={tr("AI-Powered Astrology Test")}
     >
       {/* Orb layer (decorative, behind content) */}
       <div
@@ -53,7 +55,7 @@ export default function TestHero() {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.4 }}
         >
-          🌞 AI-Powered Astrology Test
+          {tr("🌞 AI-Powered Astrology Test")}
         </motion.div>
 
         {/* Heading */}
@@ -67,7 +69,7 @@ export default function TestHero() {
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.2, duration: 0.6 }}
         >
-          Unlock Your Cosmic Intelligence
+          {tr("Unlock Your Cosmic Intelligence")}
         </motion.h1>
 
         {/* Subtext */}
@@ -81,9 +83,7 @@ export default function TestHero() {
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.4, duration: 0.6 }}
         >
-          Your personalized AI astrology test reveals celestial patterns that
-          shape your destiny. Hover or focus on the text and feel the orb
-          respond ✨
+          {tr("Your personalized AI astrology test reveals celestial patterns that shape your destiny. Hover or focus on the text and feel the orb respond ✨")}
         </motion.p>
 
         {/* Buttons */}
@@ -100,7 +100,7 @@ export default function TestHero() {
             onBlur={() => handleHover(false)}
             className="rounded-full bg-gradient-to-r from-fuchsia-500 to-sky-400 px-8 py-3 font-semibold text-white shadow-md outline-none transition-transform hover:scale-105 focus-visible:ring-2 focus-visible:ring-fuchsia-300"
           >
-            Get Started
+            {tr("Get Started")}
           </button>
           <button
             onMouseEnter={() => handleHover(true)}
@@ -109,7 +109,7 @@ export default function TestHero() {
             onBlur={() => handleHover(false)}
             className="rounded-full border border-gray-300 px-8 py-3 font-semibold text-gray-700 shadow-sm outline-none transition-colors hover:bg-gray-100 focus-visible:ring-2 focus-visible:ring-sky-300"
           >
-            Learn More
+            {tr("Learn More")}
           </button>
         </motion.div>
       </div>

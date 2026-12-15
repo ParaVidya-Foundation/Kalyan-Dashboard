@@ -5,6 +5,7 @@ import { m as motion } from "framer-motion"
 
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
+import { useTr } from "@/lib/i18n"
 
 type DocumentCardProps = {
   title: string
@@ -16,6 +17,7 @@ type DocumentCardProps = {
 }
 
 export function DocumentCard({ title, type, tags, updatedAt, preview}: DocumentCardProps) {
+  const tr = useTr()
   return (
     <motion.article
       whileHover={{ y: -10, opacity: 0.98 }}
@@ -44,7 +46,7 @@ export function DocumentCard({ title, type, tags, updatedAt, preview}: DocumentC
       <div className="mt-auto flex items-center justify-between pt-6">
 
         <Button variant="outline" size="sm" className="rounded-full border-gray-200 text-gray-700">
-          Preview
+          {tr("Preview")}
           <MoveRight className="ml-2 h-4 w-4" />
         </Button>
       </div>

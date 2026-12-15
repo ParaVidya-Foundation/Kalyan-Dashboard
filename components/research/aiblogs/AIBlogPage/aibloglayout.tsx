@@ -5,6 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { m as motion } from "framer-motion";
 import { format } from "date-fns";
+import { useTr } from "@/lib/i18n"
 
 /* -------------------------------------------------------------
    CONFIG: ANIMATION + TYPOGRAPHY
@@ -61,6 +62,7 @@ interface LayoutProps {
 ------------------------------------------------------------- */
 
 export default function AIBlogLayout({ post }: LayoutProps) {
+  const tr = useTr()
   const formattedDate =
     typeof post.date === "string"
       ? post.date
@@ -82,9 +84,9 @@ export default function AIBlogLayout({ post }: LayoutProps) {
           <ol
             className={`${mono} flex items-center space-x-3 text-[0.62rem] tracking-[0.28em] text-gray-500 uppercase`}
           >
-            <li><Link href="/" className="hover:text-black/90">Home</Link></li>
+            <li><Link href="/" className="hover:text-black/90">{tr("Home")}</Link></li>
             <li>›</li>
-            <li><Link href="/research/aiblogs" className="hover:text-black/90">AI Blogs</Link></li>
+            <li><Link href="/research/aiblogs" className="hover:text-black/90">{tr("AI Blogs")}</Link></li>
             <li>›</li>
             <li className="opacity-80 truncate">{post.title}</li>
           </ol>

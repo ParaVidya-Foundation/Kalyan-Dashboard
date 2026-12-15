@@ -6,6 +6,7 @@ import { Input } from "@/components/ui/input"
 import { astroAPI, type PlaceResult } from "@/lib/api"
 import type { BirthPlace } from "@/lib/astro/types"
 import { cn } from "@/lib/utils"
+import { useTr } from "@/lib/i18n"
 
 interface PlaceSearchProps {
   value: BirthPlace | null
@@ -26,6 +27,7 @@ type Search = { query: string; results: PlaceResult[]; failed: boolean }
 
 /** Birthplace autocomplete backed by /api/places (offline GeoNames data). */
 export function PlaceSearch({ value, onChange, placeholder = "Start typing a city…", id, invalid, required, describedBy, noMatch = "No match. Try a nearby larger town, or enter coordinates under “Advanced”.", icon, inputClassName }: PlaceSearchProps) {
+  const tr = useTr()
   const [query, setQuery] = useState(value?.name ?? "")
   const [search, setSearch] = useState<Search | null>(null)
   const [open, setOpen] = useState(false)
@@ -96,7 +98,7 @@ export function PlaceSearch({ value, onChange, placeholder = "Start typing a cit
         autoCorrect="off"
         spellCheck={false}
         enterKeyHint="search"
-        placeholder={placeholder}
+        placeholder={tr(placeholder)}
         value={query}
         className={cn(inputClassName, icon && "pl-10", "pr-11")}
         onChange={(e) => {
@@ -136,7 +138,7 @@ export function PlaceSearch({ value, onChange, placeholder = "Start typing a cit
         query && (
           <button
             type="button"
-            aria-label="Clear place"
+            aria-label={tr("Clear place")}
             // Keep focus in the field on mouse and touch.
             onMouseDown={(e) => e.preventDefault()}
             onClick={() => {
@@ -152,7 +154,7 @@ export function PlaceSearch({ value, onChange, placeholder = "Start typing a cit
       )}
 
       {listOpen && (
-        <ul ref={listRef} id={listId} role="listbox" aria-label="Places" className="absolute z-30 mt-2 max-h-72 w-full overflow-auto overscroll-contain rounded-xl border border-stone-200 bg-white p-1.5 shadow-[0_16px_40px_-12px_rgba(68,50,10,0.28)]">
+        <ul ref={listRef} id={listId} role="listbox" aria-label={tr("Places")} className="absolute z-30 mt-2 max-h-72 w-full overflow-auto overscroll-contain rounded-xl border border-stone-200 bg-white p-1.5 shadow-[0_16px_40px_-12px_rgba(68,50,10,0.28)]">
           {results.map((r, i) => (
             <li
               key={r.id}
@@ -186,7 +188,7 @@ export function PlaceSearch({ value, onChange, placeholder = "Start typing a cit
         <div role="status" className="absolute z-30 mt-2 w-full rounded-xl border border-stone-200 bg-white px-3.5 py-3 text-sm text-stone-700 shadow-[0_16px_40px_-12px_rgba(68,50,10,0.28)]">
           {search?.failed ? (
             <>
-              Couldn&apos;t search just now.{" "}
+              {tr("Couldn't search just now.")}{" "}
               <button
                 type="button"
                 onMouseDown={(e) => e.preventDefault()}
@@ -196,11 +198,11 @@ export function PlaceSearch({ value, onChange, placeholder = "Start typing a cit
                 }}
                 className="font-medium text-stone-900 underline underline-offset-2"
               >
-                Try again
+                {tr("Try again")}
               </button>
             </>
           ) : (
-            noMatch
+            tr(noMatch)
           )}
         </div>
       )}

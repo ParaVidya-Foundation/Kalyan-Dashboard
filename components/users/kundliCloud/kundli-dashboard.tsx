@@ -15,6 +15,7 @@ import { ApiError } from "@/lib/services/http";
 import { astroAPI } from "@/lib/api";
 import type { SavedChart } from "@/lib/store";
 import { birthKey, chartKey, useKundliStore, useStoreHydrated } from "@/lib/store";
+import { useTr } from "@/lib/i18n"
 
 function toProfile(s: SavedChart): AstroProfileProps {
   const c = s.chart;
@@ -35,6 +36,7 @@ function toProfile(s: SavedChart): AstroProfileProps {
 }
 
 export function KundliDashboard() {
+  const tr = useTr()
   const router = useRouter();
   const hydrated = useStoreHydrated();
   const savedCharts = useKundliStore((st) => st.savedCharts);
@@ -127,10 +129,7 @@ export function KundliDashboard() {
   }, [data, query, selectedTag, sortBy]);
 
   return (
-    <DashboardShell
-      title="Kundli Cloud"
-      description="Search, sort, and curate every saved chart in one calm space."
-    >
+    <DashboardShell>
       <div className="w-full mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-8 sm:py-10">
 
         {/* Header */}
@@ -138,10 +137,10 @@ export function KundliDashboard() {
           {/* Title */}
           <div className="flex-1">
             <h1 className="text-2xl sm:text-3xl font-mono font-semibold text-gray-900">
-              Kundli Cloud Storage
+              {tr("Kundli Cloud Storage")}
             </h1>
             <p className="text-sm text-gray-500 mt-1">
-              All stored charts — search, sort and tag them.
+              {tr("All stored charts — search, sort and tag them.")}
             </p>
           </div>
 
@@ -152,7 +151,7 @@ export function KundliDashboard() {
               <input
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder="Search name, place, rashi..."
+                placeholder={tr("Search name, place, rashi...")}
                 className="w-full rounded-xl border border-yellow-100 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-yellow-200"
               />
               <Search className="absolute right-3 top-2.5 h-4 w-4 text-gray-400" />
@@ -160,14 +159,14 @@ export function KundliDashboard() {
 
             {/* Sort */}
             <select
-              title="Sort by"
+              title={tr("Sort by")}
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value as any)}
               className="rounded-xl border border-yellow-100 bg-white px-3 py-2 text-sm w-full sm:w-auto"
             >
-              <option value="date">Sort: Newest</option>
-              <option value="name">Sort: Name</option>
-              <option value="rashi">Sort: Rashi</option>
+              <option value="date">{tr("Sort: Newest")}</option>
+              <option value="name">{tr("Sort: Name")}</option>
+              <option value="rashi">{tr("Sort: Rashi")}</option>
             </select>
 
             {/* Reset */}
@@ -178,7 +177,7 @@ export function KundliDashboard() {
               }}
               className="rounded-xl border border-yellow-100 bg-white px-3 py-2 text-sm"
             >
-              Reset
+              {tr("Reset")}
             </button>
           </div>
         </div>
@@ -186,7 +185,7 @@ export function KundliDashboard() {
         {/* TAGS */}
         <div className="mb-6 flex flex-wrap gap-2 items-center">
           <span className="text-xs text-gray-500 uppercase tracking-wide w-full sm:w-auto">
-            Folders
+            {tr("Folders")}
           </span>
 
           {/* All Btn */}
@@ -198,7 +197,7 @@ export function KundliDashboard() {
                 : "bg-white border border-yellow-100 text-gray-700"
             }`}
           >
-            All
+            {tr("All")}
           </button>
 
           {/* Tag Buttons */}
@@ -212,7 +211,7 @@ export function KundliDashboard() {
                   : "bg-white border border-yellow-100 text-gray-700"
               }`}
             >
-              {t}
+              {tr(t)}
             </button>
           ))}
         </div>
@@ -225,7 +224,7 @@ export function KundliDashboard() {
           {filtered.length === 0 && (
             <div className="col-span-full rounded-2xl border border-yellow-100 bg-white p-8 text-center">
               <p className="text-gray-600">
-                No kundlis found. Try a different search or create a new kundli.
+                {tr("No kundlis found. Try a different search or create a new kundli.")}
               </p>
             </div>
           )}

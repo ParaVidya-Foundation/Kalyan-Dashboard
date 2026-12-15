@@ -253,7 +253,7 @@ These slot in as **new tables plus RLS**, with no rework:
   - Provider: Razorpay suits India.
   - Features check an **entitlement** function (`has_entitlement('reports.pdf')`), never a plan name, so plans can change without touching feature code.
 - **Astrologer accounts:** add the `astrologer` role, `astrologer_profiles`, and `consultations`. RBAC already supports multiple roles per user.
-- **AI chat history:** a later `conversations` and `messages` table, owner-only. **Not touched now.**
+- **AI chat history:** a later `conversations` and `messages` table, owner-only. **Not touched now.** Book AI Chat is separate and has its own tables: [book-chat.md](book-chat.md).
 
 ---
 

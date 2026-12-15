@@ -3,6 +3,7 @@
 import React from "react";
 import Link from "next/link";
 import { m as motion } from "framer-motion";
+import { useTr } from "@/lib/i18n"
 
 const categories = [
   "Pitra Dosh",
@@ -17,9 +18,10 @@ const categories = [
 ];
 
 export default function Categories() {
+  const tr = useTr()
   return (
-    <section className="bg-white rounded-lg border border-gray-200 p-6 shadow-sm" aria-label="Blog categories">
-      <h2 className="text-xl font-bold text-gray-900 mb-6">Categories</h2>
+    <section className="bg-white rounded-lg border border-gray-200 p-6 shadow-sm" aria-label={tr("Blog categories")}>
+      <h2 className="text-xl font-bold text-gray-900 mb-6">{tr("Categories")}</h2>
       <nav>
         <ul className="space-y-3">
           {categories.map((category, index) => (
@@ -32,7 +34,7 @@ export default function Categories() {
               <Link
                 href={`/research/blogs?category=${encodeURIComponent(category.toLowerCase().replace(/\s+/g, "-"))}`}
                 className="block text-gray-700 hover:text-sky-600 hover:translate-x-2 transition-all duration-200 py-2"
-                aria-label={`View posts in ${category} category`}
+                aria-label={tr("View posts in {category} category", { category })}
               >
                 {category}
               </Link>

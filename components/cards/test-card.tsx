@@ -4,6 +4,7 @@ import { m as motion } from "framer-motion"
 import { ChevronRight, Play } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
+import { useTr } from "@/lib/i18n"
 
 type TestCardProps = {
   title: string
@@ -15,8 +16,9 @@ type TestCardProps = {
 }
 
 export function TestCard({ title, duration, status, score, focus, onStart }: TestCardProps) {
+  const tr = useTr()
   const statusLabel =
-    status === "completed" ? `Completed · ${score}%` : status === "in-progress" ? "Resume" : "Fresh"
+    status === "completed" ? tr("Completed · {score}%", { score }) : status === "in-progress" ? "Resume" : "Fresh"
 
   return (
     <motion.div
@@ -39,14 +41,14 @@ export function TestCard({ title, duration, status, score, focus, onStart }: Tes
         variant="default"
       >
         <Play className="mr-2 h-4 w-4" />
-        {status === "completed" ? "Retake" : "Start"}
+        {status === "completed" ? tr("Retake") : tr("Start")}
       </Button>
 
       <button
         onClick={onStart}
         className="mt-3 flex w-full items-center justify-center gap-2 text-sm font-semibold text-gray-500"
       >
-        Detail flow
+        {tr("Detail flow")}
         <ChevronRight className="h-4 w-4" />
       </button>
     </motion.div>

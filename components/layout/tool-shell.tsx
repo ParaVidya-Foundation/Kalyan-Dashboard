@@ -8,7 +8,7 @@ import { MessageCircle, X } from "lucide-react"
 import Sidebar from "@/components/layout/sidebar"
 import ChartAssistant from "@/components/Chatbot/ChartAssistant"
 import { useAssistantStore } from "@/lib/assistant-store"
-import { isToolPath } from "@/lib/tool-sections"
+import { useTr } from "@/lib/i18n"
 
 /** Pages that already embed their own chat surface: no second chatbot there. */
 const NO_CHAT: string[] = []
@@ -19,6 +19,7 @@ const NO_CHAT: string[] = []
  * Below the lg breakpoint the chatbot opens from a floating button as a bottom sheet.
  */
 export function ToolShell({ children }: { children: React.ReactNode }) {
+  const tr = useTr()
   const pathname = usePathname() || ""
   const showChat = !NO_CHAT.some((p) => pathname.startsWith(p))
   const { open, setOpen, sheet, setSheet } = useAssistantStore()
@@ -46,7 +47,7 @@ export function ToolShell({ children }: { children: React.ReactNode }) {
         <div className="min-w-0 flex-1">{children}</div>
 
         {chatOpen && (
-          <aside className="hidden w-[300px] shrink-0 lg:block 2xl:w-[360px]" aria-label="Chat">
+          <aside className="hidden w-[300px] shrink-0 lg:block 2xl:w-[360px]" aria-label={tr("Chat")}>
             <div className="sticky top-[calc(var(--header-h,64px)+1.25rem)] h-[calc(100dvh-var(--header-h,64px)-2.5rem)] max-h-[860px] min-h-[420px]">
               <ChartAssistant onClose={() => setOpen(false)} />
             </div>
@@ -64,10 +65,10 @@ export function ToolShell({ children }: { children: React.ReactNode }) {
             whileTap={{ scale: 0.95 }}
             onClick={() => (window.matchMedia("(min-width: 1024px)").matches ? setOpen(true) : setSheet(true))}
             className={`fixed bottom-5 right-5 z-40 inline-flex h-14 items-center gap-2 rounded-full bg-gradient-to-r from-fuchsia-500 to-rose-400 px-5 text-sm font-medium text-white shadow-[0_10px_30px_rgba(217,70,239,0.35)] ${open ? "lg:hidden" : ""} ${sheet ? "hidden" : ""}`}
-            aria-label="Open chatbot"
+            aria-label={tr("Open chatbot")}
           >
             <MessageCircle className="h-5 w-5" />
-            <span className="hidden sm:inline">Ask your chart</span>
+            <span className="hidden sm:inline">{tr("Ask your chart")}</span>
           </motion.button>
 
           <AnimatePresence>
@@ -84,7 +85,7 @@ export function ToolShell({ children }: { children: React.ReactNode }) {
                   <button
                     onClick={() => setSheet(false)}
                     className="absolute -top-11 right-3 rounded-full bg-white p-2 text-gray-600 shadow-md sm:right-0"
-                    aria-label="Close chatbot"
+                    aria-label={tr("Close chatbot")}
                   >
                     <X className="h-5 w-5" />
                   </button>
@@ -97,14 +98,4 @@ export function ToolShell({ children }: { children: React.ReactNode }) {
       )}
     </div>
   )
-}
-
-/**
- * Mounted once in the root layout. Wraps every tool page in the same ToolShell instance, so the
- * sidebar (scroll position, collapse state) and the chatbot stay mounted when navigating between
- * sections such as /charts → /dasha. Per-section layouts would remount the shell on each crossing.
- */
-export function ToolShellGate({ children }: { children: React.ReactNode }) {
-  const pathname = usePathname() || ""
-  return isToolPath(pathname) ? <ToolShell>{children}</ToolShell> : <>{children}</>
 }

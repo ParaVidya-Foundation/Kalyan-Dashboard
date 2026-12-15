@@ -7,6 +7,10 @@ import "@fontsource/poppins/400.css"
 import "@fontsource/poppins/500.css"
 import "@fontsource/poppins/600.css"
 import "@fontsource/poppins/700.css"
+import "@fontsource-variable/noto-sans-devanagari/wght.css"
+import "@fontsource-variable/noto-sans-bengali/wght.css"
+import "@fontsource-variable/noto-sans-telugu/wght.css"
+import "@fontsource-variable/noto-sans-tamil/wght.css"
 import "./globals.css"
 
 import { Footer } from "@/components/layout/footer"
@@ -14,8 +18,9 @@ import { HideOnWelcome } from "@/components/layout/hide-on"
 import Header from "@/components/layout/header"
 import StructuredData from "@/components/seo/structured-data"
 import { Providers } from "@/components/providers"
+import { LOCALE_BOOT_SCRIPT } from "@/lib/i18n/config"
 import { SITE_URL as siteUrl } from "@/lib/site"
-import { ToolShellGate } from "@/components/layout/tool-shell"
+import { ToolShellGate } from "@/components/layout/tool-shell-gate"
 
 export const viewport: Viewport = {
   themeColor: "#ffffff",
@@ -96,6 +101,9 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: LOCALE_BOOT_SCRIPT }} />
+      </head>
       <body className="min-h-screen bg-gray-50 flex flex-col">
         <Providers>
           <StructuredData />

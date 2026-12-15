@@ -3,6 +3,7 @@
 import React from "react";
 import { m as motion } from "framer-motion";
 import { cn } from "@/lib/utils";
+import { useTr } from "@/lib/i18n"
 
 interface ResearchTopicsProps {
   onTopicClick?: (topic: string) => void;
@@ -23,13 +24,14 @@ export const ResearchTopics: React.FC<ResearchTopicsProps> = ({
   onTopicClick,
   selectedTopic,
 }) => {
+  const tr = useTr()
   return (
     <motion.div
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay: 0.4, duration: 0.6, ease: "easeOut" }}
       className="mx-auto mt-8 sm:mt-10 max-w-5xl px-4 sm:px-6"
-      aria-label="Research topics"
+      aria-label={tr("Research topics")}
     >
       <div className="flex flex-col items-center gap-4 sm:gap-5 md:gap-6">
         {/* Row 1: 5 buttons */}
@@ -52,7 +54,7 @@ export const ResearchTopics: React.FC<ResearchTopicsProps> = ({
                   "whitespace-nowrap",
                   isSelected && "bg-black text-white border-black"
                 )}
-                aria-label={`Filter by ${topic}`}
+                aria-label={tr("Filter by {topic}", { topic })}
               >
                 {topic}
               </motion.button>
@@ -80,7 +82,7 @@ export const ResearchTopics: React.FC<ResearchTopicsProps> = ({
                   "whitespace-nowrap",
                   isSelected && "bg-black text-white border-black"
                 )}
-                aria-label={`Filter by ${topic}`}
+                aria-label={tr("Filter by {topic}", { topic })}
               >
                 {topic}
               </motion.button>
@@ -108,7 +110,7 @@ export const ResearchTopics: React.FC<ResearchTopicsProps> = ({
                   "whitespace-nowrap",
                   isSelected && "bg-black text-white border-black"
                 )}
-                aria-label={`Filter by ${topic}`}
+                aria-label={tr("Filter by {topic}", { topic })}
               >
                 {topic}
               </motion.button>

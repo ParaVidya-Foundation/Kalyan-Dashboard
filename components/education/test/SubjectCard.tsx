@@ -3,6 +3,7 @@
 import * as React from "react";
 import { Sun, Home, BookOpen, Hash, Hand, Shuffle } from "lucide-react";
 import { HoverEffect } from "@/components/ui/bits/card-hover-effect";
+import { useTr } from "@/lib/i18n"
 
 type CardKey =
   | "vedic"
@@ -76,6 +77,7 @@ const CARDS: Card[] = [
 ];
 
 export default function SubjectCard() {
+  const tr = useTr()
   const items = CARDS.map((c) => ({
     title: c.title,
     description: c.desc,
@@ -84,7 +86,7 @@ export default function SubjectCard() {
   }));
 
   return (
-    <section aria-label="Knowledge categories" className="w-full">
+    <section aria-label={tr("Knowledge categories")} className="w-full">
       <div className="mx-auto max-w-6xl px-6 py-12">
         <HoverEffect items={items} />
       </div>

@@ -3,6 +3,7 @@ import { Metadata } from "next";
 import { DivisionalChartHeader } from "@/components/charts/divisional-chart-header";
 import { ChartSwitcher } from "@/components/charts/ChartSwitcher";
 import { ChartSection } from "@/components/charts/chart-section";
+import { T } from "@/lib/i18n"
 
 export const metadata: Metadata = {
   title: "D20 Vimsamsa Chart - Spiritual Progress | Kalyan Dashboard",
@@ -23,78 +24,78 @@ export default function D20ChartPage() {
 
         <ChartSection title="What This Chart Represents">
           <ul className="space-y-3 list-disc list-inside text-gray-700">
-            <li>Spiritual progress and evolution</li>
-            <li>Religious practices and devotion</li>
-            <li>Connection with divine energies</li>
-            <li>Spiritual disciplines and sadhana</li>
-            <li>Religious rituals and ceremonies</li>
-            <li>Divine blessings and grace</li>
+            <li><T>Spiritual progress and evolution</T></li>
+            <li><T>Religious practices and devotion</T></li>
+            <li><T>Connection with divine energies</T></li>
+            <li><T>Spiritual disciplines and sadhana</T></li>
+            <li><T>Religious rituals and ceremonies</T></li>
+            <li><T>Divine blessings and grace</T></li>
           </ul>
         </ChartSection>
 
         <ChartSection title="How Astrologers Interpret This Chart" delay={0.1}>
           <p className="mb-4">
-            The Vimsamsa chart divides each sign into twenty equal parts. This chart reveals deeper spiritual progress, religious practices, and devotion to divine principles.
+            <T>The Vimsamsa chart divides each sign into twenty equal parts. This chart reveals deeper spiritual progress, religious practices, and devotion to divine principles.</T>
           </p>
           <p>
-            Strong Jupiter, Moon, and Ketu indicate strong spiritual progress. The 9th house represents dharma and religious practices, while the 12th house shows spiritual disciplines. Benefic influences reveal natural devotion and connection with divine energies.
+            <T>Strong Jupiter, Moon, and Ketu indicate strong spiritual progress. The 9th house represents dharma and religious practices, while the 12th house shows spiritual disciplines. Benefic influences reveal natural devotion and connection with divine energies.</T>
           </p>
         </ChartSection>
 
         <ChartSection title="What This Chart Reveals in Your Life" delay={0.2}>
           <ul className="space-y-3 list-disc list-inside text-gray-700">
-            <li><strong>Spiritual Progress:</strong> Level of advancement on spiritual path</li>
-            <li><strong>Devotion:</strong> Sincere dedication to spiritual practices</li>
-            <li><strong>Divine Connection:</strong> Relationship with divine energies and grace</li>
-            <li><strong>Spiritual Disciplines:</strong> Regular practice of sadhana and meditation</li>
-            <li><strong>Religious Activities:</strong> Participation in rituals and ceremonies</li>
-            <li><strong>Divine Blessings:</strong> Grace and support from higher forces</li>
-            <li><strong>Spiritual Evolution:</strong> Progress toward enlightenment</li>
+            <li><strong><T>Spiritual Progress:</T></strong>{" "}<T>Level of advancement on spiritual path</T></li>
+            <li><strong><T>Devotion:</T></strong>{" "}<T>Sincere dedication to spiritual practices</T></li>
+            <li><strong><T>Divine Connection:</T></strong>{" "}<T>Relationship with divine energies and grace</T></li>
+            <li><strong><T>Spiritual Disciplines:</T></strong>{" "}<T>Regular practice of sadhana and meditation</T></li>
+            <li><strong><T>Religious Activities:</T></strong>{" "}<T>Participation in rituals and ceremonies</T></li>
+            <li><strong><T>Divine Blessings:</T></strong>{" "}<T>Grace and support from higher forces</T></li>
+            <li><strong><T>Spiritual Evolution:</T></strong>{" "}<T>Progress toward enlightenment</T></li>
           </ul>
         </ChartSection>
 
         <ChartSection title="When This Chart Becomes Important" delay={0.3}>
           <p className="mb-4">
-            The D20 Vimsamsa chart is valuable for understanding:
+            <T>The D20 Vimsamsa chart is valuable for understanding:</T>
           </p>
           <ul className="space-y-3 list-disc list-inside text-gray-700">
-            <li>Spiritual progress and evolution</li>
-            <li>Religious practices and devotion</li>
-            <li>Connection with divine energies and grace</li>
-            <li>Spiritual disciplines and meditation practices</li>
-            <li>Understanding religious inclinations</li>
-            <li>Assessing progress toward liberation</li>
-            <li>Divine blessings and spiritual support</li>
+            <li><T>Spiritual progress and evolution</T></li>
+            <li><T>Religious practices and devotion</T></li>
+            <li><T>Connection with divine energies and grace</T></li>
+            <li><T>Spiritual disciplines and meditation practices</T></li>
+            <li><T>Understanding religious inclinations</T></li>
+            <li><T>Assessing progress toward liberation</T></li>
+            <li><T>Divine blessings and spiritual support</T></li>
           </ul>
         </ChartSection>
 
         <ChartSection title="Classical References" delay={0.4}>
           <p className="mb-4">
-            According to classical texts, Vimsamsa (one-twentieth division) is for analyzing spiritual progress and devotion. The 9th house represents dharma and religious practices, while the 12th house represents moksha (liberation).
+            <T>According to classical texts, Vimsamsa (one-twentieth division) is for analyzing spiritual progress and devotion. The 9th house represents dharma and religious practices, while the 12th house represents moksha (liberation).</T>
           </p>
           <p>
-            Jupiter represents religious wisdom and spiritual guidance. Moon indicates devotion and emotional connection with the divine. Ketu shows spiritual detachment and renunciation. Strong benefic influences indicate natural spiritual progress and connection with divine grace.
+            <T>Jupiter represents religious wisdom and spiritual guidance. Moon indicates devotion and emotional connection with the divine. Ketu shows spiritual detachment and renunciation. Strong benefic influences indicate natural spiritual progress and connection with divine grace.</T>
           </p>
         </ChartSection>
 
         <ChartSection title="Sample Analysis" delay={0.5}>
           <div className="space-y-5">
             <div className="bg-gradient-to-r from-yellow-50/80 to-yellow-50/40 border-l-4 border-yellow-400 p-5 sm:p-6 rounded-r-xl shadow-sm">
-              <p className="font-semibold text-gray-900 mb-2 text-lg">Jupiter-Moon Combination</p>
+              <p className="font-semibold text-gray-900 mb-2 text-lg"><T>Jupiter-Moon Combination</T></p>
               <p className="text-gray-700 text-[15px] leading-relaxed">
-                Indicates strong devotion, regular spiritual practices, and emotional connection with divine. Natural inclination toward religious activities. Progress through sincere devotion and spiritual disciplines.
+                <T>Indicates strong devotion, regular spiritual practices, and emotional connection with divine. Natural inclination toward religious activities. Progress through sincere devotion and spiritual disciplines.</T>
               </p>
             </div>
             <div className="bg-gradient-to-r from-yellow-50/80 to-yellow-50/40 border-l-4 border-yellow-400 p-5 sm:p-6 rounded-r-xl shadow-sm">
-              <p className="font-semibold text-gray-900 mb-2 text-lg">Strong 9th House</p>
+              <p className="font-semibold text-gray-900 mb-2 text-lg"><T>Strong 9th House</T></p>
               <p className="text-gray-700 text-[15px] leading-relaxed">
-                Suggests deep interest in dharma, religious studies, and spiritual practices. Strong connection with religious traditions and teachings. Guidance from spiritual texts and practices.
+                <T>Suggests deep interest in dharma, religious studies, and spiritual practices. Strong connection with religious traditions and teachings. Guidance from spiritual texts and practices.</T>
               </p>
             </div>
             <div className="bg-gradient-to-r from-yellow-50/80 to-yellow-50/40 border-l-4 border-yellow-400 p-5 sm:p-6 rounded-r-xl shadow-sm">
-              <p className="font-semibold text-gray-900 mb-2 text-lg">Ketu in Favorable Position</p>
+              <p className="font-semibold text-gray-900 mb-2 text-lg"><T>Ketu in Favorable Position</T></p>
               <p className="text-gray-700 text-[15px] leading-relaxed">
-                Indicates spiritual detachment, deep meditation practices, and progress toward liberation. Strong inner spiritual transformation. Natural inclination toward renunciation and spiritual disciplines.
+                <T>Indicates spiritual detachment, deep meditation practices, and progress toward liberation. Strong inner spiritual transformation. Natural inclination toward renunciation and spiritual disciplines.</T>
               </p>
             </div>
           </div>

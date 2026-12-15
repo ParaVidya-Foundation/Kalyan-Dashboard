@@ -3,6 +3,7 @@
 import { useId, type ComponentType, type ReactNode } from "react"
 import { AlertCircle, ArrowRight, Loader2 } from "lucide-react"
 import { cn } from "@/lib/utils"
+import { useTr } from "@/lib/i18n"
 
 /** The building blocks of the Kundli and matchmaking forms: one look, one way to show errors. */
 export const CONTROL = cn(
@@ -44,13 +45,14 @@ export function FormField({
   className?: string
   children: (props: ControlProps) => ReactNode
 }) {
+  const tr = useTr()
   const id = useId()
   const note = error ?? hint
   return (
     <div className={cn("min-w-0", className)}>
       <div className="mb-1.5 flex min-h-5 items-baseline justify-between gap-2">
         <label htmlFor={id} className="whitespace-nowrap text-sm font-medium text-stone-800">
-          {label}
+          {tr(label)}
           {required && (
             <span aria-hidden className="ml-0.5 text-amber-700">
               *
@@ -65,7 +67,7 @@ export function FormField({
       </div>
       {note && (
         <p id={`${id}-note`} role={error ? "alert" : undefined} className={cn("mt-1.5 text-[13px] leading-snug", error ? "text-red-700" : "text-stone-600")}>
-          {note}
+          {tr(note)}
         </p>
       )}
     </div>
@@ -73,9 +75,10 @@ export function FormField({
 }
 
 export function Segmented<K extends string>({ legend, name, options, value, onChange }: { legend: string; name: string; options: readonly (readonly [K, string])[]; value: K; onChange: (v: K) => void }) {
+  const tr = useTr()
   return (
     <fieldset className="min-w-0">
-      <legend className="mb-1.5 text-sm font-medium text-stone-800">{legend}</legend>
+      <legend className="mb-1.5 text-sm font-medium text-stone-800">{tr(legend)}</legend>
       <div className="flex h-12 gap-1 rounded-xl bg-stone-200/60 p-1">
         {options.map(([key, label]) => (
           <label
@@ -86,7 +89,7 @@ export function Segmented<K extends string>({ legend, name, options, value, onCh
             )}
           >
             <input type="radio" name={name} value={key} checked={value === key} onChange={() => onChange(key)} className="sr-only" />
-            {label}
+            {tr(label)}
           </label>
         ))}
       </div>
@@ -95,11 +98,12 @@ export function Segmented<K extends string>({ legend, name, options, value, onCh
 }
 
 export function SelectInput({ options, onChange, ...props }: { options: Record<string, string>; value: string; onChange: (v: string) => void } & ControlProps) {
+  const tr = useTr()
   return (
     <select {...props} onChange={(e) => onChange(e.target.value)} className={cn(CONTROL, "cursor-pointer appearance-auto")}>
       {Object.entries(options).map(([k, v]) => (
         <option key={k} value={k}>
-          {v}
+          {tr(v)}
         </option>
       ))}
     </select>
@@ -108,6 +112,7 @@ export function SelectInput({ options, onChange, ...props }: { options: Record<s
 
 /** Stays focusable while busy, so keyboard and screen-reader users keep their place. */
 export function PrimaryButton({ busy, busyLabel, children, className }: { busy: boolean; busyLabel: string; children: ReactNode; className?: string }) {
+  const tr = useTr()
   return (
     <button
       type="submit"
@@ -118,7 +123,7 @@ export function PrimaryButton({ busy, busyLabel, children, className }: { busy: 
       )}
     >
       {busy ? <Loader2 aria-hidden className="h-5 w-5 animate-spin" /> : null}
-      <span aria-live="polite">{busy ? busyLabel : children}</span>
+      <span aria-live="polite">{busy ? tr(busyLabel) : children}</span>
       {!busy && <ArrowRight aria-hidden className="h-[18px] w-[18px] transition-transform duration-150 motion-safe:group-hover:translate-x-0.5" />}
     </button>
   )
@@ -134,14 +139,17 @@ export function FormAlert({ children }: { children?: ReactNode }) {
   )
 }
 
-export const RequiredNote = () => (
+export const RequiredNote = () => {
+  const tr = useTr()
+  return (
   <p className="shrink-0 whitespace-nowrap text-[13px] text-stone-600">
     <span aria-hidden className="text-amber-700">
       *
     </span>{" "}
-    Required
+    {tr("Required")}
   </p>
 )
+}
 
 /** Take the person to the first field that needs attention. Call after the errors have rendered. */
 export function focusFirstInvalid(form: HTMLElement | null) {

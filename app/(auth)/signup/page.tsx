@@ -3,6 +3,7 @@ import Link from "next/link"
 import { AuthCard } from "@/components/auth/form-parts"
 import { SignUpForm } from "@/components/auth/auth-forms"
 import { safeNextPath } from "@/lib/auth/redirect"
+import { T } from "@/lib/i18n"
 
 export const metadata: Metadata = { title: "Create account" }
 
@@ -14,9 +15,9 @@ export default async function SignUpPage({ searchParams }: { searchParams: Promi
       subtitle="Free. Generate Kundlis and keep them across your devices."
       footer={
         <>
-          Already have an account?{" "}
+          <T>{"Already have an account?"}</T>{" "}
           <Link href={`/login?next=${encodeURIComponent(next)}`} className="font-medium text-amber-700 hover:underline">
-            Sign in
+            <T>{"Sign in"}</T>
           </Link>
         </>
       }

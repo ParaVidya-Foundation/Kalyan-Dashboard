@@ -3,6 +3,7 @@ import { Metadata } from "next";
 import { DivisionalChartHeader } from "@/components/charts/divisional-chart-header";
 import { ChartSwitcher } from "@/components/charts/ChartSwitcher";
 import { ChartSection } from "@/components/charts/chart-section";
+import { T } from "@/lib/i18n"
 
 export const metadata: Metadata = {
   title: "D3 Drekkana Chart - Siblings & Courage | Kalyan Dashboard",
@@ -23,78 +24,78 @@ export default function D3ChartPage() {
 
         <ChartSection title="What This Chart Represents">
           <ul className="space-y-3 list-disc list-inside text-gray-700">
-            <li>Sibling relationships and their nature</li>
-            <li>Courage, valor, and bravery in facing challenges</li>
-            <li>Communication skills and self-expression</li>
-            <li>Short journeys and travels</li>
-            <li>Mental strength and determination</li>
-            <li>Ability to overcome obstacles</li>
+            <li><T>Sibling relationships and their nature</T></li>
+            <li><T>Courage, valor, and bravery in facing challenges</T></li>
+            <li><T>Communication skills and self-expression</T></li>
+            <li><T>Short journeys and travels</T></li>
+            <li><T>Mental strength and determination</T></li>
+            <li><T>Ability to overcome obstacles</T></li>
           </ul>
         </ChartSection>
 
         <ChartSection title="How Astrologers Interpret This Chart" delay={0.1}>
           <p className="mb-4">
-            The Drekkana chart divides each sign into three equal parts of 10 degrees each, representing the three gunas (qualities) of nature—Sattva (purity), Rajas (activity), and Tamas (inertia). This chart specifically reveals information about siblings, courage, and communication.
+            <T>The Drekkana chart divides each sign into three equal parts of 10 degrees each, representing the three gunas (qualities) of nature—Sattva (purity), Rajas (activity), and Tamas (inertia). This chart specifically reveals information about siblings, courage, and communication.</T>
           </p>
           <p>
-            The 3rd house in this chart is particularly significant for siblings, while planets in angular positions indicate levels of courage and valor. Benefic influences show supportive siblings and strong communication skills. Mars, the natural significator of courage, plays a key role in this chart.
+            <T>The 3rd house in this chart is particularly significant for siblings, while planets in angular positions indicate levels of courage and valor. Benefic influences show supportive siblings and strong communication skills. Mars, the natural significator of courage, plays a key role in this chart.</T>
           </p>
         </ChartSection>
 
         <ChartSection title="What This Chart Reveals in Your Life" delay={0.2}>
           <ul className="space-y-3 list-disc list-inside text-gray-700">
-            <li><strong>Sibling Relations:</strong> Number and nature of siblings, relationship dynamics</li>
-            <li><strong>Courage Levels:</strong> Bravery in facing challenges and obstacles</li>
-            <li><strong>Communication:</strong> Speaking abilities, writing skills, and self-expression</li>
-            <li><strong>Short Journeys:</strong> Travel patterns and inclination toward local travels</li>
-            <li><strong>Mental Strength:</strong> Determination and ability to overcome difficulties</li>
-            <li><strong>Writing Abilities:</strong> Literary skills and communication through writing</li>
-            <li><strong>Competitive Spirit:</strong> Ability to compete and win in challenges</li>
+            <li><strong><T>Sibling Relations:</T></strong>{" "}<T>Number and nature of siblings, relationship dynamics</T></li>
+            <li><strong><T>Courage Levels:</T></strong>{" "}<T>Bravery in facing challenges and obstacles</T></li>
+            <li><strong><T>Communication:</T></strong>{" "}<T>Speaking abilities, writing skills, and self-expression</T></li>
+            <li><strong><T>Short Journeys:</T></strong>{" "}<T>Travel patterns and inclination toward local travels</T></li>
+            <li><strong><T>Mental Strength:</T></strong>{" "}<T>Determination and ability to overcome difficulties</T></li>
+            <li><strong><T>Writing Abilities:</T></strong>{" "}<T>Literary skills and communication through writing</T></li>
+            <li><strong><T>Competitive Spirit:</T></strong>{" "}<T>Ability to compete and win in challenges</T></li>
           </ul>
         </ChartSection>
 
         <ChartSection title="When This Chart Becomes Important" delay={0.3}>
           <p className="mb-4">
-            The D3 Drekkana chart is valuable for understanding:
+            <T>The D3 Drekkana chart is valuable for understanding:</T>
           </p>
           <ul className="space-y-3 list-disc list-inside text-gray-700">
-            <li>Sibling relationships and their impact on your life</li>
-            <li>Assessing courage and ability to face life's challenges</li>
-            <li>Understanding communication patterns and skills</li>
-            <li>Predicting short journeys and travels</li>
-            <li>Career choices involving communication or writing</li>
-            <li>Timing activities requiring courage and determination</li>
-            <li>Relationships with extended family and cousins</li>
+            <li><T>Sibling relationships and their impact on your life</T></li>
+            <li><T>{"Assessing courage and ability to face life's challenges"}</T></li>
+            <li><T>Understanding communication patterns and skills</T></li>
+            <li><T>Predicting short journeys and travels</T></li>
+            <li><T>Career choices involving communication or writing</T></li>
+            <li><T>Timing activities requiring courage and determination</T></li>
+            <li><T>Relationships with extended family and cousins</T></li>
           </ul>
         </ChartSection>
 
         <ChartSection title="Classical References" delay={0.4}>
           <p className="mb-4">
-            According to <em>Brihat Parashara Hora Shastra</em>, the Drekkana (one-third division) represents siblings, courage, and communication. The 3rd house (Sahaja Bhava) is the house of siblings, courage, and writing abilities.
+            <T>According to</T>{" "}<em><T>Brihat Parashara Hora Shastra</T></em><T>, the Drekkana (one-third division) represents siblings, courage, and communication. The 3rd house (Sahaja Bhava) is the house of siblings, courage, and writing abilities.</T>
           </p>
           <p>
-            Mars is the natural significator of the 3rd house and represents courage, valor, and siblings. A strong Mars in favorable position indicates courageous personality and supportive siblings. Mercury governs communication and writing, making it important for assessing communication skills in this chart.
+            <T>Mars is the natural significator of the 3rd house and represents courage, valor, and siblings. A strong Mars in favorable position indicates courageous personality and supportive siblings. Mercury governs communication and writing, making it important for assessing communication skills in this chart.</T>
           </p>
         </ChartSection>
 
         <ChartSection title="Sample Analysis" delay={0.5}>
           <div className="space-y-5">
             <div className="bg-gradient-to-r from-yellow-50/80 to-yellow-50/40 border-l-4 border-yellow-400 p-5 sm:p-6 rounded-r-xl shadow-sm">
-              <p className="font-semibold text-gray-900 mb-2 text-lg">Strong Mars in 3rd House</p>
+              <p className="font-semibold text-gray-900 mb-2 text-lg"><T>Strong Mars in 3rd House</T></p>
               <p className="text-gray-700 text-[15px] leading-relaxed">
-                Indicates courageous personality, protective siblings, and ability to face challenges fearlessly. Natural leadership qualities and competitive spirit. Strong determination to overcome obstacles.
+                <T>Indicates courageous personality, protective siblings, and ability to face challenges fearlessly. Natural leadership qualities and competitive spirit. Strong determination to overcome obstacles.</T>
               </p>
             </div>
             <div className="bg-gradient-to-r from-yellow-50/80 to-yellow-50/40 border-l-4 border-yellow-400 p-5 sm:p-6 rounded-r-xl shadow-sm">
-              <p className="font-semibold text-gray-900 mb-2 text-lg">Mercury with Benefics</p>
+              <p className="font-semibold text-gray-900 mb-2 text-lg"><T>Mercury with Benefics</T></p>
               <p className="text-gray-700 text-[15px] leading-relaxed">
-                Suggests excellent communication skills, writing abilities, and harmonious relationship with siblings through good dialogue. Natural talent for writing, teaching, or communication-based careers.
+                <T>Suggests excellent communication skills, writing abilities, and harmonious relationship with siblings through good dialogue. Natural talent for writing, teaching, or communication-based careers.</T>
               </p>
             </div>
             <div className="bg-gradient-to-r from-yellow-50/80 to-yellow-50/40 border-l-4 border-yellow-400 p-5 sm:p-6 rounded-r-xl shadow-sm">
-              <p className="font-semibold text-gray-900 mb-2 text-lg">Multiple Planets in 3rd House</p>
+              <p className="font-semibold text-gray-900 mb-2 text-lg"><T>Multiple Planets in 3rd House</T></p>
               <p className="text-gray-700 text-[15px] leading-relaxed">
-                May indicate multiple siblings or strong influence of siblings in life. Enhanced courage and communication abilities. Strong bond with extended family and cousins.
+                <T>May indicate multiple siblings or strong influence of siblings in life. Enhanced courage and communication abilities. Strong bond with extended family and cousins.</T>
               </p>
             </div>
           </div>

@@ -5,6 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { m as motion } from "framer-motion";
 import { format } from "date-fns";
+import { useTr } from "@/lib/i18n"
 
 export interface AIBlogCardProps {
   id: string;
@@ -26,6 +27,7 @@ export default function AIBlogCard({
   date = new Date(),
   excerpt,
 }: AIBlogCardProps) {
+  const tr = useTr()
   const formattedDate =
     typeof date === "string" ? date : format(new Date(date), "d MMM yyyy");
 
@@ -47,7 +49,7 @@ export default function AIBlogCard({
         <Link
           href={href || "/research/blogs/BlogPage"}
           className="block relative w-full aspect-square overflow-hidden rounded-3xl"
-          aria-label={`Read ${title}`}
+          aria-label={tr("Read {title}", { title })}
         >
           <motion.div
             whileHover={{ scale: 1.03 }}

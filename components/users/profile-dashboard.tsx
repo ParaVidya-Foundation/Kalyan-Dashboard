@@ -16,17 +16,19 @@ import { EXPERIENCE_LEVELS, INTERESTS, PERSONAS, type CompletionItem } from "@/l
 import { AYANAMSA_OPTIONS, CHART_STYLES } from "@/lib/account/preferences"
 import { formatDay } from "@/lib/format-birth"
 import type { Account } from "@/lib/server/account"
+import { useTr } from "@/lib/i18n"
 
 const ROLE_LABELS: Record<string, string> = { admin: "Admin", super_admin: "Super admin" }
 
 export function ProfileDashboard({ account }: { account: Account | null }) {
+  const tr = useTr()
   const [editing, setEditing] = useState(false)
   const [photoOpen, setPhotoOpen] = useState(false)
 
   if (!account) {
     return (
       <DashboardShell title="Profile" description="Your details and saved kundlis.">
-        <SignInPrompt next="/profile">Sign in to keep your name, birth details and charts in a private account. You can use every chart and calculation without one.</SignInPrompt>
+        <SignInPrompt next="/profile">{tr("Sign in to keep your name, birth details and charts in a private account. You can use every chart and calculation without one.")}</SignInPrompt>
       </DashboardShell>
     )
   }
@@ -53,7 +55,7 @@ export function ProfileDashboard({ account }: { account: Account | null }) {
               type="button"
               onClick={() => setPhotoOpen(true)}
               disabled={!details}
-              aria-label={account.avatarUrl ? "Change profile photo" : "Add a profile photo"}
+              aria-label={account.avatarUrl ? tr("Change profile photo") : tr("Add a profile photo")}
               className="group relative rounded-full focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-amber-500"
             >
               <Avatar className="h-24 w-24 border-4 border-white bg-white">
@@ -67,26 +69,26 @@ export function ProfileDashboard({ account }: { account: Account | null }) {
             {!editing && details && (
               <Button variant="outline" className="rounded-full border-yellow-200 px-5" onClick={() => setEditing(true)}>
                 <Edit3 className="h-4 w-4" aria-hidden />
-                Edit profile
+                {tr("Edit profile")}
               </Button>
             )}
           </div>
           <h2 className="mt-4 break-words font-playfair text-3xl text-stone-900">{name}</h2>
           <p className="break-all text-sm text-stone-600">{account.email}</p>
           <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-stone-700">
-            {role && <span>{role}</span>}
+            {role && <span>{tr(role)}</span>}
             {prefs.location && (
               <span className="inline-flex items-center gap-1">
                 <MapPin className="h-3.5 w-3.5" aria-hidden />
                 {prefs.location}
               </span>
             )}
-            <span className="text-stone-600">Member since {formatDay(account.memberSince, prefs.timezone)}</span>
+            <span className="text-stone-600">{tr("Member since {memberSince}", { memberSince: formatDay(account.memberSince, prefs.timezone) })}</span>
             {account.roles
               .filter((r) => ROLE_LABELS[r])
               .map((r) => (
                 <span key={r} className="rounded-full bg-[#1b1a38] px-2.5 py-0.5 text-xs text-white">
-                  {ROLE_LABELS[r]}
+                  {tr(ROLE_LABELS[r])}
                 </span>
               ))}
           </div>
@@ -111,7 +113,7 @@ export function ProfileDashboard({ account }: { account: Account | null }) {
           <SavedCharts account={account} />
         </>
       ) : (
-        <FormMessage ok={false}>Some of your profile couldn&apos;t be loaded. Nothing is lost: please refresh in a moment.</FormMessage>
+        <FormMessage ok={false}>{tr("Some of your profile couldn't be loaded. Nothing is lost: please refresh in a moment.")}</FormMessage>
       )}
 
       <div className="grid items-start gap-6 xl:grid-cols-2">
@@ -123,7 +125,7 @@ export function ProfileDashboard({ account }: { account: Account | null }) {
             <Item term="Email choices" value={[prefs.emailRituals && "Daily rituals", prefs.emailTests && "Test reminders", prefs.emailStore && "Store updates"].filter(Boolean).join(", ")} empty="All off" />
           </dl>
           <Button asChild variant="outline" className="mt-5 rounded-full border-yellow-200">
-            <Link href="/settings">Change in Settings</Link>
+            <Link href="/settings">{tr("Change in Settings")}</Link>
           </Button>
         </Panel>
         {details && <PrivacyPanel account={account} details={details} />}
@@ -135,10 +137,11 @@ export function ProfileDashboard({ account }: { account: Account | null }) {
 }
 
 function Item({ term, value, empty = "Not set" }: { term: string; value: string | null; empty?: string }) {
+  const tr = useTr()
   return (
     <div className="flex justify-between gap-6">
-      <dt className="shrink-0 text-stone-600">{term}</dt>
-      <dd className={value ? "min-w-0 break-words text-right font-medium text-stone-900" : "text-right text-stone-600"}>{value || empty}</dd>
+      <dt className="shrink-0 text-stone-600">{tr(term)}</dt>
+      <dd className={value ? "min-w-0 break-words text-right font-medium text-stone-900" : "text-right text-stone-600"}>{tr(value || empty)}</dd>
     </div>
   )
 }

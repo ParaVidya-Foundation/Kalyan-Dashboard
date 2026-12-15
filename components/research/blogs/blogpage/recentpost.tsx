@@ -6,19 +6,21 @@ import Link from "next/link";
 import { m as motion } from "framer-motion";
 import { format } from "date-fns";
 import type { BlogCardProps } from "../BlogCard";
+import { useTr } from "@/lib/i18n"
 
 interface RecentPostsProps {
   posts: BlogCardProps[];
 }
 
 export default function RecentPosts({ posts }: RecentPostsProps) {
+  const tr = useTr()
   if (posts.length === 0) {
     return null;
   }
 
   return (
-    <section className="bg-white rounded-lg border border-gray-200 p-6 shadow-sm" aria-label="Recent blog posts">
-      <h2 className="text-xl font-bold text-gray-900 mb-6">Recent Posts</h2>
+    <section className="bg-white rounded-lg border border-gray-200 p-6 shadow-sm" aria-label={tr("Recent blog posts")}>
+      <h2 className="text-xl font-bold text-gray-900 mb-6">{tr("Recent Posts")}</h2>
       <ul className="space-y-6">
         {posts.map((post, index) => {
           const formattedDate =
@@ -36,7 +38,7 @@ export default function RecentPosts({ posts }: RecentPostsProps) {
                 <Link
                   href={post.href || `/research/blogs/${post.id || "BlogPage"}`}
                   className="flex gap-4 w-full hover:opacity-80 transition-opacity group"
-                  aria-label={`Read ${post.title}`}
+                  aria-label={tr("Read {title}", { title: post.title })}
                 >
                   {/* Thumbnail */}
                   <div className="relative w-20 h-20 sm:w-24 sm:h-24 flex-shrink-0 rounded-lg overflow-hidden bg-gray-100 border border-gray-200">

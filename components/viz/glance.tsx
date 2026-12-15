@@ -11,11 +11,13 @@ import { DashaTimeline } from "./dasha-timeline"
 import { BarGraph, Bullet } from "./graphs"
 import { Panel, PlanetName, TONE, TipBody, useTip } from "./kit"
 import { PLANET_COLORS } from "@/lib/viz/planets"
+import { useTr } from "@/lib/i18n"
 
 function More({ href, children }: { href: string; children: string }) {
+  const tr = useTr()
   return (
     <Link href={href} className="group inline-flex min-h-9 items-center gap-1 rounded-lg text-sm font-medium text-amber-900 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500">
-      {children}
+      {tr(children)}
       <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" aria-hidden />
     </Link>
   )
@@ -23,6 +25,7 @@ function More({ href, children }: { href: string; children: string }) {
 
 /** The three strength stories of a chart on the dashboard, each leading to its full page. */
 export function ChartGlance({ chart }: { chart: BirthChart }) {
+  const tr = useTr()
   const tip = useTip()
   const placement = placementOf(chart, 1)!
   const { sav } = chart.ashtakavarga
@@ -34,18 +37,18 @@ export function ChartGlance({ chart }: { chart: BirthChart }) {
   return (
     <div className="@container space-y-5">
       <div className="grid gap-5 @3xl:grid-cols-2">
-        <Panel title="House support" note={`House ${houseList(x.maxAt)} has the most Ashtakavarga bindus (${x.max}), house ${houseList(x.minAt)} the fewest (${x.min}).`}>
+        <Panel title="House support" note={tr("House {maxAt} has the most Ashtakavarga bindus ({max}), house {minAt} the fewest ({min}).", { maxAt: houseList(x.maxAt), max: x.max, minAt: houseList(x.minAt), min: x.min })}>
           <BarGraph
             bars={order.map((s, i) => ({
               key: s,
               label: i + 1,
-              name: `House ${i + 1}, ${SIGNS[s].name}: ${sav[s]} bindus`,
+              name: tr("House {value}, {label}: {value2} bindus", { value: i + 1, label: SIGNS[s].name, value2: sav[s] }),
               value: sav[s],
               color: TONE[savTone(sav[s])].fill,
               tip: (
-                <TipBody title={`House ${i + 1} · ${SIGNS[s].name}`}>
+                <TipBody title={tr("House {value} · {label}", { value: i + 1, label: SIGNS[s].name })}>
                   <p>
-                    {sav[s]} bindus, {TONE[savTone(sav[s])].label.toLowerCase()}
+                    {tr("{value} bindus, {value2}", { value: sav[s], value2: TONE[savTone(sav[s])].label.toLowerCase() })}
                   </p>
                 </TipBody>
               ),
@@ -55,7 +58,7 @@ export function ChartGlance({ chart }: { chart: BirthChart }) {
             height={120}
           />
           <div className="mt-3">
-            <More href="/calculations/ashtakavarga">Open Ashtakavarga</More>
+            <More href="/calculations/ashtakavarga">{tr("Open Ashtakavarga")}</More>
           </div>
         </Panel>
         {ranked && (
@@ -70,12 +73,12 @@ export function ChartGlance({ chart }: { chart: BirthChart }) {
               ))}
             </ul>
             <div className="mt-3">
-              <More href="/calculations/shadbala">Open Shadbala</More>
+              <More href="/calculations/shadbala">{tr("Open Shadbala")}</More>
             </div>
           </Panel>
         )}
       </div>
-      <Panel title="Your life in dashas" note="Vimshottari periods drawn to scale. Tap one to open it." actions={<More href="/dasha/vimshottari">Open the full table</More>}>
+      <Panel title="Your life in dashas" note="Vimshottari periods drawn to scale. Tap one to open it." actions={<More href="/dasha/vimshottari">{tr("Open the full table")}</More>}>
         <DashaTimeline periods={chart.dashas.vimshottari.periods} levels={VIMSHOTTARI_LEVELS} birth={chart.meta.utc} />
       </Panel>
       {tip.node}

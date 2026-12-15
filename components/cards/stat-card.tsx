@@ -4,6 +4,7 @@ import type { LucideIcon } from "lucide-react"
 import { m as motion } from "framer-motion"
 
 import { cn } from "@/lib/utils"
+import { useTr } from "@/lib/i18n"
 
 type StatCardProps = {
   label: string
@@ -15,6 +16,7 @@ type StatCardProps = {
 }
 
 export function StatCard({ label, value, helper, trend, icon: Icon, className }: StatCardProps) {
+  const tr = useTr()
   return (
     <motion.article
       whileHover={{ y: -10, opacity: 0.98 }}
@@ -25,13 +27,13 @@ export function StatCard({ label, value, helper, trend, icon: Icon, className }:
       )}
     >
       <div className="flex items-center justify-between">
-        <p className="text-xs font-semibold uppercase tracking-[0.3em] text-gray-400">{label}</p>
+        <p className="text-xs font-semibold uppercase tracking-[0.3em] text-gray-400">{tr(label)}</p>
         <Icon className="h-4 w-4 text-gray-400" />
       </div>
-      <p className="mt-4 font-mono text-3xl text-gray-900">{value}</p>
+      <p className="mt-4 font-mono text-3xl text-gray-900">{tr(value)}</p>
       <div className="mt-3 flex items-center justify-between text-sm text-gray-500">
-        <span>{helper}</span>
-        {trend && <span className="text-green-600">{trend}</span>}
+        <span>{tr(helper)}</span>
+        {trend && <span className="text-green-600">{tr(trend)}</span>}
       </div>
     </motion.article>
   )

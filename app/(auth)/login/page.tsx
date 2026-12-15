@@ -4,6 +4,7 @@ import { AuthCard } from "@/components/auth/form-parts"
 import { LoginForm } from "@/components/auth/auth-forms"
 import { MSG } from "@/lib/auth/messages"
 import { safeNextPath } from "@/lib/auth/redirect"
+import { T } from "@/lib/i18n"
 
 export const metadata: Metadata = { title: "Sign in" }
 
@@ -20,9 +21,9 @@ export default async function LoginPage({ searchParams }: Props) {
       subtitle="Sign in to keep your charts and settings across devices."
       footer={
         <>
-          New to Kalyan?{" "}
+          <T>{"New to Kalyan?"}</T>{" "}
           <Link href={`/signup?next=${encodeURIComponent(next)}`} className="font-medium text-amber-700 hover:underline">
-            Create an account
+            <T>{"Create an account"}</T>
           </Link>
         </>
       }

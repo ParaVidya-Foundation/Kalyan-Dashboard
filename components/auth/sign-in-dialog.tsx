@@ -5,6 +5,7 @@ import { X } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { LoginForm, SignUpForm } from "./auth-forms"
 import { useAuth } from "./auth-provider"
+import { useTr } from "@/lib/i18n"
 
 type Props = {
   open: boolean
@@ -16,10 +17,14 @@ type Props = {
   onConfirmSent?: () => void
   /** Where the link in the confirmation email leads. */
   next: string
+  /** Words for the sign-in view when the visitor is not waiting for a Kundli. */
+  title?: string
+  text?: string
 }
 
 /** Sign in or create an account without leaving the page, so what was typed there stays put. */
-export function SignInDialog({ open, onClose, onSignedIn, onConfirmSent, next }: Props) {
+export function SignInDialog({ open, onClose, onSignedIn, onConfirmSent, next, title = "Sign in to see your Kundli", text = "Your birth details are kept. We'll continue as soon as you're signed in." }: Props) {
+  const tr = useTr()
   const ref = useRef<HTMLDialogElement>(null)
   const id = useId()
   const { status, refresh } = useAuth()
@@ -77,7 +82,7 @@ export function SignInDialog({ open, onClose, onSignedIn, onConfirmSent, next }:
         mode === value ? "bg-white text-stone-900 shadow-[0_1px_3px_rgba(68,50,10,0.18)]" : "text-stone-700 hover:text-stone-950",
       )}
     >
-      {label}
+      {tr(label)}
     </button>
   )
 
@@ -103,16 +108,16 @@ export function SignInDialog({ open, onClose, onSignedIn, onConfirmSent, next }:
         <button
           type="button"
           onClick={onClose}
-          aria-label="Close"
+          aria-label={tr("Close")}
           className="absolute right-3 top-3 grid h-11 w-11 place-items-center rounded-full text-stone-600 outline-none transition-colors hover:bg-white/80 hover:text-stone-950 focus-visible:ring-2 focus-visible:ring-amber-500"
         >
           <X className="h-5 w-5" aria-hidden />
         </button>
         <h2 id={`${id}-title`} tabIndex={-1} className="pr-10 outline-none font-playfair text-2xl leading-tight">
-          {mode === "signin" ? "Sign in to see your Kundli" : "Create your free account"}
+          {mode === "signin" ? tr(title) : tr("Create your free account")}
         </h2>
         <p id={`${id}-text`} className="mt-2 text-sm text-stone-700">
-          Your birth details are kept. We&apos;ll continue as soon as you&apos;re signed in.
+          {tr(text)}
         </p>
         <div className="my-5 flex gap-1 rounded-2xl bg-stone-900/[0.06] p-1">
           {tab("signin", "Sign in")}

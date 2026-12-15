@@ -4,6 +4,7 @@
   "installCommand": "pnpm install --frozen-lockfile",
   "regions": ["bom1"],
   "functions": {
+    "app/api/books/chat/route.ts": { "maxDuration": 60 },
     "app/api/**/route.ts": { "maxDuration": 15 }
   }
 }

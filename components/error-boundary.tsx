@@ -2,6 +2,7 @@
 
 import React from "react"
 import { Button } from "@/components/ui/button"
+import { tr } from "@/lib/i18n"
 
 interface ErrorBoundaryState {
   hasError: boolean
@@ -44,16 +45,16 @@ export class ErrorBoundary extends React.Component<ErrorBoundaryProps, ErrorBoun
       return (
         <div className="flex min-h-screen flex-col items-center justify-center p-4">
           <div className="max-w-md w-full rounded-lg border border-red-200 bg-red-50 p-6 text-center">
-            <h2 className="text-xl font-semibold text-red-900 mb-2">Something went wrong</h2>
+            <h2 className="text-xl font-semibold text-red-900 mb-2">{tr("Something went wrong")}</h2>
             <p className="text-red-700 mb-4">
-              {this.state.error?.message || "An unexpected error occurred"}
+              {tr(this.state.error?.message || "An unexpected error occurred")}
             </p>
             <div className="flex gap-2 justify-center">
               <Button onClick={this.resetError} variant="outline">
-                Try again
+                {tr("Try again")}
               </Button>
               <Button onClick={() => window.location.href = "/"} variant="outline">
-                Go home
+                {tr("Go home")}
               </Button>
             </div>
           </div>

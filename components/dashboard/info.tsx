@@ -12,6 +12,7 @@ import {
   Printer,
 } from "lucide-react";
 import { GlowCard } from "@/components/ui/glow-card";
+import { useTr } from "@/lib/i18n"
 
 export interface KundliProfileProps {
   name: string;
@@ -48,6 +49,7 @@ export function KundliProfile({
   placeOfBirth,
   lagna,
 }: KundliProfileProps) {
+  const tr = useTr()
   const formattedTime = formatTime(timeOfBirth);
 
   return (
@@ -79,7 +81,7 @@ export function KundliProfile({
 
           <div>
             <h2 className="text-2xl font-semibold text-gray-900">{name}</h2>
-            <p className="text-xs text-gray-500 tracking-wide">Birth Details</p>
+            <p className="text-xs text-gray-500 tracking-wide">{tr("Birth Details")}</p>
           </div>
         </div>
 
@@ -97,7 +99,7 @@ export function KundliProfile({
           ].map(({ icon: Icon, label }, i) => (
             <motion.button
               key={label}
-              title={label}
+              title={tr(label)}
               initial={{ scale: 0.9, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               transition={{ delay: 0.25 + i * 0.05 }}
@@ -170,7 +172,7 @@ export function KundliProfile({
             "
           >
             <Sun className="w-4 h-4 text-yellow-700" />
-            <span className="font-semibold">Lagna / Ascendant: {lagna}</span>
+            <span className="font-semibold">{tr("Lagna / Ascendant: {lagna}", { lagna })}</span>
           </motion.div>
         )}
       </div>

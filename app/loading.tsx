@@ -1,3 +1,5 @@
+import { T } from "@/lib/i18n"
+
 /**
  * Shown instantly while a route's code/data streams in (only when it was not prefetched).
  * Renders inside the root layout, so the header, and for tool pages the sidebar and chatbot,
@@ -7,9 +9,9 @@ export default function Loading() {
   return (
     <section
       aria-busy="true"
-      aria-label="Loading page"
       className="min-h-[calc(100dvh-var(--header-h,64px)-2.5rem)] animate-pulse rounded-3xl border border-gray-200/70 bg-white px-4 py-7 sm:px-7 sm:py-9 xl:px-9"
     >
+      <span className="sr-only"><T>Loading page</T></span>
       <div className="mx-auto max-w-6xl space-y-5">
         <div className="h-8 w-2/5 rounded-lg bg-gray-100" />
         <div className="h-4 w-3/5 rounded bg-gray-100" />

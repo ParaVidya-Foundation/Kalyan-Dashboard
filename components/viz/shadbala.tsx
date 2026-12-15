@@ -9,6 +9,7 @@ import { extremes, shadbalaTone } from "@/lib/viz/read"
 import { cn } from "@/lib/utils"
 import { BarGraph, Bullet, SignedBar, heat } from "./graphs"
 import { Panel, PlanetBadge, PlanetName, Segmented, StatTile, TipBody, ToneTag, useTip } from "./kit"
+import { useTr } from "@/lib/i18n"
 
 const PARTS: { key: string; name: string; plain: string; of: (x: PlanetShadbala) => number }[] = [
   { key: "sthana", name: "Sthana", plain: "Position: the sign, house type and divisional charts it sits in", of: (x) => x.sthana.total },
@@ -22,6 +23,7 @@ const PARTS: { key: string; name: string; plain: string; of: (x: PlanetShadbala)
 const pct = (r: number) => `${Math.round(r * 100)}%`
 
 export function ShadbalaExplorer({ shadbala }: { shadbala: Shadbala }) {
+  const tr = useTr()
   const [order, setOrder] = useState<"rank" | "planet">("rank")
   const ranked = [...SEVEN_PLANETS].sort((a, b) => shadbala.planets[b].ratio - shadbala.planets[a].ratio)
   const [planet, setPlanet] = useState<SevenPlanet>(ranked[0])
@@ -40,9 +42,9 @@ export function ShadbalaExplorer({ shadbala }: { shadbala: Shadbala }) {
   return (
     <div className="space-y-6">
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-        <StatTile label="Strongest for its need" value={<PlanetName id={top} size={26} />} sub={`${pct(of(top).ratio)} of its minimum`} />
-        <StatTile label="Furthest behind its need" value={<PlanetName id={low} size={26} />} sub={`${pct(of(low).ratio)} of its minimum`} />
-        <StatTile label="Meet the BPHS minimum" value={`${meets.length} of 7`} sub={below.length ? `Below it: ${listOf(below)}` : "Every planet meets it"} />
+        <StatTile label="Strongest for its need" value={<PlanetName id={top} size={26} />} sub={tr("{ratio} of its minimum", { ratio: pct(of(top).ratio) })} />
+        <StatTile label="Furthest behind its need" value={<PlanetName id={low} size={26} />} sub={tr("{ratio} of its minimum", { ratio: pct(of(low).ratio) })} />
+        <StatTile label="Meet the BPHS minimum" value={tr("{count} of 7", { count: meets.length })} sub={below.length ? tr("Below it: {below}", { below: listOf(below) }) : "Every planet meets it"} />
       </div>
 
       <Panel
@@ -71,9 +73,9 @@ export function ShadbalaExplorer({ shadbala }: { shadbala: Shadbala }) {
                   onClick={() => setPlanet(p)}
                   {...tip.on(
                     <TipBody title={p}>
-                      <p>{s.rupas.toFixed(2)} rupas</p>
-                      <p>Needs {s.required.toFixed(1)} rupas</p>
-                      <p>{s.ratio >= 1 ? `${pct(s.ratio - 1)} above the minimum` : `${pct(1 - s.ratio)} below the minimum`}</p>
+                      <p>{tr("{value} rupas", { value: s.rupas.toFixed(2) })}</p>
+                      <p>{tr("Needs {value} rupas", { value: s.required.toFixed(1) })}</p>
+                      <p>{s.ratio >= 1 ? tr("{value} above the minimum", { value: pct(s.ratio - 1) }) : tr("{value} below the minimum", { value: pct(1 - s.ratio) })}</p>
                     </TipBody>,
                   )}
                   className={cn(
@@ -101,9 +103,9 @@ export function ShadbalaExplorer({ shadbala }: { shadbala: Shadbala }) {
           <div className="flex items-center gap-3">
             <PlanetBadge id={planet} size={40} />
             <div>
-              <h3 className="font-semibold text-gray-900">What {planet}&apos;s strength is made of</h3>
+              <h3 className="font-semibold text-gray-900">{tr("What {planet}'s strength is made of", { planet })}</h3>
               <p className="text-sm text-gray-600">
-                {sel.total.toFixed(1)} virupas ÷ 60 = {sel.rupas.toFixed(2)} rupas. The scale is the same for all planets.
+                {tr("{value} virupas ÷ 60 = {value2} rupas. The scale is the same for all planets.", { value: sel.total.toFixed(1), value2: sel.rupas.toFixed(2) })}
               </p>
             </div>
           </div>
@@ -113,7 +115,7 @@ export function ShadbalaExplorer({ shadbala }: { shadbala: Shadbala }) {
               return (
                 <li key={part.key} className="grid grid-cols-[minmax(0,1fr)_64px] items-center gap-x-3 gap-y-1">
                   <span className="text-sm text-gray-600">
-                    <b className="text-gray-900">{part.name}</b> · {part.plain}
+                    <b className="text-gray-900">{tr(part.name)}</b> · {tr(part.plain)}
                   </span>
                   <span className="text-right text-sm font-semibold tabular-nums text-gray-900">{v.toFixed(1)}</span>
                   <span className="col-span-2">
@@ -130,10 +132,10 @@ export function ShadbalaExplorer({ shadbala }: { shadbala: Shadbala }) {
         <TableShell>
           <thead className="text-xs text-gray-600">
             <tr>
-              <th className="px-3 py-2 text-left font-medium">Planet</th>
+              <th className="px-3 py-2 text-left font-medium">{tr("Planet")}</th>
               {parts.map((p) => (
-                <th key={p.key} className="px-1 py-2 text-center font-medium" title={p.plain}>
-                  {p.name}
+                <th key={p.key} className="px-1 py-2 text-center font-medium" title={tr(p.plain)}>
+                  {tr(p.name)}
                 </th>
               ))}
             </tr>
@@ -166,6 +168,7 @@ export function ShadbalaExplorer({ shadbala }: { shadbala: Shadbala }) {
 }
 
 export function BhavaBalaGraph({ bhavas }: { bhavas: BhavaStrength[] }) {
+  const tr = useTr()
   const tip = useTip()
   const [pick, setPick] = useState<number | null>(null)
   const values = bhavas.map((b) => b.rupas)
@@ -175,25 +178,25 @@ export function BhavaBalaGraph({ bhavas }: { bhavas: BhavaStrength[] }) {
   return (
     <Panel
       title="Bhava Bala: strength of the twelve houses"
-      note={`Strongest: house ${listOf(x.maxAt.map(name))} with ${x.max} rupas. Weakest: house ${listOf(x.minAt.map(name))} with ${x.min}. This uses Sripati houses, so a house's sign can differ from the whole-sign chart. Requires validation: no reference example has been checked yet.`}
+      note={tr("Strongest: house {value} with {max} rupas. Weakest: house {value2} with {min}. This uses Sripati houses, so a house's sign can differ from the whole-sign chart. Requires validation: no reference example has been checked yet.", { value: listOf(x.maxAt.map(name)), max: x.max, value2: listOf(x.minAt.map(name)), min: x.min })}
     >
       <BarGraph
         bars={bhavas.map((h) => ({
           key: h.bhava,
           label: h.bhava,
-          sub: SIGNS[h.sign].abbr,
-          name: `House ${h.bhava}, ${SIGNS[h.sign].name}: ${h.rupas.toFixed(2)} rupas`,
+          sub: tr(SIGNS[h.sign].abbr),
+          name: tr("House {bhava}, {label}: {value} rupas", { bhava: h.bhava, label: SIGNS[h.sign].name, value: h.rupas.toFixed(2) }),
           value: h.rupas,
           color: "#C98A0B",
           tip: (
-            <TipBody title={`House ${h.bhava} · ${SIGNS[h.sign].name}`}>
-              <p>{h.rupas.toFixed(2)} rupas</p>
-              <p>{HOUSES[h.bhava - 1].governs}</p>
+            <TipBody title={tr("House {bhava} · {label}", { bhava: h.bhava, label: SIGNS[h.sign].name })}>
+              <p>{tr("{value} rupas", { value: h.rupas.toFixed(2) })}</p>
+              <p>{tr(HOUSES[h.bhava - 1].governs)}</p>
             </TipBody>
           ),
         }))}
         max={Math.max(...values) * 1.02}
-        line={{ value: values.reduce((s, v) => s + v, 0) / 12, label: `Average of this chart ${(values.reduce((s, v) => s + v, 0) / 12).toFixed(1)}` }}
+        line={{ value: values.reduce((s, v) => s + v, 0) / 12, label: tr("Average of this chart {value}", { value: (values.reduce((s, v) => s + v, 0) / 12).toFixed(1) }) }}
         selected={pick}
         onSelect={(k) => setPick((c) => (c === k ? null : Number(k)))}
         tip={tip}
@@ -203,12 +206,12 @@ export function BhavaBalaGraph({ bhavas }: { bhavas: BhavaStrength[] }) {
       {b ? (
         <p key={b.bhava} aria-live="polite" className="mt-5 rounded-2xl border border-amber-200 bg-amber-50/60 px-4 py-3 text-sm leading-relaxed text-gray-800 motion-safe:animate-[rise_.3s_ease-out_both]">
           <b className="text-gray-900">
-            House {b.bhava}, {HOUSES[b.bhava - 1].governs}.
+            {tr("House {bhava}, {governs}.", { bhava: b.bhava, governs: HOUSES[b.bhava - 1].governs })}
           </b>{" "}
-          {b.lord} as lord gives {b.adhipati.toFixed(1)} virupas, direction {b.dig.toFixed(1)}, aspects {b.drishti.toFixed(1)}: {b.total.toFixed(1)} in all.
+          {tr("{lord} as lord gives {value} virupas, direction {value2}, aspects {value3}: {value4} in all.", { lord: b.lord, value: b.adhipati.toFixed(1), value2: b.dig.toFixed(1), value3: b.drishti.toFixed(1), value4: b.total.toFixed(1) })}
         </p>
       ) : (
-        <p className="mt-4 text-xs text-gray-600">Tap a bar to see what that house&apos;s strength is made of.</p>
+        <p className="mt-4 text-xs text-gray-600">{tr("Tap a bar to see what that house's strength is made of.")}</p>
       )}
       {tip.node}
     </Panel>

@@ -7,6 +7,7 @@ import Link from "next/link";
 import { m as motion } from "framer-motion";
 import { format } from "date-fns";
 import type { BlogCardProps } from "@/components/research/blogs/BlogCard";
+import { useTr } from "@/lib/i18n"
 
 export interface BlogArticle extends BlogCardProps {
   content: {
@@ -27,6 +28,7 @@ interface BlogLayoutProps {
 }
 
 export default function BlogLayout({ post }: BlogLayoutProps) {
+  const tr = useTr()
   const formattedDate =
     typeof post.date === "string"
       ? post.date
@@ -35,11 +37,11 @@ export default function BlogLayout({ post }: BlogLayoutProps) {
   return (
     <div className="max-w-7xl mx-auto px-6">
       {/* Breadcrumb */}
-      <nav className="text-sm text-gray-600 mb-8" aria-label="Breadcrumb">
+      <nav className="text-sm text-gray-600 mb-8" aria-label={tr("Breadcrumb")}>
         <ol className="flex items-center space-x-2 flex-wrap">
-          <li><Link href="/" className="hover:text-gray-900">Home</Link></li>
+          <li><Link href="/" className="hover:text-gray-900">{tr("Home")}</Link></li>
           <li><span className="mx-2 text-gray-400">/</span></li>
-          <li><Link href="/research/blogs" className="hover:text-gray-900">Blogs</Link></li>
+          <li><Link href="/research/blogs" className="hover:text-gray-900">{tr("Blogs")}</Link></li>
           <li><span className="mx-2 text-gray-400">/</span></li>
           <li className="text-gray-900 font-medium">{post.category}</li>
         </ol>
@@ -56,7 +58,7 @@ export default function BlogLayout({ post }: BlogLayoutProps) {
 
       {/* Meta */}
       <div className="flex flex-wrap items-center gap-4 mt-8 text-gray-600">
-        {post.author && <span className="font-medium text-gray-900">By {post.author}</span>}
+        {post.author && <span className="font-medium text-gray-900">{tr("By {author}", { author: post.author })}</span>}
         <span>•</span>
         <time>{formattedDate}</time>
         {post.category && (

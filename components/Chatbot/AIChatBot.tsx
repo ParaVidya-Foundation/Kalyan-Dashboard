@@ -4,12 +4,14 @@ import { useState } from "react";
 import AIChatBox from "@/components/Chatbot/AIChatBox";
 import { m as motion, AnimatePresence } from "framer-motion";
 import Orb from "../ui/bits/LazyOrb";
+import { useTr } from "@/lib/i18n"
 
 export default function AIChatBot({
   onSend,
 }: {
   onSend?: (text: string) => void;
 }) {
+  const tr = useTr()
   const [messages, setMessages] = useState<
     { id: string; role: "user" | "ai"; text: string }[]
   >([]);
@@ -59,10 +61,10 @@ export default function AIChatBot({
       {/* HEADER */}
       <div className="px-6 py-5 border-b border-gray-100 bg-white">
         <h2 className="text-xl font-semibold tracking-tight text-gray-900">
-          Chatbot
+          {tr("Chatbot")}
         </h2>
         <p className="text-xs text-gray-500 mt-1">
-          Ask spiritual, kundli-based questions
+          {tr("Ask spiritual, kundli-based questions")}
         </p>
       </div>
 
@@ -81,8 +83,7 @@ export default function AIChatBot({
             </div>
 
             <p className="text-center text-[13px] mt-4 text-gray-600 leading-relaxed">
-              A calm & spiritual AI that understands your charts  
-              and answers with clarity, compassion & Vedic insight.
+              {tr("A calm & spiritual AI that understands your charts and answers with clarity, compassion & Vedic insight.")}
             </p>
           </motion.div>
         )}
@@ -115,7 +116,7 @@ export default function AIChatBot({
                   : "mr-auto bg-gray-100 text-gray-800 rounded-bl-sm"
               }`}
             >
-              {msg.text}
+              {tr(msg.text)}
             </motion.div>
           ))}
         </AnimatePresence>

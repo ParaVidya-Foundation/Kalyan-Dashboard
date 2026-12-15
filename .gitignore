@@ -20,6 +20,7 @@ yarn-error.log*
 # env files
 .env*
 !.env.example
+!.env.staging.example
 
 # vercel
 .vercel
@@ -29,3 +30,5 @@ yarn-error.log*
 next-env.d.ts
 # third-party reference source (research only, not part of the app)
 /VedAstro-master/
+# local staging: database, uploaded books and build
+/.staging/

@@ -11,6 +11,7 @@ import type { BirthInput } from "@/lib/astro/types"
 import { cn } from "@/lib/utils"
 import { formatBirthDate, formatBirthTime, signGlyph } from "@/lib/format-birth"
 import { birthKey, chartKey, useCurrentChart, useKundliStore } from "@/lib/store"
+import { useTr } from "@/lib/i18n"
 
 const EASE = [0.22, 1, 0.36, 1] as const
 const PANEL = { hidden: { opacity: 0, y: 24, scale: 0.98 }, shown: { opacity: 1, y: 0, scale: 1, transition: { duration: 0.6, ease: EASE, delayChildren: 0.12, staggerChildren: 0.06 } } }
@@ -28,6 +29,7 @@ const followPointer = (e: PointerEvent<HTMLElement>) => {
  * Choosing one opens it. Shown on the home page only.
  */
 export function PreviousKundli({ className }: { className?: string }) {
+  const tr = useTr()
   const router = useRouter()
   const still = useReducedMotion()
   const { chart: current, ready } = useCurrentChart()
@@ -50,7 +52,7 @@ export function PreviousKundli({ className }: { className?: string }) {
 
   return (
     <motion.section
-      aria-label="Previous Kundli"
+      aria-label={tr("Previous Kundli")}
       variants={PANEL}
       initial={still ? false : "hidden"}
       animate="shown"
@@ -65,15 +67,15 @@ export function PreviousKundli({ className }: { className?: string }) {
         className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(260px_circle_at_var(--gx,50%)_var(--gy,0%),rgba(255,255,255,0.75),transparent_70%)] opacity-0 transition-opacity duration-500 group-hover/glass:opacity-100"
       />
       <div className="flex items-center justify-between gap-2 px-3 pb-2 pt-1.5">
-        <h2 className="font-playfair text-xl text-stone-900">Previous Kundli</h2>
+        <h2 className="font-playfair text-xl text-stone-900">{tr("Previous Kundli")}</h2>
         {saved.length > 0 && (
           <Link href="/KundliCloud" className="rounded-lg px-2 py-2 text-sm font-medium text-stone-700 outline-none hover:text-stone-950 hover:underline focus-visible:ring-2 focus-visible:ring-amber-500">
-            Manage
+            {tr("Manage")}
           </Link>
         )}
       </div>
       {saved.length + elsewhere.length === 0 ? (
-        <p className="rounded-2xl border border-white/60 bg-white/35 px-4 py-5 text-sm text-stone-700">Kundlis you generate are kept here, ready to reopen.</p>
+        <p className="rounded-2xl border border-white/60 bg-white/35 px-4 py-5 text-sm text-stone-700">{tr("Kundlis you generate are kept here, ready to reopen.")}</p>
       ) : (
         <ul className="max-h-[21rem] space-y-2 overflow-y-auto overscroll-contain rounded-2xl p-0.5 [scrollbar-color:rgba(120,80,20,0.35)_transparent] [scrollbar-width:thin]">
           {saved.map(({ id, chart }) => {
@@ -98,7 +100,7 @@ export function PreviousKundli({ className }: { className?: string }) {
       )}
       {failed && (
         <p role="alert" className="px-3 pb-1 pt-2 text-sm text-red-800">
-          That kundli couldn&apos;t be opened. Please try again.
+          {tr("That kundli couldn't be opened. Please try again.")}
         </p>
       )}
     </motion.section>
@@ -106,6 +108,7 @@ export function PreviousKundli({ className }: { className?: string }) {
 }
 
 function Row({ input: { name, date, time, place }, moonSign, active, busy, disabled, onOpen }: { input: BirthInput; moonSign?: string; active?: boolean; busy?: boolean; disabled?: boolean; onOpen: () => void }) {
+  const tr = useTr()
   return (
     <motion.li variants={ROW}>
       <button
@@ -121,7 +124,7 @@ function Row({ input: { name, date, time, place }, moonSign, active, busy, disab
         )}
       >
         <span
-          title={moonSign ? `Moon in ${moonSign}` : undefined}
+          title={moonSign ? tr("Moon in {moonSign}", { moonSign }) : undefined}
           className="grid h-11 w-11 shrink-0 place-items-center rounded-full border border-white/80 bg-gradient-to-br from-white/90 to-amber-100/70 text-xl leading-none text-amber-800 shadow-[inset_0_1px_0_#fff,0_4px_10px_-4px_rgba(150,90,20,0.4)] transition-transform duration-300 motion-safe:group-hover:rotate-[-8deg]"
         >
           <span aria-hidden>{signGlyph(moonSign)}</span>

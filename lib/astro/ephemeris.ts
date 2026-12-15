@@ -409,6 +409,42 @@ export function findSignIngresses(
   ayanamsaId: AyanamsaId,
   nodeType: NodeType = "mean",
 ): SignIngress[] {
+  return [...ingressesIn(id, start.getTime(), end.getTime(), ayanamsaId, nodeType)]
+}
+
+/** The first sign change after `start` and up to `end`, or null. Stops scanning once it is found. */
+export function nextSignIngress(id: PlanetId, start: Date, end: Date, ayanamsaId: AyanamsaId, nodeType: NodeType = "mean"): SignIngress | null {
+  for (const ingress of ingressesIn(id, start.getTime(), end.getTime(), ayanamsaId, nodeType)) return ingress
+  return null
+}
+
+/**
+ * Sign changes depend on the sky only, never on a person, so they are found once per fixed
+ * stretch of calendar time and kept for every later chart this server handles. Fixed stretches
+ * also make an instant independent of the range asked for.
+ */
+const INGRESS_BLOCK_STEPS = 32
+/** Entries are a handful of small objects; the limit only stops unusual date ranges from piling up. */
+const MAX_INGRESS_BLOCKS = 4000
+const ingressBlocks = new Map<string, readonly SignIngress[]>()
+
+function* ingressesIn(id: PlanetId, startMs: number, endMs: number, ayanamsaId: AyanamsaId, nodeType: NodeType): Generator<SignIngress> {
+  const blockMs = scanSetup(id, ayanamsaId, nodeType).stepMs * INGRESS_BLOCK_STEPS
+  for (let block = Math.floor(startMs / blockMs); block * blockMs < endMs; block++) {
+    const key = `${id}|${ayanamsaId}|${nodeType}|${block}`
+    let found = ingressBlocks.get(key)
+    if (found) ingressBlocks.delete(key) // re-added below as the most recent
+    else found = scanSignIngresses(id, new Date(block * blockMs), new Date((block + 1) * blockMs), ayanamsaId, nodeType)
+    ingressBlocks.set(key, found)
+    if (ingressBlocks.size > MAX_INGRESS_BLOCKS) ingressBlocks.delete(ingressBlocks.keys().next().value!)
+    for (const e of found) {
+      const at = e.at.getTime()
+      if (at > startMs && at <= endMs) yield { ...e, at: new Date(at) }
+    }
+  }
+}
+
+function scanSignIngresses(id: PlanetId, start: Date, end: Date, ayanamsaId: AyanamsaId, nodeType: NodeType): SignIngress[] {
   const { lon, stepMs } = scanSetup(id, ayanamsaId, nodeType)
   const out: SignIngress[] = []
   const samples = monotonicSamples(lon, start.getTime(), end.getTime(), stepMs)

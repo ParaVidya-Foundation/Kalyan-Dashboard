@@ -12,6 +12,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import type { TestSummary } from "@/lib/dashboard-data";
 import { cn } from "@/lib/utils";
+import { useTr } from "@/lib/i18n"
 
 const motionConfig = {
   duration: 0.35,
@@ -23,6 +24,7 @@ type TestDashboardProps = {
 };
 
 export function TestDashboard({ tests }: TestDashboardProps) {
+  const tr = useTr()
   const router = useRouter();
 
   // New vs attempted tests
@@ -89,20 +91,20 @@ export function TestDashboard({ tests }: TestDashboardProps) {
             <div className="flex items-center justify-between gap-3">
               <div>
                 <p className="text-[11px] font-semibold uppercase tracking-[0.3em] text-gray-400">
-                  New tests
+                  {tr("New tests")}
                 </p>
                 <h2 className="font-mono text-lg text-gray-900">
-                  Start a new learning block
+                  {tr("Start a new learning block")}
                 </h2>
               </div>
               <Badge className="rounded-full bg-yellow-100/90 text-xs text-yellow-900 border border-yellow-200">
-                {newTests.length} available
+                {tr("{count} available", { count: newTests.length })}
               </Badge>
             </div>
 
             {newTests.length === 0 ? (
               <div className="rounded-2xl border border-yellow-100 bg-white p-5 text-sm text-gray-500">
-                You’ve completed all current modules. New tests will appear here soon.
+                {tr("You’ve completed all current modules. New tests will appear here soon.")}
               </div>
             ) : (
               <div className="grid gap-4 md:grid-cols-2">
@@ -118,21 +120,21 @@ export function TestDashboard({ tests }: TestDashboardProps) {
             <div className="flex items-center justify-between gap-3">
               <div>
                 <p className="text-[11px] font-semibold uppercase tracking-[0.3em] text-gray-400">
-                  Attempted
+                  {tr("Attempted")}
                 </p>
-                <h2 className="font-mono text-lg text-gray-900">Your test history</h2>
+                <h2 className="font-mono text-lg text-gray-900">{tr("Your test history")}</h2>
               </div>
               <Badge
                 variant="outline"
                 className="rounded-full border-gray-200 text-xs text-gray-600"
               >
-                {attemptedTests.length} completed / in progress
+                {tr("{count} completed / in progress", { count: attemptedTests.length })}
               </Badge>
             </div>
 
             {attemptedTests.length === 0 ? (
               <div className="rounded-2xl border border-yellow-100 bg-white p-5 text-sm text-gray-500">
-                After you finish a test, it will appear here with quick status and recap.
+                {tr("After you finish a test, it will appear here with quick status and recap.")}
               </div>
             ) : (
               <div className="grid gap-4 md:grid-cols-2">
@@ -154,18 +156,17 @@ export function TestDashboard({ tests }: TestDashboardProps) {
           <div className="flex items-center justify-between gap-2">
             <div>
               <p className="text-[11px] font-semibold uppercase tracking-[0.3em] text-gray-400">
-                Roadmap
+                {tr("Roadmap")}
               </p>
               <h3 className="mt-1 font-mono text-lg text-gray-900">
-                Current subject: Navamsa Essentials
+                {tr("Current subject: Navamsa Essentials")}
               </h3>
             </div>
             <Sparkles className="h-5 w-5 text-yellow-500/90" />
           </div>
 
           <p className="mt-3 text-xs text-gray-600">
-            A structured path for strengthening relationship astrology: foundations →
-            house dynamics → karmic overlays → live synthesis.
+            {tr("A structured path for strengthening relationship astrology: foundations → house dynamics → karmic overlays → live synthesis.")}
           </p>
 
           {/* Steps */}
@@ -211,7 +212,7 @@ export function TestDashboard({ tests }: TestDashboardProps) {
           {/* Progress bar */}
           <div className="mt-4">
             <div className="mb-1 flex items-center justify-between text-[11px] text-gray-500">
-              <span>Track completion</span>
+              <span>{tr("Track completion")}</span>
               <span className="font-mono text-gray-700">42%</span>
             </div>
             <div className="h-2 w-full rounded-full bg-yellow-50 border border-yellow-100 overflow-hidden">
@@ -224,14 +225,14 @@ export function TestDashboard({ tests }: TestDashboardProps) {
               className="w-full rounded-full bg-yellow-400 text-gray-900 hover:bg-yellow-300"
               onClick={goToFullTest}
             >
-              Open full test flow
+              {tr("Open full test flow")}
             </Button>
             <Button
               variant="outline"
               className="w-full rounded-full border-yellow-200 text-xs text-gray-700"
               onClick={() => startTest(newTests[0] ?? tests[0])}
             >
-              Preview a sample question
+              {tr("Preview a sample question")}
             </Button>
           </div>
         </motion.aside>

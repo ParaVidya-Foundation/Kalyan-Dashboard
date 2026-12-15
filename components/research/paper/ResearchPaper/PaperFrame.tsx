@@ -14,6 +14,7 @@ import {
   PiSquare,
   StretchHorizontal,
 } from "lucide-react";
+import { useTr } from "@/lib/i18n"
 
 type PaperFrameProps = {
   /** Path or absolute URL, e.g. "/Research-paper/Jyotish/astrology-of-seers.pdf" */
@@ -40,6 +41,7 @@ export default function PaperFrame({
   height = "84vh",
   className,
 }: PaperFrameProps) {
+  const tr = useTr()
   const resolvedType: "pdf" | "docx" = useMemo(() => {
     if (type) return type;
     if (isPdf(src)) return "pdf";
@@ -274,9 +276,9 @@ export default function PaperFrame({
             <button
               onClick={openInNewTab}
               className="rounded-lg border border-neutral-200 bg-white px-3 py-1.5 text-xs font-medium text-neutral-700 shadow-sm transition hover:bg-neutral-50 active:translate-y-px dark:bg-neutral-800 dark:text-neutral-200 dark:border-neutral-700"
-              aria-label="Open original file"
+              aria-label={tr("Open original file")}
             >
-              Open file
+              {tr("Open file")}
             </button>
           )}
         </div>
@@ -288,14 +290,14 @@ export default function PaperFrame({
         <div
           className="flex flex-wrap items-center gap-1.5 border-b border-neutral-200/70 bg-white/70 px-3 py-2 text-xs text-neutral-700 backdrop-blur-md dark:border-neutral-800 dark:bg-neutral-900/60 dark:text-neutral-200"
           role="toolbar"
-          aria-label="Reader controls"
+          aria-label={tr("Reader controls")}
         >
-          <button className="btn" onClick={prevPage} aria-label="Previous page">
+          <button className="btn" onClick={prevPage} aria-label={tr("Previous page")}>
             <ArrowLeft className="h-4 w-4" />
           </button>
           <span className="px-1">
             <input
-              aria-label="Page number"
+              aria-label={tr("Page number")}
               className="h-7 w-14 rounded border border-neutral-300 bg-white px-2 text-center text-xs outline-none dark:border-neutral-700 dark:bg-neutral-800"
               value={page}
               onChange={(e) => {
@@ -307,40 +309,40 @@ export default function PaperFrame({
             />{" "}
             / {pages ?? "—"}
           </span>
-          <button className="btn" onClick={nextPage} aria-label="Next page">
+          <button className="btn" onClick={nextPage} aria-label={tr("Next page")}>
             <ArrowRight className="h-4 w-4" />
           </button>
 
           <span className="mx-2 hidden h-5 w-px bg-neutral-200 dark:bg-neutral-800 sm:inline" />
 
-          <button className="btn" onClick={zoomOut} aria-label="Zoom out">
+          <button className="btn" onClick={zoomOut} aria-label={tr("Zoom out")}>
             <ZoomOut className="h-4 w-4" />
           </button>
-          <button className="btn" onClick={zoomIn} aria-label="Zoom in">
+          <button className="btn" onClick={zoomIn} aria-label={tr("Zoom in")}>
             <ZoomIn className="h-4 w-4" />
           </button>
-          <button className="btn" onClick={fitWidth} aria-label="Fit width">
+          <button className="btn" onClick={fitWidth} aria-label={tr("Fit width")}>
             <StretchHorizontal className="h-4 w-4" />
           </button>
-          <button className="btn" onClick={fitPage} aria-label="Fit page">
+          <button className="btn" onClick={fitPage} aria-label={tr("Fit page")}>
             <PiSquare className="h-4 w-4" />
           </button>
 
           <span className="mx-2 hidden h-5 w-px bg-neutral-200 dark:bg-neutral-800 sm:inline" />
 
-          <button className="btn" onClick={rotate} aria-label="Rotate 90°">
+          <button className="btn" onClick={rotate} aria-label={tr("Rotate 90°")}>
             <RotateCw className="h-4 w-4" />
           </button>
 
           <span className="mx-2 hidden h-5 w-px bg-neutral-200 dark:bg-neutral-800 sm:inline" />
 
-          <button className="btn" onClick={toggleFullscreen} aria-label="Fullscreen">
+          <button className="btn" onClick={toggleFullscreen} aria-label={tr("Fullscreen")}>
             {isFullscreen ? <Minimize2 className="h-4 w-4" /> : <Maximize2 className="h-4 w-4" />}
           </button>
 
           <span className="ml-auto hidden items-center gap-1 opacity-70 sm:flex">
             <Search className="h-4 w-4" />
-            <span>Use viewer search (⌘/Ctrl + F)</span>
+            <span>{tr("Use viewer search (⌘/Ctrl + F)")}</span>
           </span>
         </div>
       )}
@@ -372,9 +374,9 @@ export default function PaperFrame({
       <footer className="flex items-center justify-between border-t border-neutral-200/70 px-5 py-2.5 text-xs text-neutral-500 dark:border-neutral-800 dark:text-neutral-400">
         <div className="flex items-center gap-2">
           <span className="inline-block h-2 w-2 rounded-full bg-violet-500/80" />
-          Read-only preview (copy & print limited)
+          {tr("Read-only preview (copy & print limited)")}
         </div>
-        <div className="opacity-80">© {new Date().getFullYear()} PARAVIDYA FOUNDATION</div>
+        <div className="opacity-80">{tr("© {value} PARAVIDYA FOUNDATION", { value: new Date().getFullYear() })}</div>
       </footer>
 
       {/* Styles */}

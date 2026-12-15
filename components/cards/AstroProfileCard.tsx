@@ -3,6 +3,7 @@
 import React from "react";
 import { m as motion } from "framer-motion";
 import Image from "next/image";
+import { dateTime, useTr } from "@/lib/i18n"
 
 export type AstroProfileProps = {
   id: string;
@@ -35,6 +36,7 @@ export default function AstroProfileCard({
   onView,
   onEdit,
 }: AstroProfileProps) {
+  const tr = useTr()
   return (
     <motion.article
       initial={{ opacity: 0, y: 14, scale: 0.995 }}
@@ -47,7 +49,7 @@ export default function AstroProfileCard({
         <div className="h-14 w-14 shrink-0 overflow-hidden rounded-full bg-yellow-50 ring-1 ring-yellow-100">
           <Image
             src="/placeholder-user.jpg"
-            alt={`${name} avatar`}
+            alt={tr("{label} avatar", { label: name })}
             width={56}
             height={56}
             className="h-full w-full object-cover"
@@ -59,7 +61,7 @@ export default function AstroProfileCard({
           <p className="text-xs text-gray-500">{place}</p>
         </div>
 
-        <time className="text-xs text-gray-400">{createdAt ? new Date(createdAt).toLocaleDateString() : ""}</time>
+        <time className="text-xs text-gray-400">{createdAt ? dateTime("en-IN", {}).format(new Date(createdAt)) : ""}</time>
       </div>
 
       {/* Info rows */}
@@ -79,11 +81,11 @@ export default function AstroProfileCard({
               key={t}
               className="rounded-full px-3 py-1 text-xs bg-yellow-50 text-yellow-800 border border-yellow-100"
             >
-              {t}
+              {tr(t)}
             </span>
           ))
         ) : (
-          <span className="text-xs text-gray-400">No tags</span>
+          <span className="text-xs text-gray-400">{tr("No tags")}</span>
         )}
       </div>
 
@@ -93,14 +95,14 @@ export default function AstroProfileCard({
           onClick={() => onView?.(id)}
           className="inline-flex items-center gap-2 rounded-lg bg-white px-4 py-2 text-sm font-medium text-gray-900 border border-yellow-100 shadow-sm hover:translate-y-[-2px] transition-transform"
         >
-          View
+          {tr("View")}
         </button>
 
         <button
           onClick={() => onEdit?.(id)}
           className="inline-flex items-center gap-2 rounded-lg bg-yellow-400 px-4 py-2 text-sm font-medium text-white shadow hover:translate-y-[-2px] transition-transform"
         >
-          Edit
+          {tr("Edit")}
         </button>
       </div>
     </motion.article>
@@ -108,10 +110,11 @@ export default function AstroProfileCard({
 }
 
 function Row({ label, value }: { label: string; value: string }) {
+  const tr = useTr()
   return (
     <div className="flex justify-between text-xs">
-      <span className="text-gray-500">{label}</span>
-      <span className="font-mono text-gray-700">{value}</span>
+      <span className="text-gray-500">{tr(label)}</span>
+      <span className="font-mono text-gray-700">{tr(value)}</span>
     </div>
   );
 }

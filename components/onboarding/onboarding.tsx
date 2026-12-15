@@ -18,6 +18,7 @@ import type { Account } from "@/lib/server/account"
 import { useKundliStore, useStoreHydrated } from "@/lib/store"
 import { cn } from "@/lib/utils"
 import { ZodiacWheel } from "./zodiac-wheel"
+import { useTr } from "@/lib/i18n"
 
 const STEPS = ["name", "persona", "when", "where", "interests"] as const
 type Step = (typeof STEPS)[number] | "done"
@@ -44,6 +45,7 @@ function firstOpenStep(account: Account, details: ProfileDetails): Step {
 
 /** Short first-run setup. Each step saves on its own; everything but the name can be skipped. */
 export function Onboarding({ account, details, next }: { account: Account; details: ProfileDetails; next: string }) {
+  const tr = useTr()
   const router = useRouter()
   const { refresh } = useAuth()
   useStoreHydrated()
@@ -139,7 +141,7 @@ export function Onboarding({ account, details, next }: { account: Account; detai
     <div className="grid min-h-dvh grid-rows-[auto_1fr] bg-[#fffbf2] font-inter text-stone-900 lg:grid-rows-1 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
       {/* Night sky: the wheel is the progress indicator. Decorative for assistive tech. */}
       <div className="relative h-44 overflow-hidden bg-[radial-gradient(120%_90%_at_50%_0%,#3b3767_0%,#1b1a38_60%,#12112a_100%)] sm:h-56 lg:sticky lg:top-0 lg:h-dvh">
-        <div className="absolute left-5 top-5 font-playfair text-xl text-[#fff3cf] lg:left-9 lg:top-8">Kalyan</div>
+        <div className="absolute left-5 top-5 font-playfair text-xl text-[#fff3cf] lg:left-9 lg:top-8">{tr("Kalyan")}</div>
         <ZodiacWheel
           progress={index / STEPS.length}
           marked={step === "done" && chart && moon ? [chart.ascendant.sign, moon.sign] : undefined}
@@ -155,16 +157,16 @@ export function Onboarding({ account, details, next }: { account: Account; detai
             <>
               <div className="flex items-center gap-3">
                 {index > 0 && (
-                  <button type="button" onClick={() => go(STEPS[index - 1])} disabled={pending} aria-label="Back" className="-ml-2 rounded-full p-2 text-stone-600 hover:bg-stone-200/60 hover:text-stone-900">
+                  <button type="button" onClick={() => go(STEPS[index - 1])} disabled={pending} aria-label={tr("Back")} className="-ml-2 rounded-full p-2 text-stone-600 hover:bg-stone-200/60 hover:text-stone-900">
                     <ArrowLeft className="h-5 w-5" aria-hidden />
                   </button>
                 )}
                 <p className="tabular-nums text-stone-600">
-                  Step {index + 1} of {STEPS.length}
+                  {tr("Step {value} of {count}", { value: index + 1, count: STEPS.length })}
                 </p>
               </div>
               <button type="button" onClick={leave} disabled={pending} className="rounded-full px-3 py-2 text-stone-600 underline-offset-4 hover:text-stone-900 hover:underline">
-                Finish later
+                {tr("Finish later")}
               </button>
             </>
           )}
@@ -176,9 +178,9 @@ export function Onboarding({ account, details, next }: { account: Account; detai
           ) : (
             <form onSubmit={submit} noValidate>
               <h1 ref={heading} tabIndex={-1} className="text-balance font-playfair text-4xl leading-tight text-stone-900 outline-none sm:text-5xl">
-                {COPY[step].title}
+                {tr(COPY[step].title)}
               </h1>
-              <p className="mt-4 max-w-prose text-base leading-relaxed text-stone-600">{COPY[step].why}</p>
+              <p className="mt-4 max-w-prose text-base leading-relaxed text-stone-600">{tr(COPY[step].why)}</p>
 
               <div className="mt-8 space-y-7">
                 {step === "name" && <Field label="Your name" name="name" autoComplete="name" maxLength={80} autoFocus className="h-12 text-base" value={name} onChange={(e) => setName(e.target.value)} error={errors?.name} />}
@@ -195,18 +197,18 @@ export function Onboarding({ account, details, next }: { account: Account; detai
 
               {result && !result.ok && !SHOWN.some((k) => errors?.[k]) && (
                 <div className="mt-6">
-                  <FormMessage ok={false}>{result.message}</FormMessage>
+                  <FormMessage ok={false}>{tr(result.message)}</FormMessage>
                 </div>
               )}
               <div className="mt-9 flex flex-wrap items-center gap-x-5 gap-y-3">
                 <Button type="submit" disabled={pending} className="h-12 rounded-full bg-yellow-500 px-8 text-base text-gray-900 hover:bg-yellow-400 max-sm:w-full">
                   {pending ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : null}
-                  {step === "where" ? (pending ? "Calculating…" : "Create my chart") : step === "interests" ? "Finish" : "Continue"}
+                  {step === "where" ? (pending ? tr("Calculating…") : tr("Create my chart")) : step === "interests" ? tr("Finish") : tr("Continue")}
                   {!pending && <ArrowRight className="h-4 w-4" aria-hidden />}
                 </Button>
                 {skip && (
                   <button type="button" onClick={skip} disabled={pending} className="rounded-full px-3 py-2 text-sm text-stone-600 underline-offset-4 hover:text-stone-900 hover:underline max-sm:w-full">
-                    {step === "when" ? "I don't have this now, skip" : "Skip for now"}
+                    {step === "when" ? tr("I don't have this now, skip") : tr("Skip for now")}
                   </button>
                 )}
               </div>
@@ -219,9 +221,10 @@ export function Onboarding({ account, details, next }: { account: Account; detai
 }
 
 function PersonaCards({ value, onChange }: { value: Persona | null; onChange: (p: Persona) => void }) {
+  const tr = useTr()
   return (
     <fieldset>
-      <legend className="sr-only">What brings you here?</legend>
+      <legend className="sr-only">{tr("What brings you here?")}</legend>
       <div className="grid gap-3 sm:grid-cols-2">
         {(Object.keys(PERSONAS) as Persona[]).map((k) => {
           const Icon = PERSONA_ICONS[k]
@@ -235,7 +238,7 @@ function PersonaCards({ value, onChange }: { value: Persona | null; onChange: (p
             >
               <input type="radio" name="persona" value={k} checked={value === k} onChange={() => onChange(k)} className="sr-only" />
               <Icon className={cn("h-5 w-5 shrink-0", value === k ? "text-amber-800" : "text-stone-500")} aria-hidden />
-              <span className="font-medium">{PERSONAS[k]}</span>
+              <span className="font-medium">{tr(PERSONAS[k])}</span>
             </label>
           )
         })}
@@ -245,6 +248,7 @@ function PersonaCards({ value, onChange }: { value: Persona | null; onChange: (p
 }
 
 function Done({ headingRef, name, chart, hasBirth, next }: { headingRef: React.Ref<HTMLHeadingElement>; name: string; chart: BirthChart | null; hasBirth: boolean; next: string }) {
+  const tr = useTr()
   const moon = chart?.planets.find((p) => p.id === "Moon")
   const link = (href: string, label: ReactNode, primary = false) => (
     <Button asChild variant={primary ? "default" : "outline"} className={cn("h-12 rounded-full px-8 text-base max-sm:w-full", primary ? "bg-yellow-500 text-gray-900 hover:bg-yellow-400" : "border-stone-300 bg-white")}>
@@ -254,11 +258,11 @@ function Done({ headingRef, name, chart, hasBirth, next }: { headingRef: React.R
   return (
     <div>
       <h1 ref={headingRef} tabIndex={-1} className="text-balance break-words font-playfair text-4xl leading-tight outline-none sm:text-5xl">
-        {name ? `You're all set, ${name.split(/\s+/)[0]}` : "You're all set"}
+        {name ? tr("You're all set, {name}", { name: name.split(/\s+/)[0] }) : tr("You're all set")}
       </h1>
       {chart && moon ? (
         <>
-          <p className="mt-4 text-base text-stone-600">Here is the sky at the moment you were born.</p>
+          <p className="mt-4 text-base text-stone-600">{tr("Here is the sky at the moment you were born.")}</p>
           <div className="mt-7 grid items-center gap-7 sm:grid-cols-[minmax(0,15rem)_1fr]">
             <div className="overflow-hidden rounded-2xl border border-amber-200 bg-white p-2">
               <ChartDiagram chart={chart} compact />
@@ -267,12 +271,12 @@ function Done({ headingRef, name, chart, hasBirth, next }: { headingRef: React.R
               {[
                 ["Lagna", chart.ascendant.signName, "The sign rising on the eastern horizon"],
                 ["Moon sign", moon.signName, "Your Rashi"],
-                ["Nakshatra", `${moon.nakshatra}, pada ${moon.pada}`, "The Moon's star"],
+                ["Nakshatra", tr("{nakshatra}, pada {pada}", { nakshatra: moon.nakshatra, pada: moon.pada }), "The Moon's star"],
               ].map(([term, value, note]) => (
                 <div key={term}>
-                  <dt className="text-sm text-stone-600">{term}</dt>
-                  <dd className="font-playfair text-2xl text-stone-900">{value}</dd>
-                  <dd className="text-xs text-stone-600">{note}</dd>
+                  <dt className="text-sm text-stone-600">{tr(term)}</dt>
+                  <dd className="font-playfair text-2xl text-stone-900">{tr(value)}</dd>
+                  <dd className="text-xs text-stone-600">{tr(note)}</dd>
                 </div>
               ))}
             </dl>
@@ -280,7 +284,7 @@ function Done({ headingRef, name, chart, hasBirth, next }: { headingRef: React.R
         </>
       ) : (
         <p className="mt-4 max-w-prose text-base leading-relaxed text-stone-600">
-          {hasBirth ? "Your birth details are saved. Open your chart from your profile whenever you like." : "Add your birth details from your profile when you have them, and your chart will be ready in a moment."}
+          {hasBirth ? tr("Your birth details are saved. Open your chart from your profile whenever you like.") : tr("Add your birth details from your profile when you have them, and your chart will be ready in a moment.")}
         </p>
       )}
       <div className="mt-9 flex flex-wrap gap-3">

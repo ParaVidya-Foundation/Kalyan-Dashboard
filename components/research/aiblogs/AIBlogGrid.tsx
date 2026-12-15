@@ -3,18 +3,20 @@
 import React from "react";
 import AIBlogCard, { type AIBlogCardProps } from "./AIBlogCard";
 import { AnimatePresence, m as motion } from "framer-motion";
+import { useTr } from "@/lib/i18n"
 
 export default function AIBlogGrid({ posts }: { posts: AIBlogCardProps[] }) {
+  const tr = useTr()
   const safePosts = Array.isArray(posts) ? posts.filter(Boolean) : [];
 
   return (
     <section
-      aria-label="AI blog grid"
+      aria-label={tr("AI blog grid")}
       className="w-full"
     >
       {safePosts.length === 0 ? (
         <div className="text-center text-gray-600 py-10">
-          No AI blogs found.
+          {tr("No AI blogs found.")}
         </div>
       ) : (
         <motion.div

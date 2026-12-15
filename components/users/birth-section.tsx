@@ -13,11 +13,13 @@ import { useOpenAccountChart } from "@/lib/account-charts"
 import { formatBirthDate, formatBirthTime } from "@/lib/format-birth"
 import type { Account } from "@/lib/server/account"
 import { dropAccountCopy, useKundliStore } from "@/lib/store"
+import { useTr } from "@/lib/i18n"
 
 const offline = (): AccountResult => ({ ok: false, message: "Couldn't reach the server. Please try again." })
 
 /** The user's own birth details: add, change, open the chart, or delete. */
 export function BirthSection({ account }: { account: Account }) {
+  const tr = useTr()
   const router = useRouter()
   const own = account.charts?.find((c) => c.isSelf)
   const openChart = useOpenAccountChart()
@@ -86,24 +88,24 @@ export function BirthSection({ account }: { account: Account }) {
                 ["Nakshatra", own.summary.nakshatra],
               ].map(([term, value]) => (
                 <div key={term}>
-                  <dt className="text-xs text-stone-600">{term}</dt>
-                  <dd className="font-playfair text-lg text-stone-900 sm:text-xl">{value}</dd>
+                  <dt className="text-xs text-stone-600">{tr(term)}</dt>
+                  <dd className="font-playfair text-lg text-stone-900 sm:text-xl">{tr(value)}</dd>
                 </div>
               ))}
             </dl>
           )}
           <p className="mt-4 text-sm text-stone-700">
-            Born {formatBirthDate(own.input.date)} at {formatBirthTime(own.input.time)}, {own.input.place.name}
+            {tr("Born {name} at {time}, {place}", { name: formatBirthDate(own.input.date), time: formatBirthTime(own.input.time), place: own.input.place.name })}
           </p>
           {confirming ? (
             <div className="mt-5 rounded-2xl border border-red-200 bg-red-50 p-4 text-sm text-red-900">
-              <p>Delete your birth details from your account? This can&apos;t be undone.</p>
+              <p>{tr("Delete your birth details from your account? This can't be undone.")}</p>
               <div className="mt-3 flex flex-wrap gap-2">
                 <Button onClick={remove} disabled={pending} className="rounded-full bg-red-600 text-white hover:bg-red-700">
-                  {pending ? "Deleting…" : "Delete"}
+                  {pending ? tr("Deleting…") : tr("Delete")}
                 </Button>
                 <Button variant="outline" onClick={() => setConfirming(false)} disabled={pending} className="rounded-full">
-                  Keep them
+                  {tr("Keep them")}
                 </Button>
               </div>
             </div>
@@ -115,28 +117,28 @@ export function BirthSection({ account }: { account: Account }) {
                 className="rounded-full bg-yellow-500 px-6 text-gray-900 hover:bg-yellow-400"
               >
                 {pending && <Loader2 className="h-4 w-4 animate-spin" aria-hidden />}
-                Open my chart
+                {tr("Open my chart")}
               </Button>
               <Button variant="outline" onClick={edit} className="rounded-full border-yellow-200">
-                Edit
+                {tr("Edit")}
               </Button>
               <Button variant="ghost" onClick={() => setConfirming(true)} className="rounded-full text-red-700 hover:bg-red-50 hover:text-red-800">
-                Delete
+                {tr("Delete")}
               </Button>
             </div>
           )}
         </>
       ) : (
         <>
-          <p className="max-w-prose text-sm text-stone-700">Add when and where you were born, and your own chart will be ready on every device you sign in on.</p>
+          <p className="max-w-prose text-sm text-stone-700">{tr("Add when and where you were born, and your own chart will be ready on every device you sign in on.")}</p>
           <Button onClick={edit} className="mt-4 rounded-full bg-yellow-500 px-6 text-gray-900 hover:bg-yellow-400">
-            Add birth details
+            {tr("Add birth details")}
           </Button>
         </>
       )}
       {!editing && result && (
         <div className="mt-4">
-          <FormMessage ok={result.ok}>{result.message}</FormMessage>
+          <FormMessage ok={result.ok}>{tr(result.message)}</FormMessage>
         </div>
       )}
     </Panel>

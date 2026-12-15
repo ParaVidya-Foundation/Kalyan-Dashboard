@@ -1,7 +1,7 @@
 "use client"
 
 import { useMemo, useState } from "react"
-import { usePreferences } from "@/components/auth/auth-provider"
+import { useChartStyle } from "@/components/i18n/i18n-sync"
 import { ChartDiagram } from "@/components/charts/chart-diagram"
 import type { ChartSelection } from "@/components/charts/chart-types"
 import { TableShell } from "@/components/astro/tables"
@@ -12,15 +12,17 @@ import { chartKey, useKundliStore } from "@/lib/store"
 import { comparePlacements, placementOf, type Placement } from "@/lib/viz/read"
 import { useKundliInteraction } from "./kundli-explorer"
 import { Panel, PlanetName } from "./kit"
+import { Tx, useTr } from "@/lib/i18n"
 
 const vargaLabel = (d: number) => `D${d} ${VARGA_NAMES[d as VargaDivision]?.name ?? ""}`
 
 function Side({ chart, division, placement, title, shared }: { chart: BirthChart; division: number; placement: Placement; title: string; shared: [ChartSelection, (s: ChartSelection) => void] }) {
-  const { chartStyle } = usePreferences()
+  const tr = useTr()
+  const [chartStyle] = useChartStyle()
   const { interaction, tipNode } = useKundliInteraction(chart, division, placement, shared)
   return (
     <div className="flex min-w-0 flex-col items-center">
-      <p className="mb-2 text-center text-sm font-semibold text-gray-900">{title}</p>
+      <p className="mb-2 text-center text-sm font-semibold text-gray-900">{tr(title)}</p>
       <ChartDiagram chart={chart} division={division} style={chartStyle} interaction={interaction} />
       {tipNode}
     </div>
@@ -29,6 +31,7 @@ function Side({ chart, division, placement, title, shared }: { chart: BirthChart
 
 /** Two charts side by side: another division of this kundli, or the same division of a saved one. */
 export function ChartCompare({ chart, division }: { chart: BirthChart; division: number }) {
+  const tr = useTr()
   const saved = useKundliStore((s) => s.savedCharts)
   const others = useMemo(() => {
     const own = chartKey(chart)
@@ -55,17 +58,17 @@ export function ChartCompare({ chart, division }: { chart: BirthChart; division:
       note="Pick a planet or house in either chart and it is marked in both."
       actions={
         <label className="flex max-w-full flex-col gap-1 text-xs font-medium text-gray-600">
-          Compare with
+          {tr("Compare with")}
           <select value={pick} onChange={(e) => setPick(e.target.value)} className="h-10 max-w-full rounded-xl border border-amber-200 bg-white px-3 text-sm font-medium text-gray-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500">
-            <optgroup label="Another chart of this kundli">
+            <optgroup label={tr("Another chart of this kundli")}>
               {VARGA_DIVISIONS.filter((d) => d !== division && placementOf(chart, d)).map((d) => (
                 <option key={d} value={`d:${d}`}>
-                  {vargaLabel(d)}
+                  {tr(vargaLabel(d))}
                 </option>
               ))}
             </optgroup>
             {others.length > 0 && (
-              <optgroup label={`D${division} of a saved kundli`}>
+              <optgroup label={tr("D{division} of a saved kundli", { division })}>
                 {others.map((s) => (
                   <option key={s.id} value={`k:${s.id}`}>
                     {s.chart.input.name} ({s.chart.input.date})
@@ -79,17 +82,15 @@ export function ChartCompare({ chart, division }: { chart: BirthChart; division:
     >
       <div className="grid gap-6 @lg:grid-cols-2">
         <Side chart={chart} division={division} placement={a} title={aTitle} shared={shared} />
-        {b ? <Side chart={bChart} division={bDivision} placement={b} title={bTitle} shared={shared} /> : <p className="self-center text-sm text-gray-600">That saved chart does not hold D{bDivision}.</p>}
+        {b ? <Side chart={bChart} division={bDivision} placement={b} title={bTitle} shared={shared} /> : <p className="self-center text-sm text-gray-600">{tr("That saved chart does not hold D{bDivision}.", { bDivision })}</p>}
       </div>
       {b && (
         <>
           <p className="my-4 text-sm text-gray-700">
             {same.length ? (
-              <>
-                <b>{same.length}</b> of {rows.length} points are in the same sign in both: {same.join(", ")}.
-              </>
+              <Tx k="{same} of {count} points are in the same sign in both: {list}." v={{ same: <b>{same.length}</b>, count: rows.length, list: same.join(", ") }} />
             ) : (
-              "No point falls in the same sign in both charts."
+              tr("No point falls in the same sign in both charts.")
             )}
           </p>
           <TableShell>
@@ -97,7 +98,7 @@ export function ChartCompare({ chart, division }: { chart: BirthChart; division:
               <tr>
                 {["Point", aTitle, bTitle, "Match"].map((h, i) => (
                   <th key={i} className="px-3 py-2 font-medium">
-                    {h}
+                    {tr(h)}
                   </th>
                 ))}
               </tr>
@@ -105,14 +106,14 @@ export function ChartCompare({ chart, division }: { chart: BirthChart; division:
             <tbody>
               {rows.map((r) => (
                 <tr key={r.id} className="border-t border-gray-100">
-                  <td className="px-3 py-2 font-medium">{r.id === "Ascendant" ? "Ascendant" : <PlanetName id={r.id} />}</td>
+                  <td className="px-3 py-2 font-medium">{r.id === "Ascendant" ? tr("Ascendant") : <PlanetName id={r.id} />}</td>
                   {[r.a, r.b].map((x, i) => (
                     <td key={i} className="whitespace-nowrap px-3 py-2">
-                      {SIGNS[x.sign].name} <span className="text-gray-600">· house {x.house}</span>
+                      {tr(SIGNS[x.sign].name)} <span className="text-gray-600">{tr("· house {house}", { house: x.house })}</span>
                     </td>
                   ))}
                   <td className="whitespace-nowrap px-3 py-2">
-                    {r.sameSign ? <span className="font-medium text-emerald-800">✓ Same sign</span> : r.sameHouse && r.id !== "Ascendant" ? "Same house" : <span className="text-gray-500">—</span>}
+                    {r.sameSign ? <span className="font-medium text-emerald-800">{tr("✓ Same sign")}</span> : r.sameHouse && r.id !== "Ascendant" ? tr("Same house") : <span className="text-gray-500">—</span>}
                   </td>
                 </tr>
               ))}

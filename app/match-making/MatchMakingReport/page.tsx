@@ -6,8 +6,10 @@ import { MatchReport } from "@/components/MatchMaking/report"
 import { ChartLoading } from "@/components/astro/chart-guard"
 import { Button } from "@/components/ui/button"
 import { useMatchStore } from "@/lib/match-store"
+import { useTr } from "@/lib/i18n"
 
 export default function MatchingPage() {
+  const tr = useTr()
   const result = useMatchStore((s) => s.result)
   const [hydrated, setHydrated] = useState(false)
 
@@ -19,10 +21,10 @@ export default function MatchingPage() {
   if (!result) {
     return (
       <div className="mx-auto max-w-md py-20 text-center">
-        <h1 className="text-2xl font-semibold text-gray-900">No match report yet</h1>
-        <p className="mt-2 text-gray-600">Enter both partners&apos; birth details to calculate Guna Milan.</p>
+        <h1 className="text-2xl font-semibold text-gray-900">{tr("No match report yet")}</h1>
+        <p className="mt-2 text-gray-600">{tr("Enter both partners' birth details to calculate Guna Milan.")}</p>
         <Link href="/match-making" className="mt-6 inline-block">
-          <Button>Start matching</Button>
+          <Button>{tr("Start matching")}</Button>
         </Link>
       </div>
     )

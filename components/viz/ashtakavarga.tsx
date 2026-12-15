@@ -1,7 +1,7 @@
 "use client"
 
 import { useMemo, useState } from "react"
-import { usePreferences } from "@/components/auth/auth-provider"
+import { useChartStyle } from "@/components/i18n/i18n-sync"
 import { ChartDiagram } from "@/components/charts/chart-diagram"
 import type { ChartInteraction } from "@/components/charts/chart-types"
 import { TableShell } from "@/components/astro/tables"
@@ -14,18 +14,20 @@ import { cn } from "@/lib/utils"
 import { BarGraph, Bullet, heat } from "./graphs"
 import { Legend, Panel, PlanetBadge, PlanetName, Segmented, StatTile, TONE, TipBody, ToneTag, useTip } from "./kit"
 import { useKundliInteraction } from "./kundli-explorer"
+import { useTr } from "@/lib/i18n"
 
 type Source = "all" | SevenPlanet
 type Order = "house" | "sign"
 const sum = (xs: readonly number[]) => xs.reduce((a, b) => a + b, 0)
 
 export function AshtakavargaExplorer({ chart }: { chart: BirthChart }) {
+  const tr = useTr()
   const { bav, sav } = chart.ashtakavarga
   const placement = useMemo(() => placementOf(chart, 1)!, [chart])
   const givers = useMemo(() => computePrastaraka(ashtakavargaSigns(chart.ascendant.sign, chart.planets)), [chart])
   const [source, setSource] = useState<Source>("all")
   const [order, setOrder] = useState<Order>("house")
-  const { chartStyle } = usePreferences()
+  const [chartStyle] = useChartStyle()
   const { interaction, selection, onSelect } = useKundliInteraction(chart, 1, placement)
   const tip = useTip()
 
@@ -36,32 +38,32 @@ export function AshtakavargaExplorer({ chart }: { chart: BirthChart }) {
   const average = sum(values) / 12
   const sign = selection?.kind === "sign" ? selection.sign : null
   const x = extremes(sav)
-  const spot = (signs: number[]) => listOf(signs.map((s) => `House ${house(s)} (${SIGNS[s].name})`))
+  const spot = (signs: number[]) => listOf(signs.map((s) => tr("House {s} ({label})", { s: house(s), label: SIGNS[s].name })))
   const color = (s: number) => (source === "all" ? TONE[savTone(sav[s])].fill : PLANET_COLORS[source])
   const soft = (s: number) => (source === "all" ? TONE[savTone(sav[s])].soft : tint(PLANET_COLORS[source], values[s] / 18))
 
   const tipFor = (s: number) => (
-    <TipBody title={`House ${house(s)} · ${SIGNS[s].name}`}>
+    <TipBody title={tr("House {s} · {label}", { s: house(s), label: SIGNS[s].name })}>
       <p>
-        {values[s]} {source === "all" ? "bindus in total" : `of 8 bindus for ${source}`}
+        {values[s]} {source === "all" ? tr("bindus in total") : tr("of 8 bindus for {source}", { source })}
       </p>
-      <p>{HOUSES[house(s) - 1].governs}</p>
+      <p>{tr(HOUSES[house(s) - 1].governs)}</p>
     </TipBody>
   )
-  const ix: ChartInteraction = { ...interaction, values, fill: soft, lit: undefined, tip: (s) => (s.kind === "sign" ? tip.on(tipFor(s.sign)) : {}), describe: (s) => (s.kind === "sign" ? `House ${house(s.sign)}, ${SIGNS[s.sign].name}: ${values[s.sign]} bindus` : s.id) }
+  const ix: ChartInteraction = { ...interaction, values, fill: soft, lit: undefined, tip: (s) => (s.kind === "sign" ? tip.on(tipFor(s.sign)) : {}), describe: (s) => (s.kind === "sign" ? tr("House {sign}, {label}: {value} bindus", { sign: house(s.sign), label: SIGNS[s.sign].name, value: values[s.sign] }) : s.id) }
   const pick = (s: number) => onSelect(sign === s ? null : { kind: "sign", sign: s })
 
   return (
     <div className="space-y-6">
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-        <StatTile label="Most supported" value={`${x.max} bindus`} sub={spot(x.maxAt)} />
-        <StatTile label="Least supported" value={`${x.min} bindus`} sub={spot(x.minAt)} />
-        <StatTile label="Signs at 28 or more" value={`${sav.filter((v) => savTone(v) === "good").length} of 12`} sub={`Average ${(sum(sav) / 12).toFixed(1)} · total ${sum(sav)}`} />
+        <StatTile label="Most supported" value={tr("{max} bindus", { max: x.max })} sub={spot(x.maxAt)} />
+        <StatTile label="Least supported" value={tr("{min} bindus", { min: x.min })} sub={spot(x.minAt)} />
+        <StatTile label="Signs at 28 or more" value={tr("{count} of 12", { count: sav.filter((v) => savTone(v) === "good").length })} sub={tr("Average {value} · total {sav}", { value: (sum(sav) / 12).toFixed(1), sav: sum(sav) })} />
       </div>
 
       <Panel
-        title={source === "all" ? "Sarvashtakavarga: all planets together" : `Bhinnashtakavarga: ${source} alone`}
-        note={source === "all" ? "Points (bindus) each sign receives from the seven planets and the Lagna. A planet passing through a sign with more bindus tends to do better there." : `Points out of 8 that each sign gives to ${source}. They matter most when ${source} itself passes through that sign.`}
+        title={source === "all" ? "Sarvashtakavarga: all planets together" : tr("Bhinnashtakavarga: {source} alone", { source })}
+        note={source === "all" ? "Points (bindus) each sign receives from the seven planets and the Lagna. A planet passing through a sign with more bindus tends to do better there." : tr("Points out of 8 that each sign gives to {source}. They matter most when {source} itself passes through that sign.", { source })}
         actions={
           <Segmented<Order>
             label="Order"
@@ -86,7 +88,7 @@ export function AshtakavargaExplorer({ chart }: { chart: BirthChart }) {
               label: (
                 <>
                   <PlanetBadge id={p} size={20} />
-                  {p}
+                  {tr(p)}
                 </>
               ),
             })),
@@ -95,15 +97,15 @@ export function AshtakavargaExplorer({ chart }: { chart: BirthChart }) {
         <BarGraph
           bars={order12.map((s) => ({
             key: s,
-            label: order === "house" ? house(s) : SIGNS[s].abbr,
-            sub: order === "house" ? SIGNS[s].abbr : house(s),
-            name: `House ${house(s)}, ${SIGNS[s].name}: ${values[s]} bindus`,
+            label: order === "house" ? house(s) : tr(SIGNS[s].abbr),
+            sub: order === "house" ? tr(SIGNS[s].abbr) : house(s),
+            name: tr("House {s}, {label}: {value} bindus", { s: house(s), label: SIGNS[s].name, value: values[s] }),
             value: values[s],
             color: color(s),
             tip: tipFor(s),
           }))}
           max={source === "all" ? Math.max(40, x.max) : 8}
-          line={{ value: average, label: `Average ${average.toFixed(1)}` }}
+          line={{ value: average, label: tr("Average {value}", { value: average.toFixed(1) }) }}
           selected={sign}
           onSelect={(k) => pick(Number(k))}
           tip={tip}
@@ -119,7 +121,7 @@ export function AshtakavargaExplorer({ chart }: { chart: BirthChart }) {
             />
           ) : (
             <p className="text-xs text-gray-600">
-              {source} has {sum(values)} bindus in all, out of a possible 96.
+              {tr("{source} has {values} bindus in all, out of a possible 96.", { source, values: sum(values) })}
             </p>
           )}
         </div>
@@ -127,22 +129,22 @@ export function AshtakavargaExplorer({ chart }: { chart: BirthChart }) {
         <div className="mt-8 grid items-start gap-6 @xl:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
           <div className="flex flex-col items-center">
             <ChartDiagram chart={chart} style={chartStyle} interaction={ix} />
-            <p className="mt-2 text-xs text-gray-600">The same bindus in your birth chart. Tap a house.</p>
+            <p className="mt-2 text-xs text-gray-600">{tr("The same bindus in your birth chart. Tap a house.")}</p>
           </div>
           {sign === null ? (
             <div className="rounded-2xl border border-dashed border-amber-200 bg-amber-50/40 p-5 text-sm leading-relaxed text-gray-700">
-              <p className="font-semibold text-gray-900">See where the bindus come from</p>
-              <p className="mt-1">Tap a bar or a house to see how much each planet gives it{source !== "all" && `, and which of the eight sources support ${source} there`}.</p>
+              <p className="font-semibold text-gray-900">{tr("See where the bindus come from")}</p>
+              <p className="mt-1">{source !== "all" ? tr("Tap a bar or a house to see how much each planet gives it, and which of the eight sources support {source} there.", { source }) : tr("Tap a bar or a house to see how much each planet gives it.")}</p>
             </div>
           ) : (
             <div key={sign} aria-live="polite" className="rounded-2xl border border-amber-200 bg-gradient-to-b from-amber-50 to-white p-5 motion-safe:animate-[rise_.3s_ease-out_both]">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <h3 className="text-lg font-semibold text-gray-900">
-                  House {house(sign)} · {SIGNS[sign].name}
+                  {tr("House {sign} · {label}", { sign: house(sign), label: SIGNS[sign].name })}
                 </h3>
-                <ToneTag tone={savTone(sav[sign])} label={`${sav[sign]} bindus`} />
+                <ToneTag tone={savTone(sav[sign])} label={tr("{value} bindus", { value: sav[sign] })} />
               </div>
-              <p className="text-sm text-gray-600">{HOUSES[house(sign) - 1].governs}</p>
+              <p className="text-sm text-gray-600">{tr(HOUSES[house(sign) - 1].governs)}</p>
               <ul className="mt-4 space-y-2.5">
                 {SEVEN_PLANETS.map((p) => (
                   <li key={p} className={cn("grid grid-cols-[88px_minmax(0,1fr)_40px] items-center gap-3 rounded-lg text-sm", source === p && "font-semibold")}>
@@ -154,13 +156,13 @@ export function AshtakavargaExplorer({ chart }: { chart: BirthChart }) {
               </ul>
               {source !== "all" && (
                 <div className="mt-4 border-t border-amber-100 pt-3">
-                  <p className="text-xs font-medium text-gray-600">Who supports {source} in this sign</p>
+                  <p className="text-xs font-medium text-gray-600">{tr("Who supports {source} in this sign", { source })}</p>
                   <div className="mt-2 flex flex-wrap gap-1.5">
                     {CONTRIBUTORS.map((c) => {
                       const gives = givers[source][c][sign] === 1
                       return (
                         <span key={c} className={cn("rounded-full px-2.5 py-1 text-xs font-medium", gives ? "bg-emerald-100 text-emerald-900" : "bg-gray-100 text-gray-600")}>
-                          {gives ? "✓" : "–"} {c}
+                          {gives ? "✓" : "–"} {tr(c)}
                         </span>
                       )
                     })}
@@ -176,16 +178,16 @@ export function AshtakavargaExplorer({ chart }: { chart: BirthChart }) {
         <TableShell>
           <thead>
             <tr>
-              <th className="px-3 py-2 text-left text-xs font-medium text-gray-600">Planet</th>
+              <th className="px-3 py-2 text-left text-xs font-medium text-gray-600">{tr("Planet")}</th>
               {order12.map((s) => (
                 <th key={s} className="p-0.5">
-                  <button type="button" aria-pressed={sign === s} aria-label={`House ${house(s)}, ${SIGNS[s].name}`} onClick={() => pick(s)} className={cn("w-full min-w-9 rounded-lg py-1 text-xs font-semibold text-gray-900 hover:bg-amber-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500", sign === s && "bg-amber-200")}>
-                    {order === "house" ? house(s) : SIGNS[s].abbr}
-                    <span className="block text-[11px] font-normal text-gray-600">{order === "house" ? SIGNS[s].abbr : house(s)}</span>
+                  <button type="button" aria-pressed={sign === s} aria-label={tr("House {s}, {label}", { s: house(s), label: SIGNS[s].name })} onClick={() => pick(s)} className={cn("w-full min-w-9 rounded-lg py-1 text-xs font-semibold text-gray-900 hover:bg-amber-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500", sign === s && "bg-amber-200")}>
+                    {order === "house" ? house(s) : tr(SIGNS[s].abbr)}
+                    <span className="block text-[11px] font-normal text-gray-600">{order === "house" ? tr(SIGNS[s].abbr) : house(s)}</span>
                   </button>
                 </th>
               ))}
-              <th className="px-3 py-2 text-right text-xs font-medium text-gray-600">Total</th>
+              <th className="px-3 py-2 text-right text-xs font-medium text-gray-600">{tr("Total")}</th>
             </tr>
           </thead>
           <tbody>
@@ -206,7 +208,7 @@ export function AshtakavargaExplorer({ chart }: { chart: BirthChart }) {
             ))}
             <tr className="border-t border-gray-200">
               <th scope="row" className="px-3 py-1 text-left font-semibold">
-                All
+                {tr("All")}
               </th>
               {order12.map((s) => {
                 const t = TONE[savTone(sav[s])]

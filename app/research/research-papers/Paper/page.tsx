@@ -4,6 +4,7 @@ import { useEffect, useRef } from "react";
 import Topic from "@/components/research/paper/ResearchPaper/Topic";
 import AuthorDetail from "@/components/research/paper/ResearchPaper/AuthDetail";
 import PaperFrame from "@/components/research/paper/ResearchPaper/PaperFrame";
+import { useTr } from "@/lib/i18n"
 
 /**
  * PaperPage — research reading layout
@@ -14,6 +15,7 @@ import PaperFrame from "@/components/research/paper/ResearchPaper/PaperFrame";
  */
 
 export default function PaperPage() {
+  const tr = useTr()
   const rootRef = useRef<HTMLDivElement | null>(null);
 
   // Page-level anti-copy friction (PaperFrame has its own too)
@@ -89,9 +91,9 @@ export default function PaperPage() {
         <div className="mx-auto max-w-7xl px-4 py-3 sm:px-6 lg:px-8">
           <nav className="text-xs text-neutral-500 dark:text-neutral-400">
             <span className="hover:text-neutral-700 dark:hover:text-neutral-200 cursor-default">
-              Research
+              {tr("Research")}
             </span>{" "}
-            / <span className="text-neutral-800 dark:text-neutral-200">Paper</span>
+            / <span className="text-neutral-800 dark:text-neutral-200">{tr("Paper")}</span>
           </nav>
         </div>
       </div>
@@ -108,24 +110,22 @@ export default function PaperPage() {
                 description={
                   <>
                     <h4 className="mb-2 text-[15px] font-semibold text-neutral-900 dark:text-neutral-100">
-                      Journal Information
+                      {tr("Journal Information")}
                     </h4>
                     <p className="text-sm leading-relaxed text-neutral-800/90 dark:text-neutral-200/90">
-                      A deep study analyzing how planetary positions influence
-                      emotional states and behavioral tendencies, referencing classic
-                      Jyotish texts with modern psychology.
+                      {tr("A deep study analyzing how planetary positions influence emotional states and behavioral tendencies, referencing classic Jyotish texts with modern psychology.")}
                     </p>
 
                     {/* Small meta chips */}
                     <div className="mt-4 flex flex-wrap gap-2">
                       <span className="rounded-full border border-neutral-200 bg-white px-2.5 py-1 text-xs text-neutral-600 shadow-sm dark:bg-neutral-800 dark:border-neutral-700 dark:text-neutral-300">
-                        2025 · Vol 12(1)
+                        {tr("2025 · Vol 12(1)")}
                       </span>
                       <span className="rounded-full border border-neutral-200 bg-white px-2.5 py-1 text-xs text-neutral-600 shadow-sm dark:bg-neutral-800 dark:border-neutral-700 dark:text-neutral-300">
-                        Peer-Reviewed
+                        {tr("Peer-Reviewed")}
                       </span>
                       <span className="rounded-full border border-neutral-200 bg-white px-2.5 py-1 text-xs text-neutral-600 shadow-sm dark:bg-neutral-800 dark:border-neutral-700 dark:text-neutral-300">
-                        PDF • 9 pages
+                        {tr("PDF • 9 pages")}
                       </span>
                     </div>
 
@@ -135,13 +135,13 @@ export default function PaperPage() {
                         onClick={handleCite}
                         className="rounded-lg border border-neutral-200 bg-white px-3 py-1.5 text-xs font-medium text-neutral-700 shadow-sm transition hover:bg-neutral-50 active:translate-y-px dark:bg-neutral-800 dark:text-neutral-200 dark:border-neutral-700"
                       >
-                        Cite
+                        {tr("Cite")}
                       </button>
                       <button
                         onClick={handleShare}
                         className="rounded-lg border border-neutral-200 bg-white px-3 py-1.5 text-xs font-medium text-neutral-700 shadow-sm transition hover:bg-neutral-50 active:translate-y-px dark:bg-neutral-800 dark:text-neutral-200 dark:border-neutral-700"
                       >
-                        Share
+                        {tr("Share")}
                       </button>
                     </div>
                   </>
@@ -154,9 +154,7 @@ export default function PaperPage() {
                 status="Practicing Astrologer"
                 bio={
                   <>
-                    Dr. A.K. Sharma is a practicing astrologer with a research focus
-                    on psychodynamics and traditional Jyotish. He studies how planetary
-                    signatures intersect with modern behavioral science.
+                    {tr("Dr. A.K. Sharma is a practicing astrologer with a research focus on psychodynamics and traditional Jyotish. He studies how planetary signatures intersect with modern behavioral science.")}
                   </>
                 }
                 priorityImage
@@ -180,7 +178,7 @@ export default function PaperPage() {
 
       {/* Footer */}
       <footer className="border-t border-neutral-200/70 py-6 text-center text-xs text-neutral-500 dark:border-neutral-800 dark:text-neutral-400">
-        © {new Date().getFullYear()} PARAVIDYA FOUNDATION · All rights reserved.
+        {tr("© {value} PARAVIDYA FOUNDATION · All rights reserved.", { value: new Date().getFullYear() })}
       </footer>
     </main>
   );

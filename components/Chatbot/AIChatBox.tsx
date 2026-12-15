@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useCallback } from "react";
+import { useTr } from "@/lib/i18n"
 
 type AIChatBoxProps = {
   onSend: (text: string) => void | Promise<void>;
@@ -17,6 +18,7 @@ const AIChatBox: React.FC<AIChatBoxProps> = ({
   isSending = false,
   className = "",
 }) => {
+  const tr = useTr()
   const [value, setValue] = useState("");
   const [localSending, setLocalSending] = useState(false);
 
@@ -54,16 +56,16 @@ const AIChatBox: React.FC<AIChatBoxProps> = ({
       bg-white/20 px-3 py-2 backdrop-blur-md shadow-[inset_0_1px_0_rgba(255,255,255,0.25)]
       focus-within:border-white/40 focus-within:shadow-[0_0_0_1px_rgba(255,255,255,0.5)]
       transition-colors transition-shadow duration-200 ${className}`}
-      aria-label="Astrology AI chat input"
+      aria-label={tr("Astrology AI chat input")}
     >
       <input
         className="w-full flex-1 bg-transparent px-2 py-3 text-[15px] text-gray-900 placeholder:text-gray-600 outline-none"
-        placeholder={placeholder}
+        placeholder={tr(placeholder)}
         value={value}
         onChange={(e) => setValue(e.target.value)}
         disabled={sending}
         aria-disabled={sending}
-        aria-label="Type your question"
+        aria-label={tr("Type your question")}
         autoComplete="off"
       />
 
@@ -75,7 +77,7 @@ const AIChatBox: React.FC<AIChatBoxProps> = ({
         transition-transform transition-shadow duration-200
         hover:scale-[1.03] active:scale-95 hover:shadow-lg
         disabled:opacity-60 disabled:cursor-not-allowed disabled:active:scale-100`}
-        aria-label={sending ? "Sending..." : "Send"}
+        aria-label={sending ? tr("Sending...") : tr("Send")}
       >
         {sending ? (
           // subtle loader dot animation

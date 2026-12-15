@@ -3,6 +3,7 @@
 import { PLANET_COLORS } from "@/lib/viz/planets"
 import type { PlanetId } from "@/lib/astro/constants"
 import { TipBody, useTip } from "./kit"
+import { useTr } from "@/lib/i18n"
 
 interface Win {
   start: string
@@ -14,6 +15,7 @@ interface Win {
 
 /** Supported windows at their true dates. Bar height is the window's score, from zero. */
 export function WindowTimeline({ windows, years, format }: { windows: Win[]; years: number; format: (iso: string) => string }) {
+  const tr = useTr()
   const tip = useTip()
   const from = Math.min(Date.now(), ...windows.map((w) => Date.parse(w.start)))
   const span = Date.now() + years * 365.25 * 86400000 - from
@@ -26,13 +28,13 @@ export function WindowTimeline({ windows, years, format }: { windows: Win[]; yea
     .filter((t) => t.at >= 0 && t.at <= 96)
   return (
     <figure className="rounded-2xl border border-amber-100 bg-gradient-to-b from-white to-amber-50/30 p-4">
-      <figcaption className="text-xs text-gray-600">When the windows fall. Taller means a higher score in this chart; the colour is the sub-period planet. The number is the row in the table below.</figcaption>
+      <figcaption className="text-xs text-gray-600">{tr("When the windows fall. Taller means a higher score in this chart; the colour is the sub-period planet. The number is the row in the table below.")}</figcaption>
       <div className="relative mt-3 h-28 border-b border-gray-300">
         {windows.map((w, i) => (
           <button
             key={w.start + w.antardasha}
             type="button"
-            aria-label={`Window ${i + 1}: ${format(w.start)} to ${format(w.end)}, ${w.mahadasha} / ${w.antardasha}, score ${w.score}`}
+            aria-label={tr("Window {value}: {start} to {end}, {mahadasha} / {antardasha}, score {score}", { value: i + 1, start: format(w.start), end: format(w.end), mahadasha: w.mahadasha, antardasha: w.antardasha, score: w.score })}
             className="group absolute inset-y-0 min-w-3 focus-visible:outline-none"
             style={{ left: `${((Date.parse(w.start) - from) / span) * 100}%`, width: `${((Date.parse(w.end) - Date.parse(w.start)) / span) * 100}%` }}
             {...tip.on(
@@ -40,7 +42,7 @@ export function WindowTimeline({ windows, years, format }: { windows: Win[]; yea
                 <p>
                   {format(w.start)} – {format(w.end)}
                 </p>
-                <p>Score {w.score}</p>
+                <p>{tr("Score {score}", { score: w.score })}</p>
               </TipBody>,
             )}
           >
