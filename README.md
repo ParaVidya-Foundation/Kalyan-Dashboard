@@ -60,6 +60,8 @@ Invalid input returns `400` with zod issue details. The browser talks to these r
 
 ---
 
+Book AI Chat (`/api/books/*`) answers from uploaded books. Setup, staging and commands: [docs/book-chat.md](docs/book-chat.md).
+
 ## Application Structure
 
 - `app/charts/*`: D1–D60, planets, houses, aspects, yogas

@@ -6,6 +6,7 @@ import { ThemeProvider } from "@/components/theme-provider";
 import { Toaster } from "@/components/ui/toaster";
 import { ErrorBoundary } from "@/components/error-boundary";
 import { AuthProvider } from "@/components/auth/auth-provider";
+import { I18nSync } from "@/components/i18n/i18n-sync";
 
 // Every component imports framer-motion's lightweight `m` (aliased as `motion`);
 // the animation engine loads in a separate chunk after hydration.
@@ -25,6 +26,7 @@ export function Providers({ children }: ProvidersProps) {
         disableTransitionOnChange
       >
         <AuthProvider>
+          <I18nSync />
           <LazyMotion features={loadMotionFeatures}>
             {children}
             <Toaster />

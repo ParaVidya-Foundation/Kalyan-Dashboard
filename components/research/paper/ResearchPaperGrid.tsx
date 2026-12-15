@@ -3,6 +3,7 @@
 import React, { useMemo } from "react";
 import { m as motion, AnimatePresence } from "framer-motion";
 import { ResearchPaperCard } from "./ResearchPaperCard";
+import { useTr } from "@/lib/i18n"
 
 export interface ResearchPaper {
   title: string;
@@ -133,6 +134,7 @@ export const ResearchPaperGrid: React.FC<ResearchPaperGridProps> = ({
   searchQuery = "",
   selectedTopic,
 }) => {
+  const tr = useTr()
   // Filter papers based on search query and selected topic
   const filteredPapers = useMemo(() => {
     let results = papers;
@@ -168,7 +170,7 @@ export const ResearchPaperGrid: React.FC<ResearchPaperGridProps> = ({
         transition={{ delay: 0.1 }}
         className="text-center text-3xl font-bold text-gray-900 sm:text-4xl"
       >
-        Featured Research Papers
+        {tr("Featured Research Papers")}
       </motion.h2>
 
       {/* Results Info */}
@@ -178,10 +180,9 @@ export const ResearchPaperGrid: React.FC<ResearchPaperGridProps> = ({
           animate={{ opacity: 1, y: 0 }}
           className="mt-6 text-center text-sm text-gray-600"
         >
-          Found {filteredPapers.length} paper
-          {filteredPapers.length !== 1 ? "s" : ""}
-          {searchQuery && ` for "${searchQuery}"`}
-          {selectedTopic && ` in ${selectedTopic}`}
+          {filteredPapers.length === 1 ? tr("Found {count} paper", { count: filteredPapers.length }) : tr("Found {count} papers", { count: filteredPapers.length })}
+          {searchQuery && tr(" for \"{searchQuery}\"", { searchQuery })}
+          {selectedTopic && tr(" in {selectedTopic}", { selectedTopic })}
         </motion.div>
       )}
 
@@ -208,13 +209,13 @@ export const ResearchPaperGrid: React.FC<ResearchPaperGridProps> = ({
             </svg>
           </div>
           <h3 className="text-xl font-semibold text-gray-900 mb-2">
-            No papers found
+            {tr("No papers found")}
           </h3>
           <p className="text-gray-600 max-w-md">
             {searchQuery
-              ? `We couldn't find any papers matching "${searchQuery}".`
-              : `We couldn't find any papers for this topic.`}
-            Try adjusting your search terms or selecting a different topic.
+              ? tr("We couldn't find any papers matching \"{searchQuery}\".", { searchQuery })
+              : tr("We couldn't find any papers for this topic.")}
+            {tr("Try adjusting your search terms or selecting a different topic.")}
           </p>
         </motion.div>
       ) : (

@@ -5,6 +5,7 @@ import { computeTransits, computeVarshaphala } from "@/lib/astro/predictive"
 import { computePredictions } from "@/lib/astro/prediction/engine"
 import { birthInputSchema, chartOptionsSchema } from "@/lib/astro/schema"
 import { handleRouteError, jsonError, parseJson } from "@/lib/api-helpers"
+import { tooMany } from "@/lib/server/rate-limit"
 
 export const runtime = "nodejs"
 export const dynamic = "force-dynamic"
@@ -37,6 +38,8 @@ const YEAR_MS = 365.25 * 86400000
 
 /** POST /api/predictive — transits (gochara), Tajika annual chart (varshaphala) or rule-based predictions. */
 export async function POST(request: Request) {
+  const limited = tooMany(request, "calculation")
+  if (limited) return limited
   const parsed = await parseJson(request, schema)
   if ("response" in parsed) return parsed.response
   const body = parsed.data

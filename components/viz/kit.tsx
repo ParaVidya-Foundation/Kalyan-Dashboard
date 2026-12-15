@@ -7,10 +7,12 @@ import { PLANET_ABBR, type PlanetId } from "@/lib/astro/constants"
 import { PLANET_COLORS, tint } from "@/lib/viz/planets"
 import type { Tone } from "@/lib/viz/read"
 import { cn } from "@/lib/utils"
+import { useTr } from "@/lib/i18n"
 
 // ---------------------------------------------------------------- Surfaces
 
 export function Panel({ title, note, actions, children, className }: { title?: ReactNode; note?: ReactNode; actions?: ReactNode; children: ReactNode; className?: string }) {
+  const tr = useTr()
   return (
     <section
       className={cn(
@@ -21,8 +23,8 @@ export function Panel({ title, note, actions, children, className }: { title?: R
       {(title || actions) && (
         <header className="mb-5 flex flex-wrap items-start justify-between gap-x-4 gap-y-3">
           <div className="min-w-0 max-w-2xl">
-            {title && <h2 className="text-lg font-semibold tracking-tight text-gray-900">{title}</h2>}
-            {note && <p className="mt-1 text-sm leading-relaxed text-gray-600">{note}</p>}
+            {title && <h2 className="text-lg font-semibold tracking-tight text-gray-900">{tr(title)}</h2>}
+            {note && <p className="mt-1 text-sm leading-relaxed text-gray-600">{tr(note)}</p>}
           </div>
           {actions}
         </header>
@@ -34,14 +36,15 @@ export function Panel({ title, note, actions, children, className }: { title?: R
 
 /** Full numbers and method notes, one click away from the graph that summarises them. */
 export function Disclosure({ title, note, children, open }: { title: string; note?: string; children: ReactNode; open?: boolean }) {
+  const tr = useTr()
   return (
     <details open={open} className="group rounded-2xl border border-gray-200/80 bg-white transition-shadow open:shadow-[0_8px_30px_-16px_rgba(0,0,0,0.18)]">
       <summary className="flex cursor-pointer list-none items-center justify-between gap-3 rounded-2xl px-4 py-3.5 text-sm font-semibold text-gray-900 transition-colors hover:bg-amber-50/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 sm:px-5 [&::-webkit-details-marker]:hidden">
-        {title}
+        {tr(title)}
         <ChevronDown className="h-4 w-4 shrink-0 text-gray-500 transition-transform duration-300 group-open:rotate-180" aria-hidden />
       </summary>
       <div className="space-y-3 px-4 pb-5 pt-1 sm:px-5">
-        {note && <p className="max-w-3xl text-sm leading-relaxed text-gray-600">{note}</p>}
+        {note && <p className="max-w-3xl text-sm leading-relaxed text-gray-600">{tr(note)}</p>}
         {children}
       </div>
     </details>
@@ -49,13 +52,14 @@ export function Disclosure({ title, note, children, open }: { title: string; not
 }
 
 export function StatTile({ label, value, sub, tone }: { label: string; value: ReactNode; sub?: ReactNode; tone?: Tone }) {
+  const tr = useTr()
   return (
     <div className="rounded-2xl border border-amber-100 bg-white/80 px-4 py-3.5">
-      <p className="text-xs font-medium text-gray-600">{label}</p>
-      <p className="mt-1 text-xl font-semibold tracking-tight text-gray-900">{value}</p>
+      <p className="text-xs font-medium text-gray-600">{tr(label)}</p>
+      <p className="mt-1 text-xl font-semibold tracking-tight text-gray-900">{tr(value)}</p>
       {(sub || tone) && (
         <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-gray-600">
-          {sub}
+          {tr(sub)}
           {tone && <ToneTag tone={tone} />}
         </p>
       )}
@@ -66,8 +70,9 @@ export function StatTile({ label, value, sub, tone }: { label: string; value: Re
 // ---------------------------------------------------------------- Controls
 
 export function Segmented<T extends string>({ label, options, value, onChange, className }: { label: string; options: { value: T; label: ReactNode }[]; value: T; onChange: (v: T) => void; className?: string }) {
+  const tr = useTr()
   return (
-    <div role="group" aria-label={label} className={cn("flex max-w-full flex-wrap gap-1 rounded-2xl border border-amber-100 bg-amber-50/60 p-1", className)}>
+    <div role="group" aria-label={tr(label)} className={cn("flex max-w-full flex-wrap gap-1 rounded-2xl border border-amber-100 bg-amber-50/60 p-1", className)}>
       {options.map((o) => (
         <button
           key={o.value}
@@ -79,7 +84,7 @@ export function Segmented<T extends string>({ label, options, value, onChange, c
             o.value === value ? "bg-white text-gray-900 shadow-sm ring-1 ring-amber-200" : "text-gray-600 hover:text-gray-900",
           )}
         >
-          {o.label}
+          {tr(o.label)}
         </button>
       ))}
     </div>
@@ -89,6 +94,7 @@ export function Segmented<T extends string>({ label, options, value, onChange, c
 // ---------------------------------------------------------------- Identity and status
 
 export function PlanetBadge({ id, size = 28 }: { id: PlanetId; size?: number }) {
+  const tr = useTr()
   const c = PLANET_COLORS[id]
   return (
     <span
@@ -96,17 +102,18 @@ export function PlanetBadge({ id, size = 28 }: { id: PlanetId; size?: number }) 
       className="inline-flex shrink-0 items-center justify-center rounded-full font-bold text-gray-900"
       style={{ width: size, height: size, fontSize: size * 0.4, backgroundColor: tint(c, 0.14), boxShadow: `inset 0 0 0 ${size > 30 ? 2 : 1.5}px ${c}` }}
     >
-      {PLANET_ABBR[id]}
+      {tr(PLANET_ABBR[id])}
     </span>
   )
 }
 
 export function PlanetName({ id, size = 24, children }: { id: PlanetId; size?: number; children?: ReactNode }) {
+  const tr = useTr()
   return (
     <span className="inline-flex items-center gap-2 whitespace-nowrap">
       <PlanetBadge id={id} size={size} />
       <span>
-        {id}
+        {tr(id)}
         {children}
       </span>
     </span>
@@ -120,16 +127,18 @@ export const TONE: Record<Tone, { fill: string; soft: string; text: string; labe
 }
 
 export function ToneTag({ tone, label }: { tone: Tone; label?: string }) {
+  const tr = useTr()
   const t = TONE[tone]
   return (
     <span className={cn("inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2 py-0.5 text-xs font-semibold", t.text)} style={{ backgroundColor: t.soft }}>
       <t.Icon className="h-3 w-3" aria-hidden />
-      {label ?? t.label}
+      {tr(label ?? t.label)}
     </span>
   )
 }
 
 export function Legend({ items }: { items: { color: string; label: ReactNode; line?: boolean }[] }) {
+  const tr = useTr()
   return (
     <ul className="flex flex-wrap gap-x-4 gap-y-1.5 text-xs text-gray-600">
       {items.map((i, k) => (
@@ -139,7 +148,7 @@ export function Legend({ items }: { items: { color: string; label: ReactNode; li
           ) : (
             <span aria-hidden className="h-2.5 w-2.5 rounded-[3px]" style={{ backgroundColor: i.color }} />
           )}
-          {i.label}
+          {tr(i.label)}
         </li>
       ))}
     </ul>
@@ -204,9 +213,10 @@ export function useTip() {
 export type Tip = ReturnType<typeof useTip>
 
 export function TipBody({ title, children }: { title: ReactNode; children?: ReactNode }) {
+  const tr = useTr()
   return (
     <>
-      <p className="font-semibold text-gray-900">{title}</p>
+      <p className="font-semibold text-gray-900">{tr(title)}</p>
       {children}
     </>
   )

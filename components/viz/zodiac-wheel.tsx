@@ -5,6 +5,7 @@ import { PLANET_ABBR, SIGNS, type PlanetId } from "@/lib/astro/constants"
 import type { ChartInteraction } from "@/components/charts/chart-types"
 import { PLANET_COLORS, tint } from "@/lib/viz/planets"
 import { spreadAngles } from "@/lib/viz/read"
+import { useTr } from "@/lib/i18n"
 
 export interface WheelPoint {
   id: string
@@ -43,6 +44,7 @@ export function ZodiacWheel({ ascendant, points, outer, interaction: ix, outerIn
   outerInteraction?: ChartInteraction
   label: string
 }) {
+  const tr = useTr()
   const ascSign = Math.floor(ascendant / 30) % 12
   const at = useMemo(() => {
     const start = ascSign * 30
@@ -66,7 +68,7 @@ export function ZodiacWheel({ ascendant, points, outer, interaction: ix, outerIn
   const ascLine = [at(ascendant, 62), at(ascendant, 178)]
 
   return (
-    <svg viewBox="0 0 440 440" className="h-auto w-full max-w-[540px]" role={ix ? "group" : "img"} aria-label={label}>
+    <svg viewBox="0 0 440 440" className="h-auto w-full max-w-[540px]" role={ix ? "group" : "img"} aria-label={tr(label)}>
       <circle cx={C} cy={C} r={212} fill="#FFFDF5" stroke="#B8860B" strokeWidth="2" />
       {SIGNS.map((s) => {
         const on = ix?.selection?.kind === "sign" && ix.selection.sign === s.index
@@ -86,7 +88,7 @@ export function ZodiacWheel({ ascendant, points, outer, interaction: ix, outerIn
             role="button"
             tabIndex={0}
             aria-pressed={on}
-            aria-label={ix.describe(sel)}
+            aria-label={tr(ix.describe(sel))}
             className="group cursor-pointer outline-none"
             onClick={() => ix.onSelect(on ? null : sel)}
             onKeyDown={(e) => {
@@ -117,7 +119,7 @@ export function ZodiacWheel({ ascendant, points, outer, interaction: ix, outerIn
           return (
             <g key={s.index}>
               <text x={x} y={y} textAnchor="middle" dominantBaseline="middle" fontSize="16" fontWeight="700" fill="#44403C">
-                {s.abbr}
+                {tr(s.abbr)}
               </text>
               <text x={hx} y={hy} textAnchor="middle" dominantBaseline="middle" fontSize="13" fontWeight="600" fill="#78350F">
                 {((s.index - ascSign + 12) % 12) + 1}
@@ -126,7 +128,7 @@ export function ZodiacWheel({ ascendant, points, outer, interaction: ix, outerIn
           )
         })}
         <text x={C} y={C} textAnchor="middle" dominantBaseline="middle" fontSize="13" fill="#78350F">
-          houses
+          {tr("houses")}
         </text>
       </g>
 
@@ -146,7 +148,7 @@ export function ZodiacWheel({ ascendant, points, outer, interaction: ix, outerIn
                   <circle cx={ex} cy={ey} r="2.8" fill={p.color} />
                   <circle cx={x} cy={y} r={on ? R + 2 : R} fill={kind === "transit" ? p.color : "#fff"} stroke={kind === "transit" ? "#fff" : p.color} strokeWidth="2" className="transition-[r] duration-200" />
                   <text x={x} y={y + 0.5} textAnchor="middle" dominantBaseline="middle" fontSize={R - 1} fontWeight="700" fill={kind === "transit" ? "#fff" : "#292524"}>
-                    {p.abbr}
+                    {tr(p.abbr)}
                   </text>
                   {p.retrograde && (
                     <text x={x + R} y={y - 10} fontSize="11" fontWeight="700" fill="#9F1239">
@@ -159,7 +161,7 @@ export function ZodiacWheel({ ascendant, points, outer, interaction: ix, outerIn
               if (!ix || !p.planet)
                 return (
                   <g key={p.id} className={cls}>
-                    <title>{p.id}</title>
+                    <title>{tr(p.id)}</title>
                     {mark}
                   </g>
                 )
@@ -170,7 +172,7 @@ export function ZodiacWheel({ ascendant, points, outer, interaction: ix, outerIn
                   role="button"
                   tabIndex={0}
                   aria-pressed={on}
-                  aria-label={ix.describe(sel)}
+                  aria-label={tr(ix.describe(sel))}
                   opacity={faded ? 0.45 : 1}
                   className={`${cls} cursor-pointer [&:focus-visible>circle:last-of-type]:stroke-amber-700 [&:focus-visible>circle:last-of-type]:[stroke-width:4]`}
                   onClick={() => ix.onSelect(on ? null : sel)}
@@ -191,7 +193,7 @@ export function ZodiacWheel({ ascendant, points, outer, interaction: ix, outerIn
       <g aria-hidden className="pointer-events-none">
         <rect x={ascLine[1][0] - 13} y={ascLine[1][1] - 8} width="26" height="16" rx="8" fill="#B45309" />
         <text x={ascLine[1][0]} y={ascLine[1][1] + 0.5} textAnchor="middle" dominantBaseline="middle" fontSize="11" fontWeight="700" fill="#fff">
-          Asc
+          {tr("Asc")}
         </text>
       </g>
     </svg>

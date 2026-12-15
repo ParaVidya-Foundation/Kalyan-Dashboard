@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import { m as motion, AnimatePresence } from "framer-motion";
+import { useTr } from "@/lib/i18n"
 
 /* -------------------------------- TYPES -------------------------------- */
 
@@ -135,6 +136,7 @@ const QUIZ: Question[] = [
 /* -------------------------------- COMPONENT -------------------------------- */
 
 const Quiz: React.FC = () => {
+  const tr = useTr()
   const [current, setCurrent] = useState(0);
   const [selected, setSelected] = useState<string | null>(null);
   const [score, setScore] = useState(0);
@@ -165,10 +167,10 @@ const Quiz: React.FC = () => {
           className="text-center mb-12"
         >
           <h2 className="text-3xl sm:text-4xl font-semibold text-gray-900">
-            Vedic Astrology Quiz
+            {tr("Vedic Astrology Quiz")}
           </h2>
           <p className="mt-3 text-gray-600 text-sm">
-            Test your understanding of Jyotish fundamentals.
+            {tr("Test your understanding of Jyotish fundamentals.")}
           </p>
         </motion.div>
 
@@ -184,7 +186,7 @@ const Quiz: React.FC = () => {
               className="rounded-3xl bg-white/80 backdrop-blur-xl border border-gray-200 shadow-xl p-8"
             >
               <div className="mb-6 text-sm text-gray-500">
-                Question {current + 1} of {QUIZ.length}
+                {tr("Question {value} of {count}", { value: current + 1, count: QUIZ.length })}
               </div>
 
               <h3 className="text-lg font-semibold text-gray-900 mb-6">
@@ -212,7 +214,7 @@ const Quiz: React.FC = () => {
                 onClick={handleNext}
                 className="mt-8 w-full py-3 rounded-xl font-medium text-white bg-gradient-to-r from-indigo-500 to-purple-500 hover:opacity-90 transition disabled:opacity-40"
               >
-                {current + 1 === QUIZ.length ? "Finish Quiz" : "Next Question"}
+                {current + 1 === QUIZ.length ? tr("Finish Quiz") : tr("Next Question")}
               </button>
             </motion.div>
           ) : (
@@ -222,11 +224,10 @@ const Quiz: React.FC = () => {
               className="text-center rounded-3xl bg-white/80 border border-gray-200 shadow-xl p-10"
             >
               <h3 className="text-2xl font-semibold text-gray-900 mb-4">
-                Quiz Completed 🎉
+                {tr("Quiz Completed 🎉")}
               </h3>
               <p className="text-gray-600 mb-6">
-                You scored <span className="font-semibold">{score}</span> out of{" "}
-                {QUIZ.length}
+                {tr("You scored")}{" "}<span className="font-semibold">{score}</span>{" "}{tr("out of {count}", { count: QUIZ.length })}
               </p>
               <button
                 onClick={() => {
@@ -236,7 +237,7 @@ const Quiz: React.FC = () => {
                 }}
                 className="px-6 py-3 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 text-white font-medium"
               >
-                Retry Quiz
+                {tr("Retry Quiz")}
               </button>
             </motion.div>
           )}

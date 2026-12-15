@@ -3,6 +3,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { m as motion, AnimatePresence } from "framer-motion";
+import { useTr } from "@/lib/i18n"
 
 export type EditKundliProps = {
   open: boolean;
@@ -16,6 +17,7 @@ export type EditKundliProps = {
 };
 
 export default function EditKundli({ open, onClose, data, onSave, onDelete, inAccount }: EditKundliProps) {
+  const tr = useTr()
   const [form, setForm] = useState<Record<string, string>>({});
   const [confirming, setConfirming] = useState(false);
   const [deleting, setDeleting] = useState(false);
@@ -86,7 +88,7 @@ export default function EditKundli({ open, onClose, data, onSave, onDelete, inAc
             aria-labelledby="edit-kundli-title"
             className="m-auto w-full max-w-2xl rounded-2xl bg-white border border-yellow-100/60 p-6 shadow-lg"
           >
-            <h3 id="edit-kundli-title" className="text-lg font-semibold text-gray-900 mb-4">Edit Kundli</h3>
+            <h3 id="edit-kundli-title" className="text-lg font-semibold text-gray-900 mb-4">{tr("Edit Kundli")}</h3>
 
             <form
               onSubmit={(e) => {
@@ -98,7 +100,7 @@ export default function EditKundli({ open, onClose, data, onSave, onDelete, inAc
             >
               <div className="grid gap-3 sm:grid-cols-2">
                 <label className="flex flex-col gap-1">
-                  <span className="text-xs text-gray-500">Full name</span>
+                  <span className="text-xs text-gray-500">{tr("Full name")}</span>
                   <input
                     ref={firstInputRef}
                     value={form.name ?? ""}
@@ -108,11 +110,11 @@ export default function EditKundli({ open, onClose, data, onSave, onDelete, inAc
                 </label>
 
                 <label className="flex flex-col gap-1">
-                  <span className="text-xs text-gray-500">Place</span>
+                  <span className="text-xs text-gray-500">{tr("Place")}</span>
                   <input
                     value={form.place ?? ""}
                     readOnly
-                    title="Calculated from birth details"
+                    title={tr("Calculated from birth details")}
                     className="bg-gray-50 text-gray-500 rounded-lg border border-yellow-100 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-yellow-200"
                   />
                 </label>
@@ -120,25 +122,25 @@ export default function EditKundli({ open, onClose, data, onSave, onDelete, inAc
 
               <div className="grid gap-3 sm:grid-cols-3">
                 <label className="flex flex-col gap-1">
-                  <span className="text-xs text-gray-500">DOB</span>
+                  <span className="text-xs text-gray-500">{tr("DOB")}</span>
                   <input
                     value={form.dob ?? ""}
                     onChange={(e) => updateField("dob", e.target.value)}
                     className="rounded-lg border border-yellow-100 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-yellow-200"
-                    placeholder="YYYY-MM-DD"
+                    placeholder={tr("YYYY-MM-DD")}
                   />
                 </label>
                 <label className="flex flex-col gap-1">
-                  <span className="text-xs text-gray-500">TOB</span>
+                  <span className="text-xs text-gray-500">{tr("TOB")}</span>
                   <input
                     value={form.tob ?? ""}
                     onChange={(e) => updateField("tob", e.target.value)}
                     className="rounded-lg border border-yellow-100 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-yellow-200"
-                    placeholder="HH:MM"
+                    placeholder={tr("HH:MM")}
                   />
                 </label>
                 <label className="flex flex-col gap-1">
-                  <span className="text-xs text-gray-500">Gender</span>
+                  <span className="text-xs text-gray-500">{tr("Gender")}</span>
                   <input
                     value={form.gender ?? ""}
                     onChange={(e) => updateField("gender", e.target.value)}
@@ -149,29 +151,29 @@ export default function EditKundli({ open, onClose, data, onSave, onDelete, inAc
 
               <div className="grid gap-3 sm:grid-cols-3">
                 <label className="flex flex-col gap-1">
-                  <span className="text-xs text-gray-500">Rashi</span>
+                  <span className="text-xs text-gray-500">{tr("Rashi")}</span>
                   <input
                     value={form.rashi ?? ""}
                     readOnly
-                    title="Calculated from birth details"
+                    title={tr("Calculated from birth details")}
                     className="bg-gray-50 text-gray-500 rounded-lg border border-yellow-100 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-yellow-200"
                   />
                 </label>
                 <label className="flex flex-col gap-1">
-                  <span className="text-xs text-gray-500">Nakshatra</span>
+                  <span className="text-xs text-gray-500">{tr("Nakshatra")}</span>
                   <input
                     value={form.nakshatra ?? ""}
                     readOnly
-                    title="Calculated from birth details"
+                    title={tr("Calculated from birth details")}
                     className="bg-gray-50 text-gray-500 rounded-lg border border-yellow-100 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-yellow-200"
                   />
                 </label>
                 <label className="flex flex-col gap-1">
-                  <span className="text-xs text-gray-500">Lagna</span>
+                  <span className="text-xs text-gray-500">{tr("Lagna")}</span>
                   <input
                     value={form.lagna ?? ""}
                     readOnly
-                    title="Calculated from birth details"
+                    title={tr("Calculated from birth details")}
                     className="bg-gray-50 text-gray-500 rounded-lg border border-yellow-100 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-yellow-200"
                   />
                 </label>
@@ -179,24 +181,24 @@ export default function EditKundli({ open, onClose, data, onSave, onDelete, inAc
 
               {/* Tags input (comma separated) */}
               <label className="flex flex-col gap-1">
-                <span className="text-xs text-gray-500">Tags (comma separated)</span>
+                <span className="text-xs text-gray-500">{tr("Tags (comma separated)")}</span>
                 <input
                   value={(form.tags as string) ?? ""}
                   onChange={(e) => updateField("tags", e.target.value)}
-                  placeholder="e.g. family, client, natal"
+                  placeholder={tr("e.g. family, client, natal")}
                   className="rounded-lg border border-yellow-100 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-yellow-200"
                 />
               </label>
 
               {confirming && (
                 <div role="alert" className="mt-2 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-900">
-                  <p>{deleteError || `Delete this kundli${inAccount ? " here and from your account" : ""}? This can't be undone.`}</p>
+                  <p>{tr(deleteError || (inAccount ? "Delete this kundli here and from your account? This can't be undone." : "Delete this kundli? This can't be undone."))}</p>
                   <div className="flex gap-2">
                     <button type="button" disabled={deleting} onClick={() => setConfirming(false)} className="rounded-lg border border-gray-200 bg-white px-3 py-2">
-                      Keep it
+                      {tr("Keep it")}
                     </button>
                     <button type="button" disabled={deleting} onClick={remove} className="rounded-lg bg-red-600 px-3 py-2 text-white hover:bg-red-700 disabled:opacity-60">
-                      {deleting ? "Deleting…" : "Delete"}
+                      {deleting ? tr("Deleting…") : tr("Delete")}
                     </button>
                   </div>
                 </div>
@@ -205,7 +207,7 @@ export default function EditKundli({ open, onClose, data, onSave, onDelete, inAc
               <div className="mt-3 flex items-center justify-end gap-3">
                 {!confirming && (
                   <button type="button" onClick={() => setConfirming(true)} className="mr-auto rounded-lg px-4 py-2 text-sm text-red-700 hover:bg-red-50">
-                    Delete
+                    {tr("Delete")}
                   </button>
                 )}
                 <button
@@ -213,14 +215,14 @@ export default function EditKundli({ open, onClose, data, onSave, onDelete, inAc
                   onClick={onClose}
                   className="rounded-lg px-4 py-2 text-sm bg-white border border-gray-200"
                 >
-                  Cancel
+                  {tr("Cancel")}
                 </button>
 
                 <button
                   type="submit"
                   className="rounded-lg px-4 py-2 text-sm bg-yellow-400 text-white shadow"
                 >
-                  Save
+                  {tr("Save")}
                 </button>
               </div>
             </form>

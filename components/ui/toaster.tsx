@@ -9,9 +9,11 @@ import {
   ToastTitle,
   ToastViewport,
 } from "@/components/ui/toast"
+import { useTr } from "@/lib/i18n"
 
 export function Toaster() {
   const { toasts } = useToast()
+  const tr = useTr()
 
   return (
     <ToastProvider>
@@ -29,7 +31,7 @@ export function Toaster() {
           </Toast>
         )
       })}
-      <ToastViewport />
+      <ToastViewport label={tr("Notifications ({hotkey})")} />
     </ToastProvider>
   )
 }

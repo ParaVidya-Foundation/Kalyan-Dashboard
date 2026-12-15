@@ -3,6 +3,7 @@
 import React from "react";
 import Link from "next/link";
 import { m as motion } from "framer-motion";
+import { useTr } from "@/lib/i18n"
 
 const mono =
   "font-[family:'Geist_Mono','SFMono-Regular','Menlo','Roboto_Mono',monospace]";
@@ -18,9 +19,10 @@ const categories = [
 ];
 
 export default function AICategories() {
+  const tr = useTr()
   return (
     <section
-      aria-label="Blog categories"
+      aria-label={tr("Blog categories")}
       className="
         rounded-[24px]
         border border-black/10
@@ -42,7 +44,7 @@ export default function AICategories() {
       <h2
         className={`${mono} text-[1.1rem] tracking-tight font-medium text-black mb-6`}
       >
-        Categories
+        {tr("Categories")}
       </h2>
 
       <nav>
@@ -63,7 +65,7 @@ export default function AICategories() {
                 href={`/research/blogs?category=${encodeURIComponent(
                   category.toLowerCase().replace(/\s+/g, "-")
                 )}`}
-                aria-label={`View posts in ${category}`}
+                aria-label={tr("View posts in {category}", { category })}
                 className={`
                   group flex items-center justify-between
                   py-2 px-1

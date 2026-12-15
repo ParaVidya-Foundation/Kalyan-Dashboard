@@ -8,6 +8,7 @@ import { cn } from "@/lib/utils"
 import { completion, groupHits, normalize, searchModules } from "@/lib/nav/search"
 import { STARTER_MODULES, moduleByHref, type NavModule } from "@/lib/nav/modules"
 import { frequentModules, useNavStore } from "@/lib/nav/nav-store"
+import { useTr } from "@/lib/i18n"
 
 export type SidebarSearchHandle = { focus: () => void }
 
@@ -16,16 +17,18 @@ type Group = { id: string; title: string; icon: LucideIcon; rows: Row[] }
 
 /** Bolds the part of the label that was typed. */
 function Highlight({ text, query }: { text: string; query: string }) {
+  const tr = useTr()
+  const label = tr(text)
   const word = normalize(query)
     .split(" ")
-    .find((w) => w.length > 1 && text.toLowerCase().includes(w))
-  if (!word) return <>{text}</>
-  const at = text.toLowerCase().indexOf(word)
+    .find((w) => w.length > 1 && label.toLowerCase().includes(w))
+  if (!word) return <>{label}</>
+  const at = label.toLowerCase().indexOf(word)
   return (
     <>
-      {text.slice(0, at)}
-      <mark className="bg-transparent font-semibold text-indigo-700">{text.slice(at, at + word.length)}</mark>
-      {text.slice(at + word.length)}
+      {label.slice(0, at)}
+      <mark className="bg-transparent font-semibold text-indigo-700">{label.slice(at, at + word.length)}</mark>
+      {label.slice(at + word.length)}
     </>
   )
 }
@@ -64,6 +67,7 @@ export function SidebarSearch({
   /** Search was left without picking anything. */
   onDismiss: () => void
 }) {
+  const tr = useTr()
   const router = useRouter()
   const id = useId()
   const input = useRef<HTMLInputElement>(null)
@@ -90,7 +94,7 @@ export function SidebarSearch({
   const groups = useMemo<Group[]>(() => {
     if (!open) return []
     if (searching) {
-      return groupHits(searchModules(query, visits)).map((g) => ({
+      return groupHits(searchModules(query, visits, 12, tr)).map((g) => ({
         id: g.section.id,
         title: g.section.title,
         icon: g.section.icon,
@@ -109,11 +113,11 @@ export function SidebarSearch({
         ? { id: "frequent", title: "Frequently used", icon: TrendingUp, rows: rows("f", frequent) }
         : { id: "popular", title: "Good places to start", icon: TrendingUp, rows: rows("p", STARTER_MODULES) },
     ].filter((g) => g.rows.length)
-  }, [open, searching, query, visits, recent])
+  }, [open, searching, query, visits, recent, tr])
 
   const flat = useMemo(() => groups.flatMap((g) => g.rows), [groups])
   const current = Math.min(active, flat.length - 1)
-  const rest = searching && open ? completion(query, flat[0]?.item) : ""
+  const rest = searching && open ? completion(query, flat[0]?.item, tr) : ""
   const optionId = (i: number) => `${id}-option-${i}`
 
   const close = () => {
@@ -217,14 +221,14 @@ export function SidebarSearch({
             {rest && (
               <div aria-hidden className="pointer-events-none absolute inset-0 flex items-center overflow-hidden whitespace-pre pl-2.5 text-base text-indigo-950/40 md:text-sm">
                 <span className="invisible">{query}</span>
-                {rest}
+                {tr(rest)}
               </div>
             )}
             <input
               ref={input}
               type="text"
               role="combobox"
-              aria-label="Search astrology tools"
+              aria-label={tr("Search astrology tools")}
               aria-expanded={open}
               aria-controls={`${id}-list`}
               aria-autocomplete="both"
@@ -235,7 +239,7 @@ export function SidebarSearch({
               enterKeyHint="go"
               maxLength={60}
               value={query}
-              placeholder="Search tools"
+              placeholder={tr("Search tools")}
               onChange={(e) => type(e.target.value)}
               onFocus={() => setOpen(true)}
               onClick={() => setOpen(true)}
@@ -246,7 +250,7 @@ export function SidebarSearch({
           {query ? (
             <button
               type="button"
-              aria-label="Clear search"
+              aria-label={tr("Clear search")}
               onMouseDown={(e) => e.preventDefault()}
               onClick={() => {
                 type("")
@@ -258,7 +262,7 @@ export function SidebarSearch({
             </button>
           ) : (
             <kbd aria-hidden className="mr-2.5 hidden shrink-0 rounded-md border border-indigo-950/10 bg-white/80 px-1.5 py-0.5 font-sans text-[11px] font-medium text-indigo-950/60 lg:block">
-              Ctrl K
+              {tr("Ctrl K")}
             </kbd>
           )}
         </div>
@@ -271,16 +275,16 @@ export function SidebarSearch({
         {open && (
           <div ref={list} className="nav-scroll absolute inset-0 nav-in overflow-y-auto overscroll-contain px-3 pb-6">
             <p className="sr-only" role="status">
-              {searching ? (flat.length === 1 ? "1 result" : `${flat.length} results`) : ""}
+              {searching ? (flat.length === 1 ? tr("1 result") : tr("{count} results", { count: flat.length })) : ""}
             </p>
-            <div id={`${id}-list`} role="listbox" aria-label={searching ? "Search results" : "Suggestions"}>
+            <div id={`${id}-list`} role="listbox" aria-label={searching ? tr("Search results") : tr("Suggestions")}>
               {groups.map((g, gi) => {
                 const GroupIcon = g.icon
                 return (
                   <div key={g.id} role="group" aria-labelledby={`${id}-${g.id}`} className="pb-3">
                     <div className="flex min-h-7 items-center gap-2 px-2 pb-1 text-xs font-medium text-indigo-950/65">
                       <GroupIcon aria-hidden className="h-3.5 w-3.5" strokeWidth={1.75} />
-                      <span id={`${id}-${g.id}`}>{g.title}</span>
+                      <span id={`${id}-${g.id}`}>{tr(g.title)}</span>
                       {g.id === "recent" && (
                         <button
                           type="button"
@@ -291,7 +295,7 @@ export function SidebarSearch({
                           }}
                           className="ml-auto rounded-md px-2 py-1 text-xs text-indigo-700 hover:bg-indigo-950/5"
                         >
-                          Clear
+                          {tr("Clear")}
                         </button>
                       )}
                     </div>
@@ -323,7 +327,7 @@ export function SidebarSearch({
                             <span className="block truncate text-sm text-indigo-950">
                               <Highlight text={row.item.label} query={query} />
                             </span>
-                            <span className="block truncate text-xs text-indigo-950/65">{row.item.desc}</span>
+                            <span className="block truncate text-xs text-indigo-950/65">{tr(row.item.desc)}</span>
                           </span>
                           {on && <CornerDownLeft aria-hidden className="h-3.5 w-3.5 shrink-0 text-indigo-950/40" />}
                         </Link>
@@ -335,8 +339,8 @@ export function SidebarSearch({
             </div>
             {searching && !flat.length && (
               <div className="px-3 py-8 text-center">
-                <p className="break-words text-sm font-medium text-indigo-950">No tool matches &ldquo;{query.trim()}&rdquo;</p>
-                <p className="mt-1 text-sm text-indigo-950/65">Try a chart code like D9, or a topic like career or Manglik.</p>
+                <p className="break-words text-sm font-medium text-indigo-950">{tr("No tool matches “{value}”", { value: query.trim() })}</p>
+                <p className="mt-1 text-sm text-indigo-950/65">{tr("Try a chart code like D9, or a topic like career or Manglik.")}</p>
               </div>
             )}
           </div>

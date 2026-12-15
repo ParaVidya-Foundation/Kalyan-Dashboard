@@ -5,6 +5,7 @@ import AIBlogGrid from "@/components/research/aiblogs/AIBlogGrid";
 import AIBlogSidebar from "@/components/research/aiblogs/AIBlogSidebar";
 import type { AIBlogCardProps } from "@/components/research/aiblogs/AIBlogCard";
 import { WavyBackground } from "@/components/ui/bits/wavy-background";
+import { useTr } from "@/lib/i18n"
 
 
 const demoPosts: AIBlogCardProps[] = [
@@ -43,6 +44,7 @@ const demoPosts: AIBlogCardProps[] = [
 ];
 
 export default function AiBlogs() {
+  const tr = useTr()
   const [active, setActive] = React.useState<string | undefined>();
   const categories = ["Insights", "Educational", "Studio", "Projects"];
 
@@ -69,10 +71,10 @@ export default function AiBlogs() {
           colors={["#3b82f6", "#6366f1", "#9333ea"]}
         >
           <h1 className="text-4xl md:text-6xl lg:text-7xl font-extrabold text-black drop-shadow-lg">
-            AI Blogs
+            {tr("AI Blogs")}
           </h1>
           <p className="text-base md:text-lg mt-4 text-black/80 max-w-2xl mx-auto">
-            Explore insights, experiments, and ideas blending AI with Vedic Astrology.
+            {tr("Explore insights, experiments, and ideas blending AI with Vedic Astrology.")}
           </p>
         </WavyBackground>
       </div>

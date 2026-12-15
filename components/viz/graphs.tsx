@@ -3,6 +3,7 @@
 import type { ReactNode } from "react"
 import { cn } from "@/lib/utils"
 import type { Tip } from "./kit"
+import { useTr } from "@/lib/i18n"
 
 export interface Bar {
   key: string | number
@@ -26,12 +27,13 @@ export function BarGraph({ bars, max, line, selected, onSelect, tip, height = 20
   height?: number
   format?: (n: number) => string
 }) {
+  const tr = useTr()
   return (
     <div>
       {line && (
         <p className="mb-1 flex items-center gap-1.5 text-xs text-gray-600">
           <span aria-hidden className="w-5 border-t-[1.5px] border-dashed border-gray-500" />
-          {line.label}
+          {tr(line.label)}
         </p>
       )}
       <div className="relative" style={{ height: height + 20 }}>
@@ -43,7 +45,7 @@ export function BarGraph({ bars, max, line, selected, onSelect, tip, height = 20
               <button
                 key={b.key}
                 type="button"
-                aria-label={b.name}
+                aria-label={tr(b.name)}
                 aria-pressed={onSelect ? selected === b.key : undefined}
                 onClick={() => onSelect?.(b.key)}
                 {...tip.on(b.tip)}

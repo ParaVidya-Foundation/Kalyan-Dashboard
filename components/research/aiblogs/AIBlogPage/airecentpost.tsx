@@ -6,22 +6,24 @@ import Link from "next/link";
 import { m as motion } from "framer-motion";
 import { format } from "date-fns";
 import type { AIBlogCardProps } from "@/components/research/aiblogs/AIBlogCard";
+import { useTr } from "@/lib/i18n"
 
 const mono =
   "font-[family:'Geist_Mono','SFMono-Regular','Menlo',monospace]";
 
 export default function AIRecentPosts({ posts }: { posts: AIBlogCardProps[] }) {
+  const tr = useTr()
   if (!posts.length) return null;
 
   return (
     <section
       className="rounded-[22px] border border-black/10 bg-white/60 backdrop-blur-xl p-6 sm:p-8 shadow-[0_0_50px_-20px_rgba(0,0,0,0.12)]"
-      aria-label="Recent blog posts"
+      aria-label={tr("Recent blog posts")}
     >
       <h2
         className={`${mono} text-[1.1rem] tracking-tight font-medium text-black mb-6`}
       >
-        Recent Posts
+        {tr("Recent Posts")}
       </h2>
 
       <ul className="space-y-7">

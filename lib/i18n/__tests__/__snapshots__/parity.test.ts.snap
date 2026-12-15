@@ -1,0 +1,59 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`localization never changes a calculation > charts, dashas, transits, varshaphala, predictions and chat answers 1`] = `
+[
+  "7d98e2a0402d9008",
+  "4fe1f9326add33f1",
+  "d67df3882b07c5b5",
+  "f0a587bb5e811975",
+  "290b51e3eb0d5cbd",
+  "5ee38737710fc9d4",
+  "e52442aeccb1bdbd",
+  "f2ab456709cdba8a",
+  "60ed5343eef1b08f",
+  "83583374c4d4fceb",
+]
+`;
+
+exports[`localization never changes a calculation > matchmaking 1`] = `
+[
+  "ca3d64b73a6fdea0",
+  "fc9f5e2f6cd29500",
+  "7c4adda5e145fc92",
+  "7d7b82f17b0db558",
+  "f198d7927c11251f",
+  "9c384e503352e439",
+  "0b33fa5115682fa5",
+  "45704d5015ae0d81",
+  "7e9a4804d67a323f",
+]
+`;
+
+exports[`localization never changes a calculation > panchang and muhurta 1`] = `
+[
+  "49f250976edf1a4e",
+  "b1a8379c4ad725b8",
+  "823e4b102fc58ee7",
+  "0a8fd67012690f5b",
+  "410c54e9ef70dc30",
+  "a7f52b2f9af1f681",
+  "36746cd94b4c9739",
+  "0ed24b3608f9ab13",
+  "7a95e57a9bb16a11",
+  "b430469b2afd27e2",
+  "d6ae38a40c656163",
+  "b053324fa4f0544a",
+  "b69c3bd0a325b160",
+  "6611c98fd4870604",
+  "27d8e0ed05b8d708",
+  "5b096bfb0acd3254",
+  "711b4feecf40801a",
+  "2d86656872145833",
+  "c2dbc208187c0995",
+  "a796d20a7009e774",
+  "9bcb6036952fbeb9",
+  "da32311e89b06063",
+  "9e0df44f99b251e3",
+  "086135cbc47e636f",
+]
+`;

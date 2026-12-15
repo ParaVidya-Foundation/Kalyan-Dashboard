@@ -8,6 +8,47 @@ export type Json = string | number | boolean | null | { [key: string]: Json | un
 
 export type AppRole = "user" | "admin" | "super_admin"
 export type AccountStatus = "active" | "suspended" | "pending_deletion"
+export type BookStatus = "draft" | "published" | "archived"
+export type BookFileKind = "pdf" | "epub" | "docx" | "txt"
+export type BookIngestionStatus = "uploading" | "queued" | "running" | "done" | "failed"
+
+export type BookIngestionRow = {
+  id: string
+  book_id: string
+  storage_path: string
+  file_kind: BookFileKind
+  file_sha256: string | null
+  status: BookIngestionStatus
+  pages_total: number | null
+  pages_done: number
+  attempts: number
+  embedding_model: string | null
+  worker: string | null
+  locked_until: string | null
+  error: string | null
+  stats: Json
+  created_by: string | null
+  created_at: string
+  updated_at: string
+}
+
+export type BookSearchRow = {
+  id: number
+  book_id: string
+  slug: string
+  title: string
+  author: string
+  chapter: string | null
+  page_start: number | null
+  page_end: number | null
+  label_start: string | null
+  label_end: string | null
+  pages: { at: number; no: number; label: string | null }[]
+  content: string
+  similarity: number | null
+  keyword_rank: number
+  score: number
+}
 
 export type Database = {
   public: {
@@ -136,6 +177,77 @@ export type Database = {
         Update: never
         Relationships: []
       }
+      // ---- Book library (20261214100000). Server access only, except the two conversation tables,
+      // which their owner can read (and delete) through RLS.
+      books: {
+        Row: {
+          id: string
+          slug: string
+          title: string
+          author: string
+          rights: string
+          status: BookStatus
+          active_ingestion_id: string | null
+          page_count: number
+          chunk_count: number
+          created_by: string | null
+          created_at: string
+          updated_at: string
+        }
+        Insert: { slug: string; title: string; author: string; rights: string; status?: BookStatus; created_by?: string | null }
+        Update: { title?: string; author?: string; rights?: string; status?: BookStatus }
+        Relationships: []
+      }
+      book_ingestions: {
+        Row: BookIngestionRow
+        Insert: { id?: string; book_id: string; storage_path: string; file_kind: BookFileKind; status?: BookIngestionStatus; created_by?: string | null }
+        Update: {
+          status?: BookIngestionStatus
+          file_sha256?: string | null
+          pages_total?: number | null
+          pages_done?: number
+          attempts?: number; embedding_model?: string
+          locked_until?: string | null
+          error?: string | null
+        }
+        Relationships: []
+      }
+      book_pages: {
+        Row: { ingestion_id: string; page_no: number; text: string; method: "text" | "ocr"; confidence: number | null; heading: string | null }
+        Insert: { ingestion_id: string; page_no: number; text: string; method: "text" | "ocr"; confidence?: number | null; heading?: string | null }
+        Update: never
+        Relationships: []
+      }
+      book_chunks: {
+        Row: { id: number; book_id: string; ingestion_id: string; ordinal: number; chapter: string | null; content: string }
+        Insert: never
+        Update: never
+        Relationships: []
+      }
+      book_ai_usage: {
+        Row: { id: number; provider: string; model: string; purpose: "chat" | "embed"; input_tokens: number; output_tokens: number; duration_ms: number; outcome: string; created_at: string }
+        Insert: { provider: string; model: string; purpose: "chat" | "embed"; input_tokens: number; output_tokens: number; duration_ms: number; outcome: string }
+        Update: never
+        Relationships: []
+      }
+      book_conversations: {
+        Row: { id: string; user_id: string; book_id: string | null; created_at: string; updated_at: string }
+        Insert: never
+        Update: never
+        Relationships: []
+      }
+      book_messages: {
+        Row: { id: number; conversation_id: string; user_id: string; role: "user" | "assistant"; content: string; details: Json; created_at: string }
+        Insert: never
+        Update: never
+        Relationships: []
+      }
+      book_answer_cache: {
+        Row: { key: string; payload: Json; created_at: string }
+        Insert: { key: string; payload: Json; created_at?: string }
+        Update: { payload?: Json; created_at?: string }
+        Relationships: []
+      }
     }
     Views: { [_ in never]: never }
     Functions: {
@@ -143,6 +255,19 @@ export type Database = {
       admin_grant_role: { Args: { target: string; grant_role: AppRole }; Returns: undefined }
       admin_revoke_role: { Args: { target: string; revoke_role: AppRole }; Returns: undefined }
       bump_usage: { Args: { p_metric: string; p_amount?: number }; Returns: undefined }
+      book_search: {
+        Args: { p_embedding: string; p_embedding_model: string; p_keywords: string; p_book?: string | null; p_limit?: number }
+        Returns: BookSearchRow[]
+      }
+      book_ai_tokens: { Args: { p_provider: string; p_model: string }; Returns: number }
+      book_ingestion_claim: { Args: { p_worker: string; p_lease_seconds?: number }; Returns: BookIngestionRow[] }
+      book_chunks_add: { Args: { p_ingestion: string; p_chunks: Json }; Returns: number }
+      book_ingestion_activate: { Args: { p_ingestion: string; p_stats?: Json }; Returns: undefined }
+      book_chat_take: { Args: { p_user: string; p_per_minute: number; p_per_day: number; p_site_per_day: number }; Returns: Json }
+      book_chat_save: {
+        Args: { p_user: string; p_conversation: string | null; p_book: string | null; p_question: string; p_answer: string; p_details: Json }
+        Returns: string
+      }
     }
     Enums: { app_role: AppRole; account_status: AccountStatus }
     CompositeTypes: { [_ in never]: never }

@@ -67,8 +67,9 @@ const nextConfig = {
         value: 'nosniff'
       },
       {
+        // The old browser filter could itself be abused; the CSP below replaces it.
         key: 'X-XSS-Protection',
-        value: '1; mode=block'
+        value: '0'
       },
       {
         key: 'Referrer-Policy',
@@ -92,16 +93,23 @@ const nextConfig = {
     const isProd = process.env.NODE_ENV === "production"
 
     const scriptSrc = isProd
-      ? "script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://www.google-analytics.com https://challenges.cloudflare.com"
-      : "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://www.googletagmanager.com https://www.google-analytics.com https://challenges.cloudflare.com"
+      ? "script-src 'self' 'unsafe-inline' https://challenges.cloudflare.com"
+      : "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://challenges.cloudflare.com"
+
+    // The browser talks to this site only, unless a calculation service is moved elsewhere.
+    const services = ["CHART", "PLACES", "MATCHING", "PREDICTIVE"]
+      .map((name) => process.env[`NEXT_PUBLIC_${name}_SERVICE_URL`])
+      .filter((url) => url && URL.canParse(url))
+      .map((url) => new URL(url).origin)
+    const connectSrc = ["connect-src 'self'", "https://challenges.cloudflare.com", ...new Set(services), ...(isProd ? [] : ["ws:"])].join(" ")
 
     const ContentSecurityPolicy = [
       "default-src 'self'",
       scriptSrc,
-      "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+      "style-src 'self' 'unsafe-inline'",
       "img-src 'self' data: blob: https:",
-      "font-src 'self' data: https://fonts.gstatic.com",
-      "connect-src 'self' https:",
+      "font-src 'self' data:",
+      connectSrc,
       "frame-ancestors 'none'",
       "base-uri 'self'",
       "form-action 'self'",

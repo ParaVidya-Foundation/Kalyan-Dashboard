@@ -1,6 +1,8 @@
 import { create } from "zustand"
 import { persist } from "zustand/middleware"
 import type { BirthPlace } from "./astro/types"
+import { getLocale } from "@/lib/i18n/store"
+import { intlTag } from "@/lib/i18n/translate"
 
 const NEW_DELHI: BirthPlace = { name: "New Delhi, India", latitude: 28.63576, longitude: 77.22445, timezone: "Asia/Kolkata" }
 
@@ -25,6 +27,6 @@ export function addDays(date: string, n: number): string {
 export function clock(iso: string, day: { date: string; place: BirthPlace }): string {
   const timeZone = day.place.timezone
   const ms = Math.round(Date.parse(iso) / 60000) * 60000
-  const time = new Intl.DateTimeFormat("en-US", { timeZone, hour: "numeric", minute: "2-digit" }).format(ms)
-  return dateAt(ms, timeZone) === day.date ? time : `${time}, ${new Intl.DateTimeFormat("en-GB", { timeZone, day: "numeric", month: "short" }).format(ms)}`
+  const time = new Intl.DateTimeFormat(intlTag(getLocale(), "en-US"), { timeZone, hour: "numeric", minute: "2-digit" }).format(ms)
+  return dateAt(ms, timeZone) === day.date ? time : `${time}, ${new Intl.DateTimeFormat(intlTag(getLocale(), "en-GB"), { timeZone, day: "numeric", month: "short" }).format(ms)}`
 }

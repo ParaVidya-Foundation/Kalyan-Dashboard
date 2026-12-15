@@ -2,7 +2,7 @@
 
 import { useMemo, useState, type ReactNode } from "react"
 import { MessageCircle, MousePointerClick, X } from "lucide-react"
-import { usePreferences } from "@/components/auth/auth-provider"
+import { useChartStyle } from "@/components/i18n/i18n-sync"
 import { ChartDiagram } from "@/components/charts/chart-diagram"
 import type { ChartInteraction, ChartSelection } from "@/components/charts/chart-types"
 import { useAssistantStore } from "@/lib/assistant-store"
@@ -14,6 +14,7 @@ import { houseIn, placementOf, savTone, shadbalaTone, signDignity, type Placemen
 import { cn } from "@/lib/utils"
 import { PlanetBadge, Segmented, TONE, TipBody, ToneTag, useTip } from "./kit"
 import { ZodiacWheel, planetPoint } from "./zodiac-wheel"
+import { useTr } from "@/lib/i18n"
 
 export type ChartView = "north" | "south" | "wheel"
 type Show = "planets" | "degrees" | "bindus"
@@ -31,8 +32,9 @@ const DIGNITY_TEXT: Record<string, { label: string; cls: string }> = {
 }
 
 export function DignityTag({ dignity, className }: { dignity: string; className?: string }) {
+  const tr = useTr()
   const d = DIGNITY_TEXT[dignity]
-  return d ? <span className={cn("inline-block whitespace-nowrap rounded-full px-2 py-0.5 text-xs font-semibold", d.cls, className)}>{d.label}</span> : null
+  return d ? <span className={cn("inline-block whitespace-nowrap rounded-full px-2 py-0.5 text-xs font-semibold", d.cls, className)}>{tr(d.label)}</span> : null
 }
 
 /** Retrograde and combust, as words. */
@@ -40,6 +42,7 @@ export const planetStates = (p: BirthChart["planets"][number]) => [p.retrograde 
 
 /** Selection, tooltips and highlights for one chart, shared by every diagram style. */
 export function useKundliInteraction(chart: BirthChart, division: number, placement: Placement, controlled?: [ChartSelection, (s: ChartSelection) => void]) {
+  const tr = useTr()
   const own = useState<ChartSelection>(null)
   const [selection, onSelect] = controlled ?? own
   const { on: tipOn, node: tipNode } = useTip()
@@ -47,19 +50,19 @@ export function useKundliInteraction(chart: BirthChart, division: number, placem
     const inSign = (sign: number) => PLANET_IDS.filter((id) => placement.signs[id] === sign)
     const picked = selection?.kind === "planet" ? selection.id : null
     const describe: ChartInteraction["describe"] = (s) => {
-      if (s.kind === "planet") return `${s.id} in ${SIGNS[placement.signs[s.id]].name}, house ${houseIn(placement, placement.signs[s.id])}`
+      if (s.kind === "planet") return tr("{id} in {label}, house {thePlacement}", { id: s.id, label: SIGNS[placement.signs[s.id]].name, thePlacement: houseIn(placement, placement.signs[s.id]) })
       const here = inSign(s.sign)
-      return `House ${houseIn(placement, s.sign)}, ${SIGNS[s.sign].name}${here.length ? `: ${listOf(here)}` : ", no planets"}`
+      return tr("House {thePlacement}, {label}{value}", { thePlacement: houseIn(placement, s.sign), label: SIGNS[s.sign].name, value: here.length ? `: ${tr(listOf(here))}` : `, ${tr("no planets")}` })
     }
     const tip: ChartInteraction["tip"] = (s) => {
       if (s.kind === "sign") {
         const h = houseIn(placement, s.sign)
         const here = inSign(s.sign)
         return tipOn(
-          <TipBody title={`House ${h} · ${SIGNS[s.sign].name}`}>
-            <p>{HOUSES[h - 1].governs}</p>
-            <p>{here.length ? listOf(here) : "No planets here"}</p>
-            {division === 1 && <p>{chart.ashtakavarga.sav[s.sign]} Ashtakavarga bindus</p>}
+          <TipBody title={tr("House {h} · {label}", { h, label: SIGNS[s.sign].name })}>
+            <p>{tr(HOUSES[h - 1].governs)}</p>
+            <p>{here.length ? tr(listOf(here)) : tr("No planets here")}</p>
+            {division === 1 && <p>{tr("{value} Ashtakavarga bindus", { value: chart.ashtakavarga.sav[s.sign] })}</p>}
           </TipBody>,
         )
       }
@@ -68,15 +71,15 @@ export function useKundliInteraction(chart: BirthChart, division: number, placem
       return tipOn(
         <TipBody title={s.id}>
           <p>
-            {SIGNS[sign].name}
-            {division === 1 && ` ${formatDms(p.degree, false)}`}, house {houseIn(placement, sign)}
+            {tr(SIGNS[sign].name)}
+            {division === 1 && tr(` ${formatDms(p.degree, false)}`)}{tr(", house {thePlacement}", { thePlacement: houseIn(placement, sign) })}
           </p>
           {division === 1 && (
             <p>
-              {p.nakshatra} pada {p.pada}
+              {tr("{nakshatra} pada {pada}", { nakshatra: p.nakshatra, pada: p.pada })}
             </p>
           )}
-          <p className="text-gray-600">{PLANET_MEANING[s.id]}</p>
+          <p className="text-gray-600">{tr(PLANET_MEANING[s.id])}</p>
         </TipBody>,
       )
     }
@@ -87,20 +90,22 @@ export function useKundliInteraction(chart: BirthChart, division: number, placem
       tip,
       lit: picked && division === 1 ? { signs: chart.aspects.filter((a) => a.from === picked).map((a) => a.toSign), color: PLANET_COLORS[picked] } : undefined,
     }
-  }, [chart, division, placement, selection, onSelect, tipOn])
+  }, [chart, division, placement, selection, onSelect, tipOn, tr])
   return { interaction, tipNode, selection, onSelect }
 }
 
 function Row({ label, children }: { label: string; children: ReactNode }) {
+  const tr = useTr()
   return (
     <div className="flex items-baseline justify-between gap-4 border-t border-amber-100/70 py-2 first:border-t-0">
-      <dt className="shrink-0 text-xs text-gray-600">{label}</dt>
+      <dt className="shrink-0 text-xs text-gray-600">{tr(label)}</dt>
       <dd className="text-right text-sm font-medium text-gray-900">{children}</dd>
     </div>
   )
 }
 
 function PlanetChips({ ids, onPick, big }: { ids: readonly PlanetId[]; onPick: (id: PlanetId) => void; big?: boolean }) {
+  const tr = useTr()
   return (
     <span className={cn("flex flex-wrap gap-1.5", big ? "gap-2" : "justify-end")}>
       {ids.map((id) => (
@@ -114,7 +119,7 @@ function PlanetChips({ ids, onPick, big }: { ids: readonly PlanetId[]; onPick: (
           )}
         >
           <PlanetBadge id={id} size={big ? 26 : 20} />
-          {id}
+          {tr(id)}
         </button>
       ))}
     </span>
@@ -123,6 +128,7 @@ function PlanetChips({ ids, onPick, big }: { ids: readonly PlanetId[]; onPick: (
 
 /** Everything the chart says about the chosen house or planet, in words. */
 export function SelectionPanel({ chart, division, placement, selection, onSelect }: { chart: BirthChart; division: number; placement: Placement; selection: ChartSelection; onSelect: (s: ChartSelection) => void }) {
+  const tr = useTr()
   const pickPlanet = (id: PlanetId) => onSelect({ kind: "planet", id })
   const d1 = division === 1
 
@@ -131,15 +137,15 @@ export function SelectionPanel({ chart, division, placement, selection, onSelect
       <div className="rounded-2xl border border-dashed border-amber-200 bg-amber-50/40 p-5">
         <p className="flex items-center gap-2 text-sm font-semibold text-gray-900">
           <MousePointerClick className="h-4 w-4 text-amber-700" aria-hidden />
-          Pick a house or a planet
+          {tr("Pick a house or a planet")}
         </p>
-        <p className="mb-4 mt-1 text-sm leading-relaxed text-gray-600">{d1 ? "Tap the chart, or a planet below. A planet also lights up the houses it aspects." : "Tap the chart, or a planet below, to see where it falls."}</p>
+        <p className="mb-4 mt-1 text-sm leading-relaxed text-gray-600">{d1 ? tr("Tap the chart, or a planet below. A planet also lights up the houses it aspects.") : tr("Tap the chart, or a planet below, to see where it falls.")}</p>
         <PlanetChips ids={PLANET_IDS} onPick={pickPlanet} big />
       </div>
     )
 
   const close = (
-    <button type="button" onClick={() => onSelect(null)} aria-label="Close details" className="-mr-2 -mt-2 rounded-full p-2.5 text-gray-500 hover:bg-amber-50 hover:text-gray-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500">
+    <button type="button" onClick={() => onSelect(null)} aria-label={tr("Close details")} className="-mr-2 -mt-2 rounded-full p-2.5 text-gray-500 hover:bg-amber-50 hover:text-gray-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500">
       <X className="h-4 w-4" aria-hidden />
     </button>
   )
@@ -156,25 +162,25 @@ export function SelectionPanel({ chart, division, placement, selection, onSelect
         <div className="flex items-start justify-between">
           <div>
             <h3 className="text-lg font-semibold text-gray-900">
-              House {house} · {HOUSES[house - 1].name}
+              {tr("House {house} · {label}", { house, label: HOUSES[house - 1].name })}
             </h3>
-            <p className="text-sm text-gray-600">{HOUSES[house - 1].governs}</p>
+            <p className="text-sm text-gray-600">{tr(HOUSES[house - 1].governs)}</p>
           </div>
           {close}
         </div>
         <dl className="mt-3">
           <Row label="Sign">
-            {sign.name} ({sign.sanskrit})
+            {tr(sign.name)} ({tr(sign.sanskrit)})
           </Row>
           <Row label="Lord">
-            {sign.lord}, in house {houseIn(placement, lordSign)} ({SIGNS[lordSign].name})
+            {tr("{lord}, in house {thePlacement} ({label})", { lord: sign.lord, thePlacement: houseIn(placement, lordSign), label: SIGNS[lordSign].name })}
           </Row>
-          <Row label="Planets here">{here.length ? <PlanetChips ids={here} onPick={pickPlanet} /> : "None"}</Row>
-          {d1 && <Row label="Aspected by">{from.length ? <PlanetChips ids={from} onPick={pickPlanet} /> : "None"}</Row>}
+          <Row label="Planets here">{here.length ? <PlanetChips ids={here} onPick={pickPlanet} /> : tr("None")}</Row>
+          {d1 && <Row label="Aspected by">{from.length ? <PlanetChips ids={from} onPick={pickPlanet} /> : tr("None")}</Row>}
           {d1 && (
             <Row label="Ashtakavarga">
               <span className="inline-flex items-center gap-2">
-                {bindus} bindus <ToneTag tone={savTone(bindus)} />
+                {tr("{bindus} bindus", { bindus })}{" "}<ToneTag tone={savTone(bindus)} />
               </span>
             </Row>
           )}
@@ -197,9 +203,9 @@ export function SelectionPanel({ chart, division, placement, selection, onSelect
           <PlanetBadge id={id} size={44} />
           <div>
             <h3 className="text-lg font-semibold text-gray-900">
-              {id} {PLANET_SANSKRIT[id] !== id && <span className="text-sm font-normal text-gray-600">{PLANET_SANSKRIT[id]}</span>}
+              {tr(id)} {PLANET_SANSKRIT[id] !== id && tr(id) === id && <span className="text-sm font-normal text-gray-600">{PLANET_SANSKRIT[id]}</span>}
             </h3>
-            <p className="text-sm text-gray-600">{PLANET_MEANING[id]}</p>
+            <p className="text-sm text-gray-600">{tr(PLANET_MEANING[id])}</p>
           </div>
         </div>
         {close}
@@ -207,27 +213,27 @@ export function SelectionPanel({ chart, division, placement, selection, onSelect
       <dl className="mt-3">
         <Row label="Sits in">
           <button type="button" onClick={() => onSelect({ kind: "sign", sign: sign.index })} className="rounded text-right underline decoration-amber-300 underline-offset-4 hover:decoration-amber-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500">
-            {sign.name}
-            {d1 && ` ${formatDms(p.degree, false)}`}, house {houseIn(placement, sign.index)}
+            {tr(sign.name)}
+            {d1 && tr(` ${formatDms(p.degree, false)}`)}{tr(", house {thePlacement}", { thePlacement: houseIn(placement, sign.index) })}
           </button>
         </Row>
         {d1 && (
           <Row label="Nakshatra">
-            {p.nakshatra} pada {p.pada} (lord {p.nakshatraLord})
+            {tr("{nakshatra} pada {pada} (lord {nakshatraLord})", { nakshatra: p.nakshatra, pada: p.pada, nakshatraLord: p.nakshatraLord })}
           </Row>
         )}
         {(dignity || sameAsD1) && (
           <Row label="Dignity">
             <span className="flex flex-wrap justify-end gap-1.5">
               {dignity && <DignityTag dignity={dignity} />}
-              {sameAsD1 && <span className="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-900">{division === 9 ? "Vargottama" : "Same sign as D1"}</span>}
+              {sameAsD1 && <span className="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-900">{division === 9 ? tr("Vargottama") : tr("Same sign as D1")}</span>}
             </span>
           </Row>
         )}
-        {d1 && planetStates(p).length > 0 && <Row label="State">{planetStates(p).join(", ")}</Row>}
+        {d1 && planetStates(p).length > 0 && <Row label="State">{tr(planetStates(p).join(", "))}</Row>}
         {rules.length > 0 && (
           <Row label="Rules">
-            house{rules.length > 1 ? "s" : ""} {listOf(rules)}
+            {rules.length > 1 ? tr("houses {houses}", { houses: listOf(rules) }) : tr("house {house}", { house: rules[0] })}
           </Row>
         )}
         {d1 && (
@@ -236,8 +242,8 @@ export function SelectionPanel({ chart, division, placement, selection, onSelect
               .filter((a) => a.from === id)
               .map((a, i) => (
                 <span key={i} className="block">
-                  {ordinal(a.distance)} to house {a.toHouse}
-                  {a.planets.length > 0 && <span className="font-normal text-gray-600"> ({a.planets.join(", ")})</span>}
+                  {tr("{distance} to house {toHouse}", { distance: ordinal(a.distance), toHouse: a.toHouse })}
+                  {a.planets.length > 0 && <span className="font-normal text-gray-600"> ({tr(a.planets.join(", "))})</span>}
                 </span>
               ))}
           </Row>
@@ -245,7 +251,7 @@ export function SelectionPanel({ chart, division, placement, selection, onSelect
         {sb && (
           <Row label="Shadbala">
             <span className="inline-flex flex-wrap items-center justify-end gap-2">
-              {Math.round(sb.ratio * 100)}% of minimum
+              {tr("{value}% of minimum", { value: Math.round(sb.ratio * 100) })}
               <ToneTag tone={shadbalaTone(sb.ratio)} label={sb.ratio >= 1 ? "Meets it" : "Below it"} />
             </span>
           </Row>
@@ -257,21 +263,23 @@ export function SelectionPanel({ chart, division, placement, selection, onSelect
 
 /** The kundli a reader can explore: three drawing styles, degrees, bindus and a plain-language panel. */
 export function KundliExplorer({ chart, division = 1, initialView }: { chart: BirthChart; division?: number; initialView?: ChartView }) {
+  const tr = useTr()
   const placement = useMemo(() => placementOf(chart, division), [chart, division])
-  if (!placement) return <p className="rounded-2xl bg-amber-50 p-5 text-sm text-amber-900">This saved chart does not hold D{division}. Generate it again to see this chart.</p>
+  if (!placement) return <p className="rounded-2xl bg-amber-50 p-5 text-sm text-amber-900">{tr("This saved chart does not hold D{division}. Generate it again to see this chart.", { division })}</p>
   return <Explorer chart={chart} division={division} placement={placement} initialView={initialView} />
 }
 
 const BINDU_NOTE = "Sarvashtakavarga bindus in each sign: green 28 or more, red below 25."
 
 function Explorer({ chart, division, placement, initialView }: { chart: BirthChart; division: number; placement: Placement; initialView?: ChartView }) {
-  const prefs = usePreferences()
+  const tr = useTr()
+  const [chartStyle, setChartStyle] = useChartStyle()
   const askAbout = useAssistantStore((s) => s.askAbout)
   const [choice, setView] = useState<ChartView | null>(initialView ?? null)
   const [mode, setMode] = useState<Show>("planets")
   const { interaction, tipNode, selection, onSelect } = useKundliInteraction(chart, division, placement)
   const d1 = division === 1
-  const view = choice ?? prefs.chartStyle
+  const view = choice ?? chartStyle
   const show = d1 && view !== "wheel" ? mode : "planets"
   const sav = chart.ashtakavarga.sav
   const ix: ChartInteraction = show === "bindus" ? { ...interaction, values: sav, fill: (s) => TONE[savTone(sav[s])].soft } : interaction
@@ -282,7 +290,10 @@ function Explorer({ chart, division, placement, initialView }: { chart: BirthCha
         <Segmented<ChartView>
           label="Chart style"
           value={view}
-          onChange={setView}
+          onChange={(v) => {
+            setView(v === "wheel" ? v : null)
+            if (v !== "wheel") setChartStyle(v)
+          }}
           options={[{ value: "north", label: "North" }, { value: "south", label: "South" }, ...(d1 ? [{ value: "wheel" as const, label: "Wheel" }] : [])]}
         />
         {d1 && view !== "wheel" && (
@@ -308,11 +319,11 @@ function Explorer({ chart, division, placement, initialView }: { chart: BirthCha
             )}
           </div>
           <p className="mt-2 text-center text-xs text-gray-600">
-            {view === "wheel" ? "Dots mark exact degrees; the dashed line is the Lagna. R = retrograde." : show === "bindus" ? BINDU_NOTE : view === "north" ? "Numbers are signs (1 = Aries). ᴿ = retrograde." : "Signs stay fixed; Asc marks the Lagna. ᴿ = retrograde."}
+            {view === "wheel" ? tr("Dots mark exact degrees; the dashed line is the Lagna. R = retrograde.") : show === "bindus" ? tr(BINDU_NOTE) : view === "north" ? tr("Numbers are signs (1 = Aries). ᴿ = retrograde.") : tr("Signs stay fixed; Asc marks the Lagna. ᴿ = retrograde.")}
           </p>
           <button type="button" onClick={() => askAbout(chart, division)} className="mt-2 inline-flex min-h-9 items-center gap-1.5 rounded-full px-3 text-sm font-medium text-amber-900 hover:bg-amber-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500">
             <MessageCircle className="h-4 w-4" aria-hidden />
-            Ask about this chart
+            {tr("Ask about this chart")}
           </button>
         </div>
         <SelectionPanel chart={chart} division={division} placement={placement} selection={selection} onSelect={onSelect} />

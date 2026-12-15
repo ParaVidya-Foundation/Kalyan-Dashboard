@@ -11,6 +11,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Button } from "@/components/ui/button";
+import { Tx, useTr } from "@/lib/i18n"
 
 const fadeUp = (delay = 0) => ({
   initial: { opacity: 0, y: 6 },
@@ -19,6 +20,7 @@ const fadeUp = (delay = 0) => ({
 });
 
 export default function AIDashaPage() {
+  const tr = useTr()
   const [period, setPeriod] = useState("");
 
   const options = [
@@ -50,14 +52,13 @@ export default function AIDashaPage() {
             {/* Title */}
             <motion.div {...fadeUp(0)}>
               <p className="text-[11px] uppercase tracking-[0.3em] text-gray-400 mb-1">
-                Predictions
+                {tr("Predictions")}
               </p>
               <h1 className="text-3xl sm:text-[2.2rem] font-semibold text-gray-900 tracking-tight">
-                AI Dasha Timeline
+                {tr("AI Dasha Timeline")}
               </h1>
               <p className="mt-2 text-sm text-gray-500 max-w-xl">
-                Choose a time window and view your Dasha flow as a clean, color-coded
-                life map.
+                {tr("Choose a time window and view your Dasha flow as a clean, color-coded life map.")}
               </p>
             </motion.div>
 
@@ -65,12 +66,12 @@ export default function AIDashaPage() {
             <motion.div {...fadeUp(0.05)} className="space-y-5">
               <div className="space-y-2">
                 <label className="text-xs font-semibold tracking-[0.18em] uppercase text-gray-500">
-                  Time period
+                  {tr("Time period")}
                 </label>
 
                 <Select value={period} onValueChange={setPeriod}>
                   <SelectTrigger className="w-full h-11 rounded-xl bg-gray-50 border border-gray-200 text-gray-800 text-sm shadow-sm hover:bg-gray-100 transition">
-                    <SelectValue placeholder="Select time range…" />
+                    <SelectValue placeholder={tr("Select time range…")} />
                   </SelectTrigger>
 
                   {/* Scrollable dropdown with slim scrollbar */}
@@ -87,7 +88,7 @@ export default function AIDashaPage() {
                         value={opt}
                         className="cursor-pointer text-sm py-2.5 px-2 rounded-md hover:bg-gray-50"
                       >
-                        {opt}
+                        {tr(opt)}
                       </SelectItem>
                     ))}
                   </SelectContent>
@@ -103,7 +104,7 @@ export default function AIDashaPage() {
                   shadow-md hover:shadow-xl disabled:opacity-60 disabled:shadow-none
                 "
               >
-                {period ? `Calculate for ${period}` : "Select a period to calculate"}
+                {period ? tr("Calculate for {period}", { period }) : tr("Select a period to calculate")}
               </Button>
             </motion.div>
 
@@ -119,11 +120,11 @@ export default function AIDashaPage() {
             >
               <div className="flex items-center justify-between mb-4">
                 <p className="text-xs uppercase tracking-[0.2em] text-gray-500">
-                  Dasha Map
+                  {tr("Dasha Map")}
                 </p>
                 {period && (
                   <span className="text-[11px] text-gray-600">
-                    Window: <span className="font-semibold text-gray-900">{period}</span>
+                    {tr("Window:")}{" "}<span className="font-semibold text-gray-900">{tr(period)}</span>
                   </span>
                 )}
               </div>
@@ -131,7 +132,7 @@ export default function AIDashaPage() {
               <div className="relative flex justify-center">
                 <Image
                   src="/showcase.svg"
-                  alt="Dasha SVG Output"
+                  alt={tr("Dasha SVG Output")}
                   width={1600}
                   height={900}
                   unoptimized
@@ -149,35 +150,26 @@ export default function AIDashaPage() {
             >
               {/* Intro */}
               <p className="text-[13px] leading-relaxed text-gray-700">
-                Your mind decodes{" "}
-                <span className="text-green-600 font-semibold">
-                  color
-                </span>{" "}
-                much faster than text. So instead of long paragraphs, we translate
-                your Dasha into a simple visual rhythm you can read in seconds.
+                <Tx k="Your mind decodes {color} much faster than text. So instead of long paragraphs, we translate your Dasha into a simple visual rhythm you can read in seconds." v={{ color: <span className="text-green-600 font-semibold">{tr("color")}</span> }} />
               </p>
 
               <Image
                 sizes="(max-width: 1024px) 100vw, 60vw"
                 src="/life-predictor-image.jpg"
-                alt="Dasha Chart"
+                alt={tr("Dasha Chart")}
                 width={1200}
                 height={675}
                 className="w-full rounded-xl shadow-sm border border-gray-200"
               />
 
               <p className="text-[13px] leading-relaxed text-gray-700">
-                <span className="text-red-600 font-semibold">RED</span> marks
-                challenging phases.{" "}
-                <span className="text-green-600 font-semibold">GREEN</span> marks
-                supportive, growth-oriented periods. Even if you&apos;re new to
-                astrology, you can scan your life curve at a glance.
+                <Tx k="{red} marks challenging phases. {green} marks supportive, growth-oriented periods. Even if you're new to astrology, you can scan your life curve at a glance." v={{ red: <span className="text-red-600 font-semibold">{tr("RED")}</span>, green: <span className="text-green-600 font-semibold">{tr("GREEN")}</span> }} />
               </p>
 
               {/* Perfect Predictions */}
               <div className="space-y-4">
                 <h2 className="text-xl font-semibold text-gray-900 border-l-4 border-gray-900 pl-3">
-                  Perfect Predictions
+                  {tr("Perfect Predictions")}
                 </h2>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
                   {["/1.jpg", "/2.jpg", "/3.jpg", "/4.jpg"].map((src, i) => (
@@ -190,7 +182,7 @@ export default function AIDashaPage() {
                       <Image
                         sizes="(max-width: 1024px) 100vw, 60vw"
                         src={src}
-                        alt="Perfect Predictions"
+                        alt={tr("Perfect Predictions")}
                         width={1200}
                         height={675}
                         className="w-full rounded-xl shadow-sm border border-gray-200"
@@ -203,37 +195,24 @@ export default function AIDashaPage() {
               {/* Smart Summary */}
               <div className="space-y-4">
                 <h2 className="text-xl font-semibold text-gray-900 border-l-4 border-gray-900 pl-3">
-                  Smart Summary
+                  {tr("Smart Summary")}
                 </h2>
 
                 <p className="text-[13px] leading-relaxed text-gray-700">
-                  The{" "}
-                  <span className="font-semibold text-gray-900">
-                    Smart Summary
-                  </span>{" "}
-                  row shows how intense each event might be. Dark{" "}
-                  <span className="text-red-600 font-semibold">RED</span> means a
-                  stronger challenge. Lighter{" "}
-                  <span className="text-green-600 font-semibold">GREEN</span>{" "}
-                  indicates softer, supportive periods. Outcomes still depend on your
-                  choices and karma.
+                  <Tx k="The {summary} row shows how intense each event might be. Dark {red} means a stronger challenge. Lighter {green} indicates softer, supportive periods. Outcomes still depend on your choices and karma." v={{ summary: <span className="font-semibold text-gray-900">{tr("Smart Summary")}</span>, red: <span className="text-red-600 font-semibold">{tr("RED")}</span>, green: <span className="text-green-600 font-semibold">{tr("GREEN")}</span> }} />
                 </p>
 
                 <Image
                   sizes="(max-width: 1024px) 100vw, 60vw"
                   src="/life-predictor-connection.jpg"
-                  alt="Smart Summary"
+                  alt={tr("Smart Summary")}
                   width={1200}
                   height={675}
                   className="w-full rounded-xl shadow-sm border border-gray-200"
                 />
 
                 <p className="text-[13px] leading-relaxed text-gray-700">
-                  During a{" "}
-                  <span className="text-red-600 font-semibold">RED period</span>, it&apos;s
-                  rare to feel completely settled inside. Something will keep nudging
-                  you—maybe loud, maybe subtle. The chart&apos;s job is not to scare,
-                  but to help you get ready.
+                  <Tx k="During a {red}, it's rare to feel completely settled inside. Something will keep nudging you—maybe loud, maybe subtle. The chart's job is not to scare, but to help you get ready." v={{ red: <span className="text-red-600 font-semibold">{tr("RED period")}</span> }} />
                 </p>
               </div>
             </motion.div>

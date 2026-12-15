@@ -3,6 +3,7 @@ import { Metadata } from "next";
 import { DivisionalChartHeader } from "@/components/charts/divisional-chart-header";
 import { ChartSwitcher } from "@/components/charts/ChartSwitcher";
 import { ChartSection } from "@/components/charts/chart-section";
+import { T } from "@/lib/i18n"
 
 export const metadata: Metadata = {
   title: "D7 Saptamsa Chart - Children & Creativity | Kalyan Dashboard",
@@ -23,78 +24,78 @@ export default function D7ChartPage() {
 
         <ChartSection title="What This Chart Represents">
           <ul className="space-y-3 list-disc list-inside text-gray-700">
-            <li>Children and progeny matters</li>
-            <li>Creative abilities and artistic talents</li>
-            <li>Potential for having children</li>
-            <li>Relationship with children</li>
-            <li>Fertility and reproductive health</li>
-            <li>Artistic expression and creativity</li>
+            <li><T>Children and progeny matters</T></li>
+            <li><T>Creative abilities and artistic talents</T></li>
+            <li><T>Potential for having children</T></li>
+            <li><T>Relationship with children</T></li>
+            <li><T>Fertility and reproductive health</T></li>
+            <li><T>Artistic expression and creativity</T></li>
           </ul>
         </ChartSection>
 
         <ChartSection title="How Astrologers Interpret This Chart" delay={0.1}>
           <p className="mb-4">
-            The Saptamsa chart divides each sign into seven equal parts. This chart is crucial for understanding matters related to children, creativity, and artistic expression.
+            <T>The Saptamsa chart divides each sign into seven equal parts. This chart is crucial for understanding matters related to children, creativity, and artistic expression.</T>
           </p>
           <p>
-            The 5th house (Putra Bhava - house of children) is most significant in this chart. Jupiter and Venus play important roles—Jupiter as the natural significator of children and Venus for creativity. Strong benefics indicate good relationship with children and creative talents. Malefic influences may show challenges in progeny matters.
+            <T>The 5th house (Putra Bhava - house of children) is most significant in this chart. Jupiter and Venus play important roles—Jupiter as the natural significator of children and Venus for creativity. Strong benefics indicate good relationship with children and creative talents. Malefic influences may show challenges in progeny matters.</T>
           </p>
         </ChartSection>
 
         <ChartSection title="What This Chart Reveals in Your Life" delay={0.2}>
           <ul className="space-y-3 list-disc list-inside text-gray-700">
-            <li><strong>Progeny Potential:</strong> Likelihood of having children and their number</li>
-            <li><strong>Child Relationship:</strong> Nature of relationship with children</li>
-            <li><strong>Creative Talents:</strong> Artistic abilities and creative expression</li>
-            <li><strong>Fertility Matters:</strong> Reproductive health and fertility</li>
-            <li><strong>Artistic Expression:</strong> Talents in arts, music, or creative fields</li>
-            <li><strong>Nurturing Abilities:</strong> Capacity to nurture and guide children</li>
-            <li><strong>Educational Pursuits:</strong> Teaching and learning abilities</li>
+            <li><strong><T>Progeny Potential:</T></strong>{" "}<T>Likelihood of having children and their number</T></li>
+            <li><strong><T>Child Relationship:</T></strong>{" "}<T>Nature of relationship with children</T></li>
+            <li><strong><T>Creative Talents:</T></strong>{" "}<T>Artistic abilities and creative expression</T></li>
+            <li><strong><T>Fertility Matters:</T></strong>{" "}<T>Reproductive health and fertility</T></li>
+            <li><strong><T>Artistic Expression:</T></strong>{" "}<T>Talents in arts, music, or creative fields</T></li>
+            <li><strong><T>Nurturing Abilities:</T></strong>{" "}<T>Capacity to nurture and guide children</T></li>
+            <li><strong><T>Educational Pursuits:</T></strong>{" "}<T>Teaching and learning abilities</T></li>
           </ul>
         </ChartSection>
 
         <ChartSection title="When This Chart Becomes Important" delay={0.3}>
           <p className="mb-4">
-            The D7 Saptamsa chart is essential for understanding:
+            <T>The D7 Saptamsa chart is essential for understanding:</T>
           </p>
           <ul className="space-y-3 list-disc list-inside text-gray-700">
-            <li>Progeny matters and fertility concerns</li>
-            <li>Relationship dynamics with children</li>
-            <li>Creative pursuits and artistic careers</li>
-            <li>Timing for planning children</li>
-            <li>Understanding creative talents and expression</li>
-            <li>Educational pursuits and learning abilities</li>
-            <li>Predicting outcomes of creative projects</li>
+            <li><T>Progeny matters and fertility concerns</T></li>
+            <li><T>Relationship dynamics with children</T></li>
+            <li><T>Creative pursuits and artistic careers</T></li>
+            <li><T>Timing for planning children</T></li>
+            <li><T>Understanding creative talents and expression</T></li>
+            <li><T>Educational pursuits and learning abilities</T></li>
+            <li><T>Predicting outcomes of creative projects</T></li>
           </ul>
         </ChartSection>
 
         <ChartSection title="Classical References" delay={0.4}>
           <p className="mb-4">
-            According to <em>Brihat Parashara Hora Shastra</em>, the Saptamsa (one-seventh division) is specifically for analyzing children (Putra) and creativity. The 5th house is the Putra Bhava (house of children).
+            <T>According to</T>{" "}<em><T>Brihat Parashara Hora Shastra</T></em><T>, the Saptamsa (one-seventh division) is specifically for analyzing children (Putra) and creativity. The 5th house is the Putra Bhava (house of children).</T>
           </p>
           <p>
-            Jupiter is the natural significator of children, while Venus represents creativity and arts. The Moon indicates fertility. When these planets are strong in the 5th house, the native is blessed with children and creative abilities. Putra Yoga (children-giving combinations) are analyzed in this chart.
+            <T>Jupiter is the natural significator of children, while Venus represents creativity and arts. The Moon indicates fertility. When these planets are strong in the 5th house, the native is blessed with children and creative abilities. Putra Yoga (children-giving combinations) are analyzed in this chart.</T>
           </p>
         </ChartSection>
 
         <ChartSection title="Sample Analysis" delay={0.5}>
           <div className="space-y-5">
             <div className="bg-gradient-to-r from-yellow-50/80 to-yellow-50/40 border-l-4 border-yellow-400 p-5 sm:p-6 rounded-r-xl shadow-sm">
-              <p className="font-semibold text-gray-900 mb-2 text-lg">Strong Jupiter in 5th House</p>
+              <p className="font-semibold text-gray-900 mb-2 text-lg"><T>Strong Jupiter in 5th House</T></p>
               <p className="text-gray-700 text-[15px] leading-relaxed">
-                Indicates blessed with children, good relationship with offspring, and strong creative abilities. Children bring joy and wisdom. Success in teaching, education, or creative fields.
+                <T>Indicates blessed with children, good relationship with offspring, and strong creative abilities. Children bring joy and wisdom. Success in teaching, education, or creative fields.</T>
               </p>
             </div>
             <div className="bg-gradient-to-r from-yellow-50/80 to-yellow-50/40 border-l-4 border-yellow-400 p-5 sm:p-6 rounded-r-xl shadow-sm">
-              <p className="font-semibold text-gray-900 mb-2 text-lg">Venus-Moon Combination</p>
+              <p className="font-semibold text-gray-900 mb-2 text-lg"><T>Venus-Moon Combination</T></p>
               <p className="text-gray-700 text-[15px] leading-relaxed">
-                Suggests artistic talents, creative expression, and harmonious relationship with children. Fertility and creative projects flourish. Natural talent for arts, music, or creative pursuits.
+                <T>Suggests artistic talents, creative expression, and harmonious relationship with children. Fertility and creative projects flourish. Natural talent for arts, music, or creative pursuits.</T>
               </p>
             </div>
             <div className="bg-gradient-to-r from-yellow-50/80 to-yellow-50/40 border-l-4 border-yellow-400 p-5 sm:p-6 rounded-r-xl shadow-sm">
-              <p className="font-semibold text-gray-900 mb-2 text-lg">Putra Yoga Formation</p>
+              <p className="font-semibold text-gray-900 mb-2 text-lg"><T>Putra Yoga Formation</T></p>
               <p className="text-gray-700 text-[15px] leading-relaxed">
-                Special combinations indicating likelihood of having children, their number, and nature of relationship with progeny. Strong creative and artistic inclinations throughout life.
+                <T>Special combinations indicating likelihood of having children, their number, and nature of relationship with progeny. Strong creative and artistic inclinations throughout life.</T>
               </p>
             </div>
           </div>

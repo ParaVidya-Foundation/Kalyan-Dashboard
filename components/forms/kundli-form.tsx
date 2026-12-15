@@ -18,10 +18,12 @@ import { RESUME_PATH, dropDraft, isResumeUrl, keepDraft, takeDraft } from "@/lib
 import { ApiError } from "@/lib/services/http"
 import { useKundliStore } from "@/lib/store"
 import { cn } from "@/lib/utils"
+import { useTr } from "@/lib/i18n"
 
 const DASHA_YEAR_OPTIONS = Object.fromEntries(Object.entries(DASHA_YEARS).map(([id, y]) => [id, y.label]))
 
 export function KundliForm({ title = "Generate your Kundli" }: { title?: string }) {
+  const tr = useTr()
   const router = useRouter()
   const setCurrentKundli = useKundliStore((s) => s.setCurrentKundli)
   const formRef = useRef<HTMLFormElement>(null)
@@ -132,7 +134,7 @@ export function KundliForm({ title = "Generate your Kundli" }: { title?: string 
     <section aria-labelledby="kundli-form-title" className="w-full rounded-3xl border border-white bg-white/90 p-5 shadow-[0_1px_2px_rgba(68,50,10,0.05),0_24px_60px_-24px_rgba(120,80,10,0.28)] sm:p-8">
       <div className="mb-6 flex items-baseline justify-between gap-4">
         <h2 id="kundli-form-title" className="font-playfair text-[22px] leading-tight text-stone-900 sm:text-2xl">
-          {title}
+          {tr(title)}
         </h2>
         <RequiredNote />
       </div>
@@ -148,9 +150,9 @@ export function KundliForm({ title = "Generate your Kundli" }: { title?: string 
             aria-controls="kundli-advanced"
             className="flex min-h-12 w-full items-center gap-2 rounded-lg py-3 text-left text-sm outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
           >
-            <span className="font-medium text-stone-800">Advanced</span>
+            <span className="font-medium text-stone-800">{tr("Advanced")}</span>
             <span className="min-w-0 flex-1 truncate text-right text-[13px] text-stone-600">
-              {AYANAMSA_OPTIONS[ayanamsa]}, {NODE_OPTIONS[nodeType].toLowerCase()}
+              {tr(AYANAMSA_OPTIONS[ayanamsa])}, {tr(NODE_OPTIONS[nodeType].toLowerCase())}
             </span>
             <ChevronDown aria-hidden className={cn("h-4 w-4 shrink-0 text-stone-500 transition-transform duration-200 motion-reduce:transition-none", showAdvanced && "rotate-180")} />
           </button>
@@ -164,9 +166,9 @@ export function KundliForm({ title = "Generate your Kundli" }: { title?: string 
                   {(p) => <SelectInput {...p} options={DASHA_YEAR_OPTIONS} value={dashaYear} onChange={(v) => setDashaYear(v as DashaYearId)} />}
                 </FormField>
                 <fieldset disabled={!!birth.place} className="min-w-0 min-[420px]:col-span-2">
-                  <legend className="mb-1 text-sm font-medium text-stone-800">Place not listed?</legend>
+                  <legend className="mb-1 text-sm font-medium text-stone-800">{tr("Place not listed?")}</legend>
                   <p className="mb-3 text-[13px] text-stone-600">
-                    {birth.place ? "Not needed: you've chosen a place. Clear it to enter coordinates." : "Enter its coordinates instead. Use minus for south and west."}
+                    {birth.place ? tr("Not needed: you've chosen a place. Clear it to enter coordinates.") : tr("Enter its coordinates instead. Use minus for south and west.")}
                   </p>
                   <div className="grid gap-3 min-[420px]:grid-cols-3">
                     {(
@@ -187,7 +189,7 @@ export function KundliForm({ title = "Generate your Kundli" }: { title?: string 
                             autoComplete="off"
                             autoCapitalize="off"
                             spellCheck={false}
-                            placeholder={example}
+                            placeholder={tr(example)}
                             value={manual[key]}
                             onChange={(e) => changeManual({ [key]: e.target.value })}
                             className={CONTROL}
@@ -198,7 +200,7 @@ export function KundliForm({ title = "Generate your Kundli" }: { title?: string 
                   </div>
                   {manualError && (
                     <p id="kundli-manual-error" role="alert" className="mt-1.5 text-[13px] text-red-700">
-                      {manualError}
+                      {tr(manualError)}
                     </p>
                   )}
                 </fieldset>
@@ -208,9 +210,9 @@ export function KundliForm({ title = "Generate your Kundli" }: { title?: string 
         </div>
 
         <div className="space-y-4 pt-2">
-          <FormAlert>{submitError}</FormAlert>
+          <FormAlert>{tr(submitError)}</FormAlert>
           <PrimaryButton busy={busy} busyLabel="Calculating your chart…">
-            Generate Kundli
+            {tr("Generate Kundli")}
           </PrimaryButton>
         </div>
       </form>

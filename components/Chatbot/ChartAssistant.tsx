@@ -10,10 +10,13 @@ import { newMessageId, useAssistantStore, type Message } from "@/lib/assistant-s
 import { SUGGESTED_QUESTIONS } from "@/lib/astro/assistant"
 import { answerAboutChart, chartLabel, suggestionsFor } from "@/lib/astro/chart-reading"
 import { useCurrentChart } from "@/lib/store"
+import { useTr } from "@/lib/i18n"
+import { questionToEnglish } from "@/lib/i18n/question"
 
 const ICON_BUTTON = "rounded-lg p-1.5 text-gray-500 transition hover:bg-gray-200 hover:text-gray-800"
 
 export default function ChartAssistant({ onClose, className = "" }: { onClose?: () => void; className?: string }) {
+  const tr = useTr()
   const { chart } = useCurrentChart()
   const { messages, focus, push, reset } = useAssistantStore()
   const [value, setValue] = useState("")
@@ -39,7 +42,7 @@ export default function ChartAssistant({ onClose, className = "" }: { onClose?: 
     push({ id: newMessageId(), role: "user", text })
     setThinking(true)
     await new Promise((r) => setTimeout(r, 220))
-    push({ id: newMessageId(), role: "assistant", answer: answerAboutChart(text, chart, division) })
+    push({ id: newMessageId(), role: "assistant", answer: answerAboutChart(questionToEnglish(text), chart, division) })
     setThinking(false)
   }
 
@@ -50,17 +53,17 @@ export default function ChartAssistant({ onClose, className = "" }: { onClose?: 
       <div className="grid grid-cols-[4rem_1fr_4rem] items-center px-3 pb-2 pt-4">
         <span />
         <div className="min-w-0 text-center">
-          <h2 className="text-lg font-semibold uppercase tracking-tight text-gray-900">AI Chat</h2>
+          <h2 className="text-lg font-semibold uppercase tracking-tight text-gray-900">{tr("AI Chat")}</h2>
           {chart && <p className="truncate text-xs text-gray-600">{chart.input.name}</p>}
         </div>
         <div className="flex justify-end">
           {messages.length > 0 && (
-            <button onClick={reset} className={ICON_BUTTON} aria-label="Clear conversation" title="Clear conversation">
+            <button onClick={reset} className={ICON_BUTTON} aria-label={tr("Clear conversation")} title={tr("Clear conversation")}>
               <RotateCcw className="h-4 w-4" />
             </button>
           )}
           {onClose && (
-            <button onClick={onClose} className={ICON_BUTTON} aria-label="Hide chat" title="Hide chat">
+            <button onClick={onClose} className={ICON_BUTTON} aria-label={tr("Hide chat")} title={tr("Hide chat")}>
               <Minus className="h-4 w-4" />
             </button>
           )}
@@ -74,7 +77,7 @@ export default function ChartAssistant({ onClose, className = "" }: { onClose?: 
               <Orb hoverIntensity={0.8} rotateOnHover hue={220} />
             </div>
             <p className="mt-3 max-w-[30ch] text-[13px] leading-relaxed text-gray-700">
-              {chart ? "Click any chart to ask about it, or ask about your Lagna, planets, houses, dashas or yogas." : "Generate a kundli to ask about its charts, or ask what a term means."}
+              {chart ? tr("Click any chart to ask about it, or ask about your Lagna, planets, houses, dashas or yogas.") : tr("Generate a kundli to ask about its charts, or ask what a term means.")}
             </p>
             <Chips questions={SUGGESTED_QUESTIONS.slice(0, chart ? 4 : 1)} onPick={ask} className="mt-4 justify-center" />
           </motion.div>
@@ -88,7 +91,7 @@ export default function ChartAssistant({ onClose, className = "" }: { onClose?: 
             ))}
             {last?.role === "chart" && division === last.division && <Chips questions={suggestionsFor(last.division)} onPick={ask} />}
             {thinking && (
-              <div className="flex w-fit gap-1 rounded-2xl rounded-tl-none bg-[#dcdcdc] px-3.5 py-3" aria-label="Answering">
+              <div className="flex w-fit gap-1 rounded-2xl rounded-tl-none bg-[#dcdcdc] px-3.5 py-3" aria-label={tr("Answering")}>
                 {[0, 120, 240].map((delay) => (
                   <span key={delay} className="h-1.5 w-1.5 animate-bounce rounded-full bg-gray-500" style={{ animationDelay: `${delay}ms` }} />
                 ))}
@@ -110,27 +113,28 @@ export default function ChartAssistant({ onClose, className = "" }: { onClose?: 
             value={value}
             onChange={(e) => setValue(e.target.value)}
             maxLength={300}
-            placeholder="Get Your Prediction"
-            aria-label={division ? `Ask about your ${chartLabel(division)} chart` : "Ask about your kundli"}
+            placeholder={tr("Get Your Prediction")}
+            aria-label={division ? tr("Ask about your {division} chart", { division: chartLabel(division) }) : tr("Ask about your kundli")}
             autoComplete="off"
             className="h-11 min-w-0 flex-1 bg-transparent text-[15px] text-gray-900 outline-none placeholder:text-gray-600"
           />
-          <button type="submit" disabled={!value.trim() || thinking} aria-label="Send" className="rounded-full p-2.5 text-gray-700 transition hover:bg-gray-100 disabled:opacity-50">
+          <button type="submit" disabled={!value.trim() || thinking} aria-label={tr("Send")} className="rounded-full p-2.5 text-gray-700 transition hover:bg-gray-100 disabled:opacity-50">
             <SendHorizontal className="h-5 w-5 fill-current" />
           </button>
         </form>
-        <p className="mt-2 text-center text-[11px] text-gray-600">Rule-based reading, not professional advice.</p>
+        <p className="mt-2 text-center text-[11px] text-gray-600">{tr("Rule-based reading, not professional advice.")}</p>
       </div>
     </div>
   )
 }
 
 function Chips({ questions, onPick, className = "" }: { questions: readonly string[]; onPick: (q: string) => void; className?: string }) {
+  const tr = useTr()
   return (
     <div className={`flex flex-wrap gap-1.5 ${className}`}>
       {questions.map((q) => (
         <button key={q} onClick={() => onPick(q)} className="rounded-full border border-gray-300 bg-white px-3 py-1.5 text-xs text-gray-800 transition hover:border-gray-500">
-          {q}
+          {tr(q)}
         </button>
       ))}
     </div>
@@ -142,11 +146,12 @@ function Grey({ children, wide }: { children: ReactNode; wide?: boolean }) {
 }
 
 function Bubble({ message: m }: { message: Message }) {
-  if (m.role === "user") return <div className="ml-auto w-fit max-w-[88%] break-words rounded-2xl bg-[#ecfb8f] px-3.5 py-2 text-[13.5px] text-gray-900">{m.text}</div>
+  const tr = useTr()
+  if (m.role === "user") return <div className="ml-auto w-fit max-w-[88%] break-words rounded-2xl bg-[#ecfb8f] px-3.5 py-2 text-[13.5px] text-gray-900">{tr(m.text)}</div>
   if (m.role === "chart") {
     return (
       <Grey wide>
-        <p className="mb-1.5">Here is your {chartLabel(m.division)} Chart</p>
+        <p className="mb-1.5">{tr("Here is your {division} Chart", { division: chartLabel(m.division) })}</p>
         <div className="bg-white p-1.5">
           <ChartDiagram chart={m.chart} division={m.division} compact />
         </div>
@@ -158,7 +163,7 @@ function Bubble({ message: m }: { message: Message }) {
       <div className="space-y-1.5">
         {m.answer.lines.map((l, i) => (
           <p key={i} className={l.startsWith("•") ? "pl-3 -indent-2.5" : ""}>
-            {l}
+            {tr(l)}
           </p>
         ))}
       </div>
@@ -166,7 +171,7 @@ function Bubble({ message: m }: { message: Message }) {
         <div className="flex flex-wrap gap-1.5 pb-0.5 pt-2.5">
           {m.answer.links.map((l) => (
             <Link key={l.href} href={l.href} className="inline-flex items-center gap-0.5 rounded-full bg-white px-2.5 py-1 text-xs font-medium text-gray-800 transition hover:bg-gray-50">
-              {l.label}
+              {tr(l.label)}
               <ArrowUpRight className="h-3 w-3" aria-hidden />
             </Link>
           ))}

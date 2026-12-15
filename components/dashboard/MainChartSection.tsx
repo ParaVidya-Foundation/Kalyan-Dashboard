@@ -8,6 +8,7 @@ import { GlowCard } from "@/components/ui/glow-card";
 import type { LucideIcon } from "lucide-react";
 import { Compass, Home, Share2, Sparkles, Sun } from "lucide-react";
 import KundliButton from "./KundliButton";
+import { useTr } from "@/lib/i18n"
 
 type ChartKey = 1 | 9 | 10;
 
@@ -27,6 +28,7 @@ interface ChartItem {
  * Features animated grid layouts with premium button components.
  */
 export function ChartSection() {
+  const tr = useTr()
   const { chart: currentKundli } = useCurrentChart();
 
   // Chart definitions
@@ -48,7 +50,7 @@ export function ChartSection() {
   // Early return if no Kundli data
   if (!currentKundli) {
     return (
-      <p className="text-center text-gray-500">No Kundli data available</p>
+      <p className="text-center text-gray-500">{tr("No Kundli data available")}</p>
     );
   }
 
@@ -66,7 +68,7 @@ export function ChartSection() {
           >
             <GlowCard glowIntensity="subtle" className="overflow-hidden">
               <div className="p-4 sm:p-6">
-                <p className="mb-3 text-center text-sm font-semibold text-gray-800">{chart.title}</p>
+                <p className="mb-3 text-center text-sm font-semibold text-gray-800">{tr(chart.title)}</p>
                 <AskableChart chart={currentKundli} division={chart.key} />
               </div>
             </GlowCard>

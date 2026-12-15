@@ -14,6 +14,7 @@ import { DivisionalChartSection } from "@/components/dashboard/DivisionalChartSe
 import AdvancedChartSection from "@/components/dashboard/AdvancedChartSection";
 import { CalculationSection } from "./CalculationSection";
 import { ChartGlance } from "@/components/viz/glance";
+import { useTr } from "@/lib/i18n"
 
 type SectionWrapperProps = {
   title: string;
@@ -21,12 +22,13 @@ type SectionWrapperProps = {
 };
 
 export function DashboardOverview() {
+  const tr = useTr()
   const { chart: currentKundli } = useCurrentChart();
 
   if (!currentKundli) {
     return (
       <div className="flex h-64 items-center justify-center">
-        <p className="text-sm text-gray-500">No Kundli data available</p>
+        <p className="text-sm text-gray-500">{tr("No Kundli data available")}</p>
       </div>
     );
   }
@@ -50,7 +52,7 @@ export function DashboardOverview() {
         dateOfBirth={currentKundli.input.date}
         timeOfBirth={currentKundli.input.time}
         placeOfBirth={currentKundli.input.place.name}
-        lagna={`${currentKundli.ascendant.signName} ${currentKundli.ascendant.degree.toFixed(2)}°`}
+        lagna={`${tr(currentKundli.ascendant.signName)} ${currentKundli.ascendant.degree.toFixed(2)}°`}
       />
       <div className="mt-8">
         <KeyFacts chart={currentKundli} />
@@ -105,6 +107,7 @@ function Divider() {
 }
 
 function SectionWrapper({ title, children }: SectionWrapperProps) {
+  const tr = useTr()
   return (
     <section className="space-y-6 px-6 py-10 sm:px-8 sm:py-12">
       <motion.h2
@@ -114,7 +117,7 @@ function SectionWrapper({ title, children }: SectionWrapperProps) {
         transition={{ duration: 0.45 }}
         className="text-xl font-semibold tracking-tight text-gray-900"
       >
-        {title}
+        {tr(title)}
       </motion.h2>
       <div className="pt-1">{children}</div>
     </section>

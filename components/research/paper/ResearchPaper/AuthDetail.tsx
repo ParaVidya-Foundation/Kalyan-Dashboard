@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { m as motion } from "framer-motion";
 import * as React from "react";
+import { useTr } from "@/lib/i18n"
 
 export type AuthorDetailProps = {
   avatarSrc: string;
@@ -23,6 +24,7 @@ export default function AuthorDetail({
   priorityImage = false,
   className,
 }: AuthorDetailProps) {
+  const tr = useTr()
   return (
     <motion.aside
       itemScope
@@ -40,14 +42,14 @@ export default function AuthorDetail({
         "hover:-translate-y-0.5 hover:shadow-[0_10px_28px_rgba(0,0,0,0.06)]",
         className || "",
       ].join(" ")}
-      aria-label="Author information"
+      aria-label={tr("Author information")}
     >
       <div className="flex items-start gap-4 sm:gap-5">
         {/* Avatar */}
         <div className="relative h-14 w-14 sm:h-16 sm:w-16 shrink-0 overflow-hidden rounded-full ring-1 ring-neutral-200 dark:ring-neutral-800">
           <Image
             src={avatarSrc}
-            alt={`${name} portrait`}
+            alt={tr("{label} portrait", { label: name })}
             fill
             sizes="(max-width: 640px) 72px, 96px"
             className="object-cover"

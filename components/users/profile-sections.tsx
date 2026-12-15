@@ -17,11 +17,13 @@ import { deleteBirthDataAction, saveDetailsAction } from "@/lib/account/profile-
 import { formatDay } from "@/lib/format-birth"
 import type { Account } from "@/lib/server/account"
 import { forgetAccountCharts } from "@/lib/store"
+import { Tx, useTr } from "@/lib/i18n"
 
 const offline = (): AccountResult => ({ ok: false, message: "Couldn't reach the server. Please try again." })
 
 /** Progress towards a complete profile, with a shortcut to each thing still missing. Hidden at 100%. */
 export function Completion({ account, details, onPick }: { account: Account; details: ProfileDetails; onPick: (key: CompletionItem["key"]) => void }) {
+  const tr = useTr()
   const { percent, items } = profileCompletion({
     name: account.name,
     avatarUrl: account.avatarUrl,
@@ -34,11 +36,11 @@ export function Completion({ account, details, onPick }: { account: Account; det
     <section aria-labelledby="completion" className="rounded-3xl border border-yellow-100 bg-white p-5 shadow-sm sm:p-6">
       <div className="flex items-baseline justify-between gap-4">
         <h2 id="completion" className="font-playfair text-xl text-stone-900">
-          Complete your profile
+          {tr("Complete your profile")}
         </h2>
         <p className="text-sm tabular-nums text-stone-700">{percent}%</p>
       </div>
-      <div role="progressbar" aria-label="Profile completion" aria-valuenow={percent} aria-valuemin={0} aria-valuemax={100} className="mt-3 h-2 overflow-hidden rounded-full bg-stone-200">
+      <div role="progressbar" aria-label={tr("Profile completion")} aria-valuenow={percent} aria-valuemin={0} aria-valuemax={100} className="mt-3 h-2 overflow-hidden rounded-full bg-stone-200">
         <div className="h-full rounded-full bg-yellow-500 transition-[width] duration-700 motion-reduce:transition-none" style={{ width: `${percent}%` }} />
       </div>
       <ul className="mt-4 flex flex-wrap gap-2">
@@ -47,7 +49,7 @@ export function Completion({ account, details, onPick }: { account: Account; det
           .map((i) => (
             <li key={i.key}>
               <button type="button" onClick={() => onPick(i.key)} className="rounded-full border border-stone-300 bg-white px-4 py-2 text-sm text-stone-800 transition-colors hover:border-amber-500 hover:bg-amber-50">
-                {i.label}
+                {tr(i.label)}
               </button>
             </li>
           ))}
@@ -57,6 +59,7 @@ export function Completion({ account, details, onPick }: { account: Account; det
 }
 
 export function EditProfile({ account, details, onClose }: { account: Account; details: ProfileDetails; onClose: () => void }) {
+  const tr = useTr()
   const router = useRouter()
   const { refresh } = useAuth()
   const [form, setForm] = useState({
@@ -105,10 +108,10 @@ export function EditProfile({ account, details, onClose }: { account: Account; d
           <Field label="Location" name="location" maxLength={120} value={form.location} onChange={set("location")} error={errors?.location} />
         </div>
         <div className="space-y-1.5">
-          <Label htmlFor="bio">Bio</Label>
+          <Label htmlFor="bio">{tr("Bio")}</Label>
           <Textarea id="bio" rows={4} maxLength={500} className="bg-white" value={form.bio} onChange={set("bio")} aria-describedby="bio-left" />
           <p id="bio-left" className="text-xs text-stone-600">
-            {errors?.bio ?? `${500 - form.bio.length} characters left`}
+            {tr(errors?.bio ?? `${500 - form.bio.length} characters left`)}
           </p>
         </div>
         <Choice legend="What brings you here?" name="persona" options={PERSONAS} value={persona} onChange={setPersona} />
@@ -123,6 +126,7 @@ export function EditProfile({ account, details, onClose }: { account: Account; d
 const PROMISES = ["Your birth details, phone and photo are shown only to you. Other users and Kalyan admins can't open them in the app.", "Birth details are stored only after you agree, and you can withdraw that here."]
 
 export function PrivacyPanel({ account, details }: { account: Account; details: ProfileDetails }) {
+  const tr = useTr()
   const router = useRouter()
   const [confirming, setConfirming] = useState(false)
   const [result, setResult] = useState<AccountResult | null>(null)
@@ -145,42 +149,38 @@ export function PrivacyPanel({ account, details }: { account: Account; details: 
         {PROMISES.map((t) => (
           <li key={t} className="flex gap-2.5">
             <Check className="mt-0.5 h-4 w-4 shrink-0 text-emerald-700" aria-hidden />
-            {t}
+            {tr(t)}
           </li>
         ))}
       </ul>
       <p className="mt-4 text-sm text-stone-600">
-        {details.birthConsentAt ? `You agreed on ${formatDay(details.birthConsentAt, account.preferences.timezone)}. ${count} ${count === 1 ? "chart is" : "charts are"} stored.` : "No birth data is stored in your account."}
+        {details.birthConsentAt ? tr("You agreed on {birthConsentAt}. {count} {value} stored.", { birthConsentAt: formatDay(details.birthConsentAt, account.preferences.timezone), count, value: count === 1 ? "chart is" : "charts are" }) : tr("No birth data is stored in your account.")}
       </p>
       {result && (
         <div className="mt-4">
-          <FormMessage ok={result.ok}>{result.message}</FormMessage>
+          <FormMessage ok={result.ok}>{tr(result.message)}</FormMessage>
         </div>
       )}
       {details.birthConsentAt &&
         (confirming ? (
           <div className="mt-4 rounded-2xl border border-red-200 bg-red-50 p-4 text-sm text-red-900">
-            <p>Delete every chart in your account and withdraw your agreement? This can&apos;t be undone. Kundlis you made in this browser stay here.</p>
+            <p>{tr("Delete every chart in your account and withdraw your agreement? This can't be undone. Kundlis you made in this browser stay here.")}</p>
             <div className="mt-3 flex flex-wrap gap-2">
               <Button onClick={remove} disabled={pending} className="rounded-full bg-red-600 text-white hover:bg-red-700">
-                {pending ? "Deleting…" : "Delete all birth data"}
+                {pending ? tr("Deleting…") : tr("Delete all birth data")}
               </Button>
               <Button variant="outline" onClick={() => setConfirming(false)} disabled={pending} className="rounded-full">
-                Keep it
+                {tr("Keep it")}
               </Button>
             </div>
           </div>
         ) : (
           <Button variant="outline" onClick={() => setConfirming(true)} className="mt-4 rounded-full border-red-300 text-red-700 hover:bg-red-50">
-            Delete all birth data…
+            {tr("Delete all birth data…")}
           </Button>
         ))}
       <p className="mt-4 text-sm text-stone-600">
-        Download your data or delete your account in{" "}
-        <Link href="/settings" className="font-medium text-stone-900 underline underline-offset-2">
-          Settings
-        </Link>
-        .
+        <Tx k="Download your data or delete your account in {settings}." v={{ settings: <Link href="/settings" className="font-medium text-stone-900 underline underline-offset-2">{tr("Settings")}</Link> }} />
       </p>
     </Panel>
   )

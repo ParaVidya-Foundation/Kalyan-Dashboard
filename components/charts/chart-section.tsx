@@ -2,6 +2,7 @@
 
 import { m as motion } from "framer-motion";
 import { ReactNode } from "react";
+import { useTr } from "@/lib/i18n"
 
 interface ChartSectionProps {
   title: string;
@@ -10,6 +11,7 @@ interface ChartSectionProps {
 }
 
 export function ChartSection({ title, children, delay = 0 }: ChartSectionProps) {
+  const tr = useTr()
   return (
     <motion.section
       initial={{ opacity: 0, y: 12 }}
@@ -19,7 +21,7 @@ export function ChartSection({ title, children, delay = 0 }: ChartSectionProps) 
       className="mb-16 sm:mb-20 will-change-transform-opacity"
     >
       <h2 className="text-2xl sm:text-3xl font-bold text-gray-900 mb-6 sm:mb-8 tracking-tight font-['Inter',system-ui,sans-serif]">
-        {title}
+        {tr(title)}
       </h2>
       <div className="text-[15px] sm:text-[16px] text-gray-700 leading-relaxed font-['Inter',system-ui,sans-serif] space-y-4">
         {children}

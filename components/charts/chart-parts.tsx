@@ -3,6 +3,7 @@
 import type { KeyboardEvent, ReactNode } from "react"
 import { tint } from "@/lib/viz/planets"
 import { PLANET_COLORS, type ChartInteraction, type ChartPlanet, type ChartSelection } from "./chart-types"
+import { useTr } from "@/lib/i18n"
 
 /** Click, Enter and Space for an SVG shape that acts as a button. */
 function pressable(ix: ChartInteraction, sel: NonNullable<ChartSelection>, pressed: boolean) {
@@ -36,17 +37,18 @@ export function HouseShape({ sign, base, ix, draw }: { sign: number; base: strin
 }
 
 export function PlanetLabel({ planet, x, y, size, ix }: { planet: ChartPlanet; x: number; y: number; size: number; ix?: ChartInteraction }) {
+  const tr = useTr()
   const color = PLANET_COLORS[planet.id] ?? "#1F2937"
   const on = ix?.selection?.kind === "planet" && ix.selection.id === planet.id
   const faded = ix?.selection?.kind === "planet" && !on
   const text = (
     <text x={x} y={y} textAnchor="middle" dominantBaseline="middle" fontSize={size} fontWeight="700" fill={color} opacity={faded ? 0.5 : 1} className="transition-opacity duration-300">
-      {!ix && <title>{`${planet.id}${planet.degreeLabel ? ` ${planet.degreeLabel}` : ""}${planet.retrograde ? " (retrograde)" : ""}`}</title>}
-      {planet.abbr}
+      {!ix && <title>{tr(`${planet.id}${planet.degreeLabel ? ` ${planet.degreeLabel}` : ""}${planet.retrograde ? " (retrograde)" : ""}`)}</title>}
+      {tr(planet.abbr)}
       {planet.retrograde && planet.id !== "Rahu" && planet.id !== "Ketu" ? "ᴿ" : ""}
       {planet.degreeLabel ? (
         <tspan fontSize={Math.max(9, size * 0.72)} fontWeight="500" fill="#57534E">
-          {` ${planet.degreeLabel}`}
+          {tr(` ${planet.degreeLabel}`)}
         </tspan>
       ) : null}
     </text>

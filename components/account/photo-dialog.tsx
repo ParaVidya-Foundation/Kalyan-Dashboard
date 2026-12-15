@@ -6,6 +6,7 @@ import { ImagePlus, Loader2, Minus, Plus } from "lucide-react"
 import { useAuth } from "@/components/auth/auth-provider"
 import { FormMessage } from "@/components/auth/form-parts"
 import { Button } from "@/components/ui/button"
+import { useTr } from "@/lib/i18n"
 
 const VIEW = 512
 type View = { zoom: number; x: number; y: number }
@@ -13,6 +14,7 @@ const clamp = (v: number, min: number, max: number) => Math.min(max, Math.max(mi
 
 /** Choose, crop (drag, wheel, slider or arrow keys), preview, replace or remove the profile photo. */
 export function PhotoDialog({ open, onClose, hasPhoto }: { open: boolean; onClose: () => void; hasPhoto: boolean }) {
+  const tr = useTr()
   const router = useRouter()
   const { refresh } = useAuth()
   const dialog = useRef<HTMLDialogElement>(null)
@@ -126,17 +128,17 @@ export function PhotoDialog({ open, onClose, hasPhoto }: { open: boolean; onClos
       className="m-auto w-[min(26rem,calc(100vw-2rem))] rounded-3xl bg-white p-6 font-inter text-stone-900 shadow-2xl backdrop:bg-[#12112a]/60 backdrop:backdrop-blur-sm"
     >
       <h2 id="photo-title" className="font-playfair text-2xl">
-        Profile photo
+        {tr("Profile photo")}
       </h2>
-      <p className="mt-1 text-sm text-stone-600">Only you can see it.</p>
-      <input ref={input} type="file" accept="image/jpeg,image/png,image/webp" onChange={choose} className="sr-only" tabIndex={-1} aria-label="Photo file" />
+      <p className="mt-1 text-sm text-stone-600">{tr("Only you can see it.")}</p>
+      <input ref={input} type="file" accept="image/jpeg,image/png,image/webp" onChange={choose} className="sr-only" tabIndex={-1} aria-label={tr("Photo file")} />
 
       {image ? (
         <div className="mt-5">
           <div className="relative overflow-hidden rounded-2xl bg-stone-900">
             <canvas
               ref={canvas} width={VIEW} height={VIEW} tabIndex={0} role="img"
-              aria-label="Photo crop. Drag or use the arrow keys to move it, plus and minus to zoom."
+              aria-label={tr("Photo crop. Drag or use the arrow keys to move it, plus and minus to zoom.")}
               className="block aspect-square w-full cursor-grab touch-none focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-amber-400 active:cursor-grabbing"
               onKeyDown={onKeyDown}
               onPointerDown={(e) => {
@@ -152,21 +154,21 @@ export function PhotoDialog({ open, onClose, hasPhoto }: { open: boolean; onClos
           </div>
           <div className="mt-4 flex items-center gap-3 text-stone-600">
             <Minus className="h-4 w-4" aria-hidden />
-            <input type="range" min="1" max="4" step="0.01" value={view.zoom} onChange={(e) => zoomTo(Number(e.target.value))} aria-label="Zoom" className="h-6 w-full accent-amber-600" />
+            <input type="range" min="1" max="4" step="0.01" value={view.zoom} onChange={(e) => zoomTo(Number(e.target.value))} aria-label={tr("Zoom")} className="h-6 w-full accent-amber-600" />
             <Plus className="h-4 w-4" aria-hidden />
           </div>
         </div>
       ) : (
         <button type="button" onClick={() => input.current?.click()} disabled={busy} className="mt-5 flex w-full flex-col items-center gap-2 rounded-2xl border-2 border-dashed border-stone-300 bg-stone-50 px-4 py-12 text-stone-700 transition-colors hover:border-amber-500 hover:bg-amber-50">
           <ImagePlus className="h-7 w-7 text-amber-700" aria-hidden />
-          <span className="font-medium">{hasPhoto ? "Choose a new photo" : "Choose a photo"}</span>
-          <span className="text-xs text-stone-600">JPEG, PNG or WebP</span>
+          <span className="font-medium">{hasPhoto ? tr("Choose a new photo") : tr("Choose a photo")}</span>
+          <span className="text-xs text-stone-600">{tr("JPEG, PNG or WebP")}</span>
         </button>
       )}
 
       {error && (
         <div className="mt-4">
-          <FormMessage ok={false}>{error}</FormMessage>
+          <FormMessage ok={false}>{tr(error)}</FormMessage>
         </div>
       )}
       <div className="mt-5 flex flex-wrap items-center gap-2">
@@ -174,20 +176,20 @@ export function PhotoDialog({ open, onClose, hasPhoto }: { open: boolean; onClos
           <>
             <Button onClick={save} disabled={busy} className="rounded-full bg-yellow-500 px-6 text-gray-900 hover:bg-yellow-400">
               {busy && <Loader2 className="h-4 w-4 animate-spin" aria-hidden />}
-              {busy ? "Saving…" : "Save photo"}
+              {busy ? tr("Saving…") : tr("Save photo")}
             </Button>
             <Button variant="outline" disabled={busy} onClick={() => input.current?.click()} className="rounded-full">
-              Choose another
+              {tr("Choose another")}
             </Button>
           </>
         )}
         {!image && hasPhoto && (
           <Button variant="outline" disabled={busy} onClick={() => void send({ method: "DELETE" })} className="rounded-full border-red-300 text-red-700 hover:bg-red-50">
-            {busy ? "Removing…" : "Remove photo"}
+            {busy ? tr("Removing…") : tr("Remove photo")}
           </Button>
         )}
         <Button variant="ghost" disabled={busy} onClick={close} className="ml-auto rounded-full">
-          Cancel
+          {tr("Cancel")}
         </Button>
       </div>
     </dialog>

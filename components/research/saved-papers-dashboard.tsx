@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { SavedPaper } from "@/lib/dashboard-data";
+import { useTr } from "@/lib/i18n"
 
 type SavedPapersDashboardProps = {
   documents: SavedPaper[];
@@ -19,6 +20,7 @@ type SavedPapersDashboardProps = {
 const motionConfig = { duration: 0.35, ease: [0.16, 1, 0.3, 1] } as const;
 
 export function SavedPapersDashboard({ documents }: SavedPapersDashboardProps) {
+  const tr = useTr()
   const [activeTag, setActiveTag] = useState<string>("All");
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState("");
@@ -80,7 +82,7 @@ export function SavedPapersDashboard({ documents }: SavedPapersDashboardProps) {
       actions={
         <Button className="rounded-full bg-gray-900 px-5 text-white">
           <Tag className="mr-2 h-4 w-4" />
-          New tag
+          {tr("New tag")}
         </Button>
       }
     >
@@ -116,7 +118,7 @@ export function SavedPapersDashboard({ documents }: SavedPapersDashboardProps) {
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search title, type, notes..."
+              placeholder={tr("Search title, type, notes...")}
               className="w-full rounded-2xl border border-gray-200 bg-white/90 px-4 py-2 text-sm text-gray-800 outline-none focus:ring-2 focus:ring-gray-900/10"
             />
             <Search className="pointer-events-none absolute right-3 top-2.5 h-4 w-4 text-gray-400" />
@@ -136,7 +138,7 @@ export function SavedPapersDashboard({ documents }: SavedPapersDashboardProps) {
         >
           {filteredDocuments.length === 0 ? (
             <div className="col-span-full rounded-3xl border border-gray-100 bg-white p-8 text-center text-sm text-gray-500">
-              No documents match this filter. Try a different tag or search term.
+              {tr("No documents match this filter. Try a different tag or search term.")}
             </div>
           ) : (
             filteredDocuments.map((doc) => (

@@ -3,6 +3,7 @@
 import { SIGNS } from "@/lib/astro/constants"
 import type { ChartInteraction, ChartPlanet } from "../chart-types"
 import { HouseShape, PlanetLabel } from "../chart-parts"
+import { useTr } from "@/lib/i18n"
 
 interface SouthIndianChartProps {
   ascendantSign: number
@@ -35,8 +36,9 @@ const S = 100
 const fit = (n: number, compact?: boolean) => (n <= 3 ? [compact ? 19 : 17, 20] : n === 4 ? [15, 18] : [13, 15])
 
 export function SouthIndianChart({ ascendantSign, planets, title, className, compact, interaction: ix }: SouthIndianChartProps) {
+  const tr = useTr()
   return (
-    <svg viewBox="-4 -4 408 408" className={className ?? "h-auto w-full max-w-[520px]"} role={ix ? "group" : "img"} aria-label={title ?? "South Indian chart"}>
+    <svg viewBox="-4 -4 408 408" className={className ?? "h-auto w-full max-w-[520px]"} role={ix ? "group" : "img"} aria-label={tr(title ?? "South Indian chart")}>
       <rect x="0" y="0" width="400" height="400" fill="#FFFDF5" stroke="#B8860B" strokeWidth="2.5" rx="4" />
       {CELLS.map(([sign, col, row]) => {
         const x = col * S
@@ -49,11 +51,11 @@ export function SouthIndianChart({ ascendantSign, planets, title, className, com
             <HouseShape sign={sign} base={isAsc ? "#FEF3C7" : "#FFFDF5"} ix={ix} draw={(p) => <rect x={x} y={y} width={S} height={S} stroke="#D4AF37" strokeWidth="1.2" {...p} />} />
             {isAsc && <line x1={x} y1={y + 22} x2={x + 22} y2={y} stroke="#B45309" strokeWidth="1.5" className="pointer-events-none" />}
             <text x={x + S - 6} y={y + 15} textAnchor="end" fontSize="12.5" fill="#78350F" fontWeight="600" className="pointer-events-none">
-              {SIGNS[sign].abbr}
+              {tr(SIGNS[sign].abbr)}
             </text>
             {isAsc && (
               <text x={x + 6} y={y + S - 8} fontSize="12.5" fill="#B45309" fontWeight="700">
-                Asc
+                {tr("Asc")}
               </text>
             )}
             {ix?.values && (
@@ -68,10 +70,10 @@ export function SouthIndianChart({ ascendantSign, planets, title, className, com
         )
       })}
       <text x="200" y="196" textAnchor="middle" fontSize="15" fontWeight="700" fill="#92400E">
-        {title ?? "Rashi"}
+        {tr(title ?? "Rashi")}
       </text>
       <text x="200" y="216" textAnchor="middle" fontSize="12" fill="#92400E">
-        South Indian
+        {tr("South Indian")}
       </text>
     </svg>
   )

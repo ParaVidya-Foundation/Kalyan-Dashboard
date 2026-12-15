@@ -21,6 +21,7 @@ import {
   Send,
 } from "lucide-react";
 import { GeistSans } from "geist/font/sans";
+import { Tx, useTr } from "@/lib/i18n"
 
 const containerVariants = {
   hidden: { opacity: 0, y: 12 },
@@ -49,6 +50,7 @@ const itemVariants = {
 };
 
 export function Footer() {
+  const tr = useTr()
   const currentYear = new Date().getFullYear();
   const footerRef = useRef<HTMLElement | null>(null);
 
@@ -164,7 +166,7 @@ export function Footer() {
                 <div className="relative h-11 w-11 rounded-2xl flex items-center justify-center overflow-hidden">
                   <Image
                     src="/Logo/Logo.svg"
-                    alt="Kalyan Logo"
+                    alt={tr("Kalyan Logo")}
                     width={32}
                     height={32}
                     priority
@@ -173,15 +175,15 @@ export function Footer() {
                 </div>
               </motion.div>
               <span className="text-2xl font-semibold tracking-tight text-gray-900 group-hover:text-[#FFF000] transition-colors duration-300">
-                Kalyan
+                {tr("Kalyan")}
               </span>
             </Link>
 
             <p className="text-gray-600 text-sm leading-relaxed max-w-md mb-6">
-              AI-enabled Vedic astrology & research platform. Generate precise Kundlis, explore
-              spiritual analytics, and discover insights blending{" "}
-              <span className="font-medium text-[#FFF000]">ancient wisdom</span> with{" "}
-              <span className="font-medium text-[#FFF000]">modern intelligence</span>.
+              <Tx
+                k="AI-enabled Vedic astrology & research platform. Generate precise Kundlis, explore spiritual analytics, and discover insights blending {ancient} with {modern}."
+                v={{ ancient: <span className="font-medium text-[#FFF000]">{tr("ancient wisdom")}</span>, modern: <span className="font-medium text-[#FFF000]">{tr("modern intelligence")}</span> }}
+              />
             </p>
 
             <div className="flex items-center gap-3">
@@ -209,7 +211,7 @@ export function Footer() {
           {/* Quick Links */}
           <motion.div variants={itemVariants as any}>
             <h3 className="text-xs font-semibold text-gray-900 mb-4 tracking-[0.18em] uppercase">
-              Quick Links
+              {tr("Quick Links")}
             </h3>
             <ul className="space-y-2.5">
               {[
@@ -225,7 +227,7 @@ export function Footer() {
                     className="group flex items-center gap-2 text-sm text-gray-600 hover:text-[#FFF000]"
                   >
                     <link.icon className="h-4 w-4 text-gray-400 group-hover:text-yellow-600" />
-                    <span className="relative">{link.label}</span>
+                    <span className="relative">{tr(link.label)}</span>
                   </Link>
                 </li>
               ))}
@@ -235,14 +237,14 @@ export function Footer() {
           {/* Ecosystem */}
           <motion.div variants={itemVariants as any}>
             <h3 className="text-xs font-semibold text-gray-900 mb-4 tracking-[0.18em] uppercase">
-              Ecosystem
+              {tr("Ecosystem")}
             </h3>
 
             <ul className="space-y-3 text-sm text-gray-600">
               {/* Research */}
               <li>
                 <span className="text-[11px] font-medium text-gray-400 uppercase">
-                  Research
+                  {tr("Research")}
                 </span>
                 <ul className="mt-2 space-y-1.5">
                   {[
@@ -252,7 +254,7 @@ export function Footer() {
                   ].map((s) => (
                     <li key={s.href}>
                       <Link href={s.href} className="pl-2 text-xs text-gray-500 hover:text-[#FFF000]">
-                        {s.label}
+                        {tr(s.label)}
                       </Link>
                     </li>
                   ))}
@@ -262,7 +264,7 @@ export function Footer() {
               {/* Store */}
               <li className="pt-2">
                 <span className="text-[11px] font-medium text-gray-400 uppercase">
-                  Store
+                  {tr("Store")}
                 </span>
                 <ul className="mt-2 space-y-1.5">
                   {[
@@ -274,7 +276,7 @@ export function Footer() {
                   ].map((s) => (
                     <li key={s.label}>
                       <Link href={s.href} className="pl-2 text-xs text-gray-500 hover:text-[#FFF000]">
-                        {s.label}
+                        {tr(s.label)}
                       </Link>
                     </li>
                   ))}
@@ -284,7 +286,7 @@ export function Footer() {
               {/* Learning */}
               <li className="pt-2">
                 <span className="text-[11px] font-medium text-gray-400 uppercase">
-                  Learning
+                  {tr("Learning")}
                 </span>
                 <ul className="mt-2 space-y-1.5">
                   {[
@@ -293,7 +295,7 @@ export function Footer() {
                   ].map((s) => (
                     <li key={s.href}>
                       <Link href={s.href} className="pl-2 text-xs text-gray-500 hover:text-[#FFF000]">
-                        {s.label}
+                        {tr(s.label)}
                       </Link>
                     </li>
                   ))}
@@ -305,7 +307,7 @@ export function Footer() {
           {/* Contact */}
           <motion.div variants={itemVariants as any} className="lg:col-span-1">
             <h3 className="text-xs font-semibold text-gray-900 mb-4 tracking-[0.18em] uppercase">
-              Contact
+              {tr("Contact")}
             </h3>
 
             <ul className="space-y-2.5 mb-5 text-sm text-gray-600">
@@ -320,7 +322,7 @@ export function Footer() {
                     className="group flex items-start gap-3 hover:text-[#FFF000]"
                   >
                     <c.icon className="h-4 w-4 mt-0.5 text-gray-400 group-hover:text-[#FFF000]" />
-                    <span>{c.text}</span>
+                    <span>{tr(c.text)}</span>
                   </a>
                 </li>
               ))}
@@ -329,10 +331,10 @@ export function Footer() {
             {/* Newsletter */}
             <div className="mt-4">
               <h4 className="text-xs font-semibold text-gray-900 mb-2 tracking-[0.16em] uppercase">
-                Astro • AI Newsletter
+                {tr("Astro • AI Newsletter")}
               </h4>
               <p className="text-xs text-gray-500 mb-3">
-                Monthly drops on cosmic trends, research updates, and product releases.
+                {tr("Monthly drops on cosmic trends, research updates, and product releases.")}
               </p>
 
               <form
@@ -342,7 +344,7 @@ export function Footer() {
                 <input
                   type="email"
                   required
-                  placeholder="Enter your email"
+                  placeholder={tr("Enter your email")}
                   className="w-full px-4 py-2.5 text-sm rounded-xl border border-gray-200
                     bg-gray-50/80 backdrop-blur-sm focus:ring-2 focus:ring-yellow-400/60
                     placeholder:text-gray-400"
@@ -356,7 +358,7 @@ export function Footer() {
                     text-sm font-medium text-gray-900 bg-linear-to-r from-yellow-300
                     via-yellow-400 to-yellow-500 rounded-xl shadow"
                 >
-                  Subscribe <Send className="h-4 w-4" />
+                  {tr("Subscribe")}{" "}<Send className="h-4 w-4" />
                 </motion.button>
               </form>
             </div>
@@ -373,18 +375,18 @@ export function Footer() {
         >
           <div className="flex flex-col md:flex-row items-center justify-between gap-4">
             <p className="text-xs text-gray-500">
-              © {currentYear} Kalyan. Crafted at the intersection of code & cosmos.
+              {tr("© {currentYear} Kalyan. Crafted at the intersection of code & cosmos.", { currentYear })}
             </p>
 
             <div className="flex items-center gap-6">
               <Link href="/privacy" className="text-xs text-gray-500 hover:text-yellow-700">
-                Privacy Policy
+                {tr("Privacy Policy")}
               </Link>
               <Link href="/terms" className="text-xs text-gray-500 hover:text-yellow-700">
-                Terms of Service
+                {tr("Terms of Service")}
               </Link>
               <Link href="/contact" className="text-xs text-gray-500 hover:text-yellow-700">
-                Contact
+                {tr("Contact")}
               </Link>
             </div>
           </div>

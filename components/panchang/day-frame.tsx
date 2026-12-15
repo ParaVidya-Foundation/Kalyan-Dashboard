@@ -5,12 +5,14 @@ import { CalendarDays, ChevronLeft, ChevronRight, MapPin } from "lucide-react"
 import { ChartLoading } from "@/components/astro/chart-guard"
 import { PlaceSearch } from "@/components/astro/place-search"
 import { PageFrame } from "@/components/astro/views"
-import { CONTROL, FormField, PICKER } from "@/components/forms/form-kit"
+import { DateInput } from "@/components/forms/date-input"
+import { CONTROL, FormField } from "@/components/forms/form-kit"
 import { astroAPI } from "@/lib/api"
 import type { DayPanchang } from "@/lib/astro/day"
 import type { BirthPlace } from "@/lib/astro/types"
 import { addDays, clock, dateAt, useDayStore } from "@/lib/day-store"
 import { cn } from "@/lib/utils"
+import { useTr } from "@/lib/i18n"
 
 const BUTTON =
   "inline-flex h-12 items-center justify-center rounded-xl border border-stone-300/90 bg-white px-3.5 text-sm font-medium text-stone-800 outline-none transition-colors hover:bg-amber-50 focus-visible:ring-2 focus-visible:ring-amber-500 disabled:opacity-50"
@@ -36,6 +38,7 @@ export function DayFrame({ title, intro, controls, children }: { title: string; 
 type Result = { key: string; day?: DayPanchang; error?: string }
 
 function Loaded({ now, controls, render }: { now: number; controls?: ReactNode; render: (day: DayPanchang, now: number) => ReactNode }) {
+  const tr = useTr()
   const { place, date: chosen, setPlace, setDate } = useDayStore()
   // While a new place is being typed the old one stays in use.
   const [editing, setEditing] = useState<BirthPlace | null>(place)
@@ -71,18 +74,18 @@ function Loaded({ now, controls, render }: { now: number; controls?: ReactNode; 
           action={
             chosen !== null && (
               <button type="button" onClick={() => setDate(null)} className="rounded text-sm font-medium text-amber-800 underline-offset-2 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-amber-500">
-                Back to today
+                {tr("Back to today")}
               </button>
             )
           }
         >
           {(props) => (
             <div className="flex gap-2">
-              <input {...props} type="date" min={MIN} max={MAX} value={date} onChange={(e) => e.target.value && pick(e.target.value)} className={cn(CONTROL, PICKER, "pl-10")} />
-              <button type="button" className={BUTTON} aria-label="Previous day" disabled={date <= MIN} onClick={() => pick(addDays(date, -1))}>
+              <DateInput {...props} min={MIN} max={MAX} value={date} onChange={(d) => d && pick(d)} className={cn(CONTROL, "pl-10")} />
+              <button type="button" className={BUTTON} aria-label={tr("Previous day")} disabled={date <= MIN} onClick={() => pick(addDays(date, -1))}>
                 <ChevronLeft className="h-4 w-4" aria-hidden />
               </button>
-              <button type="button" className={BUTTON} aria-label="Next day" disabled={date >= MAX} onClick={() => pick(addDays(date, 1))}>
+              <button type="button" className={BUTTON} aria-label={tr("Next day")} disabled={date >= MAX} onClick={() => pick(addDays(date, 1))}>
                 <ChevronRight className="h-4 w-4" aria-hidden />
               </button>
             </div>
@@ -110,18 +113,18 @@ function Loaded({ now, controls, render }: { now: number; controls?: ReactNode; 
         <ChartLoading />
       ) : result?.error ? (
         <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-900">
-          {result.error}
+          {tr(result.error)}
           <button type="button" className={cn(BUTTON, "h-10")} onClick={() => setAttempt((n) => n + 1)}>
-            Try again
+            {tr("Try again")}
           </button>
         </div>
       ) : day ? (
         <div aria-busy={loading} className={cn("space-y-8 transition-opacity duration-200", loading && "opacity-50")}>
           {date === today && now < Date.parse(day.sunrise) && !loading && (
             <p className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-950">
-              A Panchang day starts at sunrise ({clock(day.sunrise, day)}). Until then, yesterday&apos;s is still running.
+              {tr("A Panchang day starts at sunrise ({sunrise}). Until then, yesterday's is still running.", { sunrise: clock(day.sunrise, day) })}
               <button type="button" className={cn(BUTTON, "h-10")} onClick={() => pick(addDays(date, -1))}>
-                Show yesterday&apos;s
+                {tr("Show yesterday's")}
               </button>
             </p>
           )}

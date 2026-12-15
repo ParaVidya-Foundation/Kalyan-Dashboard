@@ -10,6 +10,7 @@ import { activePeriods } from "@/lib/astro/dasha"
 import { formatDms } from "@/lib/astro/math"
 import { formatOffset } from "@/lib/astro/time"
 import { useCurrentChart } from "@/lib/store"
+import { dateTime, useTr } from "@/lib/i18n"
 
 const CHART_OPTIONS = [
   { value: "1", label: "Lagna Chart (D1)" },
@@ -19,6 +20,7 @@ const CHART_OPTIONS = [
 ]
 
 export default function PaperViewPage() {
+  const tr = useTr()
   const { chart, ready } = useCurrentChart()
   const [division, setDivision] = useState("1")
   const [style, setStyle] = useState<"north" | "south">("north")
@@ -34,7 +36,7 @@ export default function PaperViewPage() {
 
   const tz = chart.input.place.timezone
   const fmtTime = (iso: string | null) =>
-    iso ? new Intl.DateTimeFormat("en-IN", { timeZone: tz, hour: "2-digit", minute: "2-digit", hour12: true }).format(new Date(iso)) : "—"
+    iso ? dateTime("en-IN", { timeZone: tz, hour: "2-digit", minute: "2-digit", hour12: true }).format(new Date(iso)) : "—"
   const p = chart.panchang
   const dayLengthMin = p.sunrise && p.sunset ? Math.round((Date.parse(p.sunset) - Date.parse(p.sunrise)) / 60000) : null
   const current = activePeriods(chart.dashas.vimshottari.periods, new Date())
@@ -42,7 +44,7 @@ export default function PaperViewPage() {
 
   const row = (label: string, value: React.ReactNode, Icon?: typeof Calendar) => (
     <div className="flex items-center justify-between gap-4">
-      <span className="font-medium text-gray-700">{label}</span>
+      <span className="font-medium text-gray-700">{tr(label)}</span>
       <span className="flex items-center gap-1 text-right text-gray-900">
         {Icon && <Icon className="h-4 w-4 text-gray-500" />}
         {value}
@@ -55,8 +57,8 @@ export default function PaperViewPage() {
       <div className="no-print border-b border-gray-200 bg-white p-4">
         <div className="container mx-auto flex max-w-5xl flex-col items-start justify-between gap-4 md:flex-row md:items-center">
           <div>
-            <h1 className="text-2xl font-bold text-gray-900">Paper View</h1>
-            <p className="text-gray-600">Print-friendly Kundli</p>
+            <h1 className="text-2xl font-bold text-gray-900">{tr("Paper View")}</h1>
+            <p className="text-gray-600">{tr("Print-friendly Kundli")}</p>
           </div>
           <div className="flex flex-wrap items-center gap-3">
             <Select value={division} onValueChange={setDivision}>
@@ -66,7 +68,7 @@ export default function PaperViewPage() {
               <SelectContent>
                 {CHART_OPTIONS.map((o) => (
                   <SelectItem key={o.value} value={o.value}>
-                    {o.label}
+                    {tr(o.label)}
                   </SelectItem>
                 ))}
               </SelectContent>
@@ -76,13 +78,13 @@ export default function PaperViewPage() {
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="north">North Indian</SelectItem>
-                <SelectItem value="south">South Indian</SelectItem>
+                <SelectItem value="north">{tr("North Indian")}</SelectItem>
+                <SelectItem value="south">{tr("South Indian")}</SelectItem>
               </SelectContent>
             </Select>
             <Button variant="outline" size="sm" onClick={() => window.print()}>
               <Printer className="mr-2 h-4 w-4" />
-              Print / Save PDF
+              {tr("Print / Save PDF")}
             </Button>
           </div>
         </div>
@@ -91,47 +93,48 @@ export default function PaperViewPage() {
       <div className="print-page mx-auto my-6 max-w-[210mm] bg-white shadow-lg">
         <div className="print-padding border-b-2 border-orange-200 p-8 text-center">
           <h1 className="text-3xl font-bold text-gray-900">जन्म कुंडली</h1>
-          <p className="text-lg font-medium text-orange-600">Birth Chart (Kundli)</p>
+          <p className="text-lg font-medium text-orange-600">{tr("Birth Chart (Kundli)")}</p>
         </div>
 
         <div className="print-padding space-y-8 p-8">
           <div className="grid grid-cols-1 gap-8 md:grid-cols-2">
             <div className="space-y-3 text-sm">
-              <h2 className="border-b border-gray-200 pb-2 text-lg font-bold text-gray-900">Personal Details</h2>
+              <h2 className="border-b border-gray-200 pb-2 text-lg font-bold text-gray-900">{tr("Personal Details")}</h2>
               {row("Name", chart.input.name)}
-              {row("Gender", <span className="capitalize">{chart.input.gender}</span>)}
+              {row("Gender", <span className="capitalize">{tr(chart.input.gender)}</span>)}
               {row("Date of Birth", chart.input.date, Calendar)}
               {row("Time of Birth", `${chart.input.time} (${formatOffset(chart.meta.utcOffsetMinutes)})`, Clock)}
               {row("Place", chart.input.place.name, MapPin)}
               {row("Coordinates", `${chart.input.place.latitude.toFixed(4)}°, ${chart.input.place.longitude.toFixed(4)}°`)}
             </div>
             <div className="space-y-3 text-sm">
-              <h2 className="border-b border-gray-200 pb-2 text-lg font-bold text-gray-900">Chart Information</h2>
-              {row("Ayanamsa", `${chart.meta.ayanamsaName} ${formatDms(chart.meta.ayanamsaValue)}`)}
-              {row("Lagna", `${chart.ascendant.signName} ${formatDms(chart.ascendant.degree, false)}`)}
+              <h2 className="border-b border-gray-200 pb-2 text-lg font-bold text-gray-900">{tr("Chart Information")}</h2>
+              {row("Ayanamsa", `${tr(chart.meta.ayanamsaName)} ${formatDms(chart.meta.ayanamsaValue)}`)}
+              {row("Lagna", `${tr(chart.ascendant.signName)} ${formatDms(chart.ascendant.degree, false)}`)}
               {row("Sunrise / Sunset", `${fmtTime(p.sunrise)} / ${fmtTime(p.sunset)}`)}
               {row("Day length", dayLengthMin ? `${Math.floor(dayLengthMin / 60)}h ${dayLengthMin % 60}m` : "—")}
-              {row("Tithi", `${p.tithi.paksha} ${p.tithi.name}`)}
-              {row("Nakshatra", `${p.nakshatra.name} pada ${p.nakshatra.pada}`)}
-              {row("Yoga / Karana", `${p.yoga.name} / ${p.karana.name}`)}
+              {row("Tithi", tr(`${p.tithi.paksha} ${p.tithi.name}`))}
+              {row("Nakshatra", tr("{label} pada {pada}", { label: p.nakshatra.name, pada: p.nakshatra.pada }))}
+              {row("Yoga / Karana", `${tr(p.yoga.name)} / ${tr(p.karana.name)}`)}
             </div>
           </div>
 
           <div>
-            <h2 className="mb-4 border-b border-gray-200 pb-2 text-lg font-bold text-gray-900">{CHART_OPTIONS.find((o) => o.value === division)?.label}</h2>
+            <h2 className="mb-4 border-b border-gray-200 pb-2 text-lg font-bold text-gray-900">{tr(CHART_OPTIONS.find((o) => o.value === division)?.label)}</h2>
             <div className="mx-auto max-w-sm">
               <ChartDiagram chart={chart} division={Number(division)} style={style} />
             </div>
           </div>
 
           <div>
-            <h2 className="mb-4 border-b border-gray-200 pb-2 text-lg font-bold text-gray-900">Planetary Positions</h2>
+            <h2 className="mb-4 border-b border-gray-200 pb-2 text-lg font-bold text-gray-900">{tr("Planetary Positions")}</h2>
+            <div className="overflow-x-auto">
             <table className="w-full border-collapse border border-gray-300 text-sm">
               <thead>
                 <tr className="bg-gray-50">
                   {["Planet", "Sign", "Degree", "House", "Nakshatra", "Dignity"].map((h) => (
                     <th key={h} className="border border-gray-300 px-3 py-2 text-left">
-                      {h}
+                      {tr(h)}
                     </th>
                   ))}
                 </tr>
@@ -140,29 +143,30 @@ export default function PaperViewPage() {
                 {chart.planets.map((pl, i) => (
                   <tr key={pl.id} className={i % 2 ? "bg-gray-50" : "bg-white"}>
                     <td className="border border-gray-300 px-3 py-2 font-medium">
-                      {pl.id}
+                      {tr(pl.id)}
                       {pl.retrograde && pl.id !== "Rahu" && pl.id !== "Ketu" ? " (R)" : ""}
                     </td>
-                    <td className="border border-gray-300 px-3 py-2">{pl.signName}</td>
-                    <td className="border border-gray-300 px-3 py-2 tabular-nums">{formatDms(pl.degree, false)}</td>
+                    <td className="border border-gray-300 px-3 py-2">{tr(pl.signName)}</td>
+                    <td className="border border-gray-300 px-3 py-2 tabular-nums">{tr(formatDms(pl.degree, false))}</td>
                     <td className="border border-gray-300 px-3 py-2">{pl.house}</td>
                     <td className="border border-gray-300 px-3 py-2">
-                      {pl.nakshatra} ({pl.pada})
+                      {tr(pl.nakshatra)} ({pl.pada})
                     </td>
-                    <td className="border border-gray-300 px-3 py-2 capitalize">{pl.dignity}</td>
+                    <td className="border border-gray-300 px-3 py-2 capitalize">{tr(pl.dignity)}</td>
                   </tr>
                 ))}
               </tbody>
             </table>
+            </div>
           </div>
 
           <div className="grid grid-cols-1 gap-8 md:grid-cols-2">
             <div>
-              <h2 className="mb-3 border-b border-gray-200 pb-2 text-lg font-bold text-gray-900">Vimshottari Mahadashas</h2>
+              <h2 className="mb-3 border-b border-gray-200 pb-2 text-lg font-bold text-gray-900">{tr("Vimshottari Mahadashas")}</h2>
               <ul className="space-y-1 text-sm">
                 {chart.dashas.vimshottari.periods.map((md) => (
                   <li key={md.start} className={`flex justify-between ${current[0] === md ? "font-semibold text-orange-700" : ""}`}>
-                    <span>{md.lord}</span>
+                    <span>{tr(md.lord)}</span>
                     <span className="tabular-nums">
                       {md.start.slice(0, 10)} → {md.end.slice(0, 10)}
                     </span>
@@ -171,16 +175,16 @@ export default function PaperViewPage() {
               </ul>
             </div>
             <div>
-              <h2 className="mb-3 border-b border-gray-200 pb-2 text-lg font-bold text-gray-900">Yogas</h2>
+              <h2 className="mb-3 border-b border-gray-200 pb-2 text-lg font-bold text-gray-900">{tr("Yogas")}</h2>
               <ul className="list-inside list-disc space-y-1 text-sm">
-                {yogas.length ? yogas.map((y) => <li key={y.name}>{y.name}</li>) : <li>No major yogas detected</li>}
+                {yogas.length ? yogas.map((y) => <li key={y.name}>{tr(y.name)}</li>) : <li>{tr("No major yogas detected")}</li>}
               </ul>
             </div>
           </div>
 
           <div className="border-t-2 border-orange-200 pt-6 text-center text-xs text-gray-600">
-            <p>Sidereal zodiac, whole-sign houses. Calculated {new Date(chart.meta.generatedAt).toLocaleDateString()} with {chart.meta.engine}.</p>
-            <p className="mt-1 font-medium text-orange-600">Generated by Kalyan</p>
+            <p>{tr("Sidereal zodiac, whole-sign houses. Calculated {date} with {name}.", { date: dateTime("en-IN", {}).format(new Date(chart.meta.generatedAt)), name: chart.meta.engine })}</p>
+            <p className="mt-1 font-medium text-orange-600">{tr("Generated by Kalyan")}</p>
           </div>
         </div>
       </div>

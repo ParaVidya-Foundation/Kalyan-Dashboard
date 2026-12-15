@@ -3,9 +3,11 @@
 import { memo, useId, useState } from "react"
 import { Calendar, Clock, User } from "lucide-react"
 import { PlaceSearch } from "@/components/astro/place-search"
+import { DateInput } from "@/components/forms/date-input"
 import { CONTROL, FormField, PICKER, Segmented } from "@/components/forms/form-kit"
 import { MAX_DATE, MIN_DATE, formatCoordinates, isFutureDate, type BirthFormErrors, type BirthFormValue } from "@/lib/birth-form"
 import { cn } from "@/lib/utils"
+import { useTr } from "@/lib/i18n"
 
 type Gender = BirthFormValue["gender"]
 export const GENDERS = [["male", "Male"], ["female", "Female"], ["other", "Other"]] as const satisfies readonly (readonly [Gender, string])[]
@@ -27,6 +29,7 @@ export const BirthFields = memo(function BirthFields({
   genders?: readonly (readonly [Gender, string])[]
   noMatch?: string
 }) {
+  const tr = useTr()
   const id = useId()
   const [seconds, setSeconds] = useState(value.time.length > 5)
   const toggleSeconds = () => {
@@ -37,12 +40,12 @@ export const BirthFields = memo(function BirthFields({
   return (
     <div className="@container space-y-5">
       <FormField label="Full name" icon={User} required error={errors.name}>
-        {(p) => <input {...p} type="text" autoComplete="off" autoCapitalize="words" maxLength={120} placeholder="e.g. Asha Verma" value={value.name} onChange={(e) => onChange({ name: e.target.value })} className={cn(CONTROL, "pl-10")} />}
+        {(p) => <input {...p} type="text" autoComplete="off" autoCapitalize="words" maxLength={120} placeholder={tr("e.g. Asha Verma")} value={value.name} onChange={(e) => onChange({ name: e.target.value })} className={cn(CONTROL, "pl-10")} />}
       </FormField>
 
       <div className="grid grid-cols-1 gap-5 @min-[21.5rem]:grid-cols-2 @min-[21.5rem]:gap-3">
         <FormField label="Date of birth" icon={Calendar} required error={errors.date} hint={isFutureDate(value.date) ? "This date is in the future. Is the year right?" : undefined}>
-          {(p) => <input {...p} type="date" min={MIN_DATE} max={MAX_DATE} value={value.date} onChange={(e) => onChange({ date: e.target.value })} className={cn(CONTROL, PICKER, "pl-10 pr-2")} />}
+          {(p) => <DateInput {...p} min={MIN_DATE} max={MAX_DATE} value={value.date} onChange={(date) => onChange({ date })} className={cn(CONTROL, "pl-10 pr-2")} />}
         </FormField>
         <FormField
           label="Time of birth"
@@ -50,8 +53,8 @@ export const BirthFields = memo(function BirthFields({
           required
           error={errors.time}
           action={
-            <button type="button" onClick={toggleSeconds} aria-pressed={seconds} className="-my-1 whitespace-nowrap rounded px-1 py-1 text-xs text-stone-600 underline-offset-2 outline-none hover:text-stone-900 hover:underline focus-visible:ring-2 focus-visible:ring-amber-500">
-              {seconds ? "Hide seconds" : "Add seconds"}
+            <button type="button" onClick={toggleSeconds} aria-pressed={seconds} className="-my-1 rounded px-1 py-1 text-right text-xs leading-tight text-stone-600 underline-offset-2 outline-none hover:text-stone-900 hover:underline focus-visible:ring-2 focus-visible:ring-amber-500">
+              {seconds ? tr("Hide seconds") : tr("Add seconds")}
             </button>
           }
         >

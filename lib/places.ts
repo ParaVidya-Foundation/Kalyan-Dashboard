@@ -79,9 +79,13 @@ const INDIA_STATES: Record<string, string> = {
 }
 
 let index: IndexedCity[] | null = null
+/** Cities by the first two letters of any of their names, largest first. Every exact or prefix match is in one bucket. */
+let buckets: Map<string, IndexedCity[]> | null = null
 let countryNames: Intl.DisplayNames | null = null
 
 export function normalizePlaceQuery(s: string): string {
+  // Most names are plain letters already; skipping the Unicode work halves the index build.
+  if (/^[A-Za-z0-9]+(?: [A-Za-z0-9]+)*$/.test(s)) return s.toLowerCase()
   return s
     .normalize("NFD")
     .replace(/[̀-ͯ]/g, "")
@@ -106,6 +110,21 @@ function getIndex(): IndexedCity[] {
   return index
 }
 
+function getBucket(q: string): IndexedCity[] {
+  if (!buckets) {
+    buckets = new Map()
+    for (const c of getIndex()) {
+      const starts = new Set([c.key, c.altKey, ...c.aliases.map((a) => a.key)].filter((k) => k.length >= 2).map((k) => k.slice(0, 2)))
+      for (const start of starts) {
+        const bucket = buckets.get(start)
+        if (bucket) bucket.push(c)
+        else buckets.set(start, [c])
+      }
+    }
+  }
+  return buckets.get(q.slice(0, 2)) ?? []
+}
+
 function countryName(code: string): string {
   try {
     countryNames ??= new Intl.DisplayNames(["en"], { type: "region" })
@@ -115,10 +134,12 @@ function countryName(code: string): string {
   }
 }
 
+// US codes are the familiar state letters; without them, every "Delhi, United States" looks alike.
+const regionName = (c: RawCity) => (c.country === "IN" ? INDIA_STATES[c.adminCode] : c.country === "US" ? c.adminCode : undefined)
+
 function toResult(c: RawCity): PlaceResult {
   const [longitude, latitude] = c.loc.coordinates
-  // US codes are the familiar state letters; without them, every "Delhi, United States" looks alike.
-  const region = c.country === "IN" ? INDIA_STATES[c.adminCode] : c.country === "US" ? c.adminCode : undefined
+  const region = regionName(c)
   const country = countryName(c.country)
   let timezone = "UTC"
   try {
@@ -152,22 +173,21 @@ export function searchPlaces(query: string, limit = 8): PlaceResult[] {
 
   const exact: IndexedCity[] = []
   const prefix: IndexedCity[] = []
-  const contains: IndexedCity[] = []
-  for (const c of getIndex()) {
+  for (const c of getBucket(q)) {
     if (c.key === q || c.altKey === q || c.aliases.some((a) => a.key === q)) exact.push(c)
     else if (c.key.startsWith(q) || c.altKey.startsWith(q) || c.aliases.some((a) => a.key.startsWith(q))) prefix.push(c)
-    else if (q.length >= 4 && c.key.includes(q)) contains.push(c)
-    if (exact.length >= 50 && prefix.length >= 50) break
   }
-  let ranked = [...exact, ...prefix, ...contains]
-  if (qualifier) {
-    const filtered = ranked.filter((c) => {
-      const r = toResult(c.raw)
-      const hay = normalizePlaceQuery(`${r.region ?? ""} ${r.country} ${r.countryCode}`)
-      return hay.includes(qualifier)
-    })
-    if (filtered.length) ranked = filtered
+  const inPlace = (c: IndexedCity) => normalizePlaceQuery(`${regionName(c.raw) ?? ""} ${countryName(c.raw.country)} ${c.raw.country}`).includes(qualifier)
+  let ranked = [...exact, ...prefix]
+  let filtered = qualifier ? ranked.filter(inPlace) : ranked
+  // Names that only contain the text come last, so look for them only when there is room.
+  if (filtered.length < limit && q.length >= 4) {
+    const known = new Set(ranked)
+    const contains = getIndex().filter((c) => c.key.includes(q) && !known.has(c))
+    ranked = [...ranked, ...contains]
+    filtered = qualifier ? ranked.filter(inPlace) : ranked
   }
+  if (filtered.length) ranked = filtered
   return ranked.slice(0, limit).map((c) => {
     const alias = c.key.startsWith(q) ? undefined : c.aliases.find((a) => a.key.startsWith(q))?.name
     return { ...toResult(c.raw), ...(alias && { alias }) }

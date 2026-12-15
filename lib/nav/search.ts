@@ -21,7 +21,7 @@ export function normalize(text: string): string {
     .normalize("NFKD")
     .replace(/[̀-ͯ]/g, "")
     .toLowerCase()
-    .replace(/[^a-z0-9]+/g, " ")
+    .replace(/[^a-z0-9\u0900-\u0dff]+/g, " ") // letters, digits and the scripts of the Indian languages
     .replace(/\bd (?=\d)/g, "d") // "D-9" and "d 9" both mean D9
     .trim()
 }
@@ -57,10 +57,15 @@ export function editDistance(a: string, b: string, max: number): number {
   return prev[b.length]
 }
 
-let index: Entry[] | null = null
+/** Names in the reader's language are searched alongside the English and transliterated ones. */
+export type Localize = (text: string) => string
+const english: Localize = (text) => text
+const indexes = new Map<Localize, Entry[]>()
 
-function getIndex(): Entry[] {
-  index ??= NAV_SECTIONS.flatMap((section) =>
+function getIndex(localize: Localize): Entry[] {
+  const known = indexes.get(localize)
+  if (known) return known
+  const index = NAV_SECTIONS.flatMap((section) =>
     section.items.map((item) => {
       const tokens = new Map<string, Token>()
       const add = (text: string, weight: number) => {
@@ -74,7 +79,13 @@ function getIndex(): Entry[] {
       item.aliases.forEach((a) => add(a, 0.85))
       if (!item.soon) add(item.desc, 0.6)
       add(section.title, 0.5)
+      if (localize !== english) {
+        add(localize(item.label), 1)
+        add(localize(item.desc), 0.6)
+        add(localize(section.title), 0.5)
+      }
       const phrases = [
+        { text: normalize(localize(item.label)), weight: 1 },
         { text: normalize(item.label), weight: 1 },
         { text: normalize(fullLabel(item)), weight: 1 },
         ...item.aliases.map((a) => ({ text: normalize(a), weight: 0.8 })),
@@ -82,6 +93,7 @@ function getIndex(): Entry[] {
       return { item, section, tokens: [...tokens.values()], phrases }
     }),
   )
+  indexes.set(localize, index)
   return index
 }
 
@@ -106,7 +118,7 @@ function scoreToken(word: string, folded: string, t: Token): number {
 }
 
 /** Best matches first. `visits` nudges modules the visitor opens often up among near-equals. */
-export function searchModules(query: string, visits: Record<string, number> = {}, limit = 12): SearchHit[] {
+export function searchModules(query: string, visits: Record<string, number> = {}, limit = 12, localize: Localize = english): SearchHit[] {
   const phrase = normalize(query)
   if (!phrase) return []
   const all = phrase.split(" ")
@@ -115,7 +127,7 @@ export function searchModules(query: string, visits: Record<string, number> = {}
   const foldedPhrase = words.map((w) => w.folded).join("")
 
   const hits: SearchHit[] = []
-  for (const entry of getIndex()) {
+  for (const entry of getIndex(localize)) {
     let total = 0
     let matched = 0
     let excluded = false
@@ -166,9 +178,9 @@ export function groupHits(hits: SearchHit[]): SearchGroup[] {
 }
 
 /** The rest of the word or phrase being typed, taken from the best hit ("nava" → "msa"). */
-export function completion(query: string, top: NavModule | undefined): string {
+export function completion(query: string, top: NavModule | undefined, localize: Localize = english): string {
   const typed = query.toLowerCase()
   if (!top || typed.trim().length < 2) return ""
-  const source = [top.label, fullLabel(top), ...top.aliases].find((s) => s.length > typed.length && s.toLowerCase().startsWith(typed))
+  const source = [localize(top.label), top.label, fullLabel(top), ...top.aliases].find((s) => s.length > typed.length && s.toLowerCase().startsWith(typed))
   return source ? source.slice(query.length) : ""
 }

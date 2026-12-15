@@ -41,6 +41,8 @@ import {
   UserPlus,
 } from "lucide-react";
 import { useAuth } from "@/components/auth/auth-provider";
+import { LanguageMenu } from "@/components/i18n/language-menu";
+import { useLocale, useTr } from "@/lib/i18n"
 
 type NavItem = {
   name: string;
@@ -85,9 +87,11 @@ const NAV: NavItem[] = [
 ];
 
 export function Header(): JSX.Element {
+  const tr = useTr()
+  const locale = useLocale()
   const pathname = usePathname() || "/";
   const { status, user, signOut } = useAuth();
-  const displayName = user?.name || user?.email || "Guest";
+  const displayName = user?.name || user?.email || tr("Guest");
   const isActive = (href: string) =>
     pathname === href || (href !== "/" && pathname.startsWith(href));
 
@@ -112,22 +116,22 @@ export function Header(): JSX.Element {
     <header
       className={`sticky top-0 z-50 border-b border-white/10 
       bg-white/60 dark:bg-neutral-900/60 backdrop-blur-xl 
-      supports-[backdrop-filter]:bg-white/50 transition-all duration-200 shadow-sm ${GeistSans.className}`}
+      supports-[backdrop-filter]:bg-white/50 transition-all duration-200 shadow-sm ${locale === "en" ? GeistSans.className : ""}`}
     >
       <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-14 md:h-16">
           {/* Logo */}
-          <Link href="/" className="flex items-center gap-3" aria-label="Home">
+          <Link href="/" className="flex items-center gap-3" aria-label={tr("Home")}>
             <Image
               src="/Logo/Logo.svg"
-              alt="Kalyan Logo"
+              alt={tr("Kalyan Logo")}
               width={40}
               height={40}
               priority
               className="drop-shadow-md hover:scale-105 transition-transform duration-150"
             />
             <span className="hidden sm:block font-semibold tracking-wide text-gray-900 dark:text-gray-100 text-sm md:text-base">
-              Kalyan
+              {tr("Kalyan")}
             </span>
           </Link>
 
@@ -147,7 +151,7 @@ export function Header(): JSX.Element {
                       <Link
                         href={item.href}
                         className={`group relative flex flex-col items-center justify-center 
-                        px-4 py-2 h-12 w-[120px] text-xs font-medium 
+                        px-2 py-2 h-12 w-[92px] lg:w-[120px] text-center text-xs font-medium 
                         text-gray-800 dark:text-gray-100 transition-transform duration-150 hover:scale-[1.03]
                         rounded-xl overflow-hidden`}
                       >
@@ -160,14 +164,14 @@ export function Header(): JSX.Element {
                         )}
                         <span className="relative z-10 flex flex-col items-center gap-1">
                           {item.icon && <item.icon className="h-5 w-5 opacity-80" />}
-                          <span className="leading-none">{item.name}</span>
+                          <span className="leading-none">{tr(item.name)}</span>
                         </span>
                       </Link>
                     ) : (
                       <div className="relative">
                         <div
                           className={`group relative flex flex-col items-center justify-center 
-                          px-4 py-2 h-12 w-[120px] text-xs font-medium 
+                          px-2 py-2 h-12 w-[92px] lg:w-[120px] text-center text-xs font-medium 
                           text-gray-800 dark:text-gray-100 transition-transform duration-150 hover:scale-[1.03] 
                           rounded-xl cursor-pointer`}
                           onClick={() => toggleDropdown(item.name)}
@@ -181,7 +185,7 @@ export function Header(): JSX.Element {
                           )}
                           <span className="relative z-10 flex flex-col items-center gap-1">
                             {item.icon && <item.icon className="h-5 w-5 opacity-80" />}
-                            <span>{item.name}</span>
+                            <span>{tr(item.name)}</span>
                           </span>
                         </div>
 
@@ -205,7 +209,7 @@ export function Header(): JSX.Element {
                                       className="flex items-center gap-2 px-4 py-2 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-100/80 dark:hover:bg-white/10 rounded-md transition"
                                     >
                                       {d.icon && <d.icon className="h-4 w-4 opacity-70" />}
-                                      {d.name}
+                                      {tr(d.name)}
                                     </Link>
                                   </li>
                                 ))}
@@ -223,9 +227,10 @@ export function Header(): JSX.Element {
 
           {/* Profile + Mobile Menu */}
           <div className="flex items-center gap-2">
+            <LanguageMenu />
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <Button variant="ghost" className="h-8 w-8 p-0 rounded-full hover:scale-105 transition-transform" aria-label={user ? `Account menu for ${displayName}` : "Account menu"}>
+                <Button variant="ghost" className="h-8 w-8 p-0 rounded-full hover:scale-105 transition-transform" aria-label={user ? tr("Account menu for {name}", { name: displayName }) : tr("Account menu")}>
                   <Avatar className="h-8 w-8">
                     {user?.avatarUrl && <AvatarImage src={user.avatarUrl} alt="" referrerPolicy="no-referrer" />}
                     <AvatarFallback className="bg-amber-100 text-amber-800">
@@ -246,13 +251,13 @@ export function Header(): JSX.Element {
                     <DropdownMenuItem asChild>
                       <Link href="/login" className="flex items-center gap-2">
                         <LogIn className="h-4 w-4" />
-                        Sign in
+                        {tr("Sign in")}
                       </Link>
                     </DropdownMenuItem>
                     <DropdownMenuItem asChild>
                       <Link href="/signup" className="flex items-center gap-2">
                         <UserPlus className="h-4 w-4" />
-                        Create account
+                        {tr("Create account")}
                       </Link>
                     </DropdownMenuItem>
                   </>
@@ -261,41 +266,41 @@ export function Header(): JSX.Element {
                 <DropdownMenuItem asChild>
                   <Link href="/profile" className="flex items-center gap-2">
                     <User className="h-4 w-4" />
-                    Profile
+                    {tr("Profile")}
                   </Link>
                 </DropdownMenuItem>
 
                 <DropdownMenuItem asChild>
                   <Link href="/KundliCloud" className="flex items-center gap-2">
                     <Orbit className="h-4 w-4" />
-                    Kundlis
+                    {tr("Kundlis")}
                   </Link>
                 </DropdownMenuItem>
 
                 <DropdownMenuItem asChild>
                   <Link href="/Cart" className="flex items-center gap-2">
                     <ShoppingCart className="h-4 w-4" />
-                    Cart
+                    {tr("Cart")}
                   </Link>
                 </DropdownMenuItem>
                 <DropdownMenuItem asChild>
                   <Link href="/SavedPaper" className="flex items-center gap-2">
                     <BookMarked className="h-4 w-4" />
-                    Saved Papers
+                    {tr("Saved Papers")}
                   </Link>
                 </DropdownMenuItem>
 
                 <DropdownMenuItem asChild>
                   <Link href="/education/test" className="flex items-center gap-2">
                     <ClipboardCheck className="h-4 w-4" />
-                    Tests
+                    {tr("Tests")}
                   </Link>
                 </DropdownMenuItem>
 
                 <DropdownMenuItem asChild>
                   <Link href="/settings" className="flex items-center gap-2">
                     <Settings className="h-4 w-4" />
-                    Settings
+                    {tr("Settings")}
                   </Link>
                 </DropdownMenuItem>
 
@@ -304,7 +309,7 @@ export function Header(): JSX.Element {
                     <DropdownMenuSeparator />
                     <DropdownMenuItem className="flex items-center gap-2" onSelect={() => void signOut()}>
                       <LogOut className="h-4 w-4" />
-                      Log out
+                      {tr("Log out")}
                     </DropdownMenuItem>
                   </>
                 )}
@@ -318,7 +323,7 @@ export function Header(): JSX.Element {
               className="md:hidden"
               onClick={() => setIsMobileMenuOpen((s) => !s)}
               aria-expanded={isMobileMenuOpen}
-              aria-label="Toggle navigation"
+              aria-label={tr("Toggle navigation")}
             >
               <Menu className="h-5 w-5" />
             </Button>
@@ -344,7 +349,7 @@ export function Header(): JSX.Element {
                       className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-gray-800 dark:text-gray-200 hover:bg-white/10 transition"
                     >
                       {item.icon && <item.icon className="h-4 w-4" />}
-                      <span>{item.name}</span>
+                      <span>{tr(item.name)}</span>
                     </Link>
                   </li>
                 ))}

@@ -6,6 +6,7 @@ import Link from "next/link";
 import { m as motion } from "framer-motion";
 import { format } from "date-fns";
 import { PLACEHOLDER_IMAGE, fallbackTo } from "@/lib/image-fallback";
+import { useTr } from "@/lib/i18n"
 
 export interface BlogCardProps {
   id: string;
@@ -30,6 +31,7 @@ export const BlogCard: React.FC<BlogCardProps> = ({
   category,
   href,
 }) => {
+  const tr = useTr()
   const formattedDate =
     typeof date === "string" ? date : format(new Date(date), "d MMM yyyy");
   const blogUrl = href || `/research/blogs/${id || "BlogPage"}`;
@@ -51,7 +53,7 @@ export const BlogCard: React.FC<BlogCardProps> = ({
         <Link
           href={blogUrl}
           className="block w-full h-full focus:outline-none focus:ring-2 focus:ring-sky-500 focus:ring-offset-2 rounded-t-2xl"
-          aria-label={`Read more about ${title}`}
+          aria-label={tr("Read more about {title}", { title })}
         >
           <motion.div
             className="w-full h-full overflow-hidden"
@@ -115,7 +117,7 @@ export const BlogCard: React.FC<BlogCardProps> = ({
             itemScope
             itemType="https://schema.org/Person"
           >
-            By <span itemProp="name">{author}</span>
+            {tr("By")}{" "}<span itemProp="name">{author}</span>
           </p>
         )}
 
@@ -132,9 +134,9 @@ export const BlogCard: React.FC<BlogCardProps> = ({
           <Link
             href={blogUrl}
             className="inline-flex items-center gap-2 px-4 py-2 bg-sky-500 hover:bg-sky-600 text-white text-sm font-medium rounded-full transition-all duration-300 shadow-md hover:shadow-lg transform hover:-translate-y-0.5"
-            aria-label={`Read more: ${title}`}
+            aria-label={tr("Read more: {title}", { title })}
           >
-            Read More
+            {tr("Read More")}
             <motion.span
               initial={{ x: 0 }}
               whileHover={{ x: 5 }}

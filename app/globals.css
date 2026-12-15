@@ -1,10 +1,26 @@
 @import "tailwindcss";
+/* Opening and closing motion (animate-in, fade-in-0, ...) used by the menus, selects and toasts. */
+@plugin "tailwindcss-animate";
 
 /* Web fonts (files come from the @fontsource packages imported in app/layout.tsx) */
 :root {
   --font-playfair: "Playfair Display Variable", serif;
   --font-poppins: "Poppins", system-ui, arial;
   --font-inter: "Inter Variable", sans-serif;
+  /* Each file is only downloaded by pages that show its script. */
+  --font-indic: "Noto Sans Devanagari Variable", "Noto Sans Bengali Variable", "Noto Sans Telugu Variable", "Noto Sans Tamil Variable";
+}
+
+/* ---------- Indian scripts ----------
+   Latin fonts stay first, so digits and Latin names look the same in every language. */
+html[data-i18n="pending"] body {
+  visibility: hidden;
+}
+html:not([lang="en"]) {
+  --font-sans: ui-sans-serif, system-ui, var(--font-indic), sans-serif;
+  --font-playfair: "Playfair Display Variable", var(--font-indic), serif;
+  --font-poppins: "Poppins", var(--font-indic), system-ui;
+  --font-inter: "Inter Variable", var(--font-indic), sans-serif;
 }
 
 /* ---------- Scrollbar: width ---------- */
@@ -373,4 +389,20 @@ body{
 .nav-in { animation: nav-in 0.18s ease-out; }
 @media (prefers-reduced-motion: reduce) {
   .nav-in { animation: none; }
+}
+
+/* ---------- Indian scripts: spacing ----------
+   Letter spacing breaks conjuncts and the headline of Devanagari and Bengali; tight line heights
+   clip vowel signs; and long words need to wrap inside narrow cards and buttons. */
+html:not([lang="en"]) body * {
+  letter-spacing: normal !important;
+}
+html:not([lang="en"]) :is(h1, h2, h3, .leading-none, .leading-tight, .leading-snug) {
+  line-height: 1.4;
+}
+html:not([lang="en"]) :is(p, li, td, th, dd, dt, h1, h2, h3, h4, label, legend, button, a, span) {
+  overflow-wrap: break-word;
+}
+html:not([lang="en"]) :is(label, legend).whitespace-nowrap {
+  white-space: normal;
 }

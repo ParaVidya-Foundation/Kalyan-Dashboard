@@ -3,6 +3,7 @@
 import React from "react";
 import Link from "next/link";
 import { m as motion } from "framer-motion";
+import { useTr } from "@/lib/i18n"
 
 /* Safe href utility */
 const safeHref = (href?: string): string => {
@@ -21,10 +22,11 @@ export default function KundliButton({
   href?: string;
   Icon: React.ComponentType<{ className?: string }>;
 }) {
+  const tr = useTr()
   const validHref = safeHref(href);
 
   return (
-    <Link href={validHref} className="block w-full h-full" aria-label={name}>
+    <Link href={validHref} className="block w-full h-full" aria-label={tr(name)}>
       <motion.div
         whileHover={{ scale: 1.05, y: -3 }}
         whileTap={{ scale: 0.96 }}
@@ -55,7 +57,7 @@ export default function KundliButton({
             transition-all duration-300
           "
         >
-          {name}
+          {tr(name)}
         </span>
       </motion.div>
     </Link>

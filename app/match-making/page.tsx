@@ -1,6 +1,7 @@
 import type { Metadata } from "next"
 import MovingGradient from "@/components/common/MovingGradient"
 import { MatchMakingForm } from "@/components/forms/match-making-form"
+import { T } from "@/lib/i18n"
 
 export const metadata: Metadata = {
   title: "Match Making",
@@ -14,8 +15,8 @@ export default function MatchMakingPage() {
       <MovingGradient />
       <div className="mx-auto w-full max-w-5xl">
         <header className="mx-auto mb-8 max-w-xl text-center sm:mb-10">
-          <h1 className="text-balance font-playfair text-4xl leading-tight text-stone-900 sm:text-5xl">Match Making</h1>
-          <p className="mt-3 text-pretty text-base text-stone-700 sm:text-lg">Import two saved kundlis or enter birth details to see how the charts fit together.</p>
+          <h1 className="text-balance font-playfair text-4xl leading-tight text-stone-900 sm:text-5xl"><T>Match Making</T></h1>
+          <p className="mt-3 text-pretty text-base text-stone-700 sm:text-lg"><T>Import two saved kundlis or enter birth details to see how the charts fit together.</T></p>
         </header>
         <MatchMakingForm />
       </div>

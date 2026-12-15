@@ -6,6 +6,7 @@ import RelatedPosts from "@/components/research/blogs/blogpage/relatedpost";
 import RecentPosts from "@/components/research/blogs/blogpage/recentpost";
 import Categories from "@/components/research/blogs/blogpage/categories";
 import type { BlogCardProps } from "@/components/research/blogs/BlogCard";
+import { useTr } from "@/lib/i18n"
 
 /* -------------------- Demo Blog Data -------------------- */
 const featuredPost: BlogArticle = {
@@ -75,6 +76,7 @@ const relatedPosts: BlogCardProps[] = recentPosts;
    PAGE — FIXED: SIDEBAR + BLOG LAYOUT TOP-ALIGNED SIDE-BY-SIDE
 =============================================================== */
 export default function BlogPage() {
+  const tr = useTr()
   return (
     <main className="min-h-screen bg-white text-black">
 
@@ -120,7 +122,7 @@ export default function BlogPage() {
       {/* FOOTER */}
       {/* -------------------------------------- */}
       <footer className="border-t border-gray-200 mt-24 py-12 text-center text-sm text-gray-500">
-        <p>© 2025 Kalyan Research. All rights reserved.</p>
+        <p>{tr("© 2025 Kalyan Research. All rights reserved.")}</p>
       </footer>
     </main>
   );

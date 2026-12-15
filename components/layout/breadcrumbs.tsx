@@ -6,6 +6,7 @@ import { ChevronRight, Home } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
+import { useTr } from "@/lib/i18n"
 
 interface BreadcrumbItem {
   label: string;
@@ -14,6 +15,7 @@ interface BreadcrumbItem {
 }
 
 export function Breadcrumbs() {
+  const tr = useTr()
   const pathname = usePathname();
   
   // Generate breadcrumbs from pathname
@@ -32,7 +34,7 @@ export function Breadcrumbs() {
       animate={{ opacity: 1, x: 0 }}
       transition={{ duration: 0.3, delay: 0.1 }}
       className="flex items-center gap-2 text-sm text-gray-600 mb-6"
-      aria-label="Breadcrumb"
+      aria-label={tr("Breadcrumb")}
     >
       {breadcrumbs.map((crumb, index) => {
         const isLast = index === breadcrumbs.length - 1;
@@ -53,7 +55,7 @@ export function Breadcrumbs() {
               )}
             >
               {Icon && <Icon className="h-4 w-4" />}
-              <span>{crumb.label}</span>
+              <span>{tr(crumb.label)}</span>
             </Link>
           </div>
         );

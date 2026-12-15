@@ -7,7 +7,7 @@ import type { AyanamsaId } from "./ayanamsa"
 import { computeBirthChart, pointPosition } from "./chart"
 import { PLANET_IDS, SIGNS, VIMSHOTTARI_ORDER, VIMSHOTTARI_YEARS, type PlanetId } from "./constants"
 import { DASHA_YEAR_DAYS, type DashaPeriod } from "./dasha"
-import { findSignIngresses, findSunLongitude, makeContext, planetPosition, siderealLongitude, type NodeType, type SunriseMode } from "./ephemeris"
+import { findSignIngresses, nextSignIngress, findSunLongitude, makeContext, planetPosition, siderealLongitude, type NodeType, type SunriseMode } from "./ephemeris"
 import { houseFrom } from "./math"
 import { utcToZoned } from "./time"
 import type { BirthChart, PointPosition } from "./types"
@@ -216,7 +216,7 @@ export function computeTransits(
       continue
     }
     const until = new Date(at.getTime() + INGRESS_SEARCH_DAYS[p.id] * 86400000)
-    const next = findSignIngresses(p.id, at, until, natal.meta.ayanamsa, natal.meta.nodeType).find((e) => e.at.getTime() > at.getTime())
+    const next = nextSignIngress(p.id, at, until, natal.meta.ayanamsa, natal.meta.nodeType)
     p.nextIngress = next ? { at: next.at.toISOString(), sign: next.sign, direct: next.direct } : null
     if (p.id === "Rahu") rahuNext = p.nextIngress
   }

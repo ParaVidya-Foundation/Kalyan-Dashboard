@@ -14,6 +14,7 @@ import {
   ResponsiveContainer,
 } from "recharts";
 import { GlowCard } from "@/components/ui/glow-card";
+import { useTr } from "@/lib/i18n"
 
 interface ChartData {
   name: string;
@@ -38,6 +39,7 @@ export function AppleChart({
   title,
   color = "#FCD34D", // yellow-400
 }: AppleChartProps) {
+  const tr = useTr()
   const chartConfig = {
     stroke: color,
     fill: color,
@@ -157,7 +159,7 @@ export function AppleChart({
     <GlowCard glowIntensity="subtle" className="p-6">
       {title && (
         <h3 className="text-lg font-semibold text-gray-900 mb-4 font-[family:'Inter',sans-serif]">
-          {title}
+          {tr(title)}
         </h3>
       )}
       <ResponsiveContainer width="100%" height={300}>

@@ -2,7 +2,8 @@
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react"
 import { usePathname, useRouter } from "next/navigation"
-import { DEFAULT_PREFERENCES, type Preferences } from "@/lib/account/preferences"
+import { DEFAULT_PREFERENCES } from "@/lib/account/default-preferences"
+import type { Preferences } from "@/lib/account/preferences"
 import { signOutAction } from "@/lib/auth/actions"
 import { forgetAccountCharts } from "@/lib/store"
 import { AUTH_ROUTES, PROTECTED_ROUTES, matchesRoute } from "@/lib/auth/redirect"
@@ -26,6 +27,9 @@ type AuthState = {
   signOut: () => Promise<void>
 }
 
+/** Coming back to the tab re-reads the session at most this often; other tabs announce changes at once. */
+const REFRESH_AFTER_MS = 60_000
+
 const AuthContext = createContext<AuthState | null>(null)
 
 /**
@@ -40,6 +44,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<AuthUser | null>(null)
   const [status, setStatus] = useState<AuthState["status"]>("loading")
   const inflight = useRef<Promise<void> | null>(null)
+  const checkedAt = useRef(0)
+  const knownId = useRef<string | null | undefined>(undefined)
+  const channel = useRef<BroadcastChannel | null>(null)
+
+  /** Tell this site's other tabs when someone signed in or out here. */
+  const announce = useCallback((id: string | null) => {
+    if (knownId.current !== undefined && knownId.current !== id) channel.current?.postMessage("changed")
+    knownId.current = id
+  }, [])
 
   const refresh = useCallback(() => {
     inflight.current ??= fetch("/api/auth/session", { cache: "no-store", credentials: "same-origin" })
@@ -50,6 +63,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       .then((body: { user: AuthUser | null }) => {
         setUser(body.user)
         setStatus(body.user ? "signed-in" : "guest")
+        checkedAt.current = Date.now()
+        announce(body.user?.id ?? null)
         // Charts opened from an account don't stay behind for the next person on this browser.
         void forgetAccountCharts(body.user?.id ?? null)
       })
@@ -61,23 +76,33 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         inflight.current = null
       })
     return inflight.current
-  }, [])
+  }, [announce])
 
   const signOut = useCallback(async () => {
     const result = await signOutAction()
     setUser(null)
     setStatus("guest")
+    announce(null)
     void forgetAccountCharts(null)
     router.replace(result.redirectTo ?? "/")
     router.refresh()
-  }, [router])
+  }, [router, announce])
 
   useEffect(() => {
     void refresh()
     // Pick up sign-in/out done in another tab when the user comes back to this one.
-    const onVisible = () => document.visibilityState === "visible" && void refresh()
+    const onVisible = () => {
+      if (document.visibilityState === "visible" && Date.now() - checkedAt.current > REFRESH_AFTER_MS) void refresh()
+    }
     document.addEventListener("visibilitychange", onVisible)
-    return () => document.removeEventListener("visibilitychange", onVisible)
+    const tabs = typeof BroadcastChannel === "undefined" ? null : new BroadcastChannel("kalyan-auth")
+    channel.current = tabs
+    if (tabs) tabs.onmessage = () => void refresh()
+    return () => {
+      document.removeEventListener("visibilitychange", onVisible)
+      tabs?.close()
+      channel.current = null
+    }
   }, [refresh])
 
   // Sign-in, email confirmation, password changes and account deletion (on /settings) end with a

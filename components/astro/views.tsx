@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react"
 import { ChartDiagram } from "@/components/charts/ChartSwitcher"
-import { usePreferences } from "@/components/auth/auth-provider"
+import { useChartStyle } from "@/components/i18n/i18n-sync"
 import { astroAPI } from "@/lib/api"
 import { SEVEN_PLANETS, SIGNS } from "@/lib/astro/constants"
 import { DASHA_YEARS, VIMSHOTTARI_LEVELS, VIMSHOTTARI_MAX_DEPTH, vimshottariChildren } from "@/lib/astro/dasha"
@@ -22,13 +22,15 @@ import { ZodiacWheel, planetPoint } from "@/components/viz/zodiac-wheel"
 import { savTone } from "@/lib/viz/read"
 import { BirthSummary, ChartLoading, WithChart } from "./chart-guard"
 import { DashaTable, HouseTable, PanchangCard, PlanetTable, PrastarakaTable, ShodhanaTable, TableShell } from "./tables"
+import { dateTime, Tx, useTr } from "@/lib/i18n"
 
 export function PageFrame({ title, intro, children }: { title: string; intro?: string; children: React.ReactNode }) {
+  const tr = useTr()
   return (
     <section className="min-h-[calc(100dvh-var(--header-h,64px)-2.5rem)] rounded-3xl border border-gray-200/70 bg-white px-4 py-7 shadow-[0_8px_30px_rgba(0,0,0,0.03)] sm:px-7 sm:py-9 xl:px-9">
       <div className="@container mx-auto max-w-6xl">
-        <h1 className="text-balance text-2xl font-bold tracking-tight text-gray-900 sm:text-3xl">{title}</h1>
-        {intro && <p className="mt-2 max-w-3xl text-gray-600">{intro}</p>}
+        <h1 className="text-balance text-2xl font-bold tracking-tight text-gray-900 sm:text-3xl">{tr(title)}</h1>
+        {intro && <p className="mt-2 max-w-3xl text-gray-600">{tr(intro)}</p>}
         <div className="mt-8 space-y-8">{children}</div>
       </div>
     </section>
@@ -36,10 +38,11 @@ export function PageFrame({ title, intro, children }: { title: string; intro?: s
 }
 
 function Section({ title, children, note }: { title: string; children: React.ReactNode; note?: string }) {
+  const tr = useTr()
   return (
     <section className="space-y-3">
-      <h2 className="text-lg font-semibold text-gray-900">{title}</h2>
-      {note && <p className="text-sm text-gray-500">{note}</p>}
+      <h2 className="text-lg font-semibold text-gray-900">{tr(title)}</h2>
+      {note && <p className="text-sm text-gray-500">{tr(note)}</p>}
       {children}
     </section>
   )
@@ -76,6 +79,7 @@ export function PlanetsView() {
 }
 
 export function HousesView() {
+  const tr = useTr()
   return (
     <PageFrame title="House Report" intro="Whole-sign houses from the Lagna: sign, lord, where the lord sits, occupants and Sarvashtakavarga strength.">
       <WithChart>
@@ -98,22 +102,22 @@ export function HousesView() {
                 <TableShell>
                   <thead className="bg-gray-50">
                     <tr>
-                      <th className={th}>Pada</th>
-                      <th className={th}>Name</th>
-                      <th className={th}>Sign</th>
-                      <th className={th}>House from Lagna</th>
-                      <th className={th}>Note</th>
+                      <th className={th}>{tr("Pada")}</th>
+                      <th className={th}>{tr("Name")}</th>
+                      <th className={th}>{tr("Sign")}</th>
+                      <th className={th}>{tr("House from Lagna")}</th>
+                      <th className={th}>{tr("Note")}</th>
                     </tr>
                   </thead>
                   <tbody>
                     {chart.arudhas.map((a) => (
                       <tr key={a.label} className="border-t border-gray-100">
-                        <td className={`${td} font-medium`}>{a.label}</td>
-                        <td className={td}>{a.name}</td>
-                        <td className={td}>{a.signName}</td>
+                        <td className={`${td} font-medium`}>{tr(a.label)}</td>
+                        <td className={td}>{tr(a.name)}</td>
+                        <td className={td}>{tr(a.signName)}</td>
                         <td className={td}>{a.houseFromLagna}</td>
                         <td className={`${td} text-gray-500`}>
-                          {a.exception === "same-house" ? "Fell in its own house: 10th taken" : a.exception === "seventh-house" ? "Fell in the 7th: 4th taken" : ""}
+                          {a.exception === "same-house" ? tr("Fell in its own house: 10th taken") : a.exception === "seventh-house" ? tr("Fell in the 7th: 4th taken") : ""}
                         </td>
                       </tr>
                     ))}
@@ -131,6 +135,7 @@ export function HousesView() {
 const signDegree = (lon: number) => `${SIGNS[Math.floor(lon / 30) % 12].name} ${formatDms(lon % 30, false)}`
 
 function BhavaChalitTable({ chart }: { chart: BirthChart }) {
+  const tr = useTr()
   const bc = chart.bhavaChalit!
   return (
     <Disclosure
@@ -140,23 +145,23 @@ function BhavaChalitTable({ chart }: { chart: BirthChart }) {
       <TableShell>
         <thead className="bg-gray-50">
           <tr>
-            <th className={th}>Bhava</th>
-            <th className={th}>Begins (sandhi)</th>
-            <th className={th}>Madhya</th>
-            <th className={th}>Planets</th>
+            <th className={th}>{tr("Bhava")}</th>
+            <th className={th}>{tr("Begins (sandhi)")}</th>
+            <th className={th}>{tr("Madhya")}</th>
+            <th className={th}>{tr("Planets")}</th>
           </tr>
         </thead>
         <tbody>
           {bc.madhya.map((m, i) => (
             <tr key={i} className="border-t border-gray-100">
               <td className={`${td} font-medium`}>{i + 1}</td>
-              <td className={`${td} tabular-nums`}>{signDegree(bc.sandhi[i])}</td>
-              <td className={`${td} tabular-nums`}>{signDegree(m)}</td>
+              <td className={`${td} tabular-nums`}>{tr(signDegree(bc.sandhi[i]))}</td>
+              <td className={`${td} tabular-nums`}>{tr(signDegree(m))}</td>
               <td className={td}>
-                {chart.planets
+                {tr(chart.planets
                   .filter((p) => bc.planets[p.id] === i + 1)
                   .map((p) => p.id)
-                  .join(", ") || "—"}
+                  .join(", ") || "—")}
               </td>
             </tr>
           ))}
@@ -167,6 +172,7 @@ function BhavaChalitTable({ chart }: { chart: BirthChart }) {
 }
 
 export function AspectsView() {
+  const tr = useTr()
   return (
     <PageFrame title="Aspects & Conjunctions" intro="Parashari graha drishti: every planet aspects the 7th sign from itself; Mars also the 4th and 8th, Jupiter the 5th and 9th, Saturn the 3rd and 10th, and the nodes the 5th and 9th.">
       <WithChart>
@@ -189,35 +195,35 @@ export function AspectsView() {
                             <PlanetName key={p} id={p} />
                           ))}
                           <span className="text-gray-700">
-                            in {h.signName} (house {h.house})
+                            {tr("in {signName} (house {house})", { signName: h.signName, house: h.house })}
                           </span>
                         </span>
                       </li>
                     ))}
                   </ul>
                 ) : (
-                  <p className="text-sm text-gray-500">No two planets share a sign.</p>
+                  <p className="text-sm text-gray-500">{tr("No two planets share a sign.")}</p>
                 )}
               </Section>
               <Disclosure title="All aspects as a table">
                 <TableShell>
                   <thead className="bg-gray-50">
                     <tr>
-                      <th className={th}>Planet</th>
-                      <th className={th}>Aspect</th>
-                      <th className={th}>Sign aspected</th>
-                      <th className={th}>House</th>
-                      <th className={th}>Planets aspected</th>
+                      <th className={th}>{tr("Planet")}</th>
+                      <th className={th}>{tr("Aspect")}</th>
+                      <th className={th}>{tr("Sign aspected")}</th>
+                      <th className={th}>{tr("House")}</th>
+                      <th className={th}>{tr("Planets aspected")}</th>
                     </tr>
                   </thead>
                   <tbody>
                     {chart.aspects.map((a, i) => (
                       <tr key={i} className="border-t border-gray-100">
-                        <td className={`${td} font-medium`}>{a.from}</td>
-                        <td className={td}>{a.distance}th</td>
-                        <td className={td}>{SIGNS[a.toSign].name}</td>
+                        <td className={`${td} font-medium`}>{tr(a.from)}</td>
+                        <td className={td}>{tr("{distance}th", { distance: a.distance })}</td>
+                        <td className={td}>{tr(SIGNS[a.toSign].name)}</td>
                         <td className={td}>{a.toHouse}</td>
-                        <td className={td}>{a.planets.join(", ") || "—"}</td>
+                        <td className={td}>{tr(a.planets.join(", ") || "—")}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -232,20 +238,21 @@ export function AspectsView() {
 }
 
 function YogaDetails({ yoga }: { yoga: BirthChart["yogas"][number] }) {
+  const tr = useTr()
   if (!yoga.rule) return null
   return (
     <details className="mt-2 text-xs text-gray-600">
-      <summary className="cursor-pointer text-gray-500">Rule and evidence</summary>
+      <summary className="cursor-pointer text-gray-500">{tr("Rule and evidence")}</summary>
       <p className="mt-1">
-        <span className="font-medium">Rule:</span> {yoga.rule}
+        <span className="font-medium">{tr("Rule:")}</span> {tr(yoga.rule)}
       </p>
       <p className="mt-1">
-        <span className="font-medium">Source:</span> {yoga.source ?? "none checked"}
+        <span className="font-medium">{tr("Source:")}</span> {tr(yoga.source ?? "none checked")}
       </p>
       {yoga.evidence && yoga.evidence.length > 0 && (
         <ul className="mt-1 list-disc pl-4">
           {yoga.evidence.map((e) => (
-            <li key={e}>{e}</li>
+            <li key={e}>{tr(e)}</li>
           ))}
         </ul>
       )}
@@ -263,12 +270,13 @@ const YOGA_GROUPS: { id: string; label: string; has: (c: BirthChart["yogas"][num
 ]
 
 function YogaGroups({ yogas, children }: { yogas: BirthChart["yogas"]; children: (y: BirthChart["yogas"][number]) => React.ReactNode }) {
+  const tr = useTr()
   const [group, setGroup] = useState("all")
   const groups = YOGA_GROUPS.map((g) => ({ ...g, n: yogas.filter((y) => g.has(y.category)).length })).filter((g) => g.n > 0)
   const active = groups.find((g) => g.id === group) ?? groups[0]
-  if (!active) return <p className="text-sm text-gray-600">None of the combinations checked are present in this chart.</p>
+  if (!active) return <p className="text-sm text-gray-600">{tr("None of the combinations checked are present in this chart.")}</p>
   return (
-    <Section title={`Present (${yogas.length})`}>
+    <Section title={tr("Present ({count})", { count: yogas.length })}>
       <Segmented label="Kind of yoga" value={active.id} onChange={setGroup} className="w-fit" options={groups.map((g) => ({ value: g.id, label: `${g.label} ${g.n}` }))} />
       <ul key={active.id} className="grid gap-3 motion-safe:animate-[rise_.3s_ease-out_both] @xl:grid-cols-2">
         {yogas
@@ -282,6 +290,7 @@ function YogaGroups({ yogas, children }: { yogas: BirthChart["yogas"]; children:
 }
 
 export function YogasView() {
+  const tr = useTr()
   return (
     <PageFrame title="Yogas & Doshas" intro="Classical combinations detected in the birth chart.">
       <WithChart>
@@ -296,14 +305,14 @@ export function YogasView() {
                   {(y) => (
                     <div className={`h-full rounded-2xl border p-4 ${y.category === "dosha" ? "border-red-200 bg-red-50/50" : "border-green-200 bg-green-50/50"}`}>
                       <div className="flex items-start justify-between gap-2">
-                        <p className="font-semibold text-gray-900">{y.name}</p>
+                        <p className="font-semibold text-gray-900">{tr(y.name)}</p>
                         {y.status && (
                           <span className={`shrink-0 rounded-full px-2 py-0.5 text-xs ${y.status === "checked" ? "bg-gray-100 text-gray-600" : "bg-amber-100 text-amber-800"}`}>
-                            {y.status === "checked" ? "Rule checked" : "Requires validation"}
+                            {y.status === "checked" ? tr("Rule checked") : tr("Requires validation")}
                           </span>
                         )}
                       </div>
-                      <p className="mt-1 text-sm text-gray-700">{y.description}</p>
+                      <p className="mt-1 text-sm text-gray-700">{tr(y.description)}</p>
                       {y.planets.length > 0 && (
                         <p className="mt-3 flex flex-wrap gap-x-3 gap-y-1.5 text-sm text-gray-800">
                           {y.planets.map((p) => (
@@ -317,20 +326,21 @@ export function YogasView() {
               </YogaGroups>
               <Section title="Mangal (Kuja) dosha">
                 <p className="text-sm text-gray-700">
-                  Mars is in house {m.marsHouse} from the Lagna. From Lagna: <b>{m.fromLagna ? "yes" : "no"}</b> · from Moon: <b>{m.fromMoon ? "yes" : "no"}</b> · from Venus:{" "}
-                  <b>{m.fromVenus ? "yes" : "no"}</b>
+                  <Tx
+                    k="Mars is in house {marsHouse} from the Lagna. From Lagna: {lagna} · from Moon: {moon} · from Venus: {venus}"
+                    v={{ marsHouse: m.marsHouse, lagna: <b>{m.fromLagna ? tr("yes") : tr("no")}</b>, moon: <b>{m.fromMoon ? tr("yes") : tr("no")}</b>, venus: <b>{m.fromVenus ? tr("yes") : tr("no")}</b> }}
+                  />
                 </p>
               </Section>
               <Section title="Not present">
-                <p className="text-sm text-gray-500">{absent.map((y) => (y.cancellation ? `${y.name} (cancelled: ${y.cancellation})` : y.name)).join(", ")}</p>
+                <p className="text-sm text-gray-500">{absent.map((y) => (y.cancellation ? tr("{yoga} (cancelled: {reason})", { yoga: y.name, reason: y.cancellation }) : tr(y.name))).join(", ")}</p>
               </Section>
               {chart.yogas.some((y) => y.rule) ? (
                 <p className="text-xs text-gray-500">
-                  Houses are whole signs. Benefics: Jupiter, Venus, the waxing Moon and Mercury unless it shares a sign with a malefic (Phaladeepika 2.27). Sources are Phaladeepika
-                  (tr. V. Subrahmanya Sastri) chapter.verse; rules without a checked source are marked “Requires validation”. Strength and timing are not assessed.
+                  {tr("Houses are whole signs. Benefics: Jupiter, Venus, the waxing Moon and Mercury unless it shares a sign with a malefic (Phaladeepika 2.27). Sources are Phaladeepika (tr. V. Subrahmanya Sastri) chapter.verse; rules without a checked source are marked “Requires validation”. Strength and timing are not assessed.")}
                 </p>
               ) : (
-                <p className="text-xs text-gray-500">This chart was saved with an older engine: generate it again to see the rule, source and evidence for each yoga.</p>
+                <p className="text-xs text-gray-500">{tr("This chart was saved with an older engine: generate it again to see the rule, source and evidence for each yoga.")}</p>
               )}
             </>
           )
@@ -344,7 +354,8 @@ export function YogasView() {
 
 /** The dasha year a chart was calculated with (charts before engine 1.4.0 always used the Julian year). */
 function DashaYearNote({ chart }: { chart: BirthChart }) {
-  return <p className="text-xs text-gray-500">Dasha year: {DASHA_YEARS[chart.meta.dashaYear ?? "julian"].label}. Times shown for short periods are UTC.</p>
+  const tr = useTr()
+  return <p className="text-xs text-gray-500">{tr("Dasha year: {label}. Times shown for short periods are UTC.", { label: DASHA_YEARS[chart.meta.dashaYear ?? "julian"].label })}</p>
 }
 
 function VimshottariTable({ chart }: { chart: BirthChart }) {
@@ -353,15 +364,18 @@ function VimshottariTable({ chart }: { chart: BirthChart }) {
 }
 
 export function VimshottariView() {
+  const tr = useTr()
   return (
-    <PageFrame title="Vimshottari Dasha" intro={`120-year cycle from the Moon's nakshatra. Expand a period for the next level: ${VIMSHOTTARI_LEVELS.join(", ").toLowerCase()}.`}>
+    <PageFrame title="Vimshottari Dasha" intro={tr("120-year cycle from the Moon's nakshatra. Expand a period for the next level: {value}.", { value: VIMSHOTTARI_LEVELS.join(", ").toLowerCase() })}>
       <WithChart>
         {(chart) => (
           <>
             <BirthSummary chart={chart} />
             <p className="text-sm text-gray-700">
-              Birth nakshatra <b>{chart.panchang.nakshatra.name}</b> (lord {chart.panchang.nakshatra.lord}); balance of {chart.dashas.vimshottari.periods[0].lord} dasha at birth:{" "}
-              <b>{chart.dashas.vimshottari.balanceYears.toFixed(2)} years</b>.
+              <Tx
+                k="Birth nakshatra {nakshatra} (lord {lord}); balance of {lord2} dasha at birth: {years}."
+                v={{ nakshatra: <b>{tr(chart.panchang.nakshatra.name)}</b>, lord: chart.panchang.nakshatra.lord, lord2: chart.dashas.vimshottari.periods[0].lord, years: <b>{tr("{value} years", { value: chart.dashas.vimshottari.balanceYears.toFixed(2) })}</b> }}
+              />
             </p>
             <Panel title="Your periods on a timeline" note="Widths are true to length. Tap a period to open the next level.">
               <DashaTimeline periods={chart.dashas.vimshottari.periods} getChildren={vimshottariChildren} maxDepth={VIMSHOTTARI_MAX_DEPTH} levels={VIMSHOTTARI_LEVELS} birth={chart.meta.utc} />
@@ -378,6 +392,7 @@ export function VimshottariView() {
 }
 
 export function YoginiView() {
+  const tr = useTr()
   return (
     <PageFrame title="Yogini Dasha" intro="36-year cycle of the eight yoginis, starting from (birth nakshatra + 3) mod 8.">
       <WithChart>
@@ -385,7 +400,7 @@ export function YoginiView() {
           <>
             <BirthSummary chart={chart} />
             <p className="text-sm text-gray-700">
-              Balance of {chart.dashas.yogini.periods[0].lord} at birth: <b>{chart.dashas.yogini.balanceYears.toFixed(2)} years</b>.
+              <Tx k="Balance of {lord} at birth: {years}." v={{ lord: chart.dashas.yogini.periods[0].lord, years: <b>{tr("{value} years", { value: chart.dashas.yogini.balanceYears.toFixed(2) })}</b> }} />
             </p>
             <Panel title="Your periods on a timeline" note="Each yogini is coloured by her planet. Tap a period to open its sub-periods.">
               <DashaTimeline periods={chart.dashas.yogini.periods} birth={chart.meta.utc} />
@@ -400,6 +415,7 @@ export function YoginiView() {
 }
 
 export function CharaView() {
+  const tr = useTr()
   return (
     <PageFrame title="Chara Dasha (Jaimini)" intro="Sign-based dasha (K.N. Rao method). Period lengths count from each sign to its lord; direction is set by the 9th house from the Lagna.">
       <WithChart>
@@ -407,14 +423,14 @@ export function CharaView() {
           <>
             <BirthSummary chart={chart} />
             <p className="text-sm text-gray-700">
-              Dasha order runs <b>{chart.dashas.chara.direction}</b> from {chart.ascendant.signName}.
+              <Tx k="Dasha order runs {direction} from {signName}." v={{ direction: <b>{tr(chart.dashas.chara.direction)}</b>, signName: chart.ascendant.signName }} />
             </p>
             <Panel title="Your periods on a timeline" note="Each sign is coloured by its lord. Tap a period to open its sub-periods.">
               <DashaTimeline periods={chart.dashas.chara.periods} birth={chart.meta.utc} />
             </Panel>
             <DashaTable periods={chart.dashas.chara.periods} />
             <p className="text-xs text-gray-500">
-              K.N. Rao's rules: no extra year for an exalted lord or deduction for a debilitated one; later cycles repeat the first cycle's years; each mahadasha's antardashas run in that sign's own direction and end with the sign itself.
+              {tr("K.N. Rao's rules: no extra year for an exalted lord or deduction for a debilitated one; later cycles repeat the first cycle's years; each mahadasha's antardashas run in that sign's own direction and end with the sign itself.")}
             </p>
             <DashaYearNote chart={chart} />
           </>
@@ -425,6 +441,7 @@ export function CharaView() {
 }
 
 export function DashaOverviewView() {
+  const tr = useTr()
   return (
     <PageFrame title="All Dasha Overview" intro="The periods currently running in each dasha system.">
       <WithChart>
@@ -444,8 +461,8 @@ export function DashaOverviewView() {
                   const ad = md?.sub?.find((p) => p.start <= now && now < p.end)
                   return (
                     <a key={s.name} href={s.href} className="rounded-xl border border-gray-200 bg-white p-4 transition hover:border-yellow-300 hover:shadow">
-                      <p className="text-sm font-medium text-gray-500">{s.name}</p>
-                      <p className="mt-1 text-lg font-semibold text-gray-900">{md ? `${md.lord}${ad ? ` / ${ad.lord}` : ""}` : "—"}</p>
+                      <p className="text-sm font-medium text-gray-500">{tr(s.name)}</p>
+                      <p className="mt-1 text-lg font-semibold text-gray-900">{md ? tr(`${md.lord}${ad ? ` / ${ad.lord}` : ""}`) : "—"}</p>
                       {md && (
                         <p className="text-xs text-gray-500">
                           {md.start.slice(0, 10)} → {md.end.slice(0, 10)}
@@ -477,13 +494,12 @@ export function VarshphalView() {
 }
 
 function VarshphalContent({ chart }: { chart: BirthChart }) {
+  const tr = useTr()
   const birthYear = Number(chart.input.date.slice(0, 4))
   const [year, setYear] = useState(() => Math.max(birthYear, new Date().getFullYear()))
   const [data, setData] = useState<Varshaphala | null>(null)
   const [error, setError] = useState<string | null>(null)
-  const prefs = usePreferences()
-  const [styleChoice, setStyle] = useState<"north" | "south" | null>(null)
-  const style = styleChoice ?? prefs.chartStyle
+  const [style, setStyle] = useChartStyle()
 
   useEffect(() => {
     let cancelled = false
@@ -503,7 +519,7 @@ function VarshphalContent({ chart }: { chart: BirthChart }) {
       <BirthSummary chart={chart} />
       <div className="flex flex-wrap items-center gap-3">
         <label className="text-sm text-gray-600" htmlFor="vy">
-          Year
+          {tr("Year")}
         </label>
         <input
           id="vy"
@@ -524,14 +540,14 @@ function VarshphalContent({ chart }: { chart: BirthChart }) {
           ]}
         />
       </div>
-      {error && <p className="text-sm text-red-600">{error}</p>}
+      {error && <p className="text-sm text-red-600">{tr(error)}</p>}
       {!data && !error && <ChartLoading />}
       {data && (
         <>
-        <Panel title={`Mudda dasha: the periods of ${year}`} note="The year split among the planets, drawn to scale.">
+        <Panel title={tr("Mudda dasha: the periods of {year}", { year })} note="The year split among the planets, drawn to scale.">
           <DashaTimeline periods={data.muddaDasha} />
         </Panel>
-        <div className="grid gap-8 @3xl:grid-cols-2">
+        <div className="grid grid-cols-[minmax(0,1fr)] gap-8 @3xl:grid-cols-2">
           <div className="flex justify-center">
             <ChartDiagram chart={data.chart} style={style} />
           </div>
@@ -542,16 +558,16 @@ function VarshphalContent({ chart }: { chart: BirthChart }) {
                   ["Varsha pravesh", `${data.praveshLocal} (${data.chart.input.place.timezone})`],
                   ["Age completed", String(data.age)],
                   ["Varsha lagna", `${data.chart.ascendant.signName} ${formatDms(data.chart.ascendant.degree, false)}`],
-                  ["Muntha", `${data.muntha.signName} (house ${data.muntha.house}, lord ${data.muntha.lord})`],
+                  ["Muntha", tr("{signName} (house {house}, lord {lord})", { signName: data.muntha.signName, house: data.muntha.house, lord: data.muntha.lord })],
                 ].map(([k, v]) => (
                   <tr key={k} className="border-t border-gray-100 first:border-t-0">
-                    <td className={`${td} w-40 font-medium text-gray-600`}>{k}</td>
-                    <td className={td}>{v}</td>
+                    <td className={`${td} w-40 font-medium text-gray-600`}>{tr(k)}</td>
+                    <td className={td}>{tr(v)}</td>
                   </tr>
                 ))}
               </tbody>
             </TableShell>
-            <h3 className="font-semibold text-gray-900">Mudda dasha</h3>
+            <h3 className="font-semibold text-gray-900">{tr("Mudda dasha")}</h3>
             <DashaTable periods={data.muddaDasha} />
           </div>
         </div>
@@ -564,6 +580,7 @@ function VarshphalContent({ chart }: { chart: BirthChart }) {
 // ---------------------------------------------------------------- Calculations
 
 export function AshtakavargaView() {
+  const tr = useTr()
   return (
     <PageFrame
       title="Ashtakavarga"
@@ -584,7 +601,7 @@ export function AshtakavargaView() {
               <PrastarakaTable chart={chart} />
             </Disclosure>
             <p className="text-xs text-gray-500">
-              Bindu rules: BPHS as tabulated by B.V. Raman. Some authors (e.g. P.V.R. Narasimha Rao) use different rows for the Moon (from the Moon, Mars and Jupiter) and for Venus (from Mars); totals are the same.
+              {tr("Bindu rules: BPHS as tabulated by B.V. Raman. Some authors (e.g. P.V.R. Narasimha Rao) use different rows for the Moon (from the Moon, Mars and Jupiter) and for Venus (from Mars); totals are the same.")}
             </p>
           </>
         )}
@@ -611,13 +628,14 @@ export function SaptavargaView() {
 const v2 = (n: number) => n.toFixed(2)
 
 function NumberTable({ head, rows }: { head: string[]; rows: (string | number)[][] }) {
+  const tr = useTr()
   return (
     <TableShell>
       <thead className="bg-gray-50">
         <tr>
           {head.map((h, i) => (
             <th key={h} className={`${th} ${i ? "text-right" : ""}`}>
-              {h}
+              {tr(h)}
             </th>
           ))}
         </tr>
@@ -627,7 +645,7 @@ function NumberTable({ head, rows }: { head: string[]; rows: (string | number)[]
           <tr key={String(r[0])} className="border-t border-gray-100">
             {r.map((c, i) => (
               <td key={i} className={`${td} ${i ? "text-right tabular-nums" : "font-medium"}`}>
-                {typeof c === "number" ? v2(c) : c}
+                {typeof c === "number" ? tr(v2(c)) : tr(c)}
               </td>
             ))}
           </tr>
@@ -638,6 +656,7 @@ function NumberTable({ head, rows }: { head: string[]; rows: (string | number)[]
 }
 
 export function ShadbalaView() {
+  const tr = useTr()
   return (
     <PageFrame
       title="Shadbala & Bhava Bala"
@@ -653,7 +672,7 @@ export function ShadbalaView() {
                 <BirthSummary chart={chart} />
                 {!polar && (
                   <p className="rounded-lg bg-yellow-50 px-3 py-2 text-sm text-yellow-900" role="note">
-                    This chart was calculated before strength calculations were added. Generate it again to see Shadbala and Bhava Bala.
+                    {tr("This chart was calculated before strength calculations were added. Generate it again to see Shadbala and Bhava Bala.")}
                   </p>
                 )}
               </>
@@ -693,7 +712,7 @@ export function ShadbalaView() {
                 />
                 {sb.planetaryWars.length > 0 && (
                   <p className="rounded-lg bg-yellow-50 px-3 py-2 text-sm text-yellow-900" role="note">
-                    Planetary war (within 1°): {sb.planetaryWars.map((w) => w.join(" and ")).join("; ")}. Yuddha Bala is not applied, because the rule for the winner has not been validated.
+                    {tr("Planetary war (within 1°): {value}. Yuddha Bala is not applied, because the rule for the winner has not been validated.", { value: sb.planetaryWars.map((w) => w.join(" and ")).join("; ") })}
                   </p>
                 )}
               </Disclosure>
@@ -707,7 +726,7 @@ export function ShadbalaView() {
                 />
               </Disclosure>
               <p className="text-xs text-gray-500">
-                Shadbala is checked against the worked examples of B.V. Raman (Graha and Bhava Balas) and V.P. Jain. Cheshta Bala uses modern mean planetary longitudes; the books use Surya Siddhanta values, which differ most for Mercury.
+                {tr("Shadbala is checked against the worked examples of B.V. Raman (Graha and Bhava Balas) and V.P. Jain. Cheshta Bala uses modern mean planetary longitudes; the books use Surya Siddhanta values, which differ most for Mercury.")}
               </p>
             </>
           )
@@ -718,6 +737,7 @@ export function ShadbalaView() {
 }
 
 export function ShadowPlanetsView() {
+  const tr = useTr()
   return (
     <PageFrame
       title="Shadow Planets (Upagrahas)"
@@ -740,28 +760,28 @@ export function ShadowPlanetsView() {
             <TableShell>
               <thead className="bg-gray-50">
                 <tr>
-                  <th className={th}>Upagraha</th>
-                  <th className={th}>Sign</th>
-                  <th className={th}>Degree</th>
-                  <th className={th}>Nakshatra</th>
-                  <th className={th}>House</th>
+                  <th className={th}>{tr("Upagraha")}</th>
+                  <th className={th}>{tr("Sign")}</th>
+                  <th className={th}>{tr("Degree")}</th>
+                  <th className={th}>{tr("Nakshatra")}</th>
+                  <th className={th}>{tr("House")}</th>
                 </tr>
               </thead>
               <tbody>
                 {chart.upagrahas.map((u) => (
                   <tr key={u.name} className="border-t border-gray-100">
-                    <td className={`${td} font-medium`}>{u.name}</td>
-                    <td className={td}>{u.position.signName}</td>
-                    <td className={`${td} tabular-nums`}>{formatDms(u.position.degree)}</td>
+                    <td className={`${td} font-medium`}>{tr(u.name)}</td>
+                    <td className={td}>{tr(u.position.signName)}</td>
+                    <td className={`${td} tabular-nums`}>{tr(formatDms(u.position.degree))}</td>
                     <td className={td}>
-                      {u.position.nakshatra} ({u.position.pada})
+                      {tr(u.position.nakshatra)} ({u.position.pada})
                     </td>
                     <td className={td}>{u.house}</td>
                   </tr>
                 ))}
               </tbody>
             </TableShell>
-            <p className="text-xs text-gray-500">Gulika is the ascendant at the start of Saturn&apos;s portion of the day/night of birth; Mandi at its middle.</p>
+            <p className="text-xs text-gray-500">{tr("Gulika is the ascendant at the start of Saturn's portion of the day/night of birth; Mandi at its middle.")}</p>
           </>
         )}
       </WithChart>
@@ -778,6 +798,7 @@ export function TransitsView() {
 }
 
 function TransitsContent({ chart }: { chart: BirthChart }) {
+  const tr = useTr()
   const [data, setData] = useState<TransitReport | null>(null)
   const [error, setError] = useState<string | null>(null)
   useEffect(() => {
@@ -791,35 +812,35 @@ function TransitsContent({ chart }: { chart: BirthChart }) {
     }
   }, [chart])
 
-  if (error) return <p className="text-sm text-red-600">{error}</p>
+  if (error) return <p className="text-sm text-red-600">{tr(error)}</p>
   if (!data) return <ChartLoading />
   const sav = chart.ashtakavarga.sav
   const tz = chart.input.place.timezone
   const fmtDate = (iso: string, withTime = true) =>
-    new Intl.DateTimeFormat("en-IN", { timeZone: tz, day: "2-digit", month: "short", year: "numeric", ...(withTime ? { hour: "2-digit", minute: "2-digit", hour12: false } : {}) }).format(new Date(iso))
+    dateTime("en-IN", { timeZone: tz, day: "2-digit", month: "short", year: "numeric", ...(withTime ? { hour: "2-digit", minute: "2-digit", hour12: false } : {}) }).format(new Date(iso))
   return (
     <>
       <BirthSummary chart={chart} />
       <div className="flex flex-wrap gap-3 text-sm">
         <span className={`rounded-full px-3 py-1 ${data.sadeSati.active ? "bg-orange-100 text-orange-800" : "bg-gray-100 text-gray-700"}`}>
-          Sade Sati: {data.sadeSati.active ? `active (${data.sadeSati.phase} phase)` : "not active"}
+          {tr("Sade Sati:")}{" "}{data.sadeSati.active ? tr("active ({phase} phase)", { phase: data.sadeSati.phase }) : tr("not active")}
         </span>
-        {data.kantakaShani && <span className="rounded-full bg-orange-100 px-3 py-1 text-orange-800">Kantaka Shani (Saturn 4th from Moon)</span>}
-        {data.ashtamaShani && <span className="rounded-full bg-red-100 px-3 py-1 text-red-800">Ashtama Shani (Saturn 8th from Moon)</span>}
+        {data.kantakaShani && <span className="rounded-full bg-orange-100 px-3 py-1 text-orange-800">{tr("Kantaka Shani (Saturn 4th from Moon)")}</span>}
+        {data.ashtamaShani && <span className="rounded-full bg-red-100 px-3 py-1 text-red-800">{tr("Ashtama Shani (Saturn 8th from Moon)")}</span>}
         {data.tarabala && (
           <span
             className={`rounded-full px-3 py-1 ${data.tarabala.favourable ? "bg-green-100 text-green-800" : "bg-gray-100 text-gray-700"}`}
-            title="Count from the birth nakshatra to the Moon's nakshatra now; the 1st, 3rd, 5th and 7th taras are unfavourable (Narada Purana 56.21.286)"
+            title={tr("Count from the birth nakshatra to the Moon's nakshatra now; the 1st, 3rd, 5th and 7th taras are unfavourable (Narada Purana 56.21.286)")}
           >
-            Tarabala: {data.tarabala.name} ({data.tarabala.count}) · {data.tarabala.favourable ? "favourable" : "unfavourable"}
+            {tr("Tarabala: {label} ({count}) ·", { label: data.tarabala.name, count: data.tarabala.count })}{" "}{data.tarabala.favourable ? tr("favourable") : tr("unfavourable")}
           </span>
         )}
         {data.chandrabala && (
           <span
             className={`rounded-full px-3 py-1 ${data.chandrabala.favourable ? "bg-green-100 text-green-800" : "bg-gray-100 text-gray-700"}`}
-            title="Moon in the 1st, 3rd, 6th, 7th, 10th or 11th from the natal Moon, without vedha (Narada Purana 56.20.272)"
+            title={tr("Moon in the 1st, 3rd, 6th, 7th, 10th or 11th from the natal Moon, without vedha (Narada Purana 56.20.272)")}
           >
-            Chandrabala: Moon {data.chandrabala.house} from natal Moon · {data.chandrabala.favourable ? "favourable" : data.chandrabala.obstructedBy.length ? `obstructed by ${data.chandrabala.obstructedBy.join(", ")}` : "unfavourable"}
+            {tr("Chandrabala: Moon {house} from natal Moon ·", { house: data.chandrabala.house })}{" "}{data.chandrabala.favourable ? tr("favourable") : data.chandrabala.obstructedBy.length ? tr("obstructed by {value}", { value: data.chandrabala.obstructedBy.join(", ") }) : tr("unfavourable")}
           </span>
         )}
       </div>
@@ -827,17 +848,17 @@ function TransitsContent({ chart }: { chart: BirthChart }) {
       <TableShell>
         <thead className="bg-gray-50">
           <tr>
-            <th className={th}>Planet</th>
-            <th className={th}>Transit sign</th>
-            <th className={th}>Degree</th>
-            <th className={th}>Nakshatra</th>
-            <th className={th}>From Lagna</th>
-            <th className={th}>From Moon</th>
-            <th className={th}>SAV of sign</th>
-            <th className={th} title="Bindus in the transit sign from the planet's own natal BAV">BAV</th>
-            <th className={th} title="Kakshya lord; ✓ if that lord gave a bindu here in the planet's BAV">Kakshya</th>
-            <th className={th}>Vedha</th>
-            <th className={th}>Next sign change</th>
+            <th className={th}>{tr("Planet")}</th>
+            <th className={th}>{tr("Transit sign")}</th>
+            <th className={th}>{tr("Degree")}</th>
+            <th className={th}>{tr("Nakshatra")}</th>
+            <th className={th}>{tr("From Lagna")}</th>
+            <th className={th}>{tr("From Moon")}</th>
+            <th className={th}>{tr("SAV of sign")}</th>
+            <th className={th} title={tr("Bindus in the transit sign from the planet's own natal BAV")}>{tr("BAV")}</th>
+            <th className={th} title={tr("Kakshya lord; ✓ if that lord gave a bindu here in the planet's BAV")}>{tr("Kakshya")}</th>
+            <th className={th}>{tr("Vedha")}</th>
+            <th className={th}>{tr("Next sign change")}</th>
           </tr>
         </thead>
         <tbody>
@@ -846,62 +867,62 @@ function TransitsContent({ chart }: { chart: BirthChart }) {
               <td className={`${td} font-medium`}>
                 <PlanetName id={p.id}>{p.retrograde && p.id !== "Rahu" && p.id !== "Ketu" ? " (R)" : ""}</PlanetName>
               </td>
-              <td className={td}>{p.signName}</td>
-              <td className={`${td} tabular-nums`}>{formatDms(p.degree, false)}</td>
-              <td className={td}>{p.nakshatra}</td>
+              <td className={td}>{tr(p.signName)}</td>
+              <td className={`${td} tabular-nums`}>{tr(formatDms(p.degree, false))}</td>
+              <td className={td}>{tr(p.nakshatra)}</td>
               <td className={td}>{p.houseFromLagna}</td>
               <td className={td}>{p.houseFromMoon}</td>
               <td className={`${td} tabular-nums`}>
                 <ToneTag tone={savTone(p.sav ?? sav[p.sign])} label={String(p.sav ?? sav[p.sign])} />
               </td>
-              <td className={`${td} tabular-nums`}>{p.bav ?? "—"}</td>
-              <td className={`${td} whitespace-nowrap`}>{p.kakshya ? `${p.kakshya.lord}${p.kakshya.bindu ? " ✓" : ""}` : "—"}</td>
+              <td className={`${td} tabular-nums`}>{tr(p.bav ?? "—")}</td>
+              <td className={`${td} whitespace-nowrap`}>{p.kakshya ? `${tr(p.kakshya.lord)}${p.kakshya.bindu ? " ✓" : ""}` : "—"}</td>
               <td className={td}>
                 {!p.vedha || !p.vedha.favourable ? (
                   <span className="text-gray-400">—</span>
                 ) : p.vedha.obstructedBy.length ? (
                   <span className="text-orange-700">
-                    Obstructed by {p.vedha.obstructedBy.join(", ")} ({p.vedha.vedhaHouse})
+                    {tr("Obstructed by {value} ({vedhaHouse})", { value: p.vedha.obstructedBy.join(", "), vedhaHouse: p.vedha.vedhaHouse })}
                   </span>
                 ) : (
-                  <span className="text-green-700">Favourable</span>
+                  <span className="text-green-700">{tr("Favourable")}</span>
                 )}
               </td>
               <td className={`${td} whitespace-nowrap`}>
-                {p.nextIngress ? `${SIGNS[p.nextIngress.sign].name}${p.nextIngress.direct ? "" : " (R)"}, ${fmtDate(p.nextIngress.at)}` : "—"}
+                {p.nextIngress ? tr(`${SIGNS[p.nextIngress.sign].name}${p.nextIngress.direct ? "" : " (R)"}, ${fmtDate(p.nextIngress.at)}`) : "—"}
               </td>
             </tr>
           ))}
         </tbody>
       </TableShell>
       <p className="text-xs text-gray-500">
-        As of {new Date(data.at).toLocaleString()}. Vedha: houses from the natal Moon (Gochara Phaladeepika / Pulippani); Sun–Saturn and Moon–Mercury do not obstruct each other and the Sun does not obstruct Venus. Times in {tz}.
+        {tr("As of {date}. Vedha: houses from the natal Moon (Gochara Phaladeepika / Pulippani); Sun–Saturn and Moon–Mercury do not obstruct each other and the Sun does not obstruct Venus. Times in {tz}.", { date: new Date(data.at).toLocaleString(), tz })}
       </p>
       {data.sadeSatiPeriods && (
         <Section title="Sade Sati periods" note="Saturn in the 12th, 1st or 2nd sign from the natal Moon, from exact ingresses, within 10 years before and 30 years after today. A retrograde exit and re-entry starts a new row.">
           {data.sadeSatiPeriods.length === 0 ? (
-            <p className="text-sm text-gray-500">None in this window.</p>
+            <p className="text-sm text-gray-500">{tr("None in this window.")}</p>
           ) : (
             <TableShell>
               <thead className="bg-gray-50">
                 <tr>
-                  <th className={th}>From</th>
-                  <th className={th}>To</th>
-                  <th className={th}>Phases</th>
+                  <th className={th}>{tr("From")}</th>
+                  <th className={th}>{tr("To")}</th>
+                  <th className={th}>{tr("Phases")}</th>
                 </tr>
               </thead>
               <tbody>
                 {data.sadeSatiPeriods.map((p) => (
                   <tr key={p.start} className="border-t border-gray-100">
                     <td className={`${td} whitespace-nowrap`}>
-                      {p.clippedStart ? <span className="text-gray-500">before </span> : null}
+                      {p.clippedStart ? <span className="text-gray-500">{tr("before")}</span> : null}
                       {fmtDate(p.start, false)}
                     </td>
                     <td className={`${td} whitespace-nowrap`}>
-                      {p.clippedEnd ? <span className="text-gray-500">after </span> : null}
+                      {p.clippedEnd ? <span className="text-gray-500">{tr("after")}</span> : null}
                       {fmtDate(p.end, false)}
                     </td>
-                    <td className={td}>{p.phases.map((ph) => `${ph.phase} ${fmtDate(ph.start, false)} – ${fmtDate(ph.end, false)}`).join("; ")}</td>
+                    <td className={td}>{p.phases.map((ph) => `${tr(ph.phase)} ${fmtDate(ph.start, false)} – ${fmtDate(ph.end, false)}`).join("; ")}</td>
                   </tr>
                 ))}
               </tbody>
@@ -929,6 +950,7 @@ export function PredictionsView() {
 }
 
 function PredictionsContent({ chart }: { chart: BirthChart }) {
+  const tr = useTr()
   const [years, setYears] = useState(20)
   const [data, setData] = useState<PredictionReport | null>(null)
   const [error, setError] = useState<string | null>(null)
@@ -947,56 +969,54 @@ function PredictionsContent({ chart }: { chart: BirthChart }) {
   }, [chart, years])
 
   const tz = chart.input.place.timezone
-  const fmt = (iso: string) => new Intl.DateTimeFormat("en-IN", { timeZone: tz, day: "2-digit", month: "short", year: "numeric" }).format(new Date(iso))
+  const fmt = (iso: string) => dateTime("en-IN", { timeZone: tz, day: "2-digit", month: "short", year: "numeric" }).format(new Date(iso))
   return (
     <>
       <BirthSummary chart={chart} />
       <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
-        Scores are sums of rule points (weights chosen by the developers, not from the texts) and have not been calibrated against real
-        outcomes. They rank windows within this chart; they are not probabilities.
+        {tr("Scores are sums of rule points (weights chosen by the developers, not from the texts) and have not been calibrated against real outcomes. They rank windows within this chart; they are not probabilities.")}
       </div>
       <label className="flex items-center gap-2 text-sm text-gray-700">
-        Look ahead
+        {tr("Look ahead")}
         <select className="rounded-md border border-gray-300 px-2 py-1" value={years} onChange={(e) => setYears(Number(e.target.value))}>
           {[5, 10, 20, 30].map((y) => (
             <option key={y} value={y}>
-              {y} years
+              {tr("{y} years", { y })}
             </option>
           ))}
         </select>
       </label>
-      {error && <p className="text-sm text-red-600">{error}</p>}
+      {error && <p className="text-sm text-red-600">{tr(error)}</p>}
       {!data && !error && <ChartLoading />}
       {data?.categories.map((c) => (
         <Section key={c.category} title={CATEGORY_LABEL[c.category] ?? c.category}>
           <div className="rounded-xl border border-gray-100 p-4">
             <p className="text-sm font-medium text-gray-900">
-              Natal promise: {c.natal.net > 0 ? "+" : ""}
-              {c.natal.net} (supportive {c.natal.supportive}, obstructive {c.natal.obstructive})
+              {tr("Natal promise: {net} (supportive {supportive}, obstructive {obstructive})", { net: `${c.natal.net > 0 ? "+" : ""}${c.natal.net}`, supportive: c.natal.supportive, obstructive: c.natal.obstructive })}
             </p>
             <ul className="mt-2 space-y-1 text-sm">
               {c.natal.rules.map((r) => (
                 <li key={r.ruleId} className={r.holds ? "text-gray-800" : "text-gray-400"}>
                   <span className={r.holds ? (r.effect === "obstructive" ? "text-red-700" : "text-green-700") : ""}>{r.holds ? (r.effect === "obstructive" ? "−" : "+") : "·"}</span>{" "}
-                  <span className="font-mono text-xs">{r.ruleId}</span> {r.text} <span className="text-xs text-gray-500">({r.source ?? "requires validation"}; weight {r.weight})</span>
-                  {r.holds && <span className="block pl-6 text-xs text-gray-500">{r.evidence.join("; ")}</span>}
+                  <span className="font-mono text-xs">{tr(r.ruleId)}</span> {tr(r.text)} <span className="text-xs text-gray-500">{tr("({value}; weight {weight})", { value: r.source ?? "requires validation", weight: r.weight })}</span>
+                  {r.holds && <span className="block pl-6 text-xs text-gray-500">{tr(r.evidence.join("; "))}</span>}
                 </li>
               ))}
             </ul>
           </div>
           {c.profession && (
             <div className="rounded-xl border border-gray-100 p-4 text-sm text-gray-700">
-              <p className="font-medium text-gray-900">Profession indicators (Phaladeepika 5.1–5.8)</p>
+              <p className="font-medium text-gray-900">{tr("Profession indicators (Phaladeepika 5.1–5.8)")}</p>
               {c.profession.map((p) => (
                 <p key={p.from} className="mt-1">
-                  From the {p.from}: 10th lord {p.tenthLord}, its navamsa lord {p.navamsaLord} — {p.indication}.
+                  {tr("From the {from}: 10th lord {tenthLord}, its navamsa lord {navamsaLord} — {indication}.", { from: p.from, tenthLord: p.tenthLord, navamsaLord: p.navamsaLord, indication: p.indication })}
                 </p>
               ))}
-              <p className="mt-1 text-xs text-gray-500">The text uses the stronger of the Lagna and the Moon; both are shown.</p>
+              <p className="mt-1 text-xs text-gray-500">{tr("The text uses the stronger of the Lagna and the Moon; both are shown.")}</p>
             </div>
           )}
           {c.windows.length === 0 ? (
-            <p className="text-sm text-gray-500">No supported window in this range.</p>
+            <p className="text-sm text-gray-500">{tr("No supported window in this range.")}</p>
           ) : (
             <>
             <WindowTimeline windows={c.windows} years={years} format={fmt} />
@@ -1004,10 +1024,10 @@ function PredictionsContent({ chart }: { chart: BirthChart }) {
               <thead className="bg-gray-50">
                 <tr>
                   <th className={th}>#</th>
-                  <th className={th}>Best stretch</th>
-                  <th className={th}>Dasha</th>
-                  <th className={th}>Score</th>
-                  <th className={th}>Breakdown</th>
+                  <th className={th}>{tr("Best stretch")}</th>
+                  <th className={th}>{tr("Dasha")}</th>
+                  <th className={th}>{tr("Score")}</th>
+                  <th className={th}>{tr("Breakdown")}</th>
                 </tr>
               </thead>
               <tbody>
@@ -1016,10 +1036,10 @@ function PredictionsContent({ chart }: { chart: BirthChart }) {
                     <td className={td}>{i + 1}</td>
                     <td className={`${td} whitespace-nowrap`}>
                       {fmt(w.start)} – {fmt(w.end)}
-                      {w.period && <span className="block text-xs text-gray-500">within {fmt(w.period.start)} – {fmt(w.period.end)}</span>}
+                      {w.period && <span className="block text-xs text-gray-500">{tr("within {start} – {end}", { start: fmt(w.period.start), end: fmt(w.period.end) })}</span>}
                     </td>
                     <td className={`${td} whitespace-nowrap`}>
-                      {w.mahadasha} / {w.antardasha}
+                      {tr(w.mahadasha)} / {tr(w.antardasha)}
                     </td>
                     <td className={`${td} tabular-nums font-medium`}>{w.score}</td>
                     <td className={`${td} text-xs text-gray-600`}>
@@ -1029,7 +1049,7 @@ function PredictionsContent({ chart }: { chart: BirthChart }) {
                             {k.points > 0 ? "+" : ""}
                             {k.points}
                           </span>{" "}
-                          <span className="font-mono">{k.ruleId}</span> {k.detail}
+                          <span className="font-mono">{tr(k.ruleId)}</span> {tr(k.detail)}
                         </span>
                       ))}
                     </td>
@@ -1041,13 +1061,12 @@ function PredictionsContent({ chart }: { chart: BirthChart }) {
           )}
           {c.changes.length > 0 && (
             <p className="text-sm text-gray-600">
-              <b>Periods indicating change of position</b> (Phaladeepika 20.14, 20.28):{" "}
-              {c.changes.map((w) => `${w.mahadasha}/${w.antardasha} ${fmt(w.start)} – ${fmt(w.end)}`).join("; ")}
+              <b>{tr("Periods indicating change of position")}</b>{" "}{tr("(Phaladeepika 20.14, 20.28): {value}", { value: c.changes.map((w) => `${w.mahadasha}/${w.antardasha} ${fmt(w.start)} – ${fmt(w.end)}`).join("; ") })}
             </p>
           )}
         </Section>
       ))}
-      {data && data.notes.length > 0 && <p className="text-xs text-gray-500">{data.notes.join(" ")}</p>}
+      {data && data.notes.length > 0 && <p className="text-xs text-gray-500">{tr(data.notes.join(" "))}</p>}
     </>
   )
 }

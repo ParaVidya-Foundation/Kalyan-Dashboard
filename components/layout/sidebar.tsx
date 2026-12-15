@@ -8,6 +8,7 @@ import { cn } from "@/lib/utils"
 import { NAV_SECTIONS, moduleForPath, sectionOf, type NavModule, type NavSection } from "@/lib/nav/modules"
 import { useNavStore } from "@/lib/nav/nav-store"
 import { ModuleIcon, SidebarSearch, type SidebarSearchHandle } from "@/components/layout/sidebar-search"
+import { useTr } from "@/lib/i18n"
 
 type Device = "mobile" | "tablet" | "laptop" | "desktop"
 
@@ -29,6 +30,7 @@ const iconButton =
   "grid h-11 w-11 shrink-0 place-items-center rounded-2xl text-indigo-900/65 outline-none transition duration-200 hover:bg-white hover:text-indigo-950 hover:shadow-[0_4px_14px_-6px_rgba(30,27,75,0.3)] focus-visible:ring-2 focus-visible:ring-amber-500"
 
 const NavLink = memo(function NavLink({ item, active, onNavigate }: { item: NavModule; active: boolean; onNavigate: () => void }) {
+  const tr = useTr()
   return (
     <Link
       href={item.href}
@@ -42,9 +44,9 @@ const NavLink = memo(function NavLink({ item, active, onNavigate }: { item: NavM
       )}
     >
       <ModuleIcon item={item} active={active} />
-      <span className="min-w-0 flex-1 truncate transition-transform duration-200 group-hover:translate-x-0.5 motion-reduce:transform-none">{item.label}</span>
+      <span className="min-w-0 flex-1 truncate transition-transform duration-200 group-hover:translate-x-0.5 motion-reduce:transform-none">{tr(item.label)}</span>
       {item.soon && (
-        <span className={cn("shrink-0 rounded-full px-1.5 py-0.5 text-[11px]", active ? "bg-white/15 text-white" : "bg-indigo-950/[0.06] text-indigo-950/70")}>Soon</span>
+        <span className={cn("shrink-0 rounded-full px-1.5 py-0.5 text-[11px]", active ? "bg-white/15 text-white" : "bg-indigo-950/[0.06] text-indigo-950/70")}>{tr("Soon")}</span>
       )}
     </Link>
   )
@@ -64,6 +66,7 @@ const Section = memo(function Section({
   onToggle: (id: string, open: boolean) => void
   onNavigate: () => void
 }) {
+  const tr = useTr()
   const id = useId()
   const Icon = section.icon
   return (
@@ -78,7 +81,7 @@ const Section = memo(function Section({
         <span className="grid w-8 shrink-0 place-items-center">
           <Icon aria-hidden className={cn("h-4 w-4", activeHref ? "text-amber-600" : "text-indigo-900/55")} strokeWidth={1.75} />
         </span>
-        <span className="flex-1 truncate">{section.title}</span>
+        <span className="flex-1 truncate">{tr(section.title)}</span>
         {!open && activeHref && <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-amber-500" />}
         <ChevronDown aria-hidden className={cn("h-4 w-4 text-indigo-900/45 transition-transform duration-300 motion-reduce:transition-none", !open && "-rotate-90")} />
       </button>
@@ -104,12 +107,13 @@ const Section = memo(function Section({
 
 /** Label that appears beside a compact-mode button on hover or keyboard focus. */
 function Tooltip({ children }: { children: string }) {
+  const tr = useTr()
   return (
     <span
       aria-hidden
       className="pointer-events-none absolute left-full top-1/2 z-10 ml-3 -translate-x-1 -translate-y-1/2 whitespace-nowrap rounded-lg bg-indigo-950 px-2.5 py-1.5 text-xs font-medium text-white opacity-0 shadow-lg transition duration-150 group-hover/tip:translate-x-0 group-hover/tip:opacity-100 group-has-[:focus-visible]/tip:translate-x-0 group-has-[:focus-visible]/tip:opacity-100"
     >
-      {children}
+      {tr(children)}
     </span>
   )
 }
@@ -119,6 +123,7 @@ function Tooltip({ children }: { children: string }) {
  * beside the rail, so every module stays one step away without a 40-icon column.
  */
 function Rail({ current, onSearch, onExpand }: { current?: NavModule; onSearch: () => void; onExpand: () => void }) {
+  const tr = useTr()
   const root = useRef<HTMLDivElement>(null)
   const panel = useRef<HTMLDivElement>(null)
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
@@ -173,20 +178,20 @@ function Rail({ current, onSearch, onExpand }: { current?: NavModule; onSearch: 
     >
       <div className="flex flex-col items-center gap-1 pb-2 pt-3">
         <div className="group/tip relative">
-          <button type="button" aria-label="Expand sidebar" onClick={onExpand} onMouseEnter={hide} className={iconButton}>
+          <button type="button" aria-label={tr("Expand sidebar")} onClick={onExpand} onMouseEnter={hide} className={iconButton}>
             <PanelLeftOpen className="h-5 w-5" strokeWidth={1.75} />
           </button>
-          <Tooltip>Expand sidebar</Tooltip>
+          <Tooltip>{tr("Expand sidebar")}</Tooltip>
         </div>
         <div className="group/tip relative">
-          <button type="button" aria-label="Search astrology tools" onClick={onSearch} onMouseEnter={hide} className={iconButton}>
+          <button type="button" aria-label={tr("Search astrology tools")} onClick={onSearch} onMouseEnter={hide} className={iconButton}>
             <Search className="h-5 w-5" strokeWidth={1.75} />
           </button>
-          <Tooltip>Search (Ctrl K)</Tooltip>
+          <Tooltip>{tr("Search (Ctrl K)")}</Tooltip>
         </div>
       </div>
       <nav
-        aria-label="Astrology tools"
+        aria-label={tr("Astrology tools")}
         className="flex min-h-0 flex-1 flex-col items-center gap-1 overflow-y-auto border-t border-indigo-950/[0.07] py-2 [scrollbar-width:none]"
       >
         {NAV_SECTIONS.map((s) => {
@@ -198,7 +203,7 @@ function Rail({ current, onSearch, onExpand }: { current?: NavModule; onSearch: 
               key={s.id}
               type="button"
               data-section={s.id}
-              aria-label={s.title}
+              aria-label={tr(s.title)}
               aria-expanded={opened}
               aria-controls={opened ? "nav-flyout" : undefined}
               onPointerEnter={(e) => e.pointerType === "mouse" && show(s.id, e.currentTarget)}
@@ -227,13 +232,13 @@ function Rail({ current, onSearch, onExpand }: { current?: NavModule; onSearch: 
           ref={panel}
           key={section.id}
           role="group"
-          aria-label={section.title}
+          aria-label={tr(section.title)}
           onPointerEnter={() => clearTimeout(timer.current)}
           onPointerLeave={(e) => e.pointerType === "mouse" && hideSoon()}
           style={{ top }}
           className="nav-scroll absolute left-full ml-2 max-h-[calc(100%-1rem)] w-64 nav-in overflow-y-auto overscroll-contain rounded-2xl border border-white/80 bg-white/95 p-2 shadow-[0_24px_60px_-20px_rgba(30,27,75,0.4)] ring-1 ring-indigo-950/[0.06] backdrop-blur-xl"
         >
-          <p className="px-2 pb-1.5 pt-1 text-[13px] font-semibold text-indigo-950">{section.title}</p>
+          <p className="px-2 pb-1.5 pt-1 text-[13px] font-semibold text-indigo-950">{tr(section.title)}</p>
           <ul className="space-y-0.5">
             {section.items.map((item) => (
               <li key={item.href}>
@@ -253,6 +258,7 @@ function Rail({ current, onSearch, onExpand }: { current?: NavModule; onSearch: 
  * Phones: a drawer behind the "Tools" button.
  */
 export default function Sidebar({ className }: { className?: string }) {
+  const tr = useTr()
   const pathname = usePathname() || "/"
   const current = moduleForPath(pathname)
   const currentHref = current?.href
@@ -387,12 +393,12 @@ export default function Sidebar({ className }: { className?: string }) {
         ref={menuButton}
         type="button"
         onClick={() => setOverlay(true)}
-        aria-label="Open astrology tools"
+        aria-label={tr("Open astrology tools")}
         aria-expanded={drawerOpen}
         className="fixed bottom-5 left-5 z-40 inline-flex h-14 items-center gap-2 rounded-full bg-indigo-950 px-5 text-sm font-medium text-white shadow-[0_14px_34px_-10px_rgba(30,27,75,0.75)] outline-none transition focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-2 active:scale-95 md:hidden"
       >
         <Menu aria-hidden className="h-5 w-5 text-amber-300" />
-        Tools
+        {tr("Tools")}
       </button>
 
       <aside
@@ -401,7 +407,7 @@ export default function Sidebar({ className }: { className?: string }) {
         inert={ready && mobile && !overlay}
         role={drawerOpen ? "dialog" : undefined}
         aria-modal={drawerOpen || undefined}
-        aria-label="Astrology tools"
+        aria-label={tr("Astrology tools")}
         className={cn(
           "fixed inset-y-0 left-0 z-[60] w-[min(20rem,88vw)] shrink-0 duration-300 ease-out motion-reduce:transition-none",
           "md:sticky md:bottom-auto md:top-[var(--header-h,64px)] md:h-[calc(100dvh-var(--header-h,64px))]",
@@ -447,8 +453,8 @@ export default function Sidebar({ className }: { className?: string }) {
                   <button
                     type="button"
                     data-close
-                    aria-label={overlay ? "Close sidebar" : "Collapse sidebar"}
-                    title={overlay ? "Close" : "Collapse"}
+                    aria-label={overlay ? tr("Close sidebar") : tr("Collapse sidebar")}
+                    title={overlay ? tr("Close") : tr("Collapse")}
                     onClick={() => (overlay || mobile ? closeOverlay() : setCollapsed(true))}
                     className={iconButton}
                   >
@@ -456,7 +462,7 @@ export default function Sidebar({ className }: { className?: string }) {
                   </button>
                 }
               >
-                <nav ref={navBox} aria-label="Astrology tools" className="nav-scroll h-full overflow-y-auto overscroll-contain px-3 pb-8">
+                <nav ref={navBox} aria-label={tr("Astrology tools")} className="nav-scroll h-full overflow-y-auto overscroll-contain px-3 pb-8">
                   {NAV_SECTIONS.map((s) => (
                     <Section
                       key={s.id}

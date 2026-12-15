@@ -4,6 +4,7 @@ import React from "react";
 import { m as motion } from "framer-motion";
 import { Calendar, User } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { useTr } from "@/lib/i18n"
 
 interface ResearchPaperCardProps {
   title: string;
@@ -20,6 +21,7 @@ export const ResearchPaperCard: React.FC<ResearchPaperCardProps> = ({
   description,
   link = "#",
 }) => {
+  const tr = useTr()
   return (
     <motion.div
       whileHover={{ y: -5 }}
@@ -55,7 +57,7 @@ export const ResearchPaperCard: React.FC<ResearchPaperCardProps> = ({
           className="bg-gradient-to-r from-blue-500 to-purple-600 hover:from-blue-600 hover:to-purple-700 text-white font-medium px-5 py-2 rounded-xl shadow-md transition-all duration-200"
         >
           <a href={link} target="_blank" rel="noopener noreferrer">
-            Read Paper →
+            {tr("Read Paper →")}
           </a>
         </Button>
       </div>

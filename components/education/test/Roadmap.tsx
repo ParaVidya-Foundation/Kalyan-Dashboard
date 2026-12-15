@@ -3,6 +3,7 @@
 import React from "react";
 import Link from "next/link";
 import { m as motion } from "framer-motion";
+import { useTr } from "@/lib/i18n"
 
 /* -------------------------------- TYPES -------------------------------- */
 
@@ -87,6 +88,7 @@ const card = {
 /* -------------------------------- COMPONENT -------------------------------- */
 
 const Roadmap: React.FC = () => {
+  const tr = useTr()
   return (
     <section className="relative py-20">
       {/* Header */}
@@ -97,10 +99,10 @@ const Roadmap: React.FC = () => {
           transition={{ duration: 0.8 }}
           className="text-4xl sm:text-5xl font-semibold tracking-tight text-gray-900"
         >
-          Vedic Astrology Roadmap
+          {tr("Vedic Astrology Roadmap")}
         </motion.h1>
         <p className="mt-4 text-gray-600 text-sm sm:text-base">
-          A structured, traditional yet modern path to mastering Jyotish.
+          {tr("A structured, traditional yet modern path to mastering Jyotish.")}
         </p>
       </div>
 
@@ -136,7 +138,7 @@ const Roadmap: React.FC = () => {
                   <Link href="/education/test/Roadmap/Topic">
                     <div className="group cursor-pointer h-full rounded-2xl border border-gray-200 bg-white/70 backdrop-blur-xl p-6 shadow-sm hover:shadow-xl transition-all duration-500 hover:-translate-y-1">
                       <span className="text-xs font-medium text-gray-400">
-                        Step {item.step}
+                        {tr("Step {step}", { step: item.step })}
                       </span>
                       <h4 className="mt-2 text-lg font-semibold text-gray-900 group-hover:text-indigo-600 transition-colors">
                         {item.title}
@@ -146,7 +148,7 @@ const Roadmap: React.FC = () => {
                       </p>
 
                       <div className="mt-4 text-sm font-medium text-indigo-600 opacity-0 group-hover:opacity-100 transition-opacity">
-                        Explore →
+                        {tr("Explore →")}
                       </div>
                     </div>
                   </Link>

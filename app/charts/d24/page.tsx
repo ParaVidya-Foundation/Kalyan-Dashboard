@@ -3,6 +3,7 @@ import { Metadata } from "next";
 import { DivisionalChartHeader } from "@/components/charts/divisional-chart-header";
 import { ChartSwitcher } from "@/components/charts/ChartSwitcher";
 import { ChartSection } from "@/components/charts/chart-section";
+import { T } from "@/lib/i18n"
 
 export const metadata: Metadata = {
   title: "D24 Chaturvimshamsa Chart - Education & Learning | Kalyan Dashboard",
@@ -23,78 +24,78 @@ export default function D24ChartPage() {
 
         <ChartSection title="What This Chart Represents">
           <ul className="space-y-3 list-disc list-inside text-gray-700">
-            <li>Education and academic pursuits</li>
-            <li>Learning abilities and intelligence</li>
-            <li>Knowledge acquisition and retention</li>
-            <li>Academic success and achievements</li>
-            <li>Intellectual pursuits and studies</li>
-            <li>Higher education and specialization</li>
+            <li><T>Education and academic pursuits</T></li>
+            <li><T>Learning abilities and intelligence</T></li>
+            <li><T>Knowledge acquisition and retention</T></li>
+            <li><T>Academic success and achievements</T></li>
+            <li><T>Intellectual pursuits and studies</T></li>
+            <li><T>Higher education and specialization</T></li>
           </ul>
         </ChartSection>
 
         <ChartSection title="How Astrologers Interpret This Chart" delay={0.1}>
           <p className="mb-4">
-            The Chaturvimshamsa chart divides each sign into twenty-four equal parts. This chart is specifically designed to analyze education, learning abilities, and academic success.
+            <T>The Chaturvimshamsa chart divides each sign into twenty-four equal parts. This chart is specifically designed to analyze education, learning abilities, and academic success.</T>
           </p>
           <p>
-            The 5th house represents education and learning, while Mercury and Jupiter are key planets. Strong benefics indicate excellent learning abilities, academic success, and intellectual pursuits. The chart reveals the type of education and learning style most suitable for the native.
+            <T>The 5th house represents education and learning, while Mercury and Jupiter are key planets. Strong benefics indicate excellent learning abilities, academic success, and intellectual pursuits. The chart reveals the type of education and learning style most suitable for the native.</T>
           </p>
         </ChartSection>
 
         <ChartSection title="What This Chart Reveals in Your Life" delay={0.2}>
           <ul className="space-y-3 list-disc list-inside text-gray-700">
-            <li><strong>Learning Abilities:</strong> Natural intelligence and learning capacity</li>
-            <li><strong>Academic Success:</strong> Achievements and performance in studies</li>
-            <li><strong>Education Type:</strong> Most suitable fields of study</li>
-            <li><strong>Knowledge Retention:</strong> Ability to acquire and retain information</li>
-            <li><strong>Intellectual Pursuits:</strong> Interests and inclinations in learning</li>
-            <li><strong>Higher Education:</strong> Potential for advanced studies and specialization</li>
-            <li><strong>Teaching Abilities:</strong> Capacity to share knowledge and teach</li>
+            <li><strong><T>Learning Abilities:</T></strong>{" "}<T>Natural intelligence and learning capacity</T></li>
+            <li><strong><T>Academic Success:</T></strong>{" "}<T>Achievements and performance in studies</T></li>
+            <li><strong><T>Education Type:</T></strong>{" "}<T>Most suitable fields of study</T></li>
+            <li><strong><T>Knowledge Retention:</T></strong>{" "}<T>Ability to acquire and retain information</T></li>
+            <li><strong><T>Intellectual Pursuits:</T></strong>{" "}<T>Interests and inclinations in learning</T></li>
+            <li><strong><T>Higher Education:</T></strong>{" "}<T>Potential for advanced studies and specialization</T></li>
+            <li><strong><T>Teaching Abilities:</T></strong>{" "}<T>Capacity to share knowledge and teach</T></li>
           </ul>
         </ChartSection>
 
         <ChartSection title="When This Chart Becomes Important" delay={0.3}>
           <p className="mb-4">
-            The D24 Chaturvimshamsa chart is essential for:
+            <T>The D24 Chaturvimshamsa chart is essential for:</T>
           </p>
           <ul className="space-y-3 list-disc list-inside text-gray-700">
-            <li>Educational guidance and career choices</li>
-            <li>Understanding learning abilities and styles</li>
-            <li>Predicting academic success and achievements</li>
-            <li>Choosing appropriate fields of study</li>
-            <li>Timing educational pursuits and higher studies</li>
-            <li>Assessing intellectual capabilities</li>
-            <li>Understanding knowledge acquisition patterns</li>
+            <li><T>Educational guidance and career choices</T></li>
+            <li><T>Understanding learning abilities and styles</T></li>
+            <li><T>Predicting academic success and achievements</T></li>
+            <li><T>Choosing appropriate fields of study</T></li>
+            <li><T>Timing educational pursuits and higher studies</T></li>
+            <li><T>Assessing intellectual capabilities</T></li>
+            <li><T>Understanding knowledge acquisition patterns</T></li>
           </ul>
         </ChartSection>
 
         <ChartSection title="Classical References" delay={0.4}>
           <p className="mb-4">
-            According to classical texts, Chaturvimshamsa (one-twenty-fourth division) is for analyzing education and learning (Vidya). The 5th house represents education, learning, and intelligence (Putra Bhava).
+            <T>According to classical texts, Chaturvimshamsa (one-twenty-fourth division) is for analyzing education and learning (Vidya). The 5th house represents education, learning, and intelligence (Putra Bhava).</T>
           </p>
           <p>
-            Mercury represents learning abilities and education, while Jupiter represents higher education, wisdom, and teaching. When these planets are strong in the 5th house, the native excels in studies and academic pursuits. Vidya Yoga (education-giving combinations) indicate academic excellence.
+            <T>Mercury represents learning abilities and education, while Jupiter represents higher education, wisdom, and teaching. When these planets are strong in the 5th house, the native excels in studies and academic pursuits. Vidya Yoga (education-giving combinations) indicate academic excellence.</T>
           </p>
         </ChartSection>
 
         <ChartSection title="Sample Analysis" delay={0.5}>
           <div className="space-y-5">
             <div className="bg-gradient-to-r from-yellow-50/80 to-yellow-50/40 border-l-4 border-yellow-400 p-5 sm:p-6 rounded-r-xl shadow-sm">
-              <p className="font-semibold text-gray-900 mb-2 text-lg">Strong Mercury in 5th House</p>
+              <p className="font-semibold text-gray-900 mb-2 text-lg"><T>Strong Mercury in 5th House</T></p>
               <p className="text-gray-700 text-[15px] leading-relaxed">
-                Indicates excellent learning abilities, quick grasp of knowledge, and academic success. Natural aptitude for studies and education. Success in communication-based fields and intellectual pursuits.
+                <T>Indicates excellent learning abilities, quick grasp of knowledge, and academic success. Natural aptitude for studies and education. Success in communication-based fields and intellectual pursuits.</T>
               </p>
             </div>
             <div className="bg-gradient-to-r from-yellow-50/80 to-yellow-50/40 border-l-4 border-yellow-400 p-5 sm:p-6 rounded-r-xl shadow-sm">
-              <p className="font-semibold text-gray-900 mb-2 text-lg">Jupiter-Mercury Combination</p>
+              <p className="font-semibold text-gray-900 mb-2 text-lg"><T>Jupiter-Mercury Combination</T></p>
               <p className="text-gray-700 text-[15px] leading-relaxed">
-                Suggests higher education success, teaching abilities, and deep knowledge in specialized fields. Academic excellence and wisdom. Success in research, teaching, or knowledge-based professions.
+                <T>Suggests higher education success, teaching abilities, and deep knowledge in specialized fields. Academic excellence and wisdom. Success in research, teaching, or knowledge-based professions.</T>
               </p>
             </div>
             <div className="bg-gradient-to-r from-yellow-50/80 to-yellow-50/40 border-l-4 border-yellow-400 p-5 sm:p-6 rounded-r-xl shadow-sm">
-              <p className="font-semibold text-gray-900 mb-2 text-lg">Vidya Yoga Formation</p>
+              <p className="font-semibold text-gray-900 mb-2 text-lg"><T>Vidya Yoga Formation</T></p>
               <p className="text-gray-700 text-[15px] leading-relaxed">
-                Special combinations indicating excellent education, academic achievements, and success in intellectual pursuits throughout life. Natural talent for learning and knowledge sharing.
+                <T>Special combinations indicating excellent education, academic achievements, and success in intellectual pursuits throughout life. Natural talent for learning and knowledge sharing.</T>
               </p>
             </div>
           </div>

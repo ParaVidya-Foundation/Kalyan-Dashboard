@@ -5,6 +5,7 @@ import { m as motion } from "framer-motion";
 import Image from "next/image";
 import EduSearchBox from "../../education/Book/edusearchbox";
 import { ResearchTopics } from "./researchtopics";
+import { useTr } from "@/lib/i18n"
 
 interface PaperHeroSectionProps {
   onSearchChange?: (query: string) => void;
@@ -17,6 +18,7 @@ export const PaperHeroSection: React.FC<PaperHeroSectionProps> = ({
   onTopicSelect,
   selectedTopic,
 }) => {
+  const tr = useTr()
   const [searchKey, setSearchKey] = useState(0);
 
   const handleSearch = (val: string) => {
@@ -46,12 +48,12 @@ export const PaperHeroSection: React.FC<PaperHeroSectionProps> = ({
           >
             <Image
               src="/Logo/ParavidyaFoundation.png"
-              alt="ParaVidya Foundation"
+              alt={tr("ParaVidya Foundation")}
               width={20}
               height={20}
               className="object-contain"
             />
-            <span>Backed by ParaVidya Foundation</span>
+            <span>{tr("Backed by ParaVidya Foundation")}</span>
           </a>
         </motion.div>
 
@@ -62,14 +64,14 @@ export const PaperHeroSection: React.FC<PaperHeroSectionProps> = ({
         transition={{ delay: 0.2 }}
         className="mx-auto max-w-3xl text-3xl font-bold leading-tight text-gray-900 sm:text-5xl md:text-6xl"
       >
-        World's Largest <br />
+        {tr("World's Largest")}{" "}<br />
         <span className="relative inline-block">
           <span className="relative z-10 rounded-sm bg-yellow-300 px-2 py-0.5">
-            Astrology Research Paper
+            {tr("Astrology Research Paper")}
           </span>
         </span>
         <br />
-        Collection
+        {tr("Collection")}
       </motion.h1>
 
       {/* Search Bar */}
@@ -81,7 +83,7 @@ export const PaperHeroSection: React.FC<PaperHeroSectionProps> = ({
         className="mt-10 w-full max-w-2xl"
       >
         <EduSearchBox
-          placeholder="Search Your Topic"
+          placeholder={tr("Search Your Topic")}
           onSearch={handleSearch}
           enableRealtimeSearch={true}
           redirectTo={undefined}

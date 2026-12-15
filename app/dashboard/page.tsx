@@ -7,8 +7,10 @@ import { ChartLoading } from "@/components/astro/chart-guard"
 import { Breadcrumbs } from "@/components/layout/breadcrumbs"
 import { Button } from "@/components/ui/button"
 import { useCurrentChart } from "@/lib/store"
+import { useTr } from "@/lib/i18n"
 
 export default function DashboardPage() {
+  const tr = useTr()
   const { chart, ready } = useCurrentChart()
 
   if (!ready) return <ChartLoading />
@@ -22,11 +24,11 @@ export default function DashboardPage() {
               <span className="text-3xl">📊</span>
             </div>
           </motion.div>
-          <h2 className="mb-2 text-2xl font-semibold text-gray-900">No Kundli Found</h2>
-          <p className="mb-6 text-gray-600">Please generate a Kundli first to view your dashboard.</p>
+          <h2 className="mb-2 text-2xl font-semibold text-gray-900">{tr("No Kundli Found")}</h2>
+          <p className="mb-6 text-gray-600">{tr("Please generate a Kundli first to view your dashboard.")}</p>
           <Link href="/">
             <Button className="bg-gradient-to-r from-yellow-400 to-yellow-600 text-white shadow-[0_4px_12px_rgba(255,244,194,0.4)] hover:from-yellow-500 hover:to-yellow-700">
-              Generate Kundli
+              {tr("Generate Kundli")}
             </Button>
           </Link>
         </div>
@@ -38,8 +40,8 @@ export default function DashboardPage() {
     <div className="mx-auto max-w-7xl">
       <Breadcrumbs />
       <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4 }} className="mb-8">
-        <h1 className="mb-2 text-4xl font-semibold tracking-tight text-gray-900">Kundli Dashboard</h1>
-        <p className="text-lg text-gray-600">Charts, dashas and calculations for {chart.input.name}</p>
+        <h1 className="mb-2 text-4xl font-semibold tracking-tight text-gray-900">{tr("Kundli Dashboard")}</h1>
+        <p className="text-lg text-gray-600">{tr("Charts, dashas and calculations for {name}", { name: chart.input.name })}</p>
       </motion.div>
       <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, delay: 0.1 }}>
         <DashboardOverview />

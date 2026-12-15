@@ -2,6 +2,7 @@
 
 import { m as motion } from "framer-motion";
 import * as React from "react";
+import { useTr } from "@/lib/i18n"
 
 export type TopicProps = {
   title: string;
@@ -13,6 +14,7 @@ export type TopicProps = {
 const EASE = [0.19, 1, 0.22, 1] as const;
 
 export default function Topic({ title, author, description, className }: TopicProps) {
+  const tr = useTr()
   return (
     <motion.section
       itemScope
@@ -27,7 +29,7 @@ export default function Topic({ title, author, description, className }: TopicPr
         "font-mono text-[13px] leading-relaxed",
         className || "",
       ].join(" ")}
-      aria-label="Paper topic"
+      aria-label={tr("Paper topic")}
     >
       {/* Title */}
       <h1
@@ -39,7 +41,7 @@ export default function Topic({ title, author, description, className }: TopicPr
 
       {/* Author */}
       <p className="mt-2 text-[13px] sm:text-[14px] text-neutral-600 dark:text-neutral-400">
-        By{" "}
+        {tr("By")}{" "}
         <span itemProp="author" itemScope itemType="https://schema.org/Person">
           <span
             itemProp="name"
