@@ -248,6 +248,19 @@ export type Database = {
         Update: { payload?: Json; created_at?: string }
         Relationships: []
       }
+      // ---- Knowledge library (20261217100000). Server access only.
+      library_entries: {
+        Row: { slug: string; data: Json; status: "draft" | "published"; hidden: boolean; draft: Json | null; updated_by: string | null; created_at: string; updated_at: string }
+        Insert: { slug: string; data: Json; status?: "draft" | "published"; hidden?: boolean; draft?: Json | null; updated_by?: string | null }
+        Update: { data?: Json; status?: "draft" | "published"; hidden?: boolean; draft?: Json | null; updated_by?: string | null }
+        Relationships: []
+      }
+      library_entry_revisions: {
+        Row: { id: number; slug: string; data: Json; status: "draft" | "published"; hidden: boolean; actor_id: string | null; note: string | null; created_at: string }
+        Insert: { slug: string; data: Json; status: "draft" | "published"; hidden?: boolean; actor_id?: string | null; note?: string | null }
+        Update: never
+        Relationships: []
+      }
     }
     Views: { [_ in never]: never }
     Functions: {

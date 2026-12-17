@@ -6,6 +6,8 @@ import type { Compatibility, DoshaException, Finding, PersonReading, PlanetReadi
 import { signGlyph } from "@/lib/format-birth"
 import { cn } from "@/lib/utils"
 import { tr, useTr } from "@/lib/i18n"
+import { Term } from "@/components/education/library/term"
+import { slugForName } from "@/lib/library/slugs"
 
 /** The compatibility report. Every figure and sentence comes from the match API; nothing is worked out here. */
 type Pair = { boy: string; girl: string }
@@ -187,6 +189,19 @@ function AtAGlance({ a, result, names }: { a: Compatibility; result: MatchRespon
   )
 }
 
+/** Each koota row's entry in the library. */
+const KOOTA_SLUG: Record<string, string> = {
+  Varna: "varna-koota", Vashya: "vashya-koota", Tara: "tara-koota", Yoni: "yoni-koota",
+  "Graha Maitri": "graha-maitri-koota", Gana: "gana-koota", Bhakoot: "bhakoot-dosha", Nadi: "nadi-koota",
+}
+
+/** A sign, graha or nakshatra name with its infotip; anything else as plain (translated) text. */
+function NameTerm({ name }: { name: string }) {
+  const tr = useTr()
+  const slug = slugForName(name)
+  return slug ? <Term slug={slug}>{tr(name)}</Term> : <>{tr(name)}</>
+}
+
 function GunaMilan({ result: { match, boy, girl } }: { result: MatchResponse }) {
   const tr = useTr()
   return (
@@ -198,7 +213,7 @@ function GunaMilan({ result: { match, boy, girl } }: { result: MatchResponse }) 
             <li key={k.name}>
               <div className="flex items-baseline justify-between gap-3">
                 <p className="min-w-0 text-sm">
-                  <b className="text-[15px] font-semibold">{tr(k.name)}</b> <span className="text-stone-600">{tr(k.description)}</span>
+                  <b className="text-[15px] font-semibold">{KOOTA_SLUG[k.name] ? <Term slug={KOOTA_SLUG[k.name]}>{tr(k.name)}</Term> : tr(k.name)}</b> <span className="text-stone-600">{tr(k.description)}</span>
                 </p>
                 <p className="shrink-0 text-sm font-semibold tabular-nums">
                   {k.score} <span className="font-normal text-stone-500">/ {k.max}</span>
@@ -208,7 +223,7 @@ function GunaMilan({ result: { match, boy, girl } }: { result: MatchResponse }) 
                 <div className={cn("h-full rounded-full", r >= 0.75 ? "bg-emerald-600" : r > 0 ? "bg-amber-500" : "")} style={{ width: `${r * 100}%` }} />
               </div>
               <p className="mt-1 text-[13px] text-stone-600">
-                {boy.name}: {tr(k.boy)} · {girl.name}: {tr(k.girl)}
+                {boy.name}: <NameTerm name={k.boy} /> · {girl.name}: <NameTerm name={k.girl} />
               </p>
             </li>
           )
@@ -231,7 +246,7 @@ function Doshas({ a, result, names }: { a: Compatibility; result: MatchResponse;
     <Section title="Doshas" intro="What is present, and which exceptions apply.">
       <div className="space-y-4">
         <div className={cn(INNER, "p-4 @xl:p-5")}>
-          <h3 className="mb-3 font-semibold">{tr("Mangal dosha")}</h3>
+          <h3 className="mb-3 font-semibold"><Term slug="mangal-dosha">{tr("Mangal dosha")}</Term></h3>
           <Findings items={a.manglik} />
           <div className="mt-4 grid gap-4 border-t border-stone-900/10 pt-4 @xl:grid-cols-2">
             {(["boy", "girl"] as const).map((who) => {
@@ -268,10 +283,11 @@ const Badge = ({ bad, children }: { bad: boolean; children: ReactNode }) => (
 
 function Dosha({ title, present, about, exceptions }: { title: string; present: boolean; about: string; exceptions: DoshaException[] }) {
   const tr = useTr()
+  const slug = title === "Nadi dosha" ? "nadi-dosha" : title === "Bhakoot dosha" ? "bhakoot-dosha" : null
   return (
     <div className={cn(INNER, "p-4 @xl:p-5")}>
       <h3 className="flex items-center gap-2 font-semibold">
-        {tr(title)}
+        {slug ? <Term slug={slug}>{tr(title)}</Term> : tr(title)}
         <Badge bad={present}>{present ? tr("Present") : tr("Absent")}</Badge>
       </h3>
       <p className="mt-2 text-sm">{tr(about)}</p>

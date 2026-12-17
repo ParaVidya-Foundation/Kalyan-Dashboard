@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import BookGrid from "@/components/education/Book/BookGrid";
 import EduHeroSection from "@/components/education/Book/eduhero";
 import TestSection from "@/components/education/test/testsection";
+import { LibraryTeaser } from "@/components/education/library/library-teaser";
 import type { Book } from "@/components/education/Book/BookGrid";
 
 const books: Book[] = [
@@ -69,6 +70,7 @@ export default function Page() {
   return (
     <main className="bg-gray-50 min-h-screen">
       <EduHeroSection onSearchChange={setSearchQuery} />
+      <LibraryTeaser />
       <BookGrid books={books} searchQuery={searchQuery} />
       <TestSection />
     </main>
