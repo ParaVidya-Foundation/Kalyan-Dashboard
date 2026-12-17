@@ -33,6 +33,7 @@ import {
   Gem,
   Package,
   BookOpenCheck,
+  LibraryBig,
   Orbit,
   ShoppingCart,
   BookMarked,
@@ -80,6 +81,7 @@ const NAV: NavItem[] = [
     href: "/education",
     icon: GraduationCap,
     dropdown: [
+      { name: "Library", href: "/education/library", icon: LibraryBig },
       { name: "Books", href: "/education/Books", icon: BookOpenCheck },
       { name: "Test", href: "/education/test", icon: GraduationCap },
     ],

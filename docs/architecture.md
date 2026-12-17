@@ -96,6 +96,10 @@ docs/                audit + architecture
 - `lib/nav/nav-store.ts` keeps the collapsed state, open sections, recent searches and visit counts in this browser (`kalyan-nav`). Nothing is sent to the server.
 - `components/layout/sidebar.tsx`: full sidebar from 1440px, compact rail from 768px, drawer below that. A visitor's own choice wins from 1024px up.
 
+## Vedic Astrology Library
+
+A searchable glossary at `/education/library`, with infotips (`Term`) usable anywhere in the app, and an admin editor. See [knowledge-library.md](knowledge-library.md) and the [GeoVision research notes](geovision-research.md).
+
 ## Languages
 
 The interface is available in English, Hindi, Bengali, Marathi, Telugu and Tamil: see [i18n.md](i18n.md). `lib/astro` stays English-only; its sentences are translated where they are shown.

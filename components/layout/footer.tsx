@@ -290,6 +290,7 @@ export function Footer() {
                 </span>
                 <ul className="mt-2 space-y-1.5">
                   {[
+                    { href: "/education/library", label: "Library" },
                     { href: "/education/Books", label: "Books" },
                     { href: "/education/test", label: "Astro Test" },
                   ].map((s) => (
