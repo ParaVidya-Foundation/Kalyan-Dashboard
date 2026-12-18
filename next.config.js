@@ -1,5 +1,10 @@
 /* eslint-disable @typescript-eslint/no-require-imports */
+const fs = require("fs")
 const path = require("path")
+
+// pnpm links packages into node_modules. Vercel refuses a function whose files are listed through such
+// a link, so the PDF reader's files are listed by the folder they are really in.
+const PDFJS = `./${path.relative(__dirname, fs.realpathSync(path.join(__dirname, "node_modules/pdfjs-dist"))).replaceAll("\\", "/")}`
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
@@ -17,7 +22,7 @@ const nextConfig = {
   serverExternalPackages: ["all-the-cities", "pdfjs-dist", "@napi-rs/canvas"],
   // Read by path when a research paper is processed, so Next.js can't see that they are needed.
   outputFileTracingIncludes: {
-    "/api/research/versions/[id]": ["./node_modules/pdfjs-dist/{cmaps,standard_fonts,wasm}/**", "./node_modules/pdfjs-dist/legacy/build/pdf.worker.mjs"],
+    "/api/research/versions/[id]": [`${PDFJS}/{cmaps,standard_fonts,wasm}/**`, `${PDFJS}/legacy/build/pdf.worker.mjs`],
   },
 
   eslint: {
