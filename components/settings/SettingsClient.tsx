@@ -150,6 +150,11 @@ function SecuritySection() {
             <Link href="/account/update-password">{tr("Change password")}</Link>
           </Button>
         </Card>
+        <Card title="Two-step sign-in" desc="A code from an app on your phone, on top of your password.">
+          <Button asChild variant="outline" className="rounded-full border-yellow-200">
+            <Link href="/account/security">{tr("Two-step sign-in")}</Link>
+          </Button>
+        </Card>
         <Card title="Other devices" desc="Sign out everywhere except this browser.">
           <Button variant="outline" className="rounded-full border-yellow-200" disabled={pending} onClick={signOutOthers}>
             {pending ? tr("Signing out…") : tr("Sign out other devices")}
@@ -161,7 +166,6 @@ function SecuritySection() {
           )}
         </Card>
       </div>
-      <p className="mt-4 text-xs text-gray-600">{tr("Two-factor sign-in and new-device alerts aren't available yet.")}</p>
     </Panel>
   )
 }

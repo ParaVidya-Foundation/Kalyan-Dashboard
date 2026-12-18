@@ -6,7 +6,7 @@
  */
 export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[]
 
-export type AppRole = "user" | "admin" | "super_admin"
+export type AppRole = "user" | "admin" | "super_admin" | "author" | "reviewer" | "moderator" | "editor"
 export type AccountStatus = "active" | "suspended" | "pending_deletion"
 export type BookStatus = "draft" | "published" | "archived"
 export type BookFileKind = "pdf" | "epub" | "docx" | "txt"
@@ -262,6 +262,8 @@ export type Database = {
         Relationships: []
       }
     }
+    // ---- KALYAN Research (20261218*) is reached through lib/server/research; its functions return
+    // the shapes in lib/research/types.ts.
     Views: { [_ in never]: never }
     Functions: {
       admin_set_account_status: { Args: { target: string; new_status: AccountStatus }; Returns: undefined }

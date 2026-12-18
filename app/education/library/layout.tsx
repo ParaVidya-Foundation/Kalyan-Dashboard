@@ -1,15 +1,20 @@
 import { Suspense, type ReactNode } from "react"
 import { LibraryProvider } from "@/components/education/library/library-context"
 import { LibraryShell } from "@/components/education/library/library-shell"
+import { publishedOverrides } from "@/lib/server/library"
 
-export default function LibraryLayout({ children }: { children: ReactNode }) {
+/** Published edits appear at once (the editor refreshes these pages), or within five minutes. */
+export const revalidate = 300
+
+export default async function LibraryLayout({ children }: { children: ReactNode }) {
+  const overrides = (await publishedOverrides()).map(({ entry, hidden }) => ({ entry, hidden }))
   return (
-    <LibraryProvider>
-      <main className="min-h-screen bg-stone-50/60 px-4 py-6 sm:px-6 sm:py-8">
+    <LibraryProvider published={overrides}>
+      <div className="min-h-screen bg-stone-50/60 px-4 py-6 sm:px-6 sm:py-8">
         <Suspense>
           <LibraryShell>{children}</LibraryShell>
         </Suspense>
-      </main>
+      </div>
     </LibraryProvider>
   )
 }

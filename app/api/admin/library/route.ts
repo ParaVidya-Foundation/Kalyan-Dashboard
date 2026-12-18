@@ -1,3 +1,4 @@
+import { revalidatePath } from "next/cache"
 import { NextResponse } from "next/server"
 import { jsonError, parseJson } from "@/lib/api-helpers"
 import { applyEdit, editSchema, getLibraryEditor, listEditorRows, listRevisions } from "@/lib/server/library"
@@ -28,6 +29,10 @@ export async function POST(request: Request) {
   if ("response" in parsed) return parsed.response
   try {
     await applyEdit(parsed.data, editor.id)
+    if (parsed.data.action !== "draft") {
+      revalidatePath("/education/library", "layout")
+      revalidatePath("/sitemap.xml")
+    }
     return NextResponse.json({ ok: true }, { headers })
   } catch (error) {
     console.error("[library]", error)

@@ -18,7 +18,7 @@ export default function NotFound() {
   ];
 
   return (
-    <main className="relative min-h-[92dvh] w-full overflow-hidden bg-[#0b0d12] text-white">
+    <div className="relative min-h-[92dvh] w-full overflow-hidden bg-[#0b0d12] text-white">
       {/* Background visual */}
       <div
         className="pointer-events-none absolute inset-0 -z-10 [background:radial-gradient(1200px_600px_at_50%_10%,rgba(255,26,26,0.15),transparent_60%),radial-gradient(1000px_500px_at_0%_100%,rgba(99,102,241,0.15),transparent_60%)]"
@@ -134,7 +134,7 @@ export default function NotFound() {
           {tr("If you believe this is an error, please reach out via the contact link in the footer.")}
         </p>
       </section>
-    </main>
+    </div>
   );
 }
 

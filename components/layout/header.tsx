@@ -40,8 +40,10 @@ import {
   ClipboardCheck,
   LogIn,
   UserPlus,
+  ScrollText,
 } from "lucide-react";
 import { useAuth } from "@/components/auth/auth-provider";
+import { Bell } from "@/components/connect/notifications";
 import { LanguageMenu } from "@/components/i18n/language-menu";
 import { useLocale, useTr } from "@/lib/i18n"
 
@@ -230,6 +232,7 @@ export function Header(): JSX.Element {
           {/* Profile + Mobile Menu */}
           <div className="flex items-center gap-2">
             <LanguageMenu />
+            <Bell />
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <Button variant="ghost" className="h-8 w-8 p-0 rounded-full hover:scale-105 transition-transform" aria-label={user ? tr("Account menu for {name}", { name: displayName }) : tr("Account menu")}>
@@ -272,6 +275,11 @@ export function Header(): JSX.Element {
                   </Link>
                 </DropdownMenuItem>
 
+                {user && (
+                  <>
+                  </>
+                )}
+
                 <DropdownMenuItem asChild>
                   <Link href="/KundliCloud" className="flex items-center gap-2">
                     <Orbit className="h-4 w-4" />
@@ -283,6 +291,12 @@ export function Header(): JSX.Element {
                   <Link href="/Cart" className="flex items-center gap-2">
                     <ShoppingCart className="h-4 w-4" />
                     {tr("Cart")}
+                  </Link>
+                </DropdownMenuItem>
+                <DropdownMenuItem asChild>
+                  <Link href="/research/my" className="flex items-center gap-2">
+                    <ScrollText className="h-4 w-4" />
+                    {tr("My research")}
                   </Link>
                 </DropdownMenuItem>
                 <DropdownMenuItem asChild>

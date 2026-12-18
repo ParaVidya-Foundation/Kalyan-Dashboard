@@ -5,10 +5,18 @@ import EduSearchBox from "./edusearchbox";
 import Image from "next/image";
 
 interface EduHeroSectionProps {
+  title: string;
+  /** Second line of the heading. */
+  highlight: string;
+  subtitle: string;
+  /** Where a submitted search goes. Without it the search only filters this page. */
+  searchPath?: string;
+  searchPlaceholder?: string;
+  searchButton?: string;
   onSearchChange?: (query: string) => void;
 }
 
-const EduHeroSection: React.FC<EduHeroSectionProps> = ({ onSearchChange }) => {
+const EduHeroSection: React.FC<EduHeroSectionProps> = ({ title, highlight, subtitle, searchPath, searchPlaceholder, searchButton, onSearchChange }) => {
   const handleSearchSubmit = (value: string) => {
     if (process.env.NODE_ENV === "development") {
       console.log("Search value:", value);
@@ -64,22 +72,20 @@ const EduHeroSection: React.FC<EduHeroSectionProps> = ({ onSearchChange }) => {
 
         {/* Hero Titles */}
         <h1 className="mt-6 text-4xl font-extrabold leading-tight tracking-tight text-gray-900 sm:text-5xl md:text-6xl">
-          Live Q & A Session with
-        </h1>
-        <h2 className="mt-1 text-4xl font-extrabold leading-tight tracking-tight sm:text-5xl md:text-6xl">
-          <span className="bg-linear-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">
-            Top Astrology Books
+          {title}{" "}
+          <span className="mt-1 block bg-linear-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">
+            {highlight}
           </span>
-        </h2>
+        </h1>
 
         {/* Subtitle */}
         <p className="mx-auto mt-4 max-w-2xl text-base text-gray-600 sm:text-lg">
-          Chat With Your Favorite Books And Ask Your Questions
+          {subtitle}
         </p>
 
         {/* Search box */}
         <div className="mx-auto mt-10 max-w-2xl">
-          <EduSearchBox onSearch={handleSearchSubmit} enableRealtimeSearch={true} redirectTo={undefined} />
+          <EduSearchBox onSearch={handleSearchSubmit} enableRealtimeSearch={!searchPath} redirectTo={searchPath ?? ""} placeholder={searchPlaceholder} buttonText={searchButton} />
         </div>
       </div>
     </section>

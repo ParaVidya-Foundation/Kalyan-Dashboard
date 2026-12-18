@@ -2,12 +2,14 @@ import type { Metadata } from "next"
 import MovingGradient from "@/components/common/MovingGradient"
 import { MatchMakingForm } from "@/components/forms/match-making-form"
 import { T } from "@/lib/i18n"
+import { pageMetadata } from "@/lib/seo"
 
-export const metadata: Metadata = {
-  title: "Match Making",
-  description: "Compare two birth charts: Guna Milan, Mangal dosha, the seventh house, Venus, Jupiter and the Navamsha.",
-  alternates: { canonical: "/match-making" },
-}
+export const metadata: Metadata = pageMetadata({
+  title: "Kundli Matching: Guna Milan & Marriage Compatibility",
+  description: "Match two Kundlis for marriage in Vedic astrology: Guna Milan score, Mangal dosha, the seventh house, Venus, Jupiter and the Navamsha compared.",
+  path: "/match-making",
+  image: "matchMaking",
+})
 
 export default function MatchMakingPage() {
   return (

@@ -250,6 +250,7 @@ export function Footer() {
                   {[
                     { href: "/research/blogs", label: "Blogs" },
                     { href: "/research/research-papers", label: "Papers" },
+                    { href: "/research/policies", label: "Editorial policies" },
                     { href: "/research/aiblogs", label: "AI Blogs" },
                   ].map((s) => (
                     <li key={s.href}>

@@ -23,7 +23,7 @@ export default function MatchMakingLayout({
       <Sidebar />
 
       {/* MAIN CONTENT AREA */}
-      <main
+      <div
         className="flex-1 min-w-0 transition-all duration-300 ease-[cubic-bezier(0.19,1,0.22,1)]"
      
       >
@@ -54,7 +54,7 @@ export default function MatchMakingLayout({
           </aside>
 
         </div>
-      </main>
+      </div>
     </div>
   );
 }

@@ -1,23 +1,13 @@
 import { NextResponse } from "next/server"
 import { jsonError, readLimited } from "@/lib/api-helpers"
 import { MAX_PHOTO_BYTES, deletePhotos, normalisePhoto, readPhoto, savePhoto } from "@/lib/server/profile-data"
+import { fromThisSite } from "@/lib/server/origin"
 import { getSessionUser } from "@/lib/server/session"
 
 export const runtime = "nodejs"
 export const dynamic = "force-dynamic"
 
 const signedIn = async () => (await getSessionUser().catch(() => null))?.status === "active"
-
-/** Route Handlers don't get the Origin check Server Actions have, so refuse other sites' requests here. */
-function fromThisSite(request: Request): boolean {
-  const origin = request.headers.get("origin")
-  const host = request.headers.get("x-forwarded-host") ?? request.headers.get("host")
-  try {
-    return !!origin && new URL(origin).host === host
-  } catch {
-    return false
-  }
-}
 
 /** GET: the user's own photo. There is no way to ask for someone else's. */
 export async function GET() {

@@ -15,7 +15,7 @@ const CONTENT = /research|education|SavedPaper|document-card|test-card/
 /** Shared data whose text reaches the screen. */
 const DATA = [
   "lib/nav/modules.ts", "lib/viz/planets.ts", "lib/account/actions.ts", "lib/account/details.ts", "lib/account/preferences.ts", "lib/account/profile-actions.ts", "lib/account-charts.ts",
-  "lib/auth/actions.ts", "lib/auth/messages.ts", "lib/auth/schemas.ts", "lib/birth-form.ts", "lib/api-helpers.ts", "lib/services/http.ts", "lib/server/profile-data.ts", "lib/astro/schema.ts", "lib/astro/options.ts",
+  "lib/connect/types.ts", "lib/connect/messages.ts", "lib/auth/actions.ts", "lib/auth/messages.ts", "lib/auth/schemas.ts", "lib/birth-form.ts", "lib/api-helpers.ts", "lib/services/http.ts", "lib/server/profile-data.ts", "lib/astro/schema.ts", "lib/astro/options.ts",
 ]
 
 const PROSE = /[A-Za-z]{2}/

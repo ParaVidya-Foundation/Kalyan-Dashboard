@@ -1,38 +1,37 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useCallback, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
 import { m as motion } from "framer-motion";
 import Image from "next/image";
 import EduSearchBox from "../../education/Book/edusearchbox";
 import { ResearchTopics } from "./researchtopics";
 import { useTr } from "@/lib/i18n"
+import { searchHref, type Filters } from "@/lib/research/search"
 
 interface PaperHeroSectionProps {
-  onSearchChange?: (query: string) => void;
-  onTopicSelect?: (topic: string) => void;
-  selectedTopic?: string;
+  filters: Filters;
 }
 
-export const PaperHeroSection: React.FC<PaperHeroSectionProps> = ({
-  onSearchChange,
-  onTopicSelect,
-  selectedTopic,
-}) => {
+export const PaperHeroSection: React.FC<PaperHeroSectionProps> = ({ filters }) => {
   const tr = useTr()
   const [searchKey, setSearchKey] = useState(0);
 
-  const handleSearch = (val: string) => {
-    if (onSearchChange) {
-      onSearchChange(val);
-    }
-  };
+  const router = useRouter();
+  // The search box also reports when it appears, still empty: only a change starts a search.
+  const last = useRef("");
+  const handleSearch = useCallback((val: string) => {
+    const q = val.trim();
+    if (q === last.current) return;
+    last.current = q;
+    router.replace(searchHref({ q }), { scroll: false });
+  }, [router]);
 
   const handleTopicClick = (topic: string) => {
     // Force re-render of search box by changing key
     setSearchKey(prev => prev + 1);
-    if (onTopicSelect) {
-      onTopicSelect(topic);
-    }
+    last.current = "";
+    router.replace(searchHref(filters.q === topic ? {} : { q: topic }), { scroll: false });
   };
 
   return (
@@ -91,7 +90,7 @@ export const PaperHeroSection: React.FC<PaperHeroSectionProps> = ({
       </motion.div>
 
       {/* Topics */}
-      <ResearchTopics onTopicClick={handleTopicClick} selectedTopic={selectedTopic} />
+      <ResearchTopics onTopicClick={handleTopicClick} selectedTopic={filters.q} />
 
       {/* Background Effects */}
       <div className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(circle_at_50%_0%,rgba(59,130,246,0.08)_0%,transparent_70%)]"></div>
