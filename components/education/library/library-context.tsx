@@ -8,24 +8,26 @@ import { LibraryContext } from "./library-ctx"
 /** The library as readers see it: the repository's entries, then published edits once they load. For the library's own pages. */
 export const useLibrary = () => useContext(LibraryContext) ?? LIBRARY
 
-let overridesPromise: Promise<{ entry: Entry; hidden: boolean }[]> | null = null
+type Published = { entry: Entry; hidden: boolean }[]
+
+let overridesPromise: Promise<Published | null> | null = null
 
 function loadOverrides() {
   overridesPromise ??= fetch("/api/library")
-    .then((r) => (r.ok ? r.json() : { overrides: [] }))
+    .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
     .then((body: { overrides?: { entry: unknown; hidden?: boolean }[] }) =>
       (body.overrides ?? []).flatMap((o) => parseEntries([o.entry]).map((entry) => ({ entry, hidden: !!o.hidden }))),
     )
-    .catch(() => [])
+    .catch(() => null)
   return overridesPromise
 }
 
-export function LibraryProvider({ children }: { children: ReactNode }) {
-  const [overrides, setOverrides] = useState<{ entry: Entry; hidden: boolean }[]>([])
+export function LibraryProvider({ published, children }: { /** Read on the server, so the first HTML already has them. */ published: Published; children: ReactNode }) {
+  const [overrides, setOverrides] = useState(published)
   useEffect(() => {
     void useLibraryStore.persist.rehydrate()
     let live = true
-    void loadOverrides().then((o) => live && setOverrides(o))
+    void loadOverrides().then((o) => live && o && setOverrides(o))
     return () => {
       live = false
     }

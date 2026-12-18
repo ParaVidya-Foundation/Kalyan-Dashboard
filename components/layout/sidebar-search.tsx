@@ -3,17 +3,18 @@
 import { type KeyboardEvent, type ReactNode, type Ref, useEffect, useId, useImperativeHandle, useMemo, useRef, useState } from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
-import { Clock3, CornerDownLeft, type LucideIcon, Search, TrendingUp, X } from "lucide-react"
+import { Clock3, CornerDownLeft, Search, TrendingUp, X } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { completion, groupHits, normalize, searchModules } from "@/lib/nav/search"
 import { STARTER_MODULES, moduleByHref, type NavModule } from "@/lib/nav/modules"
+import type { IconComponent } from "@/components/icons/astro-icons"
 import { frequentModules, useNavStore } from "@/lib/nav/nav-store"
 import { useTr } from "@/lib/i18n"
 
 export type SidebarSearchHandle = { focus: () => void }
 
 type Row = { key: string; item: NavModule }
-type Group = { id: string; title: string; icon: LucideIcon; rows: Row[] }
+type Group = { id: string; title: string; icon: IconComponent; rows: Row[] }
 
 /** Bolds the part of the label that was typed. */
 function Highlight({ text, query }: { text: string; query: string }) {

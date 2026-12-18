@@ -147,15 +147,15 @@ export async function deleteBirthData(): Promise<boolean> {
 export const MAX_PHOTO_BYTES = 4 * 1024 * 1024
 
 /**
- * Decode and re-encode an upload as a 512×512 WebP, or null if it isn't a real JPEG, PNG or WebP.
+ * Decode and re-encode an upload as a WebP of this size (512×512 for a photo), or null if it isn't a real JPEG, PNG or WebP.
  * Only pixels survive: camera and location metadata and anything hidden in the file are dropped.
  */
-export async function normalisePhoto(bytes: Uint8Array): Promise<Buffer | null> {
+export async function normalisePhoto(bytes: Uint8Array, width = 512, height = 512): Promise<Buffer | null> {
   try {
     const image = sharp(bytes, { limitInputPixels: 40_000_000, failOn: "error" })
     const { format } = await image.metadata()
     if (format !== "jpeg" && format !== "png" && format !== "webp") return null
-    return await image.rotate().resize(512, 512, { fit: "cover" }).flatten({ background: "#ffffff" }).webp({ quality: 85 }).toBuffer()
+    return await image.rotate().resize(width, height, { fit: "cover" }).flatten({ background: "#ffffff" }).webp({ quality: 85 }).toBuffer()
   } catch {
     return null
   }
@@ -196,6 +196,8 @@ export async function deletePhotos(): Promise<boolean> {
   const files = ctx.db.storage.from(BUCKET)
   const { data, error } = await files.list(ctx.user.id, { limit: 1000 })
   if (error) return false
-  if (data.length && (await files.remove(data.map((f) => `${ctx.user.id}/${f.name}`))).error) return false
+  // Folders, such as the cover images of the professional profile, have no id.
+  const photos = data.filter((f) => f.id !== null)
+  if (photos.length && (await files.remove(photos.map((f) => `${ctx.user.id}/${f.name}`))).error) return false
   return upsertDetails({ avatar_path: null })
 }

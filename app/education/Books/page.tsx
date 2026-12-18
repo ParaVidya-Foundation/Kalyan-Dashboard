@@ -1,18 +1,14 @@
-"use client";
+import type { Metadata } from "next";
+import { BookCatalog } from "@/components/education/Book/book-catalog";
+import { pageMetadata } from "@/lib/seo";
 
-import React, { useState } from "react";
-import BookGrid from "@/components/education/Book/BookGrid";
-import EduHeroSection from "@/components/education/Book/eduhero";
-import { BOOKS } from "@/lib/books/catalog";
+export const metadata: Metadata = pageMetadata({
+  title: "Vedic Astrology Books",
+  description: "Browse and search books on Jyotish, predictive astrology and Vastu by title, author or subject, and ask questions in the book chat.",
+  path: "/education/Books",
+  image: "education",
+});
 
 export default function Page() {
-  const [searchQuery, setSearchQuery] = useState("");
-
-  return (
-    <main className="bg-gray-50 min-h-screen">
-      <EduHeroSection onSearchChange={setSearchQuery} />
-      <BookGrid books={BOOKS} searchQuery={searchQuery} />
-      
-    </main>
-  );
+  return <BookCatalog />;
 }

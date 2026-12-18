@@ -1,7 +1,20 @@
+import type { Metadata } from "next"
 import { KundliForm } from "@/components/forms/kundli-form"
 import MovingGradient from "@/components/common/MovingGradient"
 import { PreviousKundli } from "@/components/users/previous-kundli"
 import { T } from "@/lib/i18n"
+import { pageMetadata } from "@/lib/seo"
+
+const title = "Kundli Generator: Vedic Birth Chart | Kalyan"
+export const metadata: Metadata = {
+  ...pageMetadata({
+    title,
+    description: "Create a Kundli from your date, time and place of birth: the Lagna chart, divisional charts, dashas, yogas and planetary strength in Vedic astrology.",
+    path: "/",
+    image: "kundli",
+  }),
+  title: { absolute: title },
+}
 
 export default function HomePage() {
   return (

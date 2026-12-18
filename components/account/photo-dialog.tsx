@@ -130,7 +130,7 @@ export function PhotoDialog({ open, onClose, hasPhoto }: { open: boolean; onClos
       <h2 id="photo-title" className="font-playfair text-2xl">
         {tr("Profile photo")}
       </h2>
-      <p className="mt-1 text-sm text-stone-600">{tr("Only you can see it.")}</p>
+      <p className="mt-1 text-sm text-stone-600">{tr("Only you can see it, unless you show it on your professional profile.")}</p>
       <input ref={input} type="file" accept="image/jpeg,image/png,image/webp" onChange={choose} className="sr-only" tabIndex={-1} aria-label={tr("Photo file")} />
 
       {image ? (

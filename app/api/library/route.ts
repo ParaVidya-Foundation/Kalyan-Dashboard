@@ -10,6 +10,6 @@ export const dynamic = "force-dynamic"
  * "use the repository's entries".
  */
 export async function GET() {
-  const overrides = await publishedOverrides()
+  const overrides = (await publishedOverrides()).map(({ entry, hidden }) => ({ entry, hidden }))
   return NextResponse.json({ overrides }, { headers: { "Cache-Control": "public, s-maxage=300, stale-while-revalidate=3600" } })
 }

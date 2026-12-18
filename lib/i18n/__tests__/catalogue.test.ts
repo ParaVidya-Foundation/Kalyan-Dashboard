@@ -14,7 +14,7 @@ const holes = (s: string) => (s.match(/\{\w+\}/g) ?? []).sort()
 /** A letter of each language's own script. */
 const SCRIPT: Record<TranslatedLocale, RegExp> = { "hi-IN": /[\u0900-\u097F]/, "mr-IN": /[\u0900-\u097F]/, "bn-IN": /[\u0980-\u09FF]/, "te-IN": /[\u0C00-\u0C7F]/, "ta-IN": /[\u0B80-\u0BFF]/ }
 /** Sample articles and papers: their text stays in English (docs/i18n.md). */
-const SAMPLES = /^(A deep study analyzing|2025 · Vol|Dr\. A\.K\. Sharma|Explore our extensive collection of furniture)/
+const SAMPLES = /^(Explore our extensive collection of furniture)/
 
 describe.each(TRANSLATED)("%s catalogue", (locale) => {
   const dict = dicts[locale]

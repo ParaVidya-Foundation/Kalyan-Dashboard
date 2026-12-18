@@ -69,8 +69,9 @@ export default function TestHero() {
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.2, duration: 0.6 }}
         >
-          {tr("Unlock Your Cosmic Intelligence")}
+          {tr("Vedic Astrology Test")}
         </motion.h1>
+        <p className="mt-3 text-lg font-medium text-gray-800 sm:text-xl">{tr("Unlock Your Cosmic Intelligence")}</p>
 
         {/* Subtext */}
         <motion.p

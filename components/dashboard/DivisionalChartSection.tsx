@@ -1,65 +1,35 @@
-"use client";
+"use client"
 
-import { m as motion } from "framer-motion";
-import {
-  PanelTop,
-  PanelRight,
-  PanelLeft,
-  Square,
-  Grid3X3,
-  LayoutGrid,
-  AppWindow,
-  Grid,
-  Layers,
-  Boxes,
-  SquareStack,
-  Shield,
-  Component,
-} from "lucide-react";
+import Link from "next/link"
+import { ChartDiagram } from "@/components/charts/chart-diagram"
+import type { BirthChart } from "@/lib/astro/types"
+import { VARGA_DIVISIONS, VARGA_NAMES } from "@/lib/astro/varga"
+import { useTr } from "@/lib/i18n"
 
-import KundliButton from "./KundliButton";
-
-export function DivisionalChartSection() {
-  const divisionalCharts = [
-    { name: "D2 - Hora", href: "/charts/d2", icon: PanelTop },
-    { name: "D3 - Drekkana", href: "/charts/d3", icon: PanelRight },
-    { name: "D4 - Chaturthamsa", href: "/charts/d4", icon: PanelLeft },
-    { name: "D7 - Saptamsa", href: "/charts/d7", icon: Square },
-    { name: "D9 - Navamsa", href: "/charts/d9", icon: Grid3X3 },
-    { name: "D10 - Dasamsa", href: "/charts/d10", icon: LayoutGrid },
-    { name: "D12 - Dwadashamsa", href: "/charts/d12", icon: AppWindow },
-    { name: "D16 - Kalamsa", href: "/charts/d16", icon: Grid },
-    { name: "D20 - Vimsamsa", href: "/charts/d20", icon: Layers },
-    { name: "D24 - Chaturvimshamsa", href: "/charts/d24", icon: Boxes },
-    { name: "D30 - Trimshamsa", href: "/charts/d30", icon: SquareStack },
-    { name: "D45 - Akshavedamsa", href: "/charts/d45", icon: Shield },
-    { name: "D60 - Shashtiamsa", href: "/charts/d60", icon: Component },
-  ];
-
+/** Every chart the engine works out, drawn from this Kundli. Each opens its own page. */
+export function DivisionalChartSection({ chart }: { chart: BirthChart }) {
+  const tr = useTr()
   return (
-    <section className="w-full py-8 sm:py-12">
-      <motion.div
-        initial={{ opacity: 0, y: 14 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true }}
-        transition={{ duration: 0.55, ease: [0.19, 1, 0.22, 1] }}
-        className="
-          grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 
-          gap-4 sm:gap-6 max-w-7xl mx-auto
-        "
-      >
-        {divisionalCharts.map((chart, index) => (
-          <motion.div
-            key={chart.name}
-            initial={{ opacity: 0, y: 6 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.45, delay: index * 0.03 }}
-          >
-            <KundliButton name={chart.name} href={chart.href} Icon={chart.icon} />
-          </motion.div>
+    <div className="@container">
+      <ul className="grid grid-cols-2 gap-3 @2xl:grid-cols-3 @2xl:gap-4 @4xl:grid-cols-4">
+        {VARGA_DIVISIONS.map((d) => (
+          <li key={d} className="reveal">
+            <Link
+              href={`/charts/d${d}`}
+              className="group flex h-full flex-col rounded-2xl border border-gray-200/80 bg-white p-2.5 shadow-[0_1px_2px_rgba(0,0,0,0.04)] transition duration-300 ease-out hover:border-amber-300 hover:shadow-[0_12px_28px_-12px_rgba(180,83,9,0.28)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-2 motion-safe:hover:-translate-y-1 @2xl:p-3.5"
+            >
+              <span className="flex min-w-0 flex-col items-start gap-1 @2xl:flex-row @2xl:items-center @2xl:gap-2">
+                <span className="shrink-0 rounded-md bg-amber-50 px-1.5 py-0.5 text-xs font-bold tabular-nums text-amber-800 ring-1 ring-inset ring-amber-200/70 transition duration-300 group-hover:bg-amber-500 group-hover:text-white group-hover:ring-amber-500">D{d}</span>
+                <span className="max-w-full truncate text-sm font-semibold text-gray-900">{tr(VARGA_NAMES[d].name)}</span>
+              </span>
+              <span className="mb-2 mt-1 truncate text-xs text-gray-600">{tr(VARGA_NAMES[d].signifies)}</span>
+              <span className="mt-auto block">
+                <ChartDiagram chart={chart} division={d} compact />
+              </span>
+            </Link>
+          </li>
         ))}
-      </motion.div>
-    </section>
-  );
+      </ul>
+    </div>
+  )
 }

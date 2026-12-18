@@ -8,6 +8,7 @@ import { MSG, messageForAuthError } from "@/lib/auth/messages"
 import { fieldErrorsOf, formToObject, type FieldErrors } from "@/lib/auth/schemas"
 import { getAccount, saveAccount } from "@/lib/server/account"
 import { deleteAuthUser } from "@/lib/server/accounts"
+import { deleteCovers } from "@/lib/server/connect/cover"
 import { deletePhotos } from "@/lib/server/profile-data"
 import { createAuthClient } from "@/lib/server/auth-client"
 import { isSupabaseConfigured } from "@/lib/server/env"
@@ -65,7 +66,7 @@ export async function deleteAccountAction(_prev: AccountResult, form: FormData):
   }
 
   // Database rows go with the user; photo files have to be removed first.
-  if (!(await deletePhotos())) return { ok: false, message: MSG.generic }
+  if (!(await deletePhotos()) || !(await deleteCovers(current.user.id))) return { ok: false, message: MSG.generic }
   if (!(await deleteAuthUser(current.user.id))) return { ok: false, message: MSG.generic }
   await auth.signOut({ scope: "local" })
   redirect("/")

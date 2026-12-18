@@ -1,7 +1,7 @@
 "use client"
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react"
-import { usePathname, useRouter } from "next/navigation"
+import { usePathname } from "next/navigation"
 import { DEFAULT_PREFERENCES } from "@/lib/account/default-preferences"
 import type { Preferences } from "@/lib/account/preferences"
 import { signOutAction } from "@/lib/auth/actions"
@@ -38,7 +38,6 @@ const AuthContext = createContext<AuthState | null>(null)
  * static. Guests keep every tool: nothing here blocks rendering.
  */
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const router = useRouter()
   const pathname = usePathname()
   const previousPath = useRef(pathname)
   const [user, setUser] = useState<AuthUser | null>(null)
@@ -84,9 +83,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setStatus("guest")
     announce(null)
     void forgetAccountCharts(null)
-    router.replace(result.redirectTo ?? "/")
-    router.refresh()
-  }, [router, announce])
+    // A full load: nothing of the account stays in memory, and it can't get stuck behind a pending page update.
+    window.location.assign(result.redirectTo ?? "/")
+  }, [announce])
 
   useEffect(() => {
     void refresh()

@@ -15,6 +15,10 @@ export const LIMITS = {
   calculation: { limit: 90, windowMs: 60_000 },
   /** Birthplace search: one request per pause in typing. */
   search: { limit: 240, windowMs: 60_000 },
+  /** Research papers: pages (text and picture) while reading. */
+  reading: { limit: 400, windowMs: 60_000 },
+  /** Downloads and reports. */
+  files: { limit: 30, windowMs: 60_000 },
 } as const
 
 type Window = { start: number; count: number; previous: number }
@@ -51,6 +55,8 @@ export class RateLimiter {
 const limiters = {
   calculation: new RateLimiter(LIMITS.calculation.limit, LIMITS.calculation.windowMs),
   search: new RateLimiter(LIMITS.search.limit, LIMITS.search.windowMs),
+  reading: new RateLimiter(LIMITS.reading.limit, LIMITS.reading.windowMs),
+  files: new RateLimiter(LIMITS.files.limit, LIMITS.files.windowMs),
 }
 
 /** A ready 429 response, or null to go on. Requests without a known address (local use) are not limited. */

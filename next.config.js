@@ -14,7 +14,11 @@ const nextConfig = {
   productionBrowserSourceMaps: false,
 
   // Loaded with fs at runtime (GeoNames city database); keep it out of the webpack bundle.
-  serverExternalPackages: ["all-the-cities"],
+  serverExternalPackages: ["all-the-cities", "pdfjs-dist", "@napi-rs/canvas"],
+  // Read by path when a research paper is processed, so Next.js can't see that they are needed.
+  outputFileTracingIncludes: {
+    "/api/research/versions/[id]": ["./node_modules/pdfjs-dist/{cmaps,standard_fonts,wasm}/**", "./node_modules/pdfjs-dist/legacy/build/pdf.worker.mjs"],
+  },
 
   eslint: {
     ignoreDuringBuilds: false,
@@ -106,9 +110,9 @@ const nextConfig = {
     const ContentSecurityPolicy = [
       "default-src 'self'",
       scriptSrc,
-      "style-src 'self' 'unsafe-inline'",
+      "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
       "img-src 'self' data: blob: https:",
-      "font-src 'self' data:",
+      "font-src 'self' data: https://fonts.gstatic.com",
       connectSrc,
       "frame-ancestors 'none'",
       "base-uri 'self'",
@@ -176,6 +180,10 @@ const nextConfig = {
       // The perfume store moved to its own site.
       { source: "/store/perfume", destination: "https://anandrasa.com", permanent: true },
       { source: "/store/perfume/:path*", destination: "https://anandrasa.com", permanent: true },
+      // Everyone has one profile now (docs/connect.md).
+      { source: "/research/researchers/:slug", destination: "/people/:slug", permanent: true },
+      { source: "/research/researchers", destination: "/people", permanent: true },
+      { source: "/research/my/profile", destination: "/account/professional", permanent: false },
     ]
   },
 }

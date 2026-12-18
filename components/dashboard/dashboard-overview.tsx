@@ -7,14 +7,16 @@ import { KeyFacts } from "@/components/astro/key-facts";
 
 // ✅ Static, safe imports (no dynamic/lazy Promise issues)
 import { KundliProfile } from "@/components/dashboard/info";
-import AISection from "@/components/dashboard/AI-section";
-import DashaSection from "@/components/dashboard/Dasha-section";
 import { ChartSection } from "@/components/dashboard/MainChartSection";
 import { DivisionalChartSection } from "@/components/dashboard/DivisionalChartSection";
-import AdvancedChartSection from "@/components/dashboard/AdvancedChartSection";
-import { CalculationSection } from "./CalculationSection";
+import { ModuleGrid } from "./module-grid";
 import { ChartGlance } from "@/components/viz/glance";
 import { useTr } from "@/lib/i18n"
+
+const ADVANCED = ["/advanced/life-prediction", "/advanced/cosmic-dna", "/advanced/rectification", "/advanced/celebrity-compare"];
+const DASHA = ["/dasha", "/dasha/vimshottari", "/dasha/chara", "/dasha/yogini", "/dasha/varshphal"];
+const AI = ["/ai/dasha", "/ai/remedies", "/ai/chat", "/ai/pdf"];
+const CALCULATIONS = ["/calculations/saptavarga", "/calculations/ashtakavarga", "/calculations/shadbala", "/calculations/shadow-planets", "/calculations/transits"];
 
 type SectionWrapperProps = {
   title: string;
@@ -64,7 +66,7 @@ export function DashboardOverview() {
 
       {/* MAIN CHARTS */}
       <SectionWrapper title="Main Charts">
-        <ChartSection />
+        <ChartSection chart={currentKundli} />
       </SectionWrapper>
 
       <SectionWrapper title="Strengths and timing">
@@ -73,30 +75,30 @@ export function DashboardOverview() {
 
       {/* DIVISIONAL */}
       <SectionWrapper title="Divisional Charts">
-        <DivisionalChartSection />
+        <DivisionalChartSection chart={currentKundli} />
       </SectionWrapper>
 
       {/* ADVANCED */}
       <SectionWrapper title="Advanced Charts">
-        <AdvancedChartSection />
+        <ModuleGrid hrefs={ADVANCED} />
       </SectionWrapper>
 
       <Divider />
 
       {/* DASHA */}
       <SectionWrapper title="Dasha Predictions">
-        <DashaSection />
+        <ModuleGrid hrefs={DASHA} />
       </SectionWrapper>
 
       <Divider />
 
       {/* AI TOOLS */}
       <SectionWrapper title="AI-Powered Tools">
-        <AISection />
+        <ModuleGrid hrefs={AI} />
       </SectionWrapper>
 
       <SectionWrapper title="Calculations">
-        <CalculationSection />
+        <ModuleGrid hrefs={CALCULATIONS} />
       </SectionWrapper>
     </motion.div>
   );
@@ -109,7 +111,7 @@ function Divider() {
 function SectionWrapper({ title, children }: SectionWrapperProps) {
   const tr = useTr()
   return (
-    <section className="space-y-6 px-6 py-10 sm:px-8 sm:py-12">
+    <section className="space-y-5 px-4 py-8 sm:px-8 sm:py-10">
       <motion.h2
         initial={{ opacity: 0, y: 8 }}
         whileInView={{ opacity: 1, y: 0 }}

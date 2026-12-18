@@ -48,19 +48,16 @@ export const metadata: Metadata = {
   authors: [{ name: "Kalyan" }],
   creator: "Kalyan",
   publisher: "Kalyan",
-  alternates: {
-    canonical: siteUrl,
-  },
+  // No canonical here: pages without their own would all point at the homepage.
   openGraph: {
     type: "website",
-    url: siteUrl,
     siteName: "Kalyan",
     title: "Kalyan - Professional Vedic Astrology",
     description:
       "Generate accurate Kundli charts with detailed predictions and astrological analysis. AI-enabled Vedic astrology platform.",
     images: [
       {
-        url: "/placeholder.jpg",
+        url: "/og/kundli.png",
         width: 1200,
         height: 630,
         alt: "Kalyan - Professional Vedic Astrology",
@@ -74,6 +71,7 @@ export const metadata: Metadata = {
     site: "@kalyan",
     title: "Kalyan - Professional Vedic Astrology",
     description: "Generate accurate Kundli charts with detailed predictions and astrological analysis.",
+    images: ["/og/kundli.png"],
   },
   robots: {
     index: true,
@@ -102,6 +100,9 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+        <link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wght@0,100..900;1,100..900&family=IBM+Plex+Mono:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;1,100;1,200;1,300;1,400;1,500;1,600;1,700&display=swap" rel="stylesheet" />
         <script dangerouslySetInnerHTML={{ __html: LOCALE_BOOT_SCRIPT }} />
       </head>
       <body className="min-h-screen bg-gray-50 flex flex-col">

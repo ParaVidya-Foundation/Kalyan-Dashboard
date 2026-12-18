@@ -1,78 +1,42 @@
-"use client";
-
-import React, { useState } from "react";
+import type { Metadata } from "next";
+import Link from "next/link";
 import BookGrid from "@/components/education/Book/BookGrid";
 import EduHeroSection from "@/components/education/Book/eduhero";
 import TestSection from "@/components/education/test/testsection";
 import { LibraryTeaser } from "@/components/education/library/library-teaser";
-import type { Book } from "@/components/education/Book/BookGrid";
+import { BOOKS } from "@/lib/books/catalog";
+import { pageMetadata } from "@/lib/seo";
 
-const books: Book[] = [
-  {
-    id: 1,
-    image: "/books/Pitra-Book.webp",
-    title: "Pitra Tumhe Pukarte H",
-    author: "Sunil Vashist",
-    description: "Understand Pitra Dosha and perform remedies with ease.",
-    category: "Spiritual",
-    tags: ["Pitra Dosh", "Remedies", "Ancestral", "Astrology"],
-  },
-  {
-    id: 2,
-    image: "/books/Pitra-Book.webp",
-    title: "Pitra Dosh: Complete Guide",
-    author: "Dr. Radha Sharma",
-    description: "Explore deep karmic and ancestral astrology with practical solutions.",
-    category: "Educational",
-    tags: ["Pitra Dosh", "Karmic", "Ancestral", "Vedic"],
-  },
-  {
-    id: 3,
-    image: "/books/Jyotish-Book.webp",
-    title: "Jyotish: The Science of Soul & Karmic Mathematics",
-    author: "Sunil Vashist",
-    description: "Discover the mathematical essence of the soul and destiny.",
-    category: "Academic",
-    tags: ["Jyotish", "Mathematics", "Karma", "Soul"],
-  },
-  {
-    id: 4,
-    image: "/books/Pitra-Book.webp",
-    title: "Vastu Shastra Made Simple",
-    author: "Dr. Anil Kumar",
-    description: "Learn Vastu principles for a harmonious living space.",
-    category: "Architecture",
-    tags: ["Vastu", "Home", "Energy", "Feng Shui"],
-  },
-  {
-    id: 5,
-    image: "/books/Jyotish-Book.webp",
-    title: "Planetary Remedies Guide",
-    author: "Swami Prakash",
-    description: "Effective remedies for planetary afflictions and doshas.",
-    category: "Remedial",
-    tags: ["Remedies", "Planets", "Doshas", "Healing"],
-  },
-  {
-    id: 6,
-    image: "/books/Pitra-Book.webp",
-    title: "Nakshatra Secrets Unveiled",
-    author: "Prof. Leela Devi",
-    description: "Deep insights into Nakshatras and their influence on life.",
-    category: "Academic",
-    tags: ["Nakshatra", "Stars", "Destiny", "Vedic"],
-  },
-];
+export const metadata: Metadata = pageMetadata({
+  title: "Learn Vedic Astrology: Library, Roadmap and Quiz",
+  description: "Start learning Vedic astrology: look up Jyotish terms in the library, follow a step-by-step roadmap, test yourself with a quiz and find books to study.",
+  path: "/education",
+  image: "education",
+});
 
 export default function Page() {
-  const [searchQuery, setSearchQuery] = useState("");
-
   return (
-    <main className="bg-gray-50 min-h-screen">
-      <EduHeroSection onSearchChange={setSearchQuery} />
+    <div className="bg-gray-50 min-h-screen">
+      <EduHeroSection
+        title="Learn"
+        highlight="Vedic Astrology"
+        subtitle="Look up terms in the library, follow a study roadmap and test what you know."
+        searchPath="/education/library"
+        searchPlaceholder="Search planets, houses, yogas..."
+        searchButton="Search library"
+      />
       <LibraryTeaser />
-      <BookGrid books={books} searchQuery={searchQuery} />
+      <section aria-labelledby="education-books" className="pt-10">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-end justify-between gap-3 px-4">
+          <h2 id="education-books" className="text-2xl font-bold tracking-tight text-gray-900 sm:text-3xl">Books to study</h2>
+          <Link href="/education/Books" className="text-sm font-semibold text-blue-700 hover:underline">See all books</Link>
+        </div>
+        <BookGrid books={BOOKS.slice(0, 3)} />
+      </section>
+      <nav aria-label="Study path" className="mx-auto mb-10 max-w-7xl px-4">
+        <Link href="/education/test/Roadmap" className="text-sm font-semibold text-blue-700 hover:underline">Follow the Vedic astrology roadmap</Link>
+      </nav>
       <TestSection />
-    </main>
+    </div>
   );
 }

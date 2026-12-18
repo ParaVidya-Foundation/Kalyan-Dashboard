@@ -1,147 +1,180 @@
 "use client"
 
 import Link from "next/link"
-import { useState } from "react"
-import { Camera, Edit3, MapPin, Settings } from "lucide-react"
-import { Panel, SignInPrompt } from "@/components/account/parts"
+import { useState, type ReactNode } from "react"
+import { Camera, ChevronRight, FolderOpen, Link2, MapPin, Orbit, ShieldCheck, UserRound } from "lucide-react"
+import { SignInPrompt } from "@/components/account/parts"
 import { PhotoDialog } from "@/components/account/photo-dialog"
 import { FormMessage } from "@/components/auth/form-parts"
+import { ViewTabs } from "@/components/connect/view-tabs"
 import { DashboardShell } from "@/components/dashboard/dashboard-shell"
 import { BirthSection } from "@/components/users/birth-section"
-import { Completion, EditProfile, PrivacyPanel } from "@/components/users/profile-sections"
+import { EditProfile, PrivacyPanel } from "@/components/users/profile-sections"
 import { SavedCharts } from "@/components/users/saved-charts"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
-import { Button } from "@/components/ui/button"
-import { EXPERIENCE_LEVELS, INTERESTS, PERSONAS, type CompletionItem } from "@/lib/account/details"
-import { AYANAMSA_OPTIONS, CHART_STYLES } from "@/lib/account/preferences"
+import { EXPERIENCE_LEVELS, INTERESTS, PERSONAS } from "@/lib/account/details"
+import { LANGUAGES, SYSTEMS, type Person } from "@/lib/connect/types"
 import { formatDay } from "@/lib/format-birth"
-import type { Account } from "@/lib/server/account"
 import { useTr } from "@/lib/i18n"
+import { personHref } from "@/lib/research/types"
+import type { Account } from "@/lib/server/account"
 
-const ROLE_LABELS: Record<string, string> = { admin: "Admin", super_admin: "Super admin" }
+type SocialCounts = { followers: number | null; following: number | null }
+const BUTTON = "inline-flex min-h-9 items-center justify-center rounded-lg bg-stone-100 px-4 text-sm font-semibold text-stone-900 outline-none transition-colors hover:bg-stone-200 focus-visible:ring-2 focus-visible:ring-amber-600"
 
-export function ProfileDashboard({ account }: { account: Account | null }) {
+export function ProfileDashboard({ account, socialCounts, person }: { account: Account | null; socialCounts: SocialCounts; person: Person | null }) {
   const tr = useTr()
   const [editing, setEditing] = useState(false)
   const [photoOpen, setPhotoOpen] = useState(false)
 
-  if (!account) {
+  if (!account)
     return (
-      <DashboardShell title="Profile" description="Your details and saved kundlis.">
-        <SignInPrompt next="/profile">{tr("Sign in to keep your name, birth details and charts in a private account. You can use every chart and calculation without one.")}</SignInPrompt>
+      <DashboardShell>
+        <div data-plain>
+          <SignInPrompt next="/profile">{tr("Sign in to keep your name, birth details and charts in a private account. You can use every chart and calculation without one.")}</SignInPrompt>
+        </div>
       </DashboardShell>
     )
-  }
 
-  const { preferences: prefs, details } = account
-  const name = account.name || account.email || "Your profile"
-  const role = details && (details.profession || (details.persona && PERSONAS[details.persona]))
-  // Only photos uploaded here can be removed here; one from a sign-in provider can be replaced.
-  const ownPhoto = !!account.avatarUrl?.startsWith("/api/")
+  const { details, preferences } = account
+  const name = account.name || account.email || tr("Your profile")
+  const list = (items: string[]) => items.map((x) => tr(x)).join(", ")
+  const edit = details ? () => setEditing(true) : undefined
+  const stats: [string, number | null, string | null][] = [
+    ["papers", person?.papers ?? 0, "/research/my"],
+    ["followers", socialCounts.followers, "/network/followers"],
+    ["following", socialCounts.following, "/network/following"],
+  ]
 
-  const pick = (key: CompletionItem["key"]) => {
-    if (key === "photo") setPhotoOpen(true)
-    else if (key === "birth") document.getElementById("birth")?.scrollIntoView({ block: "center" })
-    else setEditing(true)
-  }
+  if (editing && details)
+    return (
+      <DashboardShell>
+        <div data-plain className="mx-auto max-w-2xl"><EditProfile account={account} details={details} onClose={() => setEditing(false)} /></div>
+      </DashboardShell>
+    )
 
   return (
-    <DashboardShell title="Profile" description="Your details and saved kundlis.">
-      <section className="overflow-hidden rounded-3xl border border-yellow-100 bg-white shadow-sm">
-        <div className="h-24 bg-[radial-gradient(80%_180%_at_20%_0%,#4a4580_0%,#1b1a38_70%)]" />
-        <div className="px-5 pb-6 sm:px-7">
-          <div className="-mt-12 flex flex-wrap items-end justify-between gap-4">
+    <DashboardShell>
+      <div data-plain className="mx-auto max-w-4xl space-y-8 text-stone-900">
+        <header className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-5 gap-y-5 sm:gap-x-14">
+          <div className="sm:row-span-3 sm:px-6">
             <button
               type="button"
               onClick={() => setPhotoOpen(true)}
               disabled={!details}
               aria-label={account.avatarUrl ? tr("Change profile photo") : tr("Add a profile photo")}
-              className="group relative rounded-full focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-amber-500"
+              className="group relative block size-20 rounded-full outline-none ring-1 ring-stone-200 focus-visible:ring-2 focus-visible:ring-amber-600 sm:size-36"
             >
-              <Avatar className="h-24 w-24 border-4 border-white bg-white">
-                {account.avatarUrl && <AvatarImage src={account.avatarUrl} alt="" referrerPolicy="no-referrer" className="object-cover" />}
-                <AvatarFallback className="bg-amber-100 font-playfair text-4xl text-amber-900">{name.charAt(0).toUpperCase()}</AvatarFallback>
+              <Avatar className="size-full">
+                {account.avatarUrl && <AvatarImage src={account.avatarUrl} alt={tr("Profile photo of {name}", { name })} referrerPolicy="no-referrer" className="object-cover" />}
+                <AvatarFallback className="bg-amber-50 text-3xl font-semibold text-amber-900 sm:text-6xl">{name.trim().charAt(0).toUpperCase()}</AvatarFallback>
               </Avatar>
-              <span className="absolute bottom-0 right-0 rounded-full border-2 border-white bg-yellow-500 p-2 text-gray-900 transition-colors group-hover:bg-yellow-400">
-                <Camera className="h-4 w-4" aria-hidden />
-              </span>
+              {details && <span className="absolute bottom-0 right-0 grid size-7 place-items-center rounded-full border border-stone-200 bg-white text-stone-700 sm:bottom-1 sm:right-1 sm:size-9"><Camera className="size-4" aria-hidden /></span>}
             </button>
-            {!editing && details && (
-              <Button variant="outline" className="rounded-full border-yellow-200 px-5" onClick={() => setEditing(true)}>
-                <Edit3 className="h-4 w-4" aria-hidden />
-                {tr("Edit profile")}
-              </Button>
+          </div>
+          <div className="flex min-w-0 flex-col items-start gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-5">
+            <h1 className="min-w-0 break-words text-xl font-semibold tracking-tight sm:text-2xl">{name}</h1>
+            <div className="flex flex-wrap gap-2">
+              {edit && <button type="button" onClick={edit} className={BUTTON}>{tr("Edit profile")}</button>}
+              {person && <Link href={personHref(person.slug)} className={BUTTON}>{tr("View profile")}</Link>}
+            </div>
+          </div>
+          <ul className="col-span-2 flex justify-around border-y border-stone-200 py-3 text-center text-stone-700 sm:col-span-1 sm:col-start-2 sm:justify-start sm:gap-10 sm:border-0 sm:py-0 sm:text-left">
+            {stats.map(([label, n, href]) => (
+              <li key={label}>
+                <Link href={href!} className="rounded-sm outline-none hover:text-stone-500 focus-visible:ring-2 focus-visible:ring-amber-600 max-sm:flex max-sm:flex-col max-sm:text-sm">
+                  <b className="font-semibold tabular-nums text-stone-900">{n ?? "–"}</b> {tr(label)}
+                </Link>
+              </li>
+            ))}
+          </ul>
+          <div className="col-span-2 min-w-0 space-y-1.5 leading-relaxed text-stone-800 sm:col-span-1 sm:col-start-2">
+            {(person?.headline || details?.profession) && <p className="font-semibold text-stone-900">{person?.headline || details?.profession}</p>}
+            {preferences.bio ? (
+              <p className="max-w-prose whitespace-pre-line break-words">{preferences.bio}</p>
+            ) : (
+              edit && <button type="button" onClick={edit} className="text-left text-stone-500 hover:text-stone-900">{tr("Add a bio to tell people about yourself.")}</button>
             )}
+            {preferences.location && <p className="flex items-center gap-1.5 text-sm text-stone-600"><MapPin className="size-4 shrink-0" aria-hidden />{preferences.location}</p>}
+            {!!person?.links.length && <p className="flex flex-wrap items-center gap-x-3 text-sm"><Link2 className="size-4 shrink-0 text-stone-600" aria-hidden />{person.links.map((l) => <a key={l.url} href={l.url} rel="nofollow ugc noopener" className="break-words font-medium text-amber-800 hover:underline">{l.label}</a>)}</p>}
           </div>
-          <h2 className="mt-4 break-words font-playfair text-3xl text-stone-900">{name}</h2>
-          <p className="break-all text-sm text-stone-600">{account.email}</p>
-          <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-stone-700">
-            {role && <span>{tr(role)}</span>}
-            {prefs.location && (
-              <span className="inline-flex items-center gap-1">
-                <MapPin className="h-3.5 w-3.5" aria-hidden />
-                {prefs.location}
-              </span>
-            )}
-            <span className="text-stone-600">{tr("Member since {memberSince}", { memberSince: formatDay(account.memberSince, prefs.timezone) })}</span>
-            {account.roles
-              .filter((r) => ROLE_LABELS[r])
-              .map((r) => (
-                <span key={r} className="rounded-full bg-[#1b1a38] px-2.5 py-0.5 text-xs text-white">
-                  {tr(ROLE_LABELS[r])}
-                </span>
-              ))}
-          </div>
-          {prefs.bio && <p className="mt-4 max-w-prose whitespace-pre-line break-words text-stone-700">{prefs.bio}</p>}
-        </div>
-      </section>
+        </header>
 
-      {details && account.charts ? (
-        <>
-          {editing ? <EditProfile account={account} details={details} onClose={() => setEditing(false)} /> : <Completion account={account} details={details} onPick={pick} />}
-          <div className="grid items-start gap-6 xl:grid-cols-2">
-            <BirthSection account={account} />
-            <Panel eyebrow="About you" title="Interests and experience">
-              <dl className="space-y-4 text-sm">
-                <Item term="Here as" value={details.persona && PERSONAS[details.persona]} />
-                <Item term="Experience" value={details.experience && EXPERIENCE_LEVELS[details.experience]} />
-                <Item term="Interests" value={details.interests.map((i) => INTERESTS[i]).join(", ")} />
-                <Item term="Phone" value={details.phone} empty="Not added (optional)" />
-              </dl>
-            </Panel>
-          </div>
-          <SavedCharts account={account} />
-        </>
-      ) : (
-        <FormMessage ok={false}>{tr("Some of your profile couldn't be loaded. Nothing is lost: please refresh in a moment.")}</FormMessage>
-      )}
+        {(!details || !account.charts) && <FormMessage ok={false}>{tr("Some of your profile couldn't be loaded. Nothing is lost: please refresh in a moment.")}</FormMessage>}
 
-      <div className="grid items-start gap-6 xl:grid-cols-2">
-        <Panel eyebrow="Preferences" title="Charts and notifications" icon={<Settings className="h-5 w-5 text-yellow-600" aria-hidden />}>
-          <dl className="space-y-4 text-sm">
-            <Item term="Chart style" value={CHART_STYLES[prefs.chartStyle]} />
-            <Item term="Ayanamsa" value={AYANAMSA_OPTIONS[prefs.ayanamsa]} />
-            <Item term="Planet names" value={prefs.locale === "hi" ? "हिंदी" : "English"} />
-            <Item term="Email choices" value={[prefs.emailRituals && "Daily rituals", prefs.emailTests && "Test reminders", prefs.emailStore && "Store updates"].filter(Boolean).join(", ")} empty="All off" />
-          </dl>
-          <Button asChild variant="outline" className="mt-5 rounded-full border-yellow-200">
-            <Link href="/settings">{tr("Change in Settings")}</Link>
-          </Button>
-        </Panel>
-        {details && <PrivacyPanel account={account} details={details} />}
+        {details && (
+          <ViewTabs
+            label="Your profile"
+            tabs={[
+              {
+                id: "about", label: "About", icon: <UserRound aria-hidden />, panel: (
+                  <div className="space-y-10">
+                    <Group title="Personal">
+                      <Row label="Name" value={account.name} onEdit={edit} />
+                      <Row label="Email" value={account.email} />
+                      <Row label="Phone" value={details.phone} onEdit={edit} note="Only you can see this" />
+                      <Row label="Location" value={preferences.location} onEdit={edit} />
+                      <Row label="Profession" value={details.profession} onEdit={edit} />
+                      <Row label="Member since" value={formatDay(account.memberSince, preferences.timezone)} />
+                    </Group>
+                    <Group title="Astrology">
+                      <Row label="What brings you here?" value={details.persona && tr(PERSONAS[details.persona])} onEdit={edit} />
+                      <Row label="Experience" value={details.experience && tr(EXPERIENCE_LEVELS[details.experience])} onEdit={edit} />
+                      <Row label="Interests" value={list(details.interests.map((k) => INTERESTS[k]))} onEdit={edit} />
+                    </Group>
+                    <Group title="What others see" href="/account/professional">
+                      <Row label="Headline" value={person?.headline} href="/account/professional" />
+                      <Row label="Affiliation" value={person?.affiliation} href="/account/professional" />
+                      <Row label="Astrology systems" value={person && list(person.systems.map((k) => SYSTEMS[k]))} href="/account/professional" />
+                      <Row label="Expertise" value={person?.expertise.join(", ")} href="/account/professional" />
+                      <Row label="Languages" value={person?.languages.map((k) => LANGUAGES[k]).join(", ")} href="/account/professional" />
+                    </Group>
+                  </div>
+                ),
+              },
+              ...(account.charts
+                ? [
+                    { id: "birth", label: "Your chart", icon: <Orbit aria-hidden />, panel: <BirthSection account={account} /> },
+                    { id: "kundlis", label: "Kundlis", icon: <FolderOpen aria-hidden />, panel: <SavedCharts account={account} /> },
+                    { id: "privacy", label: "Privacy", icon: <ShieldCheck aria-hidden />, panel: <PrivacyPanel account={account} details={details} /> },
+                  ]
+                : []),
+            ]}
+          />
+        )}
+        {details && <PhotoDialog open={photoOpen} onClose={() => setPhotoOpen(false)} hasPhoto={!!account.avatarUrl?.startsWith("/api/")} />}
       </div>
-
-      {details && <PhotoDialog open={photoOpen} onClose={() => setPhotoOpen(false)} hasPhoto={ownPhoto} />}
     </DashboardShell>
   )
 }
 
-function Item({ term, value, empty = "Not set" }: { term: string; value: string | null; empty?: string }) {
+function Group({ title, href, children }: { title: string; href?: string; children: ReactNode }) {
   const tr = useTr()
   return (
-    <div className="flex justify-between gap-6">
-      <dt className="shrink-0 text-stone-600">{tr(term)}</dt>
-      <dd className={value ? "min-w-0 break-words text-right font-medium text-stone-900" : "text-right text-stone-600"}>{tr(value || empty)}</dd>
+    <section>
+      <div className="flex items-baseline justify-between gap-4">
+        <h2 className="text-lg font-semibold">{tr(title)}</h2>
+        {href && <Link href={href} className="text-sm font-medium text-amber-800 hover:underline">{tr("Edit")}</Link>}
+      </div>
+      <dl className="mt-2 divide-y divide-stone-200">{children}</dl>
+    </section>
+  )
+}
+
+/** One fact. The whole line opens the form that changes it. */
+function Row({ label, value, note, onEdit, href }: { label: string; value?: string | null; note?: string; onEdit?: () => void; href?: string }) {
+  const tr = useTr()
+  const cover = "absolute inset-0 rounded-md outline-none focus-visible:ring-2 focus-visible:ring-amber-600"
+  const name = `${tr("Edit")}: ${tr(label)}`
+  return (
+    <div className="group relative grid items-center gap-x-6 py-3.5 pr-8 sm:grid-cols-[12rem_minmax(0,1fr)]">
+      <dt className="text-sm text-stone-500">{tr(label)}</dt>
+      <dd className="min-w-0 break-words">
+        {value || <span className="text-amber-800">{tr("Add")}</span>}
+        {note && <span className="block text-xs text-stone-500">{tr(note)}</span>}
+        {onEdit ? <button type="button" onClick={onEdit} aria-label={name} className={cover} /> : href && <Link href={href} aria-label={name} className={cover} />}
+      </dd>
+      {(onEdit || href) && <ChevronRight className="absolute right-1 top-1/2 size-4 -translate-y-1/2 text-stone-400 transition-transform group-hover:translate-x-0.5" aria-hidden />}
     </div>
   )
 }

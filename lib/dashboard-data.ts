@@ -151,43 +151,4 @@ export const kundliCards: KundliCard[] = [
 
 export const kundliFilters = ["All", "D1", "D9", "D10", "D12", "Custom"] as const
 
-export type SavedPaper = {
-  id: string
-  title: string
-  type: "Research" | "Assessment" | "Notes"
-  tags: string[]
-  updatedAt: string
-  preview: string
-  downloadUrl: string
-}
-
-export const savedPapers: SavedPaper[] = [
-  {
-    id: "paper_01",
-    title: "Moon Mahadasha Emotional Matrix",
-    type: "Research",
-    tags: ["PDF", "Dasha"],
-    updatedAt: "Nov 11, 2025",
-    preview: "Layered journal exploring lunar cycles and heart coherence practices during the Moon Mahadasha.",
-    downloadUrl: "/Research-Paper/Jyotish.pdf",
-  },
-  {
-    id: "paper_02",
-    title: "Astro Cognitive Test — 2025",
-    type: "Assessment",
-    tags: ["Assessment", "AI"],
-    updatedAt: "Nov 05, 2025",
-    preview: "Adaptive AI-driven test summarizing intuition, recall, and synthesis scores mapped to divisional charts.",
-    downloadUrl: "/Research-Paper/Jyotish.pdf",
-  },
-  {
-    id: "paper_03",
-    title: "Navamsa Ritual Notes",
-    type: "Notes",
-    tags: ["Navamsa", "Daily"],
-    updatedAt: "Oct 29, 2025",
-    preview: "Minimal rituals documented through D9 overlays to sustain softness in relational energy.",
-    downloadUrl: "/Research-Paper/Jyotish.pdf",
-  },
-]
 

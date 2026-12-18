@@ -52,7 +52,7 @@ const TestSection: React.FC<Props> = ({ onSubmitEmail }) => {
       <div className="mx-auto grid max-w-6xl grid-cols-1 items-center gap-12 px-6 md:grid-cols-2 md:gap-16">
         {/* --- Left Content --- */}
         <div>
-          <h1
+          <h2
             id="test-section-title"
             className="text-4xl font-extrabold leading-tight tracking-tight text-gray-900 sm:text-5xl md:text-6xl"
           >
@@ -62,7 +62,7 @@ const TestSection: React.FC<Props> = ({ onSubmitEmail }) => {
               {tr("Astrology Skills")}
             </span>{" "}
             {tr("with AI")}
-          </h1>
+          </h2>
 
           <p className="mt-5 max-w-xl text-base text-gray-600 sm:text-lg">
             {tr("Learn astrology interactively with AI — take quick quizzes, get personalized feedback, and sharpen your predictions like a pro.")}

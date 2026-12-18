@@ -2,7 +2,7 @@
 
 import Link from "next/link"
 import { usePathname, useRouter, useSearchParams } from "next/navigation"
-import { useEffect, useMemo, useRef, useState, type ReactNode } from "react"
+import { Suspense, useEffect, useMemo, useRef, useState, type ReactNode } from "react"
 import { AnimatePresence, m as motion } from "framer-motion"
 import { BookOpen, Bookmark, Clock3, Library as LibraryIcon, PanelLeft, Search, X, type LucideIcon } from "lucide-react"
 import { CATEGORY_ICON } from "./category-icons"
@@ -104,6 +104,7 @@ function NavItem({ href, active, icon: Icon, children, count, onNavigate }: { hr
   )
 }
 
+/** Reads the query string, unknown when pages are built. Keep it in its own Suspense, or the entry beside it is left out of the HTML. */
 function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
   const tr = useTr()
   const lib = useLibrary()
@@ -204,7 +205,7 @@ export function LibraryShell({ children }: { children: ReactNode }) {
     <div className="mx-auto flex w-full max-w-[90rem] gap-8 lg:px-2">
       <aside aria-label={tr("Library navigation")} className="hidden w-64 shrink-0 lg:block">
         <div className="sticky top-20 max-h-[calc(100vh-6rem)] overflow-y-auto overscroll-contain pb-8 pr-1 [scrollbar-width:thin]">
-          <SidebarContent />
+          <Suspense><SidebarContent /></Suspense>
         </div>
       </aside>
 

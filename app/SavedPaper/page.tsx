@@ -1,6 +1,6 @@
-import { SavedPapersDashboard } from "@/components/research/saved-papers-dashboard"
-import { savedPapers } from "@/lib/dashboard-data"
+import { redirect } from "next/navigation"
 
+/** The menu's "Saved Papers": part of the research pages now. */
 export default function SavedPapersPage() {
-  return <SavedPapersDashboard documents={savedPapers} />
+  redirect("/research/my/library")
 }

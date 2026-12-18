@@ -42,13 +42,13 @@ export function useFocusFirstError(result: AccountResult | null) {
 export function Panel({ eyebrow, title, icon, id, children }: { id?: string; eyebrow: string; title: string; icon?: ReactNode; children: ReactNode }) {
   const tr = useTr()
   return (
-    <section id={id} className="rounded-3xl border border-yellow-100 bg-gradient-to-b from-yellow-50 to-white p-5 shadow-sm sm:p-6">
+    <section id={id} className="rounded-3xl border border-yellow-100 bg-gradient-to-b from-yellow-50 to-white p-5 shadow-sm in-data-plain:rounded-none in-data-plain:border-0 in-data-plain:bg-none in-data-plain:p-0 in-data-plain:shadow-none sm:p-6">
       <div className="mb-5 flex items-center justify-between gap-3">
         <div>
-          <p className="text-[11px] uppercase tracking-[0.25em] text-yellow-800">{tr(eyebrow)}</p>
-          <h2 className="mt-1 font-playfair text-2xl text-gray-900">{tr(title)}</h2>
+          <p className="text-[11px] uppercase tracking-[0.25em] text-yellow-800 in-data-plain:hidden">{tr(eyebrow)}</p>
+          <h2 className="mt-1 font-playfair text-2xl text-gray-900 in-data-plain:font-inter in-data-plain:text-lg in-data-plain:font-semibold">{tr(title)}</h2>
         </div>
-        {icon}
+        <span className="in-data-plain:hidden">{icon}</span>
       </div>
       {children}
     </section>

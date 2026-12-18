@@ -166,9 +166,9 @@ const Quiz: React.FC = () => {
           transition={{ duration: 0.7 }}
           className="text-center mb-12"
         >
-          <h2 className="text-3xl sm:text-4xl font-semibold text-gray-900">
+          <h1 className="text-3xl sm:text-4xl font-semibold text-gray-900">
             {tr("Vedic Astrology Quiz")}
-          </h2>
+          </h1>
           <p className="mt-3 text-gray-600 text-sm">
             {tr("Test your understanding of Jyotish fundamentals.")}
           </p>
@@ -189,9 +189,9 @@ const Quiz: React.FC = () => {
                 {tr("Question {value} of {count}", { value: current + 1, count: QUIZ.length })}
               </div>
 
-              <h3 className="text-lg font-semibold text-gray-900 mb-6">
+              <h2 className="text-lg font-semibold text-gray-900 mb-6">
                 {question.question}
-              </h3>
+              </h2>
 
               <div className="space-y-3">
                 {question.options.map((opt) => (
@@ -223,9 +223,9 @@ const Quiz: React.FC = () => {
               animate={{ opacity: 1, scale: 1 }}
               className="text-center rounded-3xl bg-white/80 border border-gray-200 shadow-xl p-10"
             >
-              <h3 className="text-2xl font-semibold text-gray-900 mb-4">
+              <h2 className="text-2xl font-semibold text-gray-900 mb-4">
                 {tr("Quiz Completed 🎉")}
-              </h3>
+              </h2>
               <p className="text-gray-600 mb-6">
                 {tr("You scored")}{" "}<span className="font-semibold">{score}</span>{" "}{tr("out of {count}", { count: QUIZ.length })}
               </p>

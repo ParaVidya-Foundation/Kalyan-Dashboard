@@ -6,7 +6,7 @@
  *
  * Not a replacement for `pnpm test:db`, which checks the hosted project.
  */
-import { generateKeyPairSync, randomUUID, sign } from "node:crypto"
+import { generateKeyPairSync, randomUUID, sign, createHmac, randomBytes } from "node:crypto"
 import { mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs"
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http"
 import path from "node:path"
@@ -20,7 +20,7 @@ const PLATFORM = `
 create role anon nologin; create role authenticated nologin; create role service_role nologin bypassrls;
 create schema extensions; create schema auth; create schema storage;
 grant usage on schema extensions, public, auth, storage to anon, authenticated, service_role;
-create table auth.users (id uuid primary key default gen_random_uuid(), email text unique, password text, raw_user_meta_data jsonb);
+create table auth.users (id uuid primary key default gen_random_uuid(), email text unique, password text, raw_user_meta_data jsonb, email_confirmed_at timestamptz default now());
 create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
 create table storage.buckets (id text primary key, name text, public boolean, file_size_limit bigint, allowed_mime_types text[]);
 create table storage.objects (bucket_id text, name text, owner uuid);
@@ -33,9 +33,19 @@ grant usage on all sequences in schema public to service_role;`
 
 export type LocalSupabase = Awaited<ReturnType<typeof startLocalSupabase>>
 
+const base32 = (bytes: Buffer) => [...bytes].map((b) => b.toString(2).padStart(8, "0")).join("").match(/.{5}/g)!.map((b) => "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567"[parseInt(b, 2)]).join("")
+/** The code an authenticator app shows (RFC 6238); `step` -1 is the one before. */
+export function totp(secret: Buffer, step = 0): string {
+  const counter = Buffer.alloc(8)
+  counter.writeBigUInt64BE(BigInt(Math.floor(Date.now() / 30_000) + step))
+  const hash = createHmac("sha1", secret).update(counter).digest()
+  return String((hash.readUInt32BE(hash[19] & 15) & 0x7fffffff) % 1_000_000).padStart(6, "0")
+}
+
 export async function startLocalSupabase({ port = 0, dataDir }: { port?: number; dataDir?: string } = {}) {
   if (dataDir) mkdirSync(dataDir, { recursive: true })
-  const pg = await PGlite.create({ dataDir: dataDir && path.join(dataDir, "db"), extensions: { vector } })
+  // Dates stay "YYYY-MM-DD", as the Data API sends them.
+  const pg = await PGlite.create({ dataDir: dataDir && path.join(dataDir, "db"), extensions: { vector }, parsers: { 1082: (day) => day } })
   const fresh = !(await pg.query("select 1 from pg_roles where rolname = 'service_role'")).rows.length
   if (fresh) {
     await pg.exec(PLATFORM)
@@ -52,13 +62,13 @@ export async function startLocalSupabase({ port = 0, dataDir }: { port?: number;
   let url = ""
 
   const b64 = (value: object) => Buffer.from(JSON.stringify(value)).toString("base64url")
-  function token(user: { id: string; email: string }) {
+  function token(user: { id: string; email: string }, aal = "aal1") {
     const now = Math.floor(Date.now() / 1000)
-    const body = `${b64({ alg: "ES256", kid: "local", typ: "JWT" })}.${b64({ sub: user.id, email: user.email, role: "authenticated", aud: "authenticated", iss: `${url}/auth/v1`, iat: now, exp: now + 3600, session_id: randomUUID() })}`
+    const body = `${b64({ alg: "ES256", kid: "local", typ: "JWT" })}.${b64({ sub: user.id, email: user.email, role: "authenticated", aud: "authenticated", iss: `${url}/auth/v1`, iat: now, exp: now + 3600, session_id: randomUUID(), aal })}`
     return `${body}.${sign("sha256", Buffer.from(body), { key: privateKey, dsaEncoding: "ieee-p1363" }).toString("base64url")}`
   }
-  const session = (user: { id: string; email: string }) => ({
-    access_token: token(user), token_type: "bearer", expires_in: 3600, expires_at: Math.floor(Date.now() / 1000) + 3600, refresh_token: randomUUID(),
+  const session = (user: { id: string; email: string }, aal?: string) => ({
+    access_token: token(user, aal), token_type: "bearer", expires_in: 3600, expires_at: Math.floor(Date.now() / 1000) + 3600, refresh_token: randomUUID(),
     user: { id: user.id, email: user.email, aud: "authenticated", role: "authenticated", app_metadata: {}, user_metadata: {}, created_at: new Date().toISOString(), email_confirmed_at: new Date().toISOString() },
   })
 
@@ -66,9 +76,9 @@ export async function startLocalSupabase({ port = 0, dataDir }: { port?: number;
   async function run(request: IncomingMessage, sql: string) {
     const bearer = request.headers.authorization?.replace("Bearer ", "") ?? ""
     const secret = request.headers.apikey === SECRET_KEY && !bearer.startsWith("eyJ")
-    const claims = bearer.startsWith("eyJ") ? (JSON.parse(Buffer.from(bearer.split(".")[1], "base64url").toString()) as { sub: string }) : null
+    const claims = bearer.startsWith("eyJ") ? (JSON.parse(Buffer.from(bearer.split(".")[1], "base64url").toString()) as { sub: string; aal?: string }) : null
     return pg.transaction(async (tx) => {
-      await tx.exec(`set local role ${secret ? "service_role" : claims ? "authenticated" : "anon"}; select set_config('request.jwt.claim.sub', ${literal(claims?.sub ?? "")}, true);`)
+      await tx.exec(`set local role ${secret ? "service_role" : claims ? "authenticated" : "anon"}; select set_config('request.jwt.claim.sub', ${literal(claims?.sub ?? "")}, true), set_config('request.jwt.claims', ${literal(claims ? { sub: claims.sub, aal: claims.aal } : "")}, true);`)
       return (await tx.query<Record<string, unknown>>(sql)).rows
     })
   }
@@ -77,7 +87,9 @@ export async function startLocalSupabase({ port = 0, dataDir }: { port?: number;
     const name = target.pathname.replace("/rest/v1/", "")
     if (name.startsWith("rpc/")) {
       const fn = ident(name.slice(4))
-      const args = Object.entries((body ?? {}) as object).map(([k, v]) => `${ident(k)} => ${literal(v)}`)
+      // A JSON list goes in as a Postgres array where the function asks for one, and as jsonb elsewhere.
+      const lists = (await pg.query<{ name: string }>(`select a.name from pg_proc p, unnest(p.proargnames, p.proargtypes::oid[]) a(name, type) where p.proname = ${literal(name.slice(4))} and a.type = 'text[]'::regtype`)).rows.map((r) => r.name)
+      const args = Object.entries((body ?? {}) as object).map(([k, v]) => `${ident(k)} => ${lists.includes(k) && Array.isArray(v) ? `array[${v.map(literal).join(", ")}]::text[]` : literal(v)}`)
       const kind = await pg.query<{ retset: boolean; void: boolean }>(`select proretset as retset, prorettype = 'void'::regtype as void from pg_proc where proname = ${literal(name.slice(4))}`)
       const rows = await run(request, `select ${kind.rows[0]?.retset ? "*" : "to_jsonb(f) as value"} from public.${fn}(${args.join(", ")}) as f`)
       return kind.rows[0]?.retset ? rows : kind.rows[0]?.void ? undefined : (rows[0]?.value ?? null)
@@ -118,6 +130,8 @@ export async function startLocalSupabase({ port = 0, dataDir }: { port?: number;
     return run(request, sql)
   }
 
+  const factors: { id: string; user: string; secret: Buffer; factor_type: string; friendly_name: string; status: string; created_at: string; updated_at: string }[] = []
+
   async function auth(request: IncomingMessage, target: URL, body: unknown): Promise<[number, unknown]> {
     const route = target.pathname.replace("/auth/v1/", "")
     const input = (body ?? {}) as { email: string; password: string }
@@ -127,6 +141,35 @@ export async function startLocalSupabase({ port = 0, dataDir }: { port?: number;
       return rows[0] ? [200, session(rows[0])] : [400, { error_code: "invalid_credentials", msg: "Invalid login credentials" }]
     }
     if (route === "logout") return [204, undefined]
+    // Two-step sign-in: factors live as long as this server.
+    const bearer = request.headers.authorization?.replace("Bearer ", "") ?? ""
+    const claims = bearer.startsWith("eyJ") ? (JSON.parse(Buffer.from(bearer.split(".")[1], "base64url").toString()) as { sub: string; email: string; aal?: string }) : null
+    if (claims && (route === "user" || route.startsWith("factors"))) {
+      const mine = factors.filter((f) => f.user === claims.sub)
+      const user = { id: claims.sub, email: claims.email }
+      if (route === "user") return [200, { ...session(user).user, factors: mine.map(({ secret: _s, user: _u, ...f }) => f) }]
+      const [, id, step] = route.split("/")
+      if (!id) {
+        const at = new Date().toISOString()
+        const factor = { id: randomUUID(), user: claims.sub, secret: randomBytes(20), factor_type: "totp", friendly_name: "Test", status: "unverified", created_at: at, updated_at: at }
+        factors.push(factor)
+        const secret = base32(factor.secret)
+        return [200, { id: factor.id, type: "totp", friendly_name: "Test", totp: { qr_code: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 9 9"><path d="M1 1h3v3H1zM5 1h3v3H5zM1 5h3v3H1z"/></svg>', secret, uri: `otpauth://totp/test?secret=${secret}` } }]
+      }
+      const factor = mine.find((f) => f.id === id)
+      if (!factor) return [404, { error_code: "mfa_factor_not_found", msg: "Factor not found" }]
+      if (step === "challenge") return [200, { id: randomUUID(), type: "totp", expires_at: Math.floor(Date.now() / 1000) + 300 }]
+      if (step === "verify") {
+        if (![0, -1].some((n) => totp(factor.secret, n) === (body as { code: string }).code)) return [422, { error_code: "mfa_verification_failed", msg: "Invalid TOTP code entered" }]
+        factor.status = "verified"
+        return [200, session(user, "aal2")]
+      }
+      if (request.method === "DELETE") {
+        if (factor.status === "verified" && claims.aal !== "aal2") return [422, { error_code: "insufficient_aal", msg: "AAL2 required to unenroll verified factor" }]
+        factors.splice(factors.indexOf(factor), 1)
+        return [200, { id }]
+      }
+    }
     return [404, { msg: `Not imitated: ${route}` }]
   }
 
@@ -145,6 +188,12 @@ export async function startLocalSupabase({ port = 0, dataDir }: { port?: number;
     if (request.method === "DELETE") {
       for (const prefix of (JSON.parse(raw.toString()) as { prefixes: string[] }).prefixes) files.delete(`${name}/${prefix}`)
       return void send(200, [])
+    }
+    if (request.method === "POST" && name.startsWith("list/")) {
+      // One level: files as they are, folders as a name without an id.
+      const folder = `${name.slice("list/".length)}/${(JSON.parse(raw.toString()) as { prefix: string }).prefix}/`
+      const inside = [...files.keys()].filter((k) => k.startsWith(folder)).map((k) => k.slice(folder.length).split("/"))
+      return void send(200, [...new Set(inside.map((k) => k[0]))].map((n) => ({ name: n, id: inside.some((k) => k[0] === n && k.length === 1) ? randomUUID() : null })))
     }
     if (request.method === "POST") {
       files.set(name, upload(request, raw))
@@ -190,8 +239,10 @@ export async function startLocalSupabase({ port = 0, dataDir }: { port?: number;
     pg,
     files,
     env: { SUPABASE_URL: url, SUPABASE_PUBLISHABLE_KEY: PUBLISHABLE_KEY, SUPABASE_SECRET_KEY: SECRET_KEY },
+    /** A signed token for this user; "aal2" is a session with two-step sign-in. */
+    token,
     /** A user with a signed token, as if they had just signed in. */
-    async createUser(email: string, { password = randomUUID(), role }: { password?: string; role?: "admin" | "super_admin" } = {}) {
+    async createUser(email: string, { password = randomUUID(), role }: { password?: string; role?: "reviewer" | "moderator" | "editor" | "admin" | "super_admin" } = {}) {
       const { rows } = await pg.query<{ id: string }>(`insert into auth.users (email, password, raw_user_meta_data) values (${literal(email)}, ${literal(password)}, '{"full_name":"Test Reader"}') returning id`)
       if (role) await pg.query(`insert into public.user_roles (user_id, role) values ('${rows[0].id}', '${role}')`)
       return { id: rows[0].id, email, password, token: token({ id: rows[0].id, email }) }

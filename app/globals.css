@@ -7,8 +7,33 @@
   --font-playfair: "Playfair Display Variable", serif;
   --font-poppins: "Poppins", system-ui, arial;
   --font-inter: "Inter Variable", sans-serif;
+  --font-archivo: "Archivo", sans-serif;
+  --font-ibm-plex-mono: "IBM Plex Mono", monospace;
   /* Each file is only downloaded by pages that show its script. */
   --font-indic: "Noto Sans Devanagari Variable", "Noto Sans Bengali Variable", "Noto Sans Telugu Variable", "Noto Sans Tamil Variable";
+}
+
+.font-archivo {
+  font-family: var(--font-archivo);
+  font-optical-sizing: auto;
+  font-variation-settings: "wdth" 100;
+}
+
+.font-ibm-plex-mono {
+  font-family: var(--font-ibm-plex-mono);
+}
+
+/* Settings and Kundli Cloud use Plex Mono for interface text and Archivo for page titles. */
+.font-profile-ui,
+.font-profile-ui * {
+  font-family: var(--font-ibm-plex-mono) !important;
+}
+
+.font-profile-ui h1,
+.font-profile-ui h1 * {
+  font-family: var(--font-archivo) !important;
+  font-optical-sizing: auto;
+  font-variation-settings: "wdth" 100;
 }
 
 /* ---------- Indian scripts ----------
@@ -405,4 +430,25 @@ html:not([lang="en"]) :is(p, li, td, th, dd, dt, h1, h2, h3, h4, label, legend, 
 }
 html:not([lang="en"]) :is(label, legend).whitespace-nowrap {
   white-space: normal;
+}
+
+/* Cards rise into place as they scroll into view. No script: where scroll timelines are missing,
+   motion is reduced or the page is printed, they are simply there. */
+@media screen and (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .reveal {
+      animation: reveal-up linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 45%;
+    }
+  }
+}
+@keyframes reveal-up {
+  from { opacity: 0.2; transform: translateY(18px) scale(0.985); }
+}
+
+/* The account sidebar is fixed to the left edge, so the footer starts beside it. */
+@media (min-width: 1024px) {
+  body:has([data-dock="wide"]) footer { margin-left: 15rem; }
+  body:has([data-dock="narrow"]) footer { margin-left: 4.75rem; }
 }

@@ -21,10 +21,18 @@ const initial: AuthFormState = { ok: false }
 /** With `onSignedIn` the form stays on its page and reports back; without it the server redirects to `next`. */
 export function LoginForm({ next, initialError, onSignedIn }: { next: string; initialError?: string; onSignedIn?: () => void }) {
   const tr = useTr()
-  const [state, action] = useActionState(onSignedIn ? signInHereAction : signInAction, initial)
-  useEffect(() => {
-    if (state.signedIn) onSignedIn?.()
-  }, [state, onSignedIn])
+  const [state, action] = useActionState(
+    onSignedIn
+      ? async (prev: AuthFormState, form: FormData) => {
+          const result = await signInHereAction(prev, form)
+          // Straight away, not in an effect: with new session cookies the answer also carries the whole
+          // page, and React can fail to wake up for it. An effect would then never run.
+          if (result.signedIn) onSignedIn()
+          return result
+        }
+      : signInAction,
+    initial,
+  )
   const [email, setEmail] = useState("")
   const message = state === initial ? initialError : state.message
 

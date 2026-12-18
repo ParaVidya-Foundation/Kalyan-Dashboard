@@ -1,37 +1,30 @@
 import {
-  Activity,
   Aperture,
-  BarChart3,
+  BotMessageSquare,
   CalendarDays,
-  CalendarRange,
-  CircleDot,
+  ChartNoAxesGantt,
   Clock3,
+  Crown,
   Dna,
   Eclipse,
   FileText,
-  Flower2,
   FolderHeart,
   Gauge,
-  Grid3X3,
+  Gem,
   HeartHandshake,
   Home,
   Hourglass,
   LayoutDashboard,
-  Layers,
-  type LucideIcon,
-  MessageSquare,
   MoonStar,
   Orbit,
-  Scale,
+  Route,
   Sparkles,
   SquareStack,
-  Star,
   SunMoon,
-  Telescope,
-  Timer,
+  TimerReset,
   Users,
-  Waypoints,
 } from "lucide-react"
+import { AspectsIcon, BinduIcon, HousesIcon, KundliIcon, SaptavargaIcon, ShadbalaIcon, SolarReturnIcon, TransitIcon, VimshottariIcon, YoginiIcon, ZodiacWheelIcon, type IconComponent } from "@/components/icons/astro-icons"
 
 /**
  * The one list of astrology modules. The sidebar, the compact rail and the search all read it,
@@ -43,7 +36,7 @@ export type NavModule = {
   label: string
   /** One short line shown under the label in search results. */
   desc: string
-  icon: LucideIcon
+  icon: IconComponent
   /** Varga code shown as a badge in place of the icon. */
   code?: string
   /** Other names and topics people search for. Only list what the page really covers. */
@@ -54,7 +47,7 @@ export type NavModule = {
   nested?: boolean
 }
 
-export type NavSection = { id: string; title: string; icon: LucideIcon; items: NavModule[] }
+export type NavSection = { id: string; title: string; icon: IconComponent; items: NavModule[] }
 
 const varga = (n: number, label: string, desc: string, aliases: string[]): NavModule => ({
   href: `/charts/d${n}`,
@@ -82,11 +75,11 @@ export const NAV_SECTIONS: NavSection[] = [
     title: "Birth Chart",
     icon: Aperture,
     items: [
-      { href: "/charts/d1", label: "Lagna Chart", desc: "The main birth chart", icon: Aperture, code: "D1", aliases: ["1", "rashi chart", "rasi", "ascendant", "janma", "natal", "birth chart", "varga"] },
+      { href: "/charts/d1", label: "Lagna Chart", desc: "The main birth chart", icon: KundliIcon, code: "D1", aliases: ["1", "rashi chart", "rasi", "ascendant", "janma", "natal", "birth chart", "varga"] },
       { href: "/charts/planets", label: "Planetary Positions", desc: "Signs, nakshatras and dignity", icon: Orbit, aliases: ["planets", "graha", "nakshatra", "degrees", "retrograde", "combust", "exalted", "debilitated"] },
-      { href: "/charts/houses", label: "House Report", desc: "The twelve bhavas and Bhava Chalit", icon: Home, aliases: ["houses", "bhava", "chalit", "cusps", "sripati", "house lords"] },
-      { href: "/charts/aspects", label: "Aspects & Conjunctions", desc: "How the planets influence each other", icon: Waypoints, aliases: ["drishti", "yuti", "conjunction"] },
-      { href: "/charts/yogas", label: "Yogas & Doshas", desc: "Raja yogas, Manglik and Kaal Sarp", icon: Flower2, aliases: ["manglik", "mangal dosha", "kuja dosha", "kaal sarp", "kalsarpa", "gaja kesari", "raj yoga", "kemadruma", "neecha bhanga", "viparita"] },
+      { href: "/charts/houses", label: "House Report", desc: "The twelve bhavas and Bhava Chalit", icon: HousesIcon, aliases: ["houses", "bhava", "chalit", "cusps", "sripati", "house lords"] },
+      { href: "/charts/aspects", label: "Aspects & Conjunctions", desc: "How the planets influence each other", icon: AspectsIcon, aliases: ["drishti", "yuti", "conjunction"] },
+      { href: "/charts/yogas", label: "Yogas & Doshas", desc: "Raja yogas, Manglik and Kaal Sarp", icon: Crown, aliases: ["manglik", "mangal dosha", "kuja dosha", "kaal sarp", "kalsarpa", "gaja kesari", "raj yoga", "kemadruma", "neecha bhanga", "viparita"] },
     ],
   },
   {
@@ -96,7 +89,7 @@ export const NAV_SECTIONS: NavSection[] = [
     items: [
       { href: "/panchang", label: "Daily Panchang", desc: "Tithi, nakshatra, sunrise and Rahu Kaal", icon: CalendarDays, aliases: ["panchangam", "tithi", "karana", "vara", "sunrise", "sunset", "moonrise", "rahu kaal", "rahu kalam", "almanac", "calendar", "today"] },
       { href: "/muhurta", label: "Muhurta", desc: "Best and worst hours of the day", icon: Clock3, aliases: ["muhurat", "shubh muhurat", "auspicious time", "choghadiya", "abhijit", "good time"] },
-      { href: "/calculations/transits", label: "Transits", desc: "Current planets and Sade Sati", icon: Telescope, aliases: ["gochar", "sade sati", "sadhe sati", "saturn", "shani", "tara", "current planets"] },
+      { href: "/calculations/transits", label: "Transits", desc: "Current planets and Sade Sati", icon: TransitIcon, aliases: ["gochar", "sade sati", "sadhe sati", "saturn", "shani", "tara", "current planets"] },
     ],
   },
   {
@@ -104,11 +97,11 @@ export const NAV_SECTIONS: NavSection[] = [
     title: "Dasha Periods",
     icon: Hourglass,
     items: [
-      { href: "/dasha", label: "Dasha Overview", desc: "All period systems side by side", icon: Layers, aliases: ["all dasha overview", "dasa", "mahadasha", "periods", "timeline"] },
-      { href: "/dasha/vimshottari", label: "Vimshottari Dasha", desc: "120-year Moon nakshatra cycle", icon: CircleDot, aliases: ["mahadasha", "antardasha", "pratyantar", "bhukti", "vimsottari"] },
-      { href: "/dasha/yogini", label: "Yogini Dasha", desc: "36-year cycle of eight yoginis", icon: Sparkles, aliases: ["mangala", "pingala", "sankata"] },
-      { href: "/dasha/chara", label: "Chara Dasha", desc: "Jaimini sign-based periods", icon: Orbit, aliases: ["jaimini", "char dasha", "sign dasha"] },
-      { href: "/dasha/varshphal", label: "Varshphal", desc: "Annual solar-return chart", icon: CalendarRange, aliases: ["annual", "varshaphal", "tajika", "muntha", "solar return", "yearly"] },
+      { href: "/dasha", label: "Dasha Overview", desc: "All period systems side by side", icon: ChartNoAxesGantt, aliases: ["all dasha overview", "dasa", "mahadasha", "periods", "timeline"] },
+      { href: "/dasha/vimshottari", label: "Vimshottari Dasha", desc: "120-year Moon nakshatra cycle", icon: VimshottariIcon, aliases: ["mahadasha", "antardasha", "pratyantar", "bhukti", "vimsottari"] },
+      { href: "/dasha/yogini", label: "Yogini Dasha", desc: "36-year cycle of eight yoginis", icon: YoginiIcon, aliases: ["mangala", "pingala", "sankata"] },
+      { href: "/dasha/chara", label: "Chara Dasha", desc: "Jaimini sign-based periods", icon: ZodiacWheelIcon, aliases: ["jaimini", "char dasha", "sign dasha"] },
+      { href: "/dasha/varshphal", label: "Varshphal", desc: "Annual solar-return chart", icon: SolarReturnIcon, aliases: ["annual", "varshaphal", "tajika", "muntha", "solar return", "yearly"] },
     ],
   },
   {
@@ -126,7 +119,9 @@ export const NAV_SECTIONS: NavSection[] = [
       varga(16, "Kalamsa", "Spiritual path and inner peace", ["shodasamsa", "shodashamsha"]),
       varga(20, "Vimsamsa", "Spiritual progress", ["vimshamsha", "worship", "spirituality"]),
       varga(24, "Chaturvimshamsa", "Education and learning", ["siddhamsa", "studies"]),
+      varga(27, "Saptavimshamsa", "Strength and weakness", ["bhamsa", "nakshatramsa", "saptavimsamsa", "vitality"]),
       varga(30, "Trimshamsa", "Difficulties and misfortune", ["trimsamsa", "evils", "problems", "challenges"]),
+      varga(40, "Khavedamsa", "Auspicious and inauspicious effects", ["chatvarimshamsa", "khavedamsha", "maternal"]),
       varga(45, "Akshavedamsa", "Character and nature", ["akshavedamsha", "personality"]),
       varga(60, "Shashtiamsa", "The finest division of the chart", ["shashtiamsha", "past life", "karma"]),
     ],
@@ -136,9 +131,9 @@ export const NAV_SECTIONS: NavSection[] = [
     title: "Strength & Calculations",
     icon: Gauge,
     items: [
-      { href: "/calculations/shadbala", label: "Shadbala", desc: "Six-fold planetary strength", icon: Activity, aliases: ["strength", "bala", "planet strength"] },
-      { href: "/calculations/ashtakavarga", label: "Ashtakavarga", desc: "Bindu points by sign", icon: BarChart3, aliases: ["ashtakvarga", "bindu", "sarvashtakavarga", "sav", "bav", "points"] },
-      { href: "/calculations/saptavarga", label: "Saptavarga", desc: "Dignity across seven vargas", icon: Grid3X3, aliases: ["seven vargas", "dignity"] },
+      { href: "/calculations/shadbala", label: "Shadbala", desc: "Six-fold planetary strength", icon: ShadbalaIcon, aliases: ["strength", "bala", "planet strength"] },
+      { href: "/calculations/ashtakavarga", label: "Ashtakavarga", desc: "Bindu points by sign", icon: BinduIcon, aliases: ["ashtakvarga", "bindu", "sarvashtakavarga", "sav", "bav", "points"] },
+      { href: "/calculations/saptavarga", label: "Saptavarga", desc: "Dignity across seven vargas", icon: SaptavargaIcon, aliases: ["seven vargas", "dignity"] },
       { href: "/calculations/shadow-planets", label: "Shadow Planets", desc: "Gulika, Mandi and the upagrahas", icon: Eclipse, aliases: ["upagraha", "gulika", "mandi", "dhuma", "aprakasha"] },
     ],
   },
@@ -147,13 +142,13 @@ export const NAV_SECTIONS: NavSection[] = [
     title: "Predictions & Insights",
     icon: Sparkles,
     items: [
-      { href: "/advanced/life-prediction", label: "Life Prediction", desc: "Reading by area of life", icon: Star, aliases: ["life prediction chart", "predictions", "forecast", "future"] },
-      { href: "/ai/dasha", label: "AI Dasha Predictions", desc: "Period-by-period reading", icon: Timer, aliases: ["dasha reading", "period prediction"] },
-      { href: "/ai/remedies", label: "AI Remedies & Solutions", desc: "Coming soon", icon: Scale, soon: true, aliases: ["upay", "remedy"] },
-      { href: "/ai/chat", label: "AI Chatbot", desc: "Coming soon", icon: MessageSquare, soon: true, aliases: ["chat", "ask"] },
+      { href: "/advanced/life-prediction", label: "Life Prediction", desc: "Reading by area of life", icon: Route, aliases: ["life prediction chart", "predictions", "forecast", "future"] },
+      { href: "/ai/dasha", label: "AI Dasha Predictions", desc: "Period-by-period reading", icon: Hourglass, aliases: ["dasha reading", "period prediction"] },
+      { href: "/ai/remedies", label: "AI Remedies & Solutions", desc: "Coming soon", icon: Gem, soon: true, aliases: ["upay", "remedy"] },
+      { href: "/ai/chat", label: "AI Chatbot", desc: "Coming soon", icon: BotMessageSquare, soon: true, aliases: ["chat", "ask"] },
       { href: "/ai/pdf", label: "PDF Summary Generator", desc: "Coming soon", icon: FileText, soon: true, aliases: ["report", "download", "print"] },
       { href: "/advanced/cosmic-dna", label: "Cosmic DNA Chart", desc: "Coming soon", icon: Dna, soon: true, aliases: [] },
-      { href: "/advanced/rectification", label: "Rectification Tools", desc: "Coming soon", icon: Clock3, soon: true, aliases: ["birth time rectification", "unknown birth time"] },
+      { href: "/advanced/rectification", label: "Rectification Tools", desc: "Coming soon", icon: TimerReset, soon: true, aliases: ["birth time rectification", "unknown birth time"] },
       { href: "/advanced/celebrity-compare", label: "Famous Comparison", desc: "Coming soon", icon: Users, soon: true, aliases: ["celebrity"] },
     ],
   },

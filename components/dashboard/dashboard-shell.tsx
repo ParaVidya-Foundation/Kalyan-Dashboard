@@ -1,6 +1,6 @@
 "use client";
 
-import { type ReactNode, useState, useMemo } from "react";
+import { type ReactNode, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { AnimatePresence, m as motion } from "framer-motion";
@@ -15,8 +15,10 @@ import {
 } from "lucide-react";
 
 import { cn } from "@/lib/utils";
-import { dashboardNavLinks, type DashboardNavLink } from "@/lib/dashboard-data";
+import { dashboardNavLinks } from "@/lib/dashboard-data";
 import { useTr } from "@/lib/i18n"
+
+const ITEM = "flex min-h-12 items-center gap-4 rounded-lg px-3 text-base outline-none transition-colors hover:bg-stone-100 focus-visible:ring-2 focus-visible:ring-amber-600"
 
 type DashboardShellProps = {
   /** Leave out on pages that show their own heading. */
@@ -46,133 +48,42 @@ export function DashboardShell({
   const tr = useTr()
   const pathname = usePathname();
   const [collapsed, setCollapsed] = useState(false);
-  const [mobileOpen, setMobileOpen] = useState(false);
-
-  const links = useMemo<DashboardNavLink[]>(() => dashboardNavLinks, []);
-
-  /* ---------------- Sidebar Content ---------------- */
-
-  const sidebarContent = (
-    <motion.div
-      initial={{ opacity: 0, y: 10 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.35, ease: "easeOut" }}
-      className="flex h-full flex-col justify-between"
-    >
-      <div className="space-y-6">
-
-        {/* Collapse Button */}
-        <motion.button
-          whileHover={{ scale: 1.02 }}
-          whileTap={{ scale: 0.97 }}
-          className="
-            flex items-center gap-2 rounded-xl border border-yellow-100 
-            bg-white px-3 py-2 text-xs font-semibold uppercase tracking-[0.2em] 
-            text-gray-600 shadow-sm hover:bg-yellow-50 transition
-          "
-          onClick={() => {
-            if (window.innerWidth < 1024) setMobileOpen(false);
-            else setCollapsed((v) => !v);
-          }}
-        >
-          <Menu className="h-4 w-4" />
-          {!collapsed && <span>{tr("Menu")}</span>}
-        </motion.button>
-
-        {/* Nav Links */}
-        <nav className="space-y-1">
-          {links.map((link, index) => {
-            const Icon = iconMap[link.icon] ?? Menu;
-            const isActive = pathname === link.href;
-
-            return (
-              <motion.div
-                key={link.href}
-                initial={{ opacity: 0, x: -8 }}
-                animate={{ opacity: 1, x: 0 }}
-                transition={{ duration: 0.25, delay: index * 0.03 }}
-              >
-                <Link
-                  href={link.href}
-                  onClick={() => window.innerWidth < 1024 && setMobileOpen(false)}
-                  className={cn(
-                    "group flex items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium transition border shadow-sm",
-                    isActive
-                      ? "bg-yellow-50 border-yellow-200 text-gray-900 shadow-[0_3px_12px_rgba(255,215,100,0.28)]"
-                      : "border-white text-gray-500 hover:bg-yellow-50 hover:text-gray-800",
-                    collapsed && "justify-center px-2"
-                  )}
-                >
-                  <Icon className="h-4 w-4 text-gray-400 group-hover:text-yellow-700" />
-                  {!collapsed && <span>{tr(link.label)}</span>}
-                </Link>
-              </motion.div>
-            );
-          })}
-        </nav>
-      </div>
-    </motion.div>
-  );
-
-  /* ---------------- Main Layout ---------------- */
 
   return (
-    <div className="relative isolate z-[1] min-h-[100vh] bg-white font-inter">
-
-      {/* Light radial background */}
-      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_top,rgba(255,245,200,0.18)_0%,transparent_55%)]" />
-
-      <div className="relative mx-auto w-full max-w-[1400px] px-4 py-10 sm:px-6 lg:px-8">
-        <div className="flex flex-col gap-6 lg:flex-row">
-
-          {/* Sidebar */}
-          <div className="lg:w-64 xl:w-72">
-
-            {/* Mobile Overlay */}
-            <motion.div
-              onClick={() => setMobileOpen(false)}
-              className={cn(
-                "fixed inset-0 z-30 bg-black/20 backdrop-blur-sm transition-opacity lg:hidden",
-                mobileOpen
-                  ? "opacity-100 pointer-events-auto"
-                  : "opacity-0 pointer-events-none"
-              )}
-            />
-
-            {/* Sidebar Box */}
-            <motion.div
-              animate={{
-                width: collapsed ? 80 : 260,
-              }}
-              transition={{ type: "spring", stiffness: 140, damping: 18 }}
-              className={cn(
-                "fixed left-4 top-24 z-40 rounded-2xl border border-yellow-200 bg-white p-5 shadow-lg transition-all lg:sticky lg:top-24 lg:z-auto",
-                mobileOpen ? "translate-x-0" : "-translate-x-[120%] lg:translate-x-0"
-              )}
+    <div className="relative isolate z-[1] min-h-[100vh] bg-white font-inter lg:flex">
+      {/* Fixed to the window's edge; globals.css moves the site footer clear of it. On phones it is a row of icons under the header. */}
+      <nav
+        data-dock={collapsed ? "narrow" : "wide"}
+        aria-label={tr("Menu")}
+        className={cn(
+          "sticky top-14 z-20 flex shrink-0 justify-around border-b border-stone-200 bg-white px-2 py-1 md:top-16 lg:fixed lg:bottom-0 lg:left-0 lg:flex-col lg:justify-start lg:gap-1 lg:overflow-y-auto lg:border-b-0 lg:border-r lg:px-3 lg:py-6",
+          collapsed ? "lg:w-[4.75rem]" : "lg:w-60",
+        )}
+      >
+        {dashboardNavLinks.map((link) => {
+          const Icon = iconMap[link.icon] ?? Menu
+          const active = pathname === link.href
+          return (
+            <Link
+              key={link.href}
+              href={link.href}
+              aria-current={active ? "page" : undefined}
+              title={tr(link.label)}
+              className={cn(ITEM, active ? "font-semibold text-stone-950" : "text-stone-700")}
             >
-              {sidebarContent}
-            </motion.div>
-          </div>
+              <Icon className="size-6 shrink-0" strokeWidth={active ? 2.4 : 1.7} aria-hidden />
+              <span className={cn("max-lg:sr-only", collapsed && "lg:sr-only")}>{tr(link.label)}</span>
+            </Link>
+          )
+        })}
+        <button type="button" onClick={() => setCollapsed((v) => !v)} aria-expanded={!collapsed} title={tr("Menu")} className={cn(ITEM, "mt-auto text-stone-700 max-lg:hidden")}>
+          <Menu className="size-6 shrink-0" strokeWidth={1.7} aria-hidden />
+          <span className={cn(collapsed && "sr-only")}>{tr("Menu")}</span>
+        </button>
+      </nav>
 
-          {/* Main */}
-          <div className="flex-1 lg:pl-6">
-
-            {/* Mobile Menu Button */}
-            <motion.button
-              initial={{ opacity: 0, y: -6 }}
-              animate={{ opacity: 1, y: 0 }}
-              whileTap={{ scale: 0.97 }}
-              onClick={() => setMobileOpen(true)}
-              className="
-                mb-4 inline-flex items-center gap-2 rounded-full border border-yellow-200 
-                bg-white px-4 py-2 text-xs font-semibold uppercase tracking-[0.2em] 
-                text-gray-600 shadow-sm lg:hidden
-              "
-            >
-              <Menu className="h-4 w-4" />
-              {tr("Menu")}
-            </motion.button>
-
+      <div className={cn("min-w-0 flex-1 px-4 py-8 sm:px-6 lg:px-10 lg:py-10", collapsed ? "lg:ml-[4.75rem]" : "lg:ml-60")}>
+        <div className="mx-auto w-full max-w-[1100px]">
             {/* Page Header */}
             {title && <motion.div
               initial={{ opacity: 0, y: 8 }}
@@ -206,9 +117,6 @@ export function DashboardShell({
                 {children}
               </motion.section>
             </AnimatePresence>
-          </div>
-
-
         </div>
       </div>
     </div>
