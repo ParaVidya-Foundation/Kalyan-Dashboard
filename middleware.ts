@@ -27,6 +27,10 @@ export async function middleware(request: NextRequest) {
   }
 
   const { pathname, search } = request.nextUrl
+  // Supabase sends a sign-in it can no longer place (an expired one, say) to the front page: explain it.
+  if (pathname === "/" && request.nextUrl.searchParams.has("error_code")) {
+    return NextResponse.redirect(new URL(`/auth/callback${search}`, request.url), 303)
+  }
   const isProtected = matchesRoute(pathname, PROTECTED_ROUTES)
   const hasCookie = hasSessionCookie(request.cookies.getAll().map((c) => c.name))
 
@@ -48,6 +52,7 @@ export async function middleware(request: NextRequest) {
       },
     },
     clientIpFrom(request.headers),
+    request.headers.get("user-agent"),
   )
 
   // getClaims() verifies the access token locally (ES256 public keys) and refreshes it when

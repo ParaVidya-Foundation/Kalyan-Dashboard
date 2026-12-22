@@ -6,10 +6,10 @@ import Link from "next/link"
 import { useAuth } from "@/components/auth/auth-provider"
 import { useRouter } from "next/navigation"
 import { PhotoDialog } from "@/components/account/photo-dialog"
-import { AreaField, Btn, Check, Section, SelectField, TextField } from "@/components/research/library/kit"
+import { AreaField, Btn, Section, SelectField, TextField } from "@/components/research/library/kit"
 import { CARD, LINK } from "@/components/research/library/styles"
 import { shareBirth } from "@/lib/connect/actions"
-import { audienceOf, BIRTH_AUDIENCES, BIRTH_PARTS, BODIES, imageHref, KINDS, LANGUAGES, PROFILE_AUDIENCES, SECTIONS, SYSTEMS, USERNAME, type Audience, type BirthAudience, type BirthInput, type BirthPart, type Kind, type Me, type MyProfile, type ProfileInput, type SectionKey } from "@/lib/connect/types"
+import { audienceOf, BIRTH_AUDIENCES, BIRTH_PARTS, BODIES, imageHref, KINDS, LANGUAGES, SYSTEMS, USERNAME, type Audience, type BirthAudience, type BirthInput, type BirthPart, type Kind, type Me, type MyProfile, type ProfileInput } from "@/lib/connect/types"
 import { useTr } from "@/lib/i18n"
 import { personHref } from "@/lib/research/types"
 import { SITE_URL } from "@/lib/site"
@@ -100,7 +100,7 @@ function Pictures({ me, profile: p }: { me: Me; profile: MyProfile }) {
           e.target.value = ""
           if (image) void send({ method: "POST", body: image, headers: { "Content-Type": image.type } })
         }} />
-        {audienceOf(p.privacy, "photo") === "private" && <p className="text-sm text-stone-600">{tr("Only you can see your photo now.")} <Link href="/account/professional/privacy" className={LINK}>{tr("Change this")}</Link></p>}
+        {audienceOf(p.privacy, "photo") === "private" && <p className="text-sm text-stone-600">{tr("Only you can see your photo now.")} <Link href="/settings/privacy" className={LINK}>{tr("Change this")}</Link></p>}
       </div>
       {error && <div className="px-5 pb-5"><Trouble error={{ message: error }} /></div>}
       <PhotoDialog open={open} onClose={() => setOpen(false)} hasPhoto={!!me.photo} />
@@ -189,41 +189,6 @@ export function ProfileForm({ me, profile }: { me: Me; profile: MyProfile }) {
             )}
           </Rows>
         </div>
-      </Section>
-      <SaveBar busy={!!busy} saved={saved} slug={profile.slug} error={error} />
-    </form>
-  )
-}
-
-export function PrivacyForm({ profile }: { profile: MyProfile }) {
-  const tr = useTr()
-  const { run, busy, error } = useConnect()
-  const [p, setP] = useState(() => inputOf(profile))
-  const [saved, setSaved] = useState(false)
-  const set = (change: Partial<ProfileInput>) => (setP({ ...p, ...change }), setSaved(false))
-  const save = async (e: FormEvent) => {
-    e.preventDefault()
-    const { audience, privacy, showMetrics, allowFollow } = p
-    setSaved((await run("profile", { p: { ...inputOf(profile), audience, privacy, showMetrics, allowFollow } })).ok)
-  }
-  return (
-    <form className="space-y-6" onSubmit={(e) => void save(e)}>
-      <Section title="Who can see your profile">
-        <AudienceField label="Profile" className="max-w-sm" choices={PROFILE_AUDIENCES} value={p.audience} onChange={(audience) => set({ audience })} />
-        <p className="mt-3 max-w-prose text-sm text-stone-600">{tr("Your name on published papers and articles is always visible. What everyone can see may also be found and kept by search engines.")}</p>
-        {p.audience !== "private" && (
-          <details className="mt-5 border-t border-stone-200 pt-2">
-            <summary className="min-h-11 cursor-pointer py-3 text-sm font-semibold text-stone-900">{tr("Choose for each part")}</summary>
-            <div className="grid gap-5 pt-2 sm:grid-cols-2 lg:grid-cols-3">
-              {(Object.keys(SECTIONS) as SectionKey[]).map((k) => <AudienceField key={k} label={SECTIONS[k].label} atMost={p.audience} value={audienceOf(p.privacy, k)} onChange={(a) => set({ privacy: { ...p.privacy, [k]: a } })} />)}
-            </div>
-          </details>
-        )}
-      </Section>
-      <Section title="Followers">
-        <Check checked={p.allowFollow} onChange={(allowFollow) => set({ allowFollow })}>{tr("Members can follow me")}</Check>
-        <Check checked={p.showMetrics} onChange={(showMetrics) => set({ showMetrics })}>{tr("Show how many readers and followers I have")}</Check>
-        <p className="mt-2 max-w-prose text-sm text-stone-600">{tr("Anyone who may see your profile can follow it. What you show to \"My followers\" is therefore only a little more private than what you show to members.")}</p>
       </Section>
       <SaveBar busy={!!busy} saved={saved} slug={profile.slug} error={error} />
     </form>

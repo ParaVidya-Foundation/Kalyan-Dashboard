@@ -2,13 +2,13 @@ import type { Metadata } from "next"
 import Link from "next/link"
 import { AuthCard } from "@/components/auth/form-parts"
 import { LoginForm } from "@/components/auth/auth-forms"
-import { MSG } from "@/lib/auth/messages"
+import { OAuthButtons } from "@/components/auth/oauth-buttons"
+import { oauthMessage } from "@/lib/auth/messages"
 import { safeNextPath } from "@/lib/auth/redirect"
+import { enabledProviders } from "@/lib/server/oauth"
 import { T } from "@/lib/i18n"
 
 export const metadata: Metadata = { title: "Sign in" }
-
-const ERRORS: Record<string, string> = { link: MSG.linkInvalid, unavailable: MSG.notConfigured }
 
 type Props = { searchParams: Promise<{ next?: string; error?: string }> }
 
@@ -28,7 +28,8 @@ export default async function LoginPage({ searchParams }: Props) {
         </>
       }
     >
-      <LoginForm next={next} initialError={params.error ? ERRORS[params.error] ?? MSG.generic : undefined} />
+      <OAuthButtons next={next} providers={await enabledProviders()} />
+      <LoginForm next={next} initialError={params.error ? oauthMessage(String(params.error)) : undefined} />
     </AuthCard>
   )
 }

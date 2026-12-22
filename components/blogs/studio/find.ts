@@ -56,7 +56,10 @@ export function replaceHits(editor: Editor, text: string, all: boolean): number 
   const { hits, at } = findKey.getState(editor.state)!
   const chosen = all ? hits : hits.slice(at, at + 1)
   const tr = editor.state.tr
-  for (const h of [...chosen].reverse()) text ? tr.insertText(text, h.from, h.to) : tr.delete(h.from, h.to)
+  for (const h of [...chosen].reverse()) {
+    if (text) tr.insertText(text, h.from, h.to)
+    else tr.delete(h.from, h.to)
+  }
   if (chosen.length) editor.view.dispatch(tr)
   return chosen.length
 }

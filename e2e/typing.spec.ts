@@ -1,4 +1,5 @@
-import { expect, test } from "@playwright/test"
+import { expect } from "@playwright/test"
+import { test } from "./test"
 import { PASSWORD, PEOPLE } from "./people"
 
 /** How long a key takes in an article of 10,000 words: the time from the key to the end of the page's work for it. */
@@ -8,7 +9,7 @@ test("typing stays quick in a very long article", async ({ page }) => {
   await page.getByLabel("Password", { exact: true }).fill(PASSWORD)
   await page.locator("form").getByRole("button", { name: /^(sign|log) in$/i }).click()
   await expect(page).not.toHaveURL(/login/)
-  await page.goto("/blogs/new")
+  await page.goto("/blogs/write")
   const box = page.getByRole("textbox", { name: "Text of the article" })
   await box.click()
   await box.evaluate((el) => {
@@ -16,7 +17,7 @@ test("typing stays quick in a very long article", async ({ page }) => {
     data.setData("text/html", Array.from({ length: 100 }, (_, i) => `<h2>Part ${i}</h2><p>${`harbour${i} lantern `.repeat(49)}</p>`).join(""))
     el.dispatchEvent(new ClipboardEvent("paste", { clipboardData: data, bubbles: true, cancelable: true }))
   })
-  await expect(page.getByText(/10,000 words/)).toBeVisible()
+  await expect(page.getByText(/10000 words/)).toBeVisible()
   const ms = await box.evaluate(async () => {
     const times: number[] = []
     for (let i = 0; i < 150; i++) {

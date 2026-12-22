@@ -78,6 +78,9 @@ export type Database = {
           locale?: string
           timezone?: string
           preferences?: Json
+          // Only the server (secret key) may write these two.
+          terms_version?: string
+          terms_accepted_at?: string
         }
         Relationships: []
       }

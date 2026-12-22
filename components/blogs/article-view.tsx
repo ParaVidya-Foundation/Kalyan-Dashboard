@@ -16,7 +16,7 @@ export type Shown = {
   content: Doc; pictures: Pictures; references: Reference[]
 }
 /** An article as readers see it: the page itself, the writer's preview and the editors' review all show this. */
-export function ArticleView({ article: a, actions, after }: { article: Shown; actions?: ReactNode; after?: ReactNode }) {
+export function ArticleView({ article: a, actions, contents, after }: { article: Shown; actions?: ReactNode; contents?: ReactNode; after?: ReactNode }) {
   return (
     <article className="min-w-0">
       <header className="space-y-5">
@@ -37,6 +37,7 @@ export function ArticleView({ article: a, actions, after }: { article: Shown; ac
           </div>
           {actions}
         </div>
+        {contents}
       </header>
       {a.cover && <Img id={a.cover.id} size={a.cover} alt={a.cover.alt} eager sizes="(min-width: 768px) 44rem, 100vw" className="mt-8 h-auto w-full rounded-2xl" />}
       <ArticleBody doc={a.content} pictures={a.pictures} className="mt-10" />

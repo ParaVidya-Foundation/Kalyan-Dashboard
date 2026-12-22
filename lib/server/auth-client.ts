@@ -21,13 +21,15 @@ export type CookieAdapter = {
  *  - auth endpoints act on the session in the cookies or the credentials given, not on the key.
  * Without a secret key (e.g. local dev) it falls back to the publishable key, unforwarded.
  */
-export function createAuthClient(cookies: CookieAdapter, clientIp: string | null) {
+export function createAuthClient(cookies: CookieAdapter, clientIp: string | null, userAgent?: string | null) {
   const { url, publishableKey, secretKey } = getSupabaseEnv()
-  const forward = secretKey && clientIp ? { "sb-forwarded-for": clientIp } : undefined
+  // Supabase notes the browser with each session, which is how people recognise their devices in the settings.
+  const browser = userAgent?.replace(/[^\x20-\x7e]/g, "").slice(0, 300)
+  const headers = { ...(secretKey && clientIp && { "sb-forwarded-for": clientIp }), ...(browser && { "User-Agent": browser }) }
 
   const client = createServerClient<Database>(url, secretKey ?? publishableKey, {
     cookieOptions: SESSION_COOKIE_OPTIONS,
-    global: forward ? { headers: forward } : undefined,
+    global: { headers },
     cookies: {
       getAll: () => cookies.getAll(),
       setAll: (toSet) => cookies.setAll(toSet.map((c) => ({ ...c, options: withSessionPolicy(c.options) }))),

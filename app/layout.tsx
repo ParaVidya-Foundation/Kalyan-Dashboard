@@ -19,6 +19,7 @@ import Header from "@/components/layout/header"
 import StructuredData from "@/components/seo/structured-data"
 import { Providers } from "@/components/providers"
 import { LOCALE_BOOT_SCRIPT } from "@/lib/i18n/config"
+import { LOOK_BOOT_SCRIPT } from "@/lib/account/appearance"
 import { SITE_URL as siteUrl } from "@/lib/site"
 import { AccountShellGate } from "@/components/layout/account-shell"
 import { RouterPulse } from "@/components/layout/router-pulse"
@@ -105,7 +106,7 @@ export default function RootLayout({
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wght@0,100..900;1,100..900&family=IBM+Plex+Mono:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;1,100;1,200;1,300;1,400;1,500;1,600;1,700&display=swap" rel="stylesheet" />
-        <script dangerouslySetInnerHTML={{ __html: LOCALE_BOOT_SCRIPT }} />
+        <script dangerouslySetInnerHTML={{ __html: LOCALE_BOOT_SCRIPT + LOOK_BOOT_SCRIPT }} />
       </head>
       <body className="min-h-screen bg-gray-50 flex flex-col">
         <Providers>

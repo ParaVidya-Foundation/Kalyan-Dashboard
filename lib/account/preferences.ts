@@ -16,6 +16,10 @@ export const CHART_STYLES = { auto: "Match the language", north: "North Indian",
 /** Planet names drawn inside charts while the interface is in English; other languages use their own. */
 export const CHART_LANGUAGES = { en: "English (Su, Mo, Ma)", hi: "हिंदी (सूर्य, चंद्र, मंगल)" } as const
 
+/** How the whole site looks to one person. */
+export const TEXT_SIZES = { normal: "Standard", large: "Large", larger: "Extra large" } as const
+export const MOTION = { auto: "Same as this device", reduced: "Reduced" } as const
+
 const keys = <T extends Record<string, string>>(o: T) => Object.keys(o) as [keyof T & string, ...(keyof T & string)[]]
 const ayanamsa = z.enum(keys(AYANAMSA_OPTIONS))
 const nodeType = z.enum(keys(NODE_OPTIONS))
@@ -23,6 +27,8 @@ const dashaYear = z.enum(DASHA_YEAR_IDS)
 const chartStyle = z.enum(keys(CHART_STYLES))
 const language = z.enum(LOCALES).nullable()
 const locale = z.enum(keys(CHART_LANGUAGES))
+const textSize = z.enum(keys(TEXT_SIZES))
+const motion = z.enum(keys(MOTION))
 
 /** Stored shape. Every field falls back on its own, so one bad value never loses the rest. */
 const storedSchema = z.object({
@@ -34,6 +40,8 @@ const storedSchema = z.object({
   ayanamsa: ayanamsa.catch(DEFAULT_CHART_OPTIONS.ayanamsa),
   nodeType: nodeType.catch(DEFAULT_CHART_OPTIONS.nodeType),
   dashaYear: dashaYear.catch(DEFAULT_CHART_OPTIONS.dashaYear),
+  textSize: textSize.catch("normal"),
+  motion: motion.catch("auto"),
   emailRituals: z.boolean().catch(false),
   emailTests: z.boolean().catch(false),
   emailStore: z.boolean().catch(false),
@@ -66,6 +74,8 @@ export const accountUpdateSchema = z
     ayanamsa,
     nodeType,
     dashaYear,
+    textSize,
+    motion,
     emailRituals: z.boolean(),
     emailTests: z.boolean(),
     emailStore: z.boolean(),

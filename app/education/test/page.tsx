@@ -2,10 +2,7 @@ import type { Metadata } from "next";
 import TestSection from "@/components/education/test/testsection";
 import SubjectCard from "@/components/education/test/SubjectCard";
 import TestHero from "@/components/education/test/TestHero";
-import { ProgressDashboard } from "@/components/education/progress/progress-dashboard";
 import { pageMetadata } from "@/lib/seo";
-import { loadProgress } from "@/lib/server/education/progress";
-import { getSessionUser } from "@/lib/server/session";
 
 export const metadata: Metadata = pageMetadata({
   title: "Vedic Astrology Test: Check Your Jyotish Knowledge",
@@ -14,13 +11,7 @@ export const metadata: Metadata = pageMetadata({
   image: "education",
 });
 
-export const dynamic = "force-dynamic";
-
-/** Your progress when signed in; the introduction for everyone else, and while progress can't be read. */
-export default async function TestPage() {
-  const user = await getSessionUser().catch(() => null);
-  const progress = user?.status === "active" ? await loadProgress() : null;
-  if (progress) return <ProgressDashboard progress={progress} />;
+export default function TestPage() {
   return (
     <>
       <section

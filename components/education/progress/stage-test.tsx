@@ -5,6 +5,7 @@ import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { Check, X } from "lucide-react"
 import { Btn } from "@/components/research/library/kit"
+import { stageHref } from "@/lib/education/course"
 import { btn } from "@/components/research/library/styles"
 import { submitTest, type TestResult } from "@/lib/education/actions"
 import { useTr } from "@/lib/i18n"
@@ -50,7 +51,7 @@ export function StageTest({ stage, questions, pass, next, signedIn }: Props) {
           {!done.saved && <p className="mt-1 text-sm text-stone-700">{tr("This result isn't saved. Sign in to keep your progress and open the next stages.")}</p>}
           <div className="mt-4 flex flex-wrap gap-3">
             {done.passed && done.saved && next && <Link href={next.href} className={btn()}>{tr("Next stage")}: {next.title}</Link>}
-            {!signedIn && <Link href={`/login?next=${encodeURIComponent(`/education/test/Roadmap/${stage}`)}`} className={btn()}>{tr("Sign in")}</Link>}
+            {!signedIn && <Link href={`/login?next=${encodeURIComponent(stageHref(stage))}`} className={btn()}>{tr("Sign in")}</Link>}
             <Btn tone="plain" onClick={again}>{tr("Take the test again")}</Btn>
           </div>
         </div>

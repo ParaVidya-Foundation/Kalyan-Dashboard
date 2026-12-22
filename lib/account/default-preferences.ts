@@ -13,6 +13,8 @@ export const DEFAULT_PREFERENCES: Preferences = {
   ayanamsa: "lahiri",
   nodeType: "mean",
   dashaYear: "julian",
+  textSize: "normal",
+  motion: "auto",
   emailRituals: false,
   emailTests: false,
   emailStore: false,

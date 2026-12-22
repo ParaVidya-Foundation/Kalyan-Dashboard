@@ -14,7 +14,7 @@ export const dashboardNavLinks: DashboardNavLink[] = [
   { label: "Profile", href: "/profile", icon: "User" },
   { label: "Cart", href: "/Cart", icon: "ShoppingBag" },
   { label: "Settings", href: "/settings", icon: "Settings" },
-  { label: "Tests", href: "/education/test", icon: "ScrollText" },
+  { label: "Tests", href: "/your-test", icon: "ScrollText" },
   { label: "Kundlis", href: "/KundliCloud", icon: "Layers" },
   { label: "Saved Papers", href: "/research/my/library", icon: "BookMarked" },
 ]

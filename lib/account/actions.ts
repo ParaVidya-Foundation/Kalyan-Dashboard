@@ -1,16 +1,14 @@
 "use server"
 
-import { headers } from "next/headers"
 import { redirect } from "next/navigation"
 import { z } from "zod"
-import { clientIpFrom } from "@/lib/auth/client-ip"
 import { MSG, messageForAuthError } from "@/lib/auth/messages"
 import { fieldErrorsOf, formToObject, type FieldErrors } from "@/lib/auth/schemas"
 import { getAccount, saveAccount } from "@/lib/server/account"
 import { deleteAuthUser } from "@/lib/server/accounts"
 import { deleteCovers } from "@/lib/server/connect/cover"
 import { deletePhotos } from "@/lib/server/profile-data"
-import { createAuthClient } from "@/lib/server/auth-client"
+import { confirmPerson } from "@/lib/server/confirm-person"
 import { isSupabaseConfigured } from "@/lib/server/env"
 import { createRequestAuthClient } from "@/lib/server/supabase"
 import { accountUpdateSchema, type AccountUpdate } from "./preferences"
@@ -37,12 +35,12 @@ export async function signOutOthersAction(): Promise<AccountResult> {
 }
 
 const deleteSchema = z.object({
-  password: z.string({ error: "Enter your password." }).min(1, "Enter your password.").max(72),
+  password: z.string().max(72).optional(),
   confirm: z.literal("DELETE", { error: "Type DELETE to confirm." }),
   captchaToken: z.string().max(4096).optional(),
 })
 
-/** Permanently delete the signed-in user's account, after checking their password again. */
+/** Permanently delete the signed-in user's account, after checking their password again, or for an account without one, a sign-in with its provider just now. */
 export async function deleteAccountAction(_prev: AccountResult, form: FormData): Promise<AccountResult> {
   if (!isSupabaseConfigured()) return { ok: false, message: MSG.notConfigured }
   const parsed = deleteSchema.safeParse(formToObject(form))
@@ -54,16 +52,8 @@ export async function deleteAccountAction(_prev: AccountResult, form: FormData):
   if (!current.user?.email || !account) return { ok: false, message: MSG.sessionExpired }
   if (account.roles.some((r) => r !== "user")) return { ok: false, message: "Admin accounts can't be deleted here." }
 
-  // Check the password with a client that has no cookies, so this session is left untouched.
-  const check = createAuthClient({ getAll: () => [], setAll: () => {} }, clientIpFrom(await headers()))
-  const { data: verified, error } = await check.signInWithPassword({
-    email: current.user.email,
-    password: parsed.data.password,
-    options: { captchaToken: parsed.data.captchaToken },
-  })
-  if (error || verified.user?.id !== current.user.id) {
-    return error && error.code !== "invalid_credentials" ? { ok: false, message: messageForAuthError(error) } : { ok: false, fieldErrors: { password: "That password is incorrect." } }
-  }
+  const person = await confirmPerson(parsed.data)
+  if (!person.ok) return person.failed
 
   // Database rows go with the user; photo files have to be removed first.
   if (!(await deletePhotos()) || !(await deleteCovers(current.user.id))) return { ok: false, message: MSG.generic }

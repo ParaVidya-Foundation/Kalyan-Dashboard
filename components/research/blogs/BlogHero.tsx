@@ -1,9 +1,10 @@
 "use client";
 
-import React, { useState, FormEvent } from "react";
+import React, { useState, FormEvent, type ReactNode } from "react";
 import { useTr } from "@/lib/i18n"
 
-export default function BlogHero() {
+/** `children` take the place of the sign-up form. */
+export default function BlogHero({ children }: { children?: ReactNode }) {
   const tr = useTr()
   const [email, setEmail] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -63,6 +64,7 @@ export default function BlogHero() {
         </p>
 
         {/* Email Sign-up Form */}
+        {children ? <div className="flex justify-center">{children}</div> : (
         <form
           onSubmit={handleSubmit}
           className="mx-auto max-w-md animate-fade-in-up-delay-4"
@@ -114,6 +116,7 @@ export default function BlogHero() {
             </p>
           )}
         </form>
+        )}
       </div>
     </section>
   );

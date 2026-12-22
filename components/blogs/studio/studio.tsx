@@ -12,7 +12,7 @@ import { Saver, type SaveAnswer, type SaveState } from "@/lib/blogs/autosave"
 import { cleanDoc, countWords, EMPTY_DOC, type Doc } from "@/lib/blogs/doc"
 import { preparePaste } from "@/lib/blogs/paste"
 import { dropCopy, keepCopy, readCopy, type Copy } from "@/lib/blogs/recovery"
-import { articleHref, editHref, EDITABLE, STATUS, type Article, type BlogMe, type Choices, type Editing, type Picture, type Pictures, type Revision, type State } from "@/lib/blogs/types"
+import { articleHref, editHref, EDITABLE, MINE_HREF, STATUS, type Article, type BlogMe, type Choices, type Editing, type Picture, type Pictures, type Revision, type State } from "@/lib/blogs/types"
 import { cn } from "@/lib/utils"
 import { ArticleView } from "../article-view"
 import { Dialog } from "../dialog"
@@ -106,7 +106,7 @@ function Desk({ me, choices, article }: Props) {
         if (first && own) {
           // The article has a number now. The address follows without loading anything again.
           dropCopy(me.id, null)
-          if (location.pathname === "/blogs/new") window.history.replaceState(null, "", editHref(next.id))
+          if (location.pathname === "/blogs/write") window.history.replaceState(null, "", editHref(next.id))
         }
         if (clean) dropCopy(me.id, next.id)
       },
@@ -249,9 +249,18 @@ function Desk({ me, choices, article }: Props) {
   useEffect(() => {
     const keys = (e: KeyboardEvent) => {
       const mod = e.ctrlKey || e.metaKey
-      if (mod && !e.altKey && e.key.toLowerCase() === "s" && !e.shiftKey) (e.preventDefault(), now.current.canEdit && void saveRef.current())
-      if (mod && e.key.toLowerCase() === "h" && !e.shiftKey) (e.preventDefault(), setPanel("find"))
-      if (mod && e.key.toLowerCase() === "k") (e.preventDefault(), setPanel("link"))
+      if (mod && !e.altKey && e.key.toLowerCase() === "s" && !e.shiftKey) {
+        e.preventDefault()
+        if (now.current.canEdit) void saveRef.current()
+      }
+      if (mod && e.key.toLowerCase() === "h" && !e.shiftKey) {
+        e.preventDefault()
+        setPanel("find")
+      }
+      if (mod && e.key.toLowerCase() === "k") {
+        e.preventDefault()
+        setPanel("link")
+      }
       if (e.key === "Escape" && !document.querySelector("dialog[open]")) setFull(false)
     }
     window.addEventListener("keydown", keys)
@@ -331,7 +340,7 @@ function Desk({ me, choices, article }: Props) {
       <div className={cn("sticky z-30", full ? "top-0" : "top-16")}>
         <div className="border-b border-stone-200 bg-white">
           <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-2 px-3 py-2 sm:px-4">
-            <Link href={own ? "/blogs/write" : `/admin/blogs/${article!.id}`} className="inline-flex min-h-11 items-center px-2 text-sm font-medium text-stone-700 hover:underline">{own ? "My articles" : "Back to the review"}</Link>
+            <Link href={own ? MINE_HREF : `/admin/blogs/${article!.id}`} className="inline-flex min-h-11 items-center px-2 text-sm font-medium text-stone-700 hover:underline">{own ? "My articles" : "Back to the review"}</Link>
             {state && <Pill>{STATUS[state.status]}</Pill>}
             <SaveLine save={save} dirty={s.dirty} manual={!own} />
             <div className="ml-auto flex flex-wrap items-center gap-1.5">
@@ -380,9 +389,9 @@ function Desk({ me, choices, article }: Props) {
           </div>
         </div>
         {settings && (
-          <aside aria-label="Settings of the article" className={cn("z-40 bg-white max-lg:fixed max-lg:inset-0 max-lg:overflow-y-auto lg:sticky lg:w-80 lg:shrink-0 lg:self-start lg:overflow-y-auto lg:border-l lg:border-stone-200", full ? "max-lg:z-[70] lg:top-28 lg:max-h-[calc(100dvh-7rem)]" : "max-lg:z-[70] lg:top-44 lg:max-h-[calc(100dvh-11rem)]")}>
+          <aside aria-label="Settings of the article" className={cn("z-20 bg-white max-lg:fixed max-lg:inset-0 max-lg:overflow-y-auto lg:sticky lg:w-80 lg:shrink-0 lg:self-start lg:overflow-y-auto lg:overflow-x-hidden lg:border-l lg:border-stone-200", full ? "max-lg:z-[70] lg:top-28 lg:max-h-[calc(100dvh-7rem)]" : "max-lg:z-[70] lg:top-56 lg:max-h-[calc(100dvh-14rem)] xl:top-44 xl:max-h-[calc(100dvh-11rem)]")}>
             <div className="flex items-center justify-between px-5 py-3"><h2 className="font-playfair text-lg font-semibold">Settings</h2><Btn tone="plain" className="min-h-10 px-4" onClick={() => setSettings(false)}>Done</Btn></div>
-            <fieldset disabled={!canEdit}><Settings meta={meta} set={set} choices={choices} address={state?.slug ?? ""} taken={taken} cover={cover} busy={uploads > 0} onCover={(f) => void addFiles([f], (p) => set({ cover: p.id, coverAlt: "" }))} /></fieldset>
+            <fieldset disabled={!canEdit} className="min-w-0"><Settings meta={meta} set={set} choices={choices} address={state?.slug ?? ""} taken={taken} cover={cover} busy={uploads > 0} onCover={(f) => void addFiles([f], (p) => set({ cover: p.id, coverAlt: "" }))} /></fieldset>
           </aside>
         )}
       </div>
@@ -397,7 +406,7 @@ function Desk({ me, choices, article }: Props) {
       {open === "history" && <History id={s.id!} onClose={() => setOpen(null)} onRestore={canEdit ? restore : undefined} />}
       {open === "submit" && (
         <Submit meta={meta} words={counts.words} missingAlt={counts.missingAlt} id={s.id!} version={() => s.version} direct={direct} approved={state?.status === "approved"} live={!!state?.live && Date.parse(state.live.at) <= Date.now()} onClose={() => setOpen(null)}
-          onDone={(next) => (setOpen(null), arrived(next, next.status === "published" ? "Published. Everyone can read it now." : next.status === "scheduled" ? "The date is set." : "Sent. The editors will look at it."), router.prefetch("/blogs/write"))} />
+          onDone={(next) => (setOpen(null), arrived(next, next.status === "published" ? "Published. Everyone can read it now." : next.status === "scheduled" ? "The date is set." : "Sent. The editors will look at it."), router.prefetch(MINE_HREF))} />
       )}
       {open === "note" && <StaffNote onClose={() => setOpen(null)} onSave={(text) => (setOpen(null), void saveNow(text))} />}
       {save.phase === "conflict" && (
@@ -451,7 +460,7 @@ function Line({ label, value, max, disabled, onChange, onEnter, className, id }:
   }, [value])
   return (
     <textarea ref={ref} id={id} rows={1} value={value} maxLength={max} disabled={disabled} aria-label={label} placeholder={label} onChange={(e) => onChange(e.target.value.replace(/\n/g, " "))}
-      onKeyDown={(e) => { if (e.key === "Enter" && !e.nativeEvent.isComposing) (e.preventDefault(), onEnter()) }}
+      onKeyDown={(e) => { if (e.key === "Enter" && !e.nativeEvent.isComposing) { e.preventDefault(); onEnter() } }}
       className={cn("block w-full resize-none overflow-hidden border-0 bg-transparent p-0 placeholder:text-stone-400 focus:outline-none focus:ring-0 disabled:opacity-100", className)} />
   )
 }

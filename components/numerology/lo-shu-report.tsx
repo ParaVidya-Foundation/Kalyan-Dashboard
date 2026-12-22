@@ -1,153 +1,140 @@
 "use client"
 
+import Image from "next/image"
 import { useState, type ReactNode } from "react"
-import type { Digit, Reduction } from "@/lib/numerology/lo-shu"
-import { showDate, type Block, type Fact, type Report } from "@/lib/numerology/report"
+import { areaNumbers } from "@/lib/numerology/figures"
+import type { Digit } from "@/lib/numerology/lo-shu"
+import { showDate, type Block, type Fact, type Report, type Section } from "@/lib/numerology/report"
 import { useTr } from "@/lib/i18n"
 import { cn } from "@/lib/utils"
+import { Charts, Tile, Working } from "./lo-shu-charts"
 import { LoShuGrid } from "./lo-shu-grid"
 
-const CARD = "rounded-2xl border border-stone-200 bg-white"
+const CARD = "rounded-3xl border border-stone-200 bg-white"
+const TITLE = "font-playfair text-[1.75rem] font-semibold leading-tight text-stone-950 sm:text-[2rem]"
 
-/** The results a statement rests on. */
-function Because({ facts }: { facts: Fact[] }) {
-  const tr = useTr()
-  if (!facts.length) return null
-  const text = (f: Fact) =>
-    f.kind === "driver" ? tr("Driver {n}", { n: f.n })
-    : f.kind === "conductor" ? tr("Conductor {n}", { n: f.n })
-    : f.kind === "line" ? `${f.name} ${f.numbers.join("-")}: ${f.missing.length ? tr("missing {list}", { list: f.missing.join(", ") }) : tr("complete")}`
-    : f.count ? `${f.n} ×${f.count}` : tr("{n} missing", { n: f.n })
-  return (
-    <p className="mt-3 text-[13px] leading-relaxed text-stone-600">
-      <span className="font-medium text-stone-700">{tr("Based on:")}</span> {[...new Set(facts.map(text))].join(" · ")}
-    </p>
-  )
+/** The numbers a passage is about, drawn instead of described. */
+function Numbers({ facts }: { facts: Fact[] }) {
+  const line = facts.find((f) => f.kind === "line")
+  const own = facts.find((f) => f.kind === "count")
+  if (own) return <Tile n={own.n} on={own.count > 0} className="size-11 rounded-xl font-playfair text-2xl lining-nums" />
+  if (line?.kind === "line") return <span className="flex gap-1">{line.numbers.map((n) => <Tile key={n} n={n} on={!line.missing.includes(n)} />)}</span>
+  return null
 }
 
-function Passage({ block, level = 3 }: { block: Block; level?: 3 | 4 }) {
-  const Title = `h${level}` as "h3" | "h4"
+function Passage({ block, boxed, numbers }: { block: Block; boxed?: boolean; numbers?: boolean }) {
   return (
-    <article className="min-w-0 break-inside-avoid">
-      {block.title && <Title lang="en" className="text-base font-semibold text-stone-900">{block.title}</Title>}
-      <div lang="en" className="mt-1.5 max-w-[70ch] space-y-2 text-[15px] leading-relaxed text-stone-700">
+    <article className={cn("min-w-0 break-inside-avoid", boxed && "rounded-2xl bg-stone-50 p-5 sm:p-6")}>
+      {(block.title || numbers) && (
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+          {numbers && <Numbers facts={block.because} />}
+          <h3 lang="en" className="min-w-0 text-lg font-semibold leading-snug text-stone-950">{block.title}</h3>
+        </div>
+      )}
+      <div lang="en" className="mt-2.5 max-w-[68ch] space-y-3 text-base leading-7 text-stone-700">
         {block.paras.map((p, i) => <p key={i}>{p}</p>)}
-        {block.points?.map((g, i) =>
-          g.label && g.items.length === 1 ? (
-            <p key={i}><span className="font-medium text-stone-900">{g.label}:</span> {g.items[0]}</p>
-          ) : (
-            <div key={i}>
-              {g.label && <p className="font-medium text-stone-900">{g.label}</p>}
-              <ul className="mt-1 list-disc space-y-1 pl-5 marker:text-amber-600">{g.items.map((x) => <li key={x}>{x}</li>)}</ul>
-            </div>
-          ),
-        )}
+        {block.points?.map((g, i) => (
+          <div key={i}>
+            {g.label && <p className="font-semibold text-stone-900">{g.label}</p>}
+            {g.items.length === 1 && g.label ? <p>{g.items[0]}</p> : <ul className="mt-1 list-disc space-y-1.5 pl-5 marker:text-amber-600">{g.items.map((x) => <li key={x}>{x}</li>)}</ul>}
+          </div>
+        ))}
       </div>
-      <Because facts={block.because} />
     </article>
   )
 }
 
-function Working({ label, value }: { label: string; value: Reduction }) {
+function Part({ section, numbers }: { section: Section; numbers?: { n: Digit; count: number }[] }) {
+  const about = ["missing", "repeated", "lines"].includes(section.id)
   return (
-    <div>
-      <dt className="font-medium text-stone-900">{label}</dt>
-      <dd className="mt-1 space-y-0.5 tabular-nums">
-        {value.steps.map((s, i) => <p key={i}>{s.terms.length > 1 ? `${s.terms.join(" + ")} = ` : ""}<strong className="font-semibold text-stone-900">{s.sum}</strong></p>)}
-      </dd>
-    </div>
+    <section id={`report-${section.id}`} aria-labelledby={`report-${section.id}-title`} className={cn(CARD, "scroll-mt-[calc(var(--header-h,64px)+1rem)] p-5 sm:p-8 lg:p-10")}>
+      <div className="flex flex-wrap items-start justify-between gap-x-8 gap-y-3">
+        <h2 id={`report-${section.id}-title`} lang="en" className={TITLE}>{section.title}</h2>
+        {numbers && <div aria-hidden className="flex flex-wrap gap-1 pt-1">{numbers.map((x) => <Tile key={x.n} n={x.n} on={x.count > 0} />)}</div>}
+      </div>
+      {section.intro && <p lang="en" className="mt-2 max-w-[68ch] text-base leading-7 text-stone-600">{section.intro}</p>}
+      {section.blocks.length > 0 && <div className={cn("mt-7 grid gap-4 sm:gap-5", section.blocks.length > 1 && "lg:grid-cols-2")}>{section.blocks.map((b) => <Passage key={b.id} block={b} boxed numbers={about} />)}</div>}
+    </section>
   )
 }
 
-function Fact({ label, value, note }: { label: string; value: ReactNode; note?: ReactNode }) {
+function Key({ label, value, note, strong }: { label: string; value: ReactNode; note?: ReactNode; strong?: boolean }) {
   return (
-    <div className="min-w-0 px-4 py-3.5">
-      <dt className="text-sm text-stone-600">{label}</dt>
-      <dd className="mt-0.5 break-words font-playfair text-2xl font-semibold lining-nums text-stone-900">{value}</dd>
-      {note && <dd className="mt-0.5 text-[13px] text-stone-600">{note}</dd>}
+    <div className={cn("flex min-w-0 flex-col rounded-2xl p-4 sm:p-5", strong ? "bg-stone-900 text-white" : "bg-white/80 text-stone-950 ring-1 ring-inset ring-amber-900/10")}>
+      <dt className={cn("text-sm", strong ? "text-stone-200" : "text-stone-600")}>{label}</dt>
+      <dd className={cn("mt-1 break-words font-playfair font-semibold lining-nums leading-tight", strong ? "text-4xl text-amber-300 sm:text-5xl" : "text-2xl sm:text-3xl")}>{value}</dd>
+      {note && <dd className={cn("mt-1 text-sm", strong ? "text-stone-300" : "text-stone-600")}>{note}</dd>}
     </div>
   )
 }
 
 /** The whole report. `actions` are the buttons the reader gets; a shared page has none. */
-export function LoShuReport({ report, actions }: { report: Report; actions?: ReactNode }) {
+export function LoShuReport({ report, name, heading: Heading = "h2", actions }: { report: Report; name?: string; heading?: "h1" | "h2"; actions?: ReactNode }) {
   const tr = useTr()
-  const { result: r, method, cells, sections } = report
+  const { result: r, cells, sections } = report
   const [picked, setPicked] = useState<Digit | null>(null)
   const cell = cells.find((c) => c.n === (picked ?? r.repeated[0] ?? r.driver.result)) ?? cells[0]
-  const compound = (x: Reduction) => (x.compound > 9 ? tr("Compound number {n}", { n: x.compound }) : undefined)
+  const compound = (x: typeof r.conductor) => (x.compound > 9 ? tr("Compound number {n}", { n: x.compound }) : undefined)
+  const areas = areaNumbers(report)
+  const short = sections.find((s) => s.id === "synthesis")?.blocks.find((b) => b.id === "closing")?.paras[0]
 
   return (
-    <div className="lo-shu-report space-y-6">
-      {actions}
+    <div className="lo-shu-report space-y-5 font-inter sm:space-y-6">
+      <header className="overflow-hidden rounded-3xl border border-amber-200 bg-gradient-to-br from-amber-100 via-amber-50 to-white p-5 sm:p-8 lg:p-10">
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <p className="flex items-center gap-3 text-base font-semibold text-stone-900"><Image src="/Logo/Logo.svg" alt="" width={48} height={48} className="size-12" />{tr("Kalyan")}</p>
+          {actions}
+        </div>
+        <Heading className="mt-7 break-words font-playfair text-4xl font-semibold leading-tight text-stone-950 outline-none sm:text-5xl">{tr("Your Lo Shu Grid")}</Heading>
+        {(name || r.date) && <p className="mt-2 break-words text-lg text-stone-700">{[name, r.date && showDate(r.date)].filter(Boolean).join(" · ")}</p>}
+        {short && <p lang="en" className="mt-4 max-w-[62ch] text-lg leading-8 text-stone-800">{short}</p>}
+        <dl className="mt-7 grid grid-cols-2 gap-3 lg:grid-cols-5">
+          <Key strong label={tr("Driver (Mulank)")} value={r.driver.result} note={compound(r.driver)} />
+          <Key strong label={tr("Conductor (Bhagyank)")} value={r.conductor.result} note={compound(r.conductor)} />
+          <Key label={tr("Numbers present")} value={r.present.join(" ")} />
+          <Key label={tr("Numbers missing")} value={r.missing.join(" ") || tr("None")} />
+          <div className="max-lg:col-span-2 [&>*]:h-full"><Key label={tr("Repeated numbers")} value={r.repeated.map((n) => `${n}×${r.counts[n]}`).join(", ") || tr("None")} /></div>
+        </dl>
+      </header>
 
-      <dl className={cn(CARD, "grid grid-cols-2 divide-stone-200 overflow-hidden max-md:[&>*:last-child]:col-span-2 max-md:[&>*:nth-child(n+3)]:border-t md:grid-cols-5 md:divide-x")}>
-        <Fact label={tr("Driver (Mulank)")} value={r.driver.result} note={compound(r.driver)} />
-        <Fact label={tr("Conductor (Bhagyank)")} value={r.conductor.result} note={compound(r.conductor)} />
-        <Fact label={tr("Numbers present")} value={r.present.join(" ")} />
-        <Fact label={tr("Numbers missing")} value={r.missing.join(" ") || tr("None")} />
-        <Fact label={tr("Repeated numbers")} value={r.repeated.map((n) => `${n}×${r.counts[n]}`).join(" ") || tr("None")} />
-      </dl>
-
-      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
-        <div className="lg:sticky lg:top-[calc(var(--header-h,64px)+1.25rem)]">
+      <div className="grid items-start gap-5 sm:gap-6 lg:grid-cols-2">
+        <div className={cn(CARD, "p-5 sm:p-8 lg:sticky lg:top-[calc(var(--header-h,64px)+1.25rem)]")}>
           <LoShuGrid report={report} picked={cell.n} onPick={setPicked} />
         </div>
-        <section aria-live="polite" aria-labelledby="lo-shu-cell" className={cn(CARD, "p-5 sm:p-6")}>
-          <h2 id="lo-shu-cell" lang="en" className="font-playfair text-2xl font-semibold text-stone-900">{cell.name}</h2>
-          <p className="mt-1 text-sm text-stone-600">
-            {cell.count === 0 ? tr("Missing") : cell.count === 1 ? tr("Appears once") : tr("Appears {count} times", { count: cell.count })}
-          </p>
-          <p lang="en" className="mt-2 text-[15px] leading-relaxed text-stone-700">{cell.position}</p>
-          <div className="mt-5 space-y-5">{cell.blocks.map((b) => <Passage key={b.id} block={b} level={3} />)}</div>
+        <section aria-live="polite" aria-labelledby="lo-shu-cell" className={cn(CARD, "p-5 sm:p-8")}>
+          <div className="flex items-center gap-4">
+            <Tile n={cell.n} on={cell.count > 0} className="size-14 rounded-2xl font-playfair text-3xl lining-nums" />
+            <div className="min-w-0">
+              <h2 id="lo-shu-cell" lang="en" className="font-playfair text-2xl font-semibold leading-tight text-stone-950">{cell.name}</h2>
+              <p className="mt-0.5 text-[15px] text-stone-600">{cell.count === 0 ? tr("Missing") : cell.count === 1 ? tr("Appears once") : tr("Appears {count} times", { count: cell.count })}</p>
+            </div>
+          </div>
+          <p lang="en" className="mt-4 max-w-[68ch] text-base leading-7 text-stone-700">{cell.position}</p>
+          <div className="mt-6 space-y-6 divide-y divide-stone-200 [&>*+*]:pt-6">{cell.blocks.map((b) => <Passage key={b.id} block={b} />)}</div>
         </section>
       </div>
 
-      <details className={cn(CARD, "group p-5 sm:p-6")}>
-        <summary className="cursor-pointer rounded text-base font-semibold text-stone-900 outline-none focus-visible:ring-2 focus-visible:ring-amber-500">{tr("How this was calculated")}</summary>
-        <div className="mt-4 grid gap-6 text-[15px] text-stone-700 md:grid-cols-2">
-          <div lang="en">
-            <p className="font-medium text-stone-900">{method.name}</p>
-            <p className="mt-1">{method.summary}</p>
-            <ol className="mt-3 list-decimal space-y-1 pl-5">{method.rules.map((x) => <li key={x}>{x}</li>)}</ol>
-          </div>
-          <dl className="space-y-4">
-            {r.date && (
-              <div>
-                <dt className="font-medium text-stone-900">{tr("Digits placed in the grid")}</dt>
-                <dd className="mt-1 tabular-nums">{showDate(r.date)} → {r.placed.map((p) => p.digit).join(", ")}</dd>
-              </div>
-            )}
-            {r.driver.steps.length > 0 && <Working label={tr("Driver (Mulank)")} value={r.driver} />}
-            {r.conductor.steps.length > 0 && <Working label={tr("Conductor (Bhagyank)")} value={r.conductor} />}
-          </dl>
-        </div>
-        <p className="mt-4 text-[13px] text-stone-600">{tr("Method version {v} · Text version {t}", { v: method.version, t: report.content })}</p>
-      </details>
+      <section aria-labelledby="lo-shu-charts">
+        <h2 id="lo-shu-charts" className={cn(TITLE, "mb-4 mt-4")}>{tr("Your grid in charts")}</h2>
+        <Charts report={report} />
+      </section>
 
-      <nav aria-label={tr("Parts of the report")} className="no-print -mx-1 flex gap-1.5 overflow-x-auto px-1 py-1 sm:flex-wrap">
+      {r.date && (
+        <section aria-labelledby="lo-shu-working" className={cn(CARD, "p-5 sm:p-8 lg:p-10")}>
+          <h2 id="lo-shu-working" className={TITLE}>{tr("How this was calculated")}</h2>
+          <div className="mt-6"><Working report={report} /></div>
+        </section>
+      )}
+
+      <nav aria-label={tr("Parts of the report")} className="no-print -mx-1 flex gap-2 overflow-x-auto px-1 py-1 sm:flex-wrap">
         {sections.map((s) => (
-          <a key={s.id} lang="en" href={`#report-${s.id}`} className="shrink-0 rounded-full border border-stone-200 bg-white px-3 py-1.5 text-sm text-stone-700 outline-none transition-colors hover:border-stone-400 hover:text-stone-900 focus-visible:ring-2 focus-visible:ring-amber-500">{s.title}</a>
+          <a key={s.id} lang="en" href={`#report-${s.id}`} className="inline-flex min-h-11 shrink-0 items-center rounded-full border border-stone-300 bg-white px-4 text-[15px] text-stone-800 outline-none transition-colors hover:border-stone-500 hover:text-stone-950 focus-visible:ring-2 focus-visible:ring-amber-500">{s.title}</a>
         ))}
       </nav>
 
-      {sections.map((s) => (
-        <section key={s.id} id={`report-${s.id}`} aria-labelledby={`report-${s.id}-title`} className={cn(CARD, "scroll-mt-[calc(var(--header-h,64px)+1rem)] p-5 sm:p-6 lg:p-8")}>
-          <h2 id={`report-${s.id}-title`} lang="en" className="font-playfair text-2xl font-semibold text-stone-900">{s.title}</h2>
-          {s.intro && <p lang="en" className="mt-1.5 max-w-[70ch] text-[15px] text-stone-600">{s.intro}</p>}
-          {s.blocks.length > 0 && <div className={cn("mt-6 grid gap-x-10 gap-y-8", s.blocks.length > 1 && "lg:grid-cols-2")}>{s.blocks.map((b) => <Passage key={b.id} block={b} />)}</div>}
-        </section>
-      ))}
+      {sections.map((s) => <Part key={s.id} section={s} numbers={areas.find((a) => a.id === s.id)?.numbers} />)}
 
-      <section className="px-1 text-[13px] leading-relaxed text-stone-600">
-        <p>{tr("Numerology is a tradition and not a science. Use this report for reflection, and not for decisions about health, money or marriage.")}</p>
-        <h2 className="mt-4 font-semibold text-stone-800">{tr("Sources")}</h2>
-        <ul lang="en" className="mt-1 space-y-1">
-          {report.sources.map((x) => (
-            <li key={x.id}>{x.url ? <a href={x.url} target="_blank" rel="noopener noreferrer nofollow" className="underline underline-offset-2">{x.title}</a> : x.title}. {x.note}</li>
-          ))}
-        </ul>
-      </section>
+      <p className="px-1 text-sm leading-relaxed text-stone-600">{tr("Numerology is a tradition and not a science. Use this report for reflection, and not for decisions about health, money or marriage.")}</p>
     </div>
   )
 }

@@ -5,6 +5,7 @@ import { X } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { LoginForm, SignUpForm } from "./auth-forms"
 import { useAuth } from "./auth-provider"
+import { OAuthButtons } from "./oauth-buttons"
 import { useTr } from "@/lib/i18n"
 
 type Props = {
@@ -125,6 +126,7 @@ export function SignInDialog({ open, onClose, onSignedIn, onConfirmSent, next, t
         </div>
         {used && (
           <div key={mode} className="motion-safe:animate-[rise_.3s_ease-out_both]">
+            <OAuthButtons next={next} onSignedIn={finish} onLeave={onConfirmSent} />
             {mode === "signin" ? <LoginForm next={next} onSignedIn={finish} /> : <SignUpForm next={next} onSignedIn={finish} onConfirmSent={onConfirmSent} onSwitch={() => setMode("signin")} />}
           </div>
         )}

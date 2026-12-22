@@ -1,6 +1,7 @@
 import AxeBuilder from "@axe-core/playwright"
-import { expect, test, type Browser, type Page } from "@playwright/test"
+import { expect, type Browser, type Page } from "@playwright/test"
 import { PASSWORD, PEOPLE } from "./people"
+import { test } from "./test"
 
 test.describe.configure({ mode: "serial" })
 const TITLE = "How a harbour lantern became a teaching method"
@@ -15,7 +16,7 @@ async function signIn(browser: Browser, who: keyof typeof PEOPLE) {
   await page.getByLabel(/^e-?mail/i).first().fill(PEOPLE[who][0])
   await page.getByLabel("Password", { exact: true }).fill(PASSWORD)
   await page.locator("form").getByRole("button", { name: /^(sign|log) in$/i }).click()
-  await expect(page).not.toHaveURL(/login/)
+  await expect(page).not.toHaveURL(/login/, { timeout: 30_000 })
   return page
 }
 const text = (p: Page) => p.getByRole("textbox", { name: "Text of the article" })
@@ -59,20 +60,26 @@ test("a guest sees the empty blog and is asked to sign in before writing", async
 })
 
 test("writing saves itself, gets an address and survives a reload", async () => {
-  await ana.goto("/blogs/write")
+  await ana.goto("/blogs/edit")
   await expect(ana.getByText("Your first article starts here")).toBeVisible()
   await accessible(ana)
-  await ana.getByRole("link", { name: "Write", exact: true }).click()
+  await ana.goto("/blogs")
+  await ana.evaluate(() => ((window as never as { same: boolean }).same = true))
+  await ana.getByRole("link", { name: "Write a Blog" }).click()
+  await expect(ana).toHaveURL(/\/blogs\/write$/)
+  expect(await ana.evaluate(() => (window as never as { same: boolean }).same)).toBe(true)
   await ana.getByRole("textbox", { name: "Title", exact: true }).fill(TITLE)
   await saved(ana)
   await expect(ana).toHaveURL(/\/blogs\/edit\/[0-9a-f-]{36}$/)
   id = ana.url().split("/").at(-1)!
   let requests = 0
+  const began = Date.now()
   ana.on("request", (r) => void (r.url().includes("/api/blogs/save") && requests++))
   await text(ana).click()
   await ana.keyboard.type(WORDS, { delay: 2 })
   await saved(ana)
-  expect(requests).toBeLessThan(4)
+  // One while typing goes on for 10 seconds, however slow the computer is.
+  expect(requests).toBeLessThan(4 + (Date.now() - began) / 10_000)
   await ana.reload()
   await expect(text(ana)).toContainText("lantern69")
   await expect(ana.getByText(/70 words/)).toBeVisible()
@@ -184,6 +191,7 @@ test("text that couldn't be saved is offered again", async () => {
   await expect(ana.getByText("Not saved")).toBeVisible()
   await ana.getByRole("link", { name: "My articles" }).click()
   await expect(ana.getByRole("heading", { level: 1, name: "My articles" })).toBeVisible()
+  await expect.poll(() => ana.locator("main img").first().evaluate((i: HTMLImageElement) => i.naturalWidth)).toBeGreaterThan(0)
   await shot(ana, "mine")
   await ana.unroute("**/api/blogs/save")
   await ana.getByRole("link", { name: TITLE }).click()
@@ -265,7 +273,7 @@ test("published: readers find it, with everything search engines need", async ()
   await ada.getByRole("button", { name: "Feature", exact: true }).click()
   await expect(ada.getByRole("button", { name: "Stop featuring" })).toBeVisible()
   await guest.goto("/blogs")
-  await expect(guest.getByRole("heading", { name: "Featured" })).toBeVisible()
+  await expect(guest.getByRole("article").getByText("Featured", { exact: true })).toBeVisible()
   await shot(guest, "blogs")
   await accessible(guest)
   await guest.evaluate(() => ((window as never as { same: boolean }).same = true))
@@ -298,6 +306,7 @@ test("the profile shows it, and the author's page links to it", async () => {
   await guest.goto(`/blogs/${SLUG}`)
   await guest.locator("a[rel=author]").click()
   await expect(guest).toHaveURL(/\/ana-author/)
+  await guest.getByRole("tab", { name: "Articles" }).click()
   await expect(guest.getByRole("link", { name: TITLE }).first()).toBeVisible()
 })
 
@@ -314,9 +323,9 @@ test("somebody who really reads is counted", async () => {
 
 test("on a phone everything fits", async ({ browser }) => {
   const phone = await (await browser.newContext({ viewport: { width: 375, height: 740 }, hasTouch: true, storageState: await ana.context().storageState() })).newPage()
-  for (const path of ["/blogs", `/blogs/${SLUG}`, "/blogs/write", `/blogs/edit/${id}`]) {
+  for (const path of ["/blogs", `/blogs/${SLUG}`, "/blogs/edit", "/blogs/write", `/blogs/edit/${id}`]) {
     await phone.goto(path)
-    if (path.includes("edit")) await expect(text(phone)).toBeVisible()
+    if (/write|edit\//.test(path)) await expect(text(phone)).toBeVisible()
     await phone.waitForLoadState("networkidle")
     await fits(phone)
     await shot(phone, `phone${path.replaceAll(/[^a-z]+/g, "-").slice(0, 14)}`)

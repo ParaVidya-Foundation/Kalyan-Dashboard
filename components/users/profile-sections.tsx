@@ -180,7 +180,7 @@ export function PrivacyPanel({ account, details }: { account: Account; details: 
           </Button>
         ))}
       <p className="mt-4 text-sm text-stone-600">
-        <Tx k="Download your data or delete your account in {settings}." v={{ settings: <Link href="/settings" className="font-medium text-stone-900 underline underline-offset-2">{tr("Settings")}</Link> }} />
+        <Tx k="Download your data or delete your account in {settings}." v={{ settings: <Link href="/settings/data" className="font-medium text-stone-900 underline underline-offset-2">{tr("Settings")}</Link> }} />
       </p>
     </Panel>
   )

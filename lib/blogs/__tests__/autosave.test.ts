@@ -50,14 +50,14 @@ describe("autosave", () => {
   })
   it("waits for a pause: many keys, one request", async () => {
     const l = lab()
-    for (let i = 0; i < 20; i++) (l.write(`t${i}`), await vi.advanceTimersByTimeAsync(100))
+    for (let i = 0; i < 20; i++) { l.write(`t${i}`); await vi.advanceTimersByTimeAsync(100) }
     expect(l.sent.length).toBe(0)
     await vi.advanceTimersByTimeAsync(2_000)
     expect([l.sent.length, l.db.title, l.phase()]).toEqual([1, "t19", "saved"])
   })
   it("doesn't wait for ever while somebody keeps typing", async () => {
     const l = lab()
-    for (let i = 0; i < 130; i++) (l.write(`t${i}`), await vi.advanceTimersByTimeAsync(100))
+    for (let i = 0; i < 130; i++) { l.write(`t${i}`); await vi.advanceTimersByTimeAsync(100) }
     expect(l.db.saves).toBe(1)
     await vi.advanceTimersByTimeAsync(5_000)
     expect(l.db.title).toBe("t129")
