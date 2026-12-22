@@ -9,5 +9,5 @@ export function NetworkTabs() {
 }
 export function ProfileTabs() {
   const tr = useTr()
-  return <Tabs label={tr("Professional profile")} items={[["/account/professional", tr("Profile")], ["/account/professional/privacy", tr("Privacy")], ["/account/professional/preview", tr("Preview")], ["/account/professional/verification", tr("Checks")]]} />
+  return <Tabs label={tr("Professional profile")} items={[["/account/professional", tr("Profile")], ["/settings/privacy", tr("Privacy")], ["/account/professional/preview", tr("Preview")], ["/account/professional/verification", tr("Checks")]]} />
 }

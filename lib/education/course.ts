@@ -31,8 +31,8 @@ export const STAGES: Stage[] = [
   S("mastery", "becoming-a-jyotishi", "Becoming a Jyotishi", "Practice, intuition & lifelong learning.", ["bphs", "brihat-jataka", "phaladeepika", "saravali", "jaimini-sutras"]),
 ].map((s, i) => ({ ...s, step: i + 1 }))
 
-export const PATH_HREF = "/education/test"
-export const stageHref = (id: string) => `/education/test/Roadmap/${id}`
+export const PATH_HREF = "/your-test"
+export const stageHref = (id: string) => `${PATH_HREF}/${id}`
 export const stageById = (id: string) => STAGES.find((s) => s.id === id)
 /** Right answers needed, of the questions in one test. */
 export const QUESTIONS = 6

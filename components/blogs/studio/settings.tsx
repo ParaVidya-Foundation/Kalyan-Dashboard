@@ -86,7 +86,7 @@ function Tags({ tags, known, onChange }: { tags: string[]; known: string[]; onCh
             </ul>
           )}
           <input id={id} aria-describedby={h} list={`${id}l`} className={INPUT} value={text} maxLength={60} disabled={tags.length >= 8} onChange={(e) => (e.target.value.endsWith(",") ? add(e.target.value) : setText(e.target.value))} onBlur={() => text && add(text)}
-            onKeyDown={(e) => { if (e.key === "Enter") (e.preventDefault(), add(text)) }} />
+            onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); add(text) } }} />
           <datalist id={`${id}l`}>{known.filter((k) => !tags.includes(k)).map((k) => <option key={k} value={k} />)}</datalist>
         </>
       )}

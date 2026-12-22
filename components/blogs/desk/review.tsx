@@ -39,7 +39,11 @@ export function ReviewActions({ article: a }: { article: DeskArticle }) {
   const [history, setHistory] = useState(false)
   const act = async (action: AdminAction) => {
     const result = await run("adminAct", { p_id: a.id, p_action: action, p_version: a.version, p_feedback: text || null, p_at: action === "schedule" && at ? new Date(at).toISOString() : null }, action)
-    if (result.ok) (setAsk(null), setText(""), setAt(""))
+    if (result.ok) {
+      setAsk(null)
+      setText("")
+      setAt("")
+    }
   }
   const needs = (action: AdminAction) => action === "schedule" || action === "approve" || (REASON.includes(action) && !a.own)
   return (

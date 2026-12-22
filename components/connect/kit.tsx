@@ -142,7 +142,7 @@ export function Choices<K extends string>({ label, options, value, onChange }: {
   )
 }
 
-const RANK: Record<Audience, number> = { public: 0, members: 1, followers: 2, private: 3 }
+export const RANK: Record<Audience, number> = { public: 0, members: 1, followers: 2, private: 3 }
 export function AudienceField<A extends Audience = Audience>({ label, value, onChange, hint, atMost = "public", className, choices = AUDIENCES as Partial<Record<Audience, string>> as Record<A, string> }: {
   label: string; value: A; onChange: (a: A) => void; hint?: ReactNode; atMost?: Audience; className?: string; choices?: Record<A, string>
 }) {

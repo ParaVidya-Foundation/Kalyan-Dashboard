@@ -307,7 +307,7 @@ export function Header(): JSX.Element {
                 </DropdownMenuItem>
 
                 <DropdownMenuItem asChild>
-                  <Link href="/education/test" className="flex items-center gap-2">
+                  <Link href="/your-test" className="flex items-center gap-2">
                     <ClipboardCheck className="h-4 w-4" />
                     {tr("Tests")}
                   </Link>

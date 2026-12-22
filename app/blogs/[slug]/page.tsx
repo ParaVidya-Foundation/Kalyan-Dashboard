@@ -51,9 +51,10 @@ export default async function ArticlePage({ params }: Props) {
       <div className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6 sm:py-12">
         <nav aria-label="Breadcrumb" className="mb-6 text-sm"><Link href="/blogs" className={LINK}><T>Blogs</T></Link></nav>
         <div className={headings.length > 2 ? "grid gap-8 lg:grid-cols-[minmax(0,44rem)_1fr] lg:gap-16" : "mx-auto max-w-[44rem]"}>
-          {headings.length > 2 && <aside className="lg:order-2"><Contents items={headings} /></aside>}
+          {headings.length > 2 && <aside className="hidden lg:order-2 lg:block"><Contents items={headings} /></aside>}
           <ArticleView
             article={a}
+            contents={headings.length > 2 && <Contents items={headings} small />}
             actions={<Tools title={a.title} id={a.id} author={a.author.slug} />}
             after={
               <footer className="mt-12 space-y-8 border-t border-stone-200 pt-8">

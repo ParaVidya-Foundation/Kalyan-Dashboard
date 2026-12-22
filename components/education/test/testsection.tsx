@@ -20,7 +20,7 @@ const TestSection: React.FC<Props> = ({ onSubmitEmail }) => {
     e.preventDefault();
     if (!emailIsValid) return;
     onSubmitEmail?.(email);
-    router.push("/education/test");
+    router.push("/education/test/Roadmap");
   };
 
   // 1x1 transparent PNG as data URI to avoid next/image errors for missing local files

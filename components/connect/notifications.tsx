@@ -5,11 +5,11 @@ import Link from "next/link"
 import { usePathname, useRouter } from "next/navigation"
 import { Bell as BellIcon } from "lucide-react"
 import { useAuth } from "@/components/auth/auth-provider"
-import { Btn, Check, When } from "@/components/research/library/kit"
+import { Btn, When } from "@/components/research/library/kit"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 import { change } from "@/lib/connect/actions"
 import { TITLES } from "@/lib/connect/messages"
-import { NOTES, TOPICS, type BellNews, type Note, type Topic } from "@/lib/connect/types"
+import { NOTES, type BellNews, type Note } from "@/lib/connect/types"
 import { useTr } from "@/lib/i18n"
 import { cn } from "@/lib/utils"
 import { Trouble, useConnect } from "./kit"
@@ -127,23 +127,4 @@ export function MarkAll() {
   const tr = useTr()
   const { run, busy } = useConnect()
   return <Btn tone="plain" busy={!!busy} onClick={() => void run("read", { p_id: null, p_read: true }, "read")}>{tr("Mark all as read")}</Btn>
-}
-
-/** What to be told about. Decisions by the editors and the team always arrive. */
-export function TopicSettings({ muted }: { muted: Topic[] }) {
-  const tr = useTr()
-  const { run, busy, error } = useConnect()
-  const [off, setOff] = useState(muted)
-  const set = async (topic: Topic, on: boolean) => {
-    const next = on ? off.filter((t) => t !== topic) : [...off, topic]
-    setOff(next)
-    if (!(await run("mute", { p_muted: next })).ok) setOff(off)
-  }
-  return (
-    <div>
-      {(Object.keys(TOPICS) as Topic[]).map((t) => <Check key={t} checked={!off.includes(t)} disabled={!!busy} onChange={(on) => void set(t, on)}>{tr(TOPICS[t])}</Check>)}
-      <p className="mt-2 text-sm text-stone-600">{tr("Decisions about your papers, projects, checks and account always arrive.")}</p>
-      <Trouble error={error} />
-    </div>
-  )
 }

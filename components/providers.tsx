@@ -6,6 +6,7 @@ import { ThemeProvider } from "@/components/theme-provider";
 import { Toaster } from "@/components/ui/toaster";
 import { ErrorBoundary } from "@/components/error-boundary";
 import { AuthProvider } from "@/components/auth/auth-provider";
+import { Appearance } from "@/components/appearance";
 import { I18nSync } from "@/components/i18n/i18n-sync";
 
 // Every component imports framer-motion's lightweight `m` (aliased as `motion`);
@@ -27,10 +28,12 @@ export function Providers({ children }: ProvidersProps) {
       >
         <AuthProvider>
           <I18nSync />
-          <LazyMotion features={loadMotionFeatures}>
-            {children}
-            <Toaster />
-          </LazyMotion>
+          <Appearance>
+            <LazyMotion features={loadMotionFeatures}>
+              {children}
+              <Toaster />
+            </LazyMotion>
+          </Appearance>
         </AuthProvider>
       </ThemeProvider>
     </ErrorBoundary>

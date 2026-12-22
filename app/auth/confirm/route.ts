@@ -22,7 +22,10 @@ const OTP_TYPES: readonly EmailOtpType[] = ["signup", "email", "recovery", "emai
 export async function GET(request: NextRequest) {
   const params = request.nextUrl.searchParams
   const next = safeNextPath(params.get("next"))
-  const fail = (reason: string) => NextResponse.redirect(new URL(`/login?error=${reason}`, request.url), { status: 303 })
+  // A change of email address starts and ends in the settings, where the person may well be signed in.
+  const settings = next.startsWith("/settings") || params.get("type") === "email_change"
+  const go = (path: string) => NextResponse.redirect(new URL(path, request.url), { status: 303 })
+  const fail = (reason: string) => go(settings ? "/settings?email=failed" : `/login?error=${reason}`)
 
   if (!isSupabaseConfigured()) return fail("unavailable")
   // Supabase reports errors from its own verify endpoint in the query string.
@@ -33,15 +36,20 @@ export async function GET(request: NextRequest) {
   const type = params.get("type") as EmailOtpType | null
   const code = params.get("code")
 
+  // The first of the two links (old and new address): Supabase waits for the other one.
+  if (settings && !tokenHash && !code && params.get("message")) return go("/settings?email=half")
+
   let session: Session | null = null
   if (tokenHash && type && OTP_TYPES.includes(type)) {
-    session = (await auth.verifyOtp({ type, token_hash: tokenHash })).data.session
+    const { data, error } = await auth.verifyOtp({ type, token_hash: tokenHash })
+    if (type === "email_change" && !error && !data.session) return go("/settings?email=half")
+    session = data.session
   } else if (code) {
     session = (await auth.exchangeCodeForSession(code)).data.session
   }
   if (!session) return fail("link")
 
-  const response = NextResponse.redirect(new URL(afterSignIn(next, await isOnboarded(session)), request.url), { status: 303 })
+  const response = go(settings ? "/settings?email=changed" : afterSignIn(next, await isOnboarded(session)))
   response.headers.set("Cache-Control", "private, no-store")
   return response
 }

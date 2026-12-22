@@ -5,6 +5,7 @@ import { SQUARE, type Digit } from "@/lib/numerology/lo-shu"
 import type { Report } from "@/lib/numerology/report"
 import { useTr } from "@/lib/i18n"
 import { cn } from "@/lib/utils"
+import { Tile } from "./lo-shu-charts"
 
 const FOCUS = "outline-none focus-visible:ring-2 focus-visible:ring-amber-300 focus-visible:ring-offset-2 focus-visible:ring-offset-stone-900"
 /** The middle of a number's cell, in thirds of the square. */
@@ -69,8 +70,9 @@ export function LoShuGrid({ report, picked, onPick }: { report: Report; picked: 
       </div>
 
       <fieldset className="mt-5">
-        <legend className="text-sm font-medium text-stone-800">{tr("Show a line on the grid")}</legend>
-        <div className="mt-2 grid grid-cols-2 gap-1.5">
+        <legend className="text-base font-semibold text-stone-950">{tr("The eight lines")}</legend>
+        <p className="mt-0.5 text-[15px] text-stone-600">{tr("Choose a line to see it on the grid.")}</p>
+        <div className="mt-3 grid gap-2 sm:grid-cols-2">
           {report.result.planes.map((p) => {
             const info = report.lines.find((l) => l.id === p.id)
             const on = chosen === p.id
@@ -82,11 +84,12 @@ export function LoShuGrid({ report, picked, onPick }: { report: Report; picked: 
                 onClick={() => setChosen(on ? null : p.id)}
                 onPointerEnter={(e) => e.pointerType === "mouse" && setHovered(p.id)}
                 onPointerLeave={() => setHovered(null)}
-                className={cn("flex min-h-11 min-w-0 items-center justify-between gap-2 rounded-xl border px-3 py-1.5 text-left text-sm outline-none transition-colors focus-visible:ring-2 focus-visible:ring-amber-500", on ? "border-amber-500 bg-amber-50 text-amber-950" : "border-stone-200 bg-white text-stone-800 hover:border-stone-300")}
+                className={cn("flex min-h-11 min-w-0 items-center justify-between gap-2 rounded-xl border px-3 py-2 text-left text-[15px] outline-none transition-colors focus-visible:ring-2 focus-visible:ring-amber-500", on ? "border-amber-500 bg-amber-50 text-amber-950" : "border-stone-200 bg-white text-stone-800 hover:border-stone-300")}
               >
                 <span lang="en" className="min-w-0 leading-tight">{info?.name}</span>
-                <span className={cn("shrink-0 text-xs tabular-nums", p.complete ? "font-semibold text-emerald-800" : "text-stone-600")}>
-                  {p.present.length}/3<span className="sr-only"> {p.complete ? tr("Complete") : tr("Incomplete")}</span>
+                <span className="flex shrink-0 gap-1">
+                  {p.numbers.map((n) => <Tile key={n} n={n} on={p.present.includes(n)} className="size-6 rounded-md text-[13px]" />)}
+                  <span className="sr-only"> {p.complete ? tr("Complete") : tr("Incomplete")}</span>
                 </span>
               </button>
             )

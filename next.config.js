@@ -123,7 +123,7 @@ const nextConfig = {
       connectSrc,
       "frame-ancestors 'none'",
       "base-uri 'self'",
-      "form-action 'self'",
+      "form-action 'self' https://formspree.io",
       // Cloudflare Turnstile (optional bot check on the auth forms) renders in an iframe.
       "frame-src 'self' https://challenges.cloudflare.com",
       "object-src 'none'",
@@ -188,6 +188,8 @@ const nextConfig = {
       // The perfume store moved to its own site.
       { source: "/store/perfume", destination: "https://anandrasa.com", permanent: true },
       { source: "/store/perfume/:path*", destination: "https://anandrasa.com", permanent: true },
+      // The stages of the learning path moved out of the public test pages. Topic is the open quiz.
+      { source: "/education/test/Roadmap/:stage((?!Topic$)[^/]+)", destination: "/your-test/:stage", permanent: true },
       // Everyone has one profile now (docs/connect.md).
       // A profile's address is the username alone; /people is the search.
       { source: "/people/:slug", destination: "/:slug", permanent: true },

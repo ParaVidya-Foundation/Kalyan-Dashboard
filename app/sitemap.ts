@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next"
 import { articleHref } from "@/lib/blogs/types"
-import { STAGES } from "@/lib/education/course"
+import { STAGES, stageHref } from "@/lib/education/course"
 import { SITE_URL } from "@/lib/site"
 import { paperHref, personHref } from "@/lib/research/types"
 import { publishedEntries } from "@/lib/server/library"
@@ -20,7 +20,7 @@ const ROUTES = [
   "/education/Books",
   "/education/test",
   "/education/test/Roadmap",
-  ...STAGES.map((s) => `/education/test/Roadmap/${s.id}`),
+  ...STAGES.map((s) => stageHref(s.id)),
   "/blogs",
   "/research",
   "/research/blogs",

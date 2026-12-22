@@ -10,14 +10,13 @@ import { useTr } from "@/lib/i18n"
 import { isProfilePath } from "@/lib/usernames"
 import { cn } from "@/lib/utils"
 
-const ITEM = "flex min-h-12 items-center gap-4 rounded-lg px-3 text-base outline-none transition-colors hover:bg-stone-100 focus-visible:ring-2 focus-visible:ring-amber-600"
+const ITEM = "flex min-h-12 items-center gap-4 rounded-lg px-3 text-base max-lg:min-w-0 max-lg:flex-1 max-lg:justify-center max-lg:px-0 outline-none transition-colors hover:bg-stone-100 focus-visible:ring-2 focus-visible:ring-amber-600"
 const ICONS = { User, ShoppingBag, Settings, ScrollText, BookMarked, Layers } as const
 
 /** Pages with the account menu beside them. */
 const SECTIONS = ["/profile", "/Cart", "/settings", "/KundliCloud"]
-/** The learning path: with the menu for signed-in people only. The overview and the quiz are open pages. */
-const LEARNING = "/education/test"
-const OPEN = ["/education/test/Roadmap", "/education/test/Roadmap/Topic"]
+/** The learning path: with the menu for signed-in people only, because guests can open its stages too. */
+const LEARNING = "/your-test"
 const under = (path: string, sections: string[]) => sections.some((s) => path === s || path.startsWith(`${s}/`))
 
 /**
@@ -28,7 +27,7 @@ const under = (path: string, sections: string[]) => sections.some((s) => path ==
 export function AccountShellGate({ children }: { children: ReactNode }) {
   const path = usePathname() || ""
   const profile = isProfilePath(path)
-  const learning = under(path, [LEARNING]) && !OPEN.includes(path)
+  const learning = under(path, [LEARNING])
   if (!profile && !learning && !under(path, SECTIONS)) return <>{children}</>
   return <AccountShell path={path} profile={profile} learning={learning}>{children}</AccountShell>
 }

@@ -1,6 +1,7 @@
 import "server-only"
 import type { AccountChart, ProfileDetails } from "@/lib/account/details"
 import { parsePreferences, type AccountUpdate, type Preferences } from "@/lib/account/preferences"
+import { signInMethodsOf } from "@/lib/auth/recent"
 import { createSupabaseServerClient } from "./supabase"
 import { getSessionUser } from "./session"
 import { getProfileDetails, listAccountCharts } from "./profile-data"
@@ -18,6 +19,8 @@ export type Account = {
   termsVersion: string | null
   termsAcceptedAt: string | null
   preferences: Preferences
+  /** "email", "google", "facebook". Without "email" the account has no password to ask for. */
+  signInMethods: string[]
   /** Null when they could not be read, so a failure is never shown as an empty profile. */
   details: ProfileDetails | null
   charts: AccountChart[] | null
@@ -28,10 +31,11 @@ export async function getAccount(): Promise<Account | null> {
   const user = await getSessionUser()
   if (!user || user.status !== "active") return null
   const supabase = await createSupabaseServerClient()
-  const [{ data }, details, charts] = await Promise.all([
+  const [{ data }, details, charts, token] = await Promise.all([
     supabase.from("profiles").select("locale, timezone, preferences, terms_version, terms_accepted_at, created_at").eq("id", user.id).maybeSingle(),
     getProfileDetails().catch(() => null),
     listAccountCharts().catch(() => null),
+    supabase.auth.getClaims(),
   ])
   if (!data) return null
   return {
@@ -45,6 +49,7 @@ export async function getAccount(): Promise<Account | null> {
     termsVersion: data.terms_version,
     termsAcceptedAt: data.terms_accepted_at,
     preferences: parsePreferences(data.preferences, data),
+    signInMethods: signInMethodsOf(token.data?.claims?.app_metadata),
     details,
     charts,
   }

@@ -46,5 +46,6 @@ export async function createSupabaseServerClient() {
  * with the visitor's IP forwarded for Supabase's per-IP rate limits. See ./auth-client.ts.
  */
 export async function createRequestAuthClient() {
-  return createAuthClient(await requestCookies(), clientIpFrom(await headers()))
+  const sent = await headers()
+  return createAuthClient(await requestCookies(), clientIpFrom(sent), sent.get("user-agent"))
 }

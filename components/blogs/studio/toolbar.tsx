@@ -37,7 +37,7 @@ export function Toolbar({ editor, panel, setPanel, onFiles }: { editor: Editor; 
   const mod = /Mac|iPhone|iPad/.test(navigator.platform) ? "⌘" : "Ctrl+"
   return (
     <div className="border-b border-stone-200 bg-white/95 backdrop-blur">
-      <div role="group" aria-label="Formatting" className="mx-auto flex max-w-5xl items-center gap-0.5 overflow-x-auto px-3 py-1.5 sm:flex-wrap sm:px-4">
+      <div role="group" aria-label="Formatting" className="mx-auto flex max-w-6xl items-center gap-0.5 overflow-x-auto px-3 py-1.5 sm:flex-wrap sm:px-4">
         <Tool label="Undo" keys={`${mod}Z`} disabled={!s.undo} onClick={() => go().undo().run()}><Undo2 aria-hidden /></Tool>
         <Tool label="Redo" keys={`${mod}Shift+Z`} disabled={!s.redo} onClick={() => go().redo().run()}><Redo2 aria-hidden /></Tool>
         <Gap />
@@ -68,7 +68,7 @@ export function Toolbar({ editor, panel, setPanel, onFiles }: { editor: Editor; 
         <input ref={file} type="file" accept={ACCEPT} multiple hidden aria-label="Choose pictures" onChange={(e) => { onFiles([...(e.target.files ?? [])]); e.target.value = "" }} />
       </div>
       {s.on.table && (
-        <div role="group" aria-label="Table" className="mx-auto flex max-w-5xl gap-1 overflow-x-auto border-t border-stone-100 px-3 py-1 sm:px-4">
+        <div role="group" aria-label="Table" className="mx-auto flex max-w-6xl gap-1 overflow-x-auto border-t border-stone-100 px-3 py-1 sm:px-4">
           {([["Row above", () => go().addRowBefore().run()], ["Row below", () => go().addRowAfter().run()], ["Delete row", () => go().deleteRow().run()], ["Column before", () => go().addColumnBefore().run()], ["Column after", () => go().addColumnAfter().run()], ["Delete column", () => go().deleteColumn().run()],
             ["Merge or split cells", () => go().mergeOrSplit().run()], ["Heading row", () => go().toggleHeaderRow().run()], ["Delete table", () => go().deleteTable().run()]] as const).map(([label, act]) => (
             <button key={label} type="button" onMouseDown={(e) => e.preventDefault()} onClick={act} className="min-h-9 shrink-0 whitespace-nowrap rounded-full px-3 text-xs font-medium text-stone-700 hover:bg-stone-100">{label}</button>
@@ -81,7 +81,7 @@ export function Toolbar({ editor, panel, setPanel, onFiles }: { editor: Editor; 
   )
 }
 
-const BAR = "mx-auto flex max-w-5xl flex-wrap items-center gap-2 border-t border-stone-100 px-3 py-2 sm:px-4"
+const BAR = "mx-auto flex max-w-6xl flex-wrap items-center gap-2 border-t border-stone-100 px-3 py-2 sm:px-4"
 const SMALL = "min-h-10 px-4 text-xs"
 
 function LinkPanel({ editor, close }: { editor: Editor; close: () => void }) {
@@ -114,7 +114,7 @@ function FindPanel({ editor, close }: { editor: Editor; close: () => void }) {
   const end = () => (setFind(editor, { query: "", at: 0 }), close(), editor.commands.focus())
   const step = (by: number) => setFind(editor, { at: found.at + by })
   return (
-    <div className={BAR} role="search" aria-label="Find and replace" onKeyDown={(e) => { if (e.key === "Escape") (e.stopPropagation(), end()) }}>
+    <div className={BAR} role="search" aria-label="Find and replace" onKeyDown={(e) => { if (e.key === "Escape") { e.stopPropagation(); end() } }}>
       <input autoFocus value={found.query} aria-label="Find" placeholder="Find" className={cn(INPUT, "w-40 flex-1")} onChange={(e) => (setTold(""), setFind(editor, { query: e.target.value, at: 0 }))} onKeyDown={(e) => e.key === "Enter" && (e.preventDefault(), step(e.shiftKey ? -1 : 1))} />
       <input value={text} onChange={(e) => setText(e.target.value)} aria-label="Replace with" placeholder="Replace with" className={cn(INPUT, "w-40 flex-1")} />
       <span role="status" className="min-w-20 text-xs text-stone-600">{told || (found.query ? (found.hits.length ? `${found.at + 1} of ${found.hits.length}` : "Not found") : "")}</span>

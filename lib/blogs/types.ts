@@ -14,6 +14,8 @@ export const EDITABLE: Status[] = ["draft", "revision", "rejected", "unpublished
 export const PICTURE_WIDTHS = [640, 1280, 1920]
 export const MAX_PICTURE_BYTES = 4_000_000
 export const articleHref = (slug: string) => `/blogs/${slug}`
+/** The writer's own articles. /blogs/write is the editor. */
+export const MINE_HREF = "/blogs/edit"
 export const editHref = (id: string) => `/blogs/edit/${id}`
 export const pictureSrc = (id: string, size: number | "og") => `/api/blogs/pictures/${id}/${size}`
 

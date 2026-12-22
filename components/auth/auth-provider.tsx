@@ -105,12 +105,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }, [refresh])
 
-  // Sign-in, email confirmation, password changes and account deletion (on /settings) end with a
+  // Sign-in, email confirmation, password changes and account deletion end with a
   // redirect away from that page: re-read the session then (and only then, to avoid a request per navigation).
   useEffect(() => {
     const from = previousPath.current
     previousPath.current = pathname
-    if (from !== pathname && from && matchesRoute(from, [...AUTH_ROUTES, ...PROTECTED_ROUTES, "/settings"])) void refresh()
+    const within = from && matchesRoute(from, ["/settings"]) && matchesRoute(pathname, ["/settings"])
+    if (from !== pathname && from && !within && matchesRoute(from, [...AUTH_ROUTES, ...PROTECTED_ROUTES])) void refresh()
   }, [pathname, refresh])
 
   const value = useMemo(() => ({ status, user, refresh, signOut }), [status, user, refresh, signOut])

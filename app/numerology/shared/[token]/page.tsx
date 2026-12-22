@@ -13,7 +13,7 @@ export default async function Page({ params }: { params: Promise<{ token: string
   const report = await sharedReport((await params).token)
   if (!report) notFound()
   return (
-    <div className="mx-auto w-full max-w-[90rem] pb-10">
+    <div className="mx-auto w-full max-w-[80rem] pb-10">
       <h1 className="font-playfair text-3xl font-semibold text-stone-900 sm:text-4xl"><T>Shared Lo Shu Grid report</T></h1>
       <p className="no-print mb-6 mt-2 text-stone-600"><Link href="/numerology/lo-shu-grid" className="font-medium text-amber-800 underline underline-offset-2"><T>Calculate your own grid</T></Link></p>
       <LoShuReport report={report} />

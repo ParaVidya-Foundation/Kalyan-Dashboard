@@ -6,7 +6,7 @@
  *
  * Not a replacement for `pnpm test:db`, which checks the hosted project.
  */
-import { generateKeyPairSync, randomUUID, sign, createHmac, randomBytes } from "node:crypto"
+import { createHash, generateKeyPairSync, randomUUID, sign, createHmac, randomBytes } from "node:crypto"
 import { mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs"
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http"
 import path from "node:path"
@@ -22,6 +22,7 @@ create role anon nologin; create role authenticated nologin; create role service
 create schema extensions; create schema auth; create schema storage;
 grant usage on schema extensions, public, auth, storage to anon, authenticated, service_role;
 create table auth.users (id uuid primary key default gen_random_uuid(), email text unique, password text, raw_user_meta_data jsonb, email_confirmed_at timestamptz default now());
+create table auth.sessions (id uuid primary key default gen_random_uuid(), user_id uuid not null references auth.users (id) on delete cascade, created_at timestamptz default now(), updated_at timestamptz default now(), aal text, not_after timestamptz, refreshed_at timestamp, user_agent text, ip inet);
 create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
 create table storage.buckets (id text primary key, name text, public boolean, file_size_limit bigint, allowed_mime_types text[]);
 create table storage.objects (bucket_id text, name text, owner uuid);
@@ -63,31 +64,42 @@ export async function startLocalSupabase({ port = 0, dataDir }: { port?: number;
   let url = ""
 
   const b64 = (value: object) => Buffer.from(JSON.stringify(value)).toString("base64url")
-  function token(user: { id: string; email: string }, aal = "aal1") {
+  /** Accounts joined to a provider, and which of them never had a password. They last as long as this server. */
+  const linked = new Map<string, { id: string; at: string; provider: string; meta: Record<string, unknown> }[]>()
+  const passwordless = new Set<string>()
+  const providersOf = (id: string) => [...(passwordless.has(id) ? [] : ["email"]), ...(linked.get(id) ?? []).map((l) => l.provider)]
+  const appMetadata = (id: string) => ({ provider: providersOf(id)[0], providers: providersOf(id) })
+  function token(user: { id: string; email: string }, aal = "aal1", method = "password", sessionId: string = randomUUID()) {
     const now = Math.floor(Date.now() / 1000)
-    const body = `${b64({ alg: "ES256", kid: "local", typ: "JWT" })}.${b64({ sub: user.id, email: user.email, role: "authenticated", aud: "authenticated", iss: `${url}/auth/v1`, iat: now, exp: now + 3600, session_id: randomUUID(), aal })}`
+    const body = `${b64({ alg: "ES256", kid: "local", typ: "JWT" })}.${b64({ sub: user.id, email: user.email, role: "authenticated", aud: "authenticated", iss: `${url}/auth/v1`, iat: now, exp: now + 3600, session_id: sessionId, aal, amr: [{ method, timestamp: now }], app_metadata: appMetadata(user.id) })}`
     return `${body}.${sign("sha256", Buffer.from(body), { key: privateKey, dsaEncoding: "ieee-p1363" }).toString("base64url")}`
   }
-  /** Sign-ins that can be renewed, as long as this server runs. */
-  const renewals = new Map<string, { id: string; email: string; aal?: string }>()
-  const session = (user: { id: string; email: string }, aal?: string) => ({
-    access_token: token(user, aal), token_type: "bearer", expires_in: 3600, expires_at: Math.floor(Date.now() / 1000) + 3600, refresh_token: renewal(user, aal),
-    user: { id: user.id, email: user.email, aud: "authenticated", role: "authenticated", app_metadata: {}, user_metadata: {}, created_at: new Date().toISOString(), email_confirmed_at: new Date().toISOString() },
+  /** Sign-ins that can be renewed, as long as this server runs and their row in auth.sessions is there. */
+  const renewals = new Map<string, { id: string; email: string; aal?: string; session: string }>()
+  /** Emails that would have been sent. */
+  const mails: { to: string; type: string; token_hash: string; user: string; newEmail: string }[] = []
+  const identitiesOf = (user: { id: string; email: string }) => [
+    ...(passwordless.has(user.id) ? [] : [{ id: user.id, identity_id: user.id, user_id: user.id, provider: "email", identity_data: { email: user.email }, created_at: new Date(0).toISOString() }]),
+    ...(linked.get(user.id) ?? []).map((l) => ({ id: l.id, identity_id: l.id, user_id: user.id, provider: l.provider, identity_data: l.meta, created_at: l.at })),
+  ]
+  const userOf = (user: { id: string; email: string }) => ({
+    id: user.id, email: user.email, aud: "authenticated", role: "authenticated", app_metadata: appMetadata(user.id), user_metadata: linked.get(user.id)?.at(-1)?.meta ?? {}, created_at: new Date().toISOString(), email_confirmed_at: new Date().toISOString(),
+    identities: identitiesOf(user), new_email: mails.findLast((m) => m.user === user.id)?.newEmail,
   })
-
-  function renewal(user: { id: string; email: string }, aal?: string) {
+  async function session(user: { id: string; email: string }, { aal, method, agent, id = randomUUID() }: { aal?: string; method?: string; agent?: string; id?: string } = {}) {
+    await pg.query("insert into auth.sessions (id, user_id, aal, user_agent) values ($1, $2, $3, $4) on conflict (id) do update set refreshed_at = now() at time zone 'utc', user_agent = excluded.user_agent, aal = excluded.aal", [id, user.id, aal ?? "aal1", agent ?? null])
     const key = randomUUID()
-    renewals.set(key, { id: user.id, email: user.email, aal })
-    return key
+    renewals.set(key, { id: user.id, email: user.email, aal, session: id })
+    return { access_token: token(user, aal, method, id), token_type: "bearer", expires_in: 3600, expires_at: Math.floor(Date.now() / 1000) + 3600, refresh_token: key, user: userOf(user) }
   }
 
   /** Run one statement as the role and user a request stands for, like PostgREST does. */
   async function run(request: IncomingMessage, sql: string) {
     const bearer = request.headers.authorization?.replace("Bearer ", "") ?? ""
     const secret = request.headers.apikey === SECRET_KEY && !bearer.startsWith("eyJ")
-    const claims = bearer.startsWith("eyJ") ? (JSON.parse(Buffer.from(bearer.split(".")[1], "base64url").toString()) as { sub: string; aal?: string }) : null
+    const claims = bearer.startsWith("eyJ") ? (JSON.parse(Buffer.from(bearer.split(".")[1], "base64url").toString()) as { sub: string; aal?: string; session_id?: string }) : null
     return pg.transaction(async (tx) => {
-      await tx.exec(`set local role ${secret ? "service_role" : claims ? "authenticated" : "anon"}; select set_config('request.jwt.claim.sub', ${literal(claims?.sub ?? "")}, true), set_config('request.jwt.claims', ${literal(claims ? { sub: claims.sub, aal: claims.aal } : "")}, true);`)
+      await tx.exec(`set local role ${secret ? "service_role" : claims ? "authenticated" : "anon"}; select set_config('request.jwt.claim.sub', ${literal(claims?.sub ?? "")}, true), set_config('request.jwt.claims', ${literal(claims ? { sub: claims.sub, aal: claims.aal, session_id: claims.session_id } : "")}, true);`)
       return (await tx.query<Record<string, unknown>>(sql)).rows
     })
   }
@@ -141,26 +153,118 @@ export async function startLocalSupabase({ port = 0, dataDir }: { port?: number;
 
   const factors: { id: string; user: string; secret: Buffer; factor_type: string; friendly_name: string; status: string; created_at: string; updated_at: string }[] = []
 
+  /** The providers switched on; tests may change it. */
+  const providers = new Set(["google", "facebook"])
+  const codes = new Map<string, { user: { id: string; email: string }; challenge: string }>()
+  /**
+   * Google and Facebook in one: a page to choose who signs in, or to cancel. What follows is what Supabase documents:
+   * the account with the same address is used, and what an unconfirmed one had before (its password) is removed.
+   * https://supabase.com/docs/guides/auth/identities#how-auth-links-identities
+   */
+  async function provider(target: URL): Promise<{ to: string } | { page: string } | null> {
+    const q = target.searchParams
+    const name = q.get("provider") ?? ""
+    if (target.pathname === "/auth/v1/authorize") {
+      if (!providers.has(name)) return null
+      const fields = ["provider", "redirect_to", "code_challenge", "link_user"].map((k) => `<input type="hidden" name="${k}" value="${(q.get(k) ?? "").replace(/[&"<]/g, "")}">`).join("")
+      return { page: `<!doctype html><title>Made-up ${name}</title><body style="font:16px sans-serif;max-width:22rem;margin:3rem auto"><h1>Made-up ${name}</h1><form action="/auth/v1/callback">${fields}<p><label>Name <input name="name" value="Mira Example"></label><p><label>Email <input name="email" value="mira@kalyan.test"></label><p><button>Allow</button> <button name="error" value="access_denied">Cancel</button></form>` }
+    }
+    if (target.pathname !== "/auth/v1/callback") return null
+    const back = new URL(q.get("redirect_to")!)
+    const refuse = (error: string, code: string, description: string) => {
+      back.search = new URLSearchParams({ error, ...(code && { error_code: code }), error_description: description }).toString()
+      return { to: back.toString() }
+    }
+    if (q.get("error")) return refuse(q.get("error")!, "", "The user denied the request")
+    const email = q.get("email")?.trim().toLowerCase()
+    if (!email) return refuse("server_error", "unexpected_failure", "Error getting user email from external provider")
+    const meta = { full_name: q.get("name"), name: q.get("name"), avatar_url: q.get("picture") ?? "https://pictures.example/mira.png", email, email_verified: true }
+    const link = q.get("link_user")
+    if (link) {
+      const owner = [...linked].find(([, all]) => all.some((l) => l.provider === name && l.meta.email === email))?.[0]
+      if (owner && owner !== link) return refuse("invalid_request", "identity_already_exists", "Identity is already linked to another user")
+    }
+    let user = link ? (await pg.query<{ id: string; email: string; ok: boolean }>("select id, email, true as ok from auth.users where id = $1", [link])).rows[0]
+      : (await pg.query<{ id: string; email: string; ok: boolean }>("select id, email, email_confirmed_at is not null as ok from auth.users where email = $1", [email])).rows[0]
+    if (!user) {
+      user = (await pg.query<{ id: string; email: string; ok: boolean }>("insert into auth.users (email, raw_user_meta_data) values ($1, $2) returning id, email, true as ok", [email, JSON.stringify(meta)])).rows[0]
+      passwordless.add(user.id)
+    } else if (!user.ok) {
+      await pg.query("update auth.users set password = null, email_confirmed_at = now() where id = $1", [user.id])
+      passwordless.add(user.id)
+    }
+    linked.set(user.id, [...(linked.get(user.id) ?? []).filter((l) => l.provider !== name), { id: randomUUID(), at: new Date().toISOString(), provider: name, meta }])
+    const code = randomUUID()
+    codes.set(code, { user: { id: user.id, email: user.email }, challenge: q.get("code_challenge") ?? "" })
+    back.search = new URLSearchParams({ code }).toString()
+    return { to: back.toString() }
+  }
+
   async function auth(request: IncomingMessage, target: URL, body: unknown): Promise<[number, unknown]> {
     const route = target.pathname.replace("/auth/v1/", "")
+    const agent = request.headers["user-agent"]
     const input = (body ?? {}) as { email: string; password: string }
     if (route === ".well-known/jwks.json") return [200, { keys: [jwk] }]
     if (route === "token" && target.searchParams.get("grant_type") === "password") {
       const { rows } = await pg.query<{ id: string; email: string }>(`select id, email from auth.users where email = ${literal(input.email)} and password = ${literal(input.password)}`)
-      return rows[0] ? [200, session(rows[0])] : [400, { error_code: "invalid_credentials", msg: "Invalid login credentials" }]
+      return rows[0] ? [200, await session(rows[0], { agent })] : [400, { error_code: "invalid_credentials", msg: "Invalid login credentials" }]
     }
     if (route === "token" && target.searchParams.get("grant_type") === "refresh_token") {
       const known = renewals.get((body as { refresh_token?: string }).refresh_token ?? "")
-      return known ? [200, session(known, known.aal)] : [400, { error_code: "refresh_token_not_found", msg: "Invalid Refresh Token: Refresh Token Not Found" }]
+      const alive = known && (await pg.query("select 1 from auth.sessions where id = $1", [known.session])).rows.length
+      return alive ? [200, await session(known, { aal: known.aal, agent, id: known.session })] : [400, { error_code: "refresh_token_not_found", msg: "Invalid Refresh Token: Refresh Token Not Found" }]
     }
-    if (route === "logout") return [204, undefined]
+    if (route === "settings") return [200, { external: { email: true, google: providers.has("google"), facebook: providers.has("facebook") }, disable_signup: false }]
+    if (route === "token" && target.searchParams.get("grant_type") === "pkce") {
+      const { auth_code: code, code_verifier: verifier } = body as { auth_code: string; code_verifier: string }
+      const flow = codes.get(code)
+      if (!flow) return [404, { error_code: "flow_state_not_found", msg: "invalid flow state, no valid flow state found" }]
+      codes.delete(code)
+      if (createHash("sha256").update(verifier ?? "").digest("base64url") !== flow.challenge) return [400, { error_code: "bad_code_verifier", msg: "code challenge does not match previously saved code verifier" }]
+      return [200, await session(flow.user, { method: "oauth", agent })]
+    }
+    if (route === "verify") {
+      const at = mails.findIndex((m) => m.token_hash === (body as { token_hash?: string }).token_hash)
+      if (at < 0) return [403, { error_code: "otp_expired", msg: "Email link is invalid or has expired" }]
+      const [mail] = mails.splice(at, 1)
+      // Both addresses have to agree, as in the hosted project ("Secure email change").
+      if (mails.some((m) => m.user === mail.user)) return [200, { msg: "Confirmation link accepted. Please proceed to confirm link sent to the other email" }]
+      await pg.query("update auth.users set email = $1 where id = $2", [mail.newEmail, mail.user])
+      return [200, await session({ id: mail.user, email: mail.newEmail }, { agent })]
+    }
     // Two-step sign-in: factors live as long as this server.
     const bearer = request.headers.authorization?.replace("Bearer ", "") ?? ""
-    const claims = bearer.startsWith("eyJ") ? (JSON.parse(Buffer.from(bearer.split(".")[1], "base64url").toString()) as { sub: string; email: string; aal?: string }) : null
-    if (claims && (route === "user" || route.startsWith("factors"))) {
+    const claims = bearer.startsWith("eyJ") ? (JSON.parse(Buffer.from(bearer.split(".")[1], "base64url").toString()) as { sub: string; email: string; aal?: string; session_id: string }) : null
+    if (route === "logout") {
+      const scope = target.searchParams.get("scope") ?? "global"
+      if (claims) await pg.query(`delete from auth.sessions where user_id = $1 ${scope === "global" ? "and $2::uuid is not null" : scope === "others" ? "and id <> $2" : "and id = $2"}`, [claims.sub, claims.session_id])
+      return [204, undefined]
+    }
+    if (claims && (route === "user" || route.startsWith("user/") || route.startsWith("factors"))) {
       const mine = factors.filter((f) => f.user === claims.sub)
       const user = { id: claims.sub, email: claims.email }
-      if (route === "user") return [200, { ...session(user).user, factors: mine.map(({ secret: _s, user: _u, ...f }) => f) }]
+      if (route === "user/identities/authorize") {
+        const to = new URL(`${url}/auth/v1/authorize`)
+        for (const k of ["provider", "redirect_to", "code_challenge"]) to.searchParams.set(k, target.searchParams.get(k) ?? "")
+        to.searchParams.set("link_user", user.id)
+        return [200, { url: to.toString() }]
+      }
+      if (route.startsWith("user/identities/") && request.method === "DELETE") {
+        const all = identitiesOf(user)
+        if (all.length < 2) return [422, { error_code: "single_identity_not_deletable", msg: "User must have at least 1 identity after unlinking" }]
+        linked.set(user.id, (linked.get(user.id) ?? []).filter((l) => l.id !== route.split("/")[2]))
+        return [200, {}]
+      }
+      if (route === "user" && request.method === "PUT") {
+        const change = body as { email?: string; password?: string }
+        if (change.password) await pg.query("update auth.users set password = $1 where id = $2", [change.password, user.id])
+        if (change.email) {
+          if ((await pg.query("select 1 from auth.users where email = $1", [change.email])).rows.length) return [422, { error_code: "email_exists", msg: "A user with this email address has already been registered" }]
+          for (const m of mails.filter((m) => m.user === user.id)) mails.splice(mails.indexOf(m), 1)
+          for (const to of [user.email, change.email]) mails.push({ to, type: "email_change", token_hash: randomUUID(), user: user.id, newEmail: change.email })
+        }
+      }
+      if (route === "user") return [200, { ...userOf(user), factors: mine.map(({ secret: _s, user: _u, ...f }) => f) }]
       const [, id, step] = route.split("/")
       if (!id) {
         const at = new Date().toISOString()
@@ -175,13 +279,21 @@ export async function startLocalSupabase({ port = 0, dataDir }: { port?: number;
       if (step === "verify") {
         if (![0, -1].some((n) => totp(factor.secret, n) === (body as { code: string }).code)) return [422, { error_code: "mfa_verification_failed", msg: "Invalid TOTP code entered" }]
         factor.status = "verified"
-        return [200, session(user, "aal2")]
+        return [200, await session(user, { aal: "aal2", agent, id: claims.session_id })]
       }
       if (request.method === "DELETE") {
         if (factor.status === "verified" && claims.aal !== "aal2") return [422, { error_code: "insufficient_aal", msg: "AAL2 required to unenroll verified factor" }]
         factors.splice(factors.indexOf(factor), 1)
         return [200, { id }]
       }
+    }
+    if (route.startsWith("admin/users/") && [request.headers.apikey, bearer].includes(SECRET_KEY)) {
+      // The library reads the account before it deletes it.
+      const id = route.split("/")[2]
+      const { rows } = await pg.query<{ id: string; email: string }>("select id, email from auth.users where id = $1", [id])
+      if (!rows[0]) return [404, { error_code: "user_not_found", msg: "User not found" }]
+      if (request.method === "DELETE") await pg.query("delete from auth.users where id = $1", [id])
+      return [200, request.method === "DELETE" ? {} : userOf(rows[0])]
     }
     return [404, { msg: `Not imitated: ${route}` }]
   }
@@ -232,6 +344,8 @@ export async function startLocalSupabase({ port = 0, dataDir }: { port?: number;
     const raw = Buffer.concat(parts)
     try {
       if (target.pathname.startsWith("/storage/v1/")) return storage(request, response, target, raw)
+      const answer = target.pathname.startsWith("/auth/v1/") ? await provider(target) : null
+      if (answer) return void ("to" in answer ? response.writeHead(302, { location: answer.to }).end() : response.writeHead(200, { "content-type": "text/html; charset=utf-8" }).end(answer.page))
       const body: unknown = raw.length ? JSON.parse(raw.toString()) : undefined
       if (target.pathname.startsWith("/auth/v1/")) {
         const [status, value] = await auth(request, target, body)
@@ -259,6 +373,8 @@ export async function startLocalSupabase({ port = 0, dataDir }: { port?: number;
     url,
     pg,
     files,
+    providers,
+    mails,
     env: { SUPABASE_URL: url, SUPABASE_PUBLISHABLE_KEY: PUBLISHABLE_KEY, SUPABASE_SECRET_KEY: SECRET_KEY },
     /** A signed token for this user; "aal2" is a session with two-step sign-in. */
     token,

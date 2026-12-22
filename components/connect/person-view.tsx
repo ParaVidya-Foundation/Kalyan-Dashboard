@@ -54,6 +54,27 @@ export function personTabs(p: Person, { signedIn, preview, blogs }: { signedIn: 
   const empty = !p.publications.length && !p.posts.length && !written && !fields.length && !now.length && !achievements.length && !p.birth?.chart
   return [
     {
+      id: "about", label: "About", icon: <UserRound aria-hidden />, panel: (
+        <>
+          {topics && (
+            <Block title="Expertise"><div className="space-y-5">
+              {p.systems.length > 0 && <Sub title="Astrology systems"><Chips items={p.systems.map((s) => <T key={s}>{SYSTEMS[s]}</T>)} /></Sub>}
+              {p.expertise.length > 0 && <Sub title="Fields"><Chips items={p.expertise} /></Sub>}
+              {p.interests.length > 0 && <Sub title="Research interests"><Chips items={p.interests} /></Sub>}
+              {p.languages.length > 0 && <Sub title="Languages"><Chips items={p.languages.map((l) => LANGUAGES[l])} /></Sub>}
+            </div></Block>
+          )}
+          {p.education.length > 0 && <Block title="Education"><Entries items={p.education} /></Block>}
+          {p.credentials.length > 0 && <Block title="Checked qualifications"><ul className="space-y-3">{p.credentials.map((c, i) => <li key={i}><p className="font-medium text-stone-900">{c.title}</p><p className="text-sm text-stone-600">{[c.issuer, c.year].filter(Boolean).join(", ")}</p></li>)}</ul></Block>}
+          {achievements.length > 0 && <Block title="Achievements"><ul className="space-y-3">{achievements.map(({ key }) => <li key={key} className="flex gap-3"><Award className="mt-0.5 size-5 shrink-0 text-amber-700" aria-hidden /><div><p className="font-medium text-stone-900"><T>{ACHIEVEMENTS[key].title}</T></p><p className="text-sm text-stone-600"><T>{ACHIEVEMENTS[key].text}</T></p></div></li>)}</ul></Block>}
+          {p.coauthors.length > 0 && <Block title="Co-authors"><p className="text-sm leading-relaxed"><Names people={p.coauthors} /></p></Block>}
+          {p.birth && <Block title="Birth details"><BirthDetails birth={p.birth} /></Block>}
+          <p className="pt-6 text-sm text-stone-600"><T>A green mark means our team has checked it. Everything else on a profile is what the person says about themselves.</T></p>
+          {!p.own && !preview && <div className="mt-2"><ReportButton type="researcher" id={p.id} signedIn={signedIn} /></div>}
+        </>
+      ),
+    },
+    {
       id: "overview", label: "Overview", icon: <LayoutGrid aria-hidden />, panel: empty ? <Nothing text="Nothing to show yet" /> : (
         <>
           {p.publications.length > 0 && <Block title="Latest research"><Papers items={p.publications.slice(0, 2)} /></Block>}
@@ -84,27 +105,6 @@ export function personTabs(p: Person, { signedIn, preview, blogs }: { signedIn: 
           </ul></Block>}
         </>
       ) : <Nothing text="No work added yet" />,
-    },
-    {
-      id: "about", label: "About", icon: <UserRound aria-hidden />, panel: (
-        <>
-          {topics && (
-            <Block title="Expertise"><div className="space-y-5">
-              {p.systems.length > 0 && <Sub title="Astrology systems"><Chips items={p.systems.map((s) => <T key={s}>{SYSTEMS[s]}</T>)} /></Sub>}
-              {p.expertise.length > 0 && <Sub title="Fields"><Chips items={p.expertise} /></Sub>}
-              {p.interests.length > 0 && <Sub title="Research interests"><Chips items={p.interests} /></Sub>}
-              {p.languages.length > 0 && <Sub title="Languages"><Chips items={p.languages.map((l) => LANGUAGES[l])} /></Sub>}
-            </div></Block>
-          )}
-          {p.education.length > 0 && <Block title="Education"><Entries items={p.education} /></Block>}
-          {p.credentials.length > 0 && <Block title="Checked qualifications"><ul className="space-y-3">{p.credentials.map((c, i) => <li key={i}><p className="font-medium text-stone-900">{c.title}</p><p className="text-sm text-stone-600">{[c.issuer, c.year].filter(Boolean).join(", ")}</p></li>)}</ul></Block>}
-          {achievements.length > 0 && <Block title="Achievements"><ul className="space-y-3">{achievements.map(({ key }) => <li key={key} className="flex gap-3"><Award className="mt-0.5 size-5 shrink-0 text-amber-700" aria-hidden /><div><p className="font-medium text-stone-900"><T>{ACHIEVEMENTS[key].title}</T></p><p className="text-sm text-stone-600"><T>{ACHIEVEMENTS[key].text}</T></p></div></li>)}</ul></Block>}
-          {p.coauthors.length > 0 && <Block title="Co-authors"><p className="text-sm leading-relaxed"><Names people={p.coauthors} /></p></Block>}
-          {p.birth && <Block title="Birth details"><BirthDetails birth={p.birth} /></Block>}
-          <p className="pt-6 text-sm text-stone-600"><T>A green mark means our team has checked it. Everything else on a profile is what the person says about themselves.</T></p>
-          {!p.own && !preview && <div className="mt-2"><ReportButton type="researcher" id={p.id} signedIn={signedIn} /></div>}
-        </>
-      ),
     },
   ]
 }

@@ -184,6 +184,13 @@ export default function PrivacyPolicyPage() {
                     You may also provide additional profile information such as
                     your location and preferences.
                   </p>
+                  <p className="mt-3">
+                    If you continue with Google or Facebook, we receive your
+                    name, email address and profile picture from them, and
+                    nothing else. We never see your password there and we
+                    never post on your behalf. Deleting your account in the
+                    settings also deletes this information.
+                  </p>
                 </div>
                 <div>
                   <h3 className="text-xl font-medium text-gray-900 mb-3">

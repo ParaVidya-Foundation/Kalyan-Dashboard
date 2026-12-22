@@ -55,7 +55,8 @@ export function Progress({ id, minutes }: { id: string; minutes: number }) {
 }
 
 type Heading = { id: string; text: string; level: number }
-export function Contents({ items }: { items: Heading[] }) {
+/** Beside the text on wide screens; `small`: a line to open below the title. */
+export function Contents({ items, small }: { items: Heading[]; small?: boolean }) {
   const tr = useTr()
   const [now, setNow] = useState("")
   useEffect(() => {
@@ -69,11 +70,10 @@ export function Contents({ items }: { items: Heading[] }) {
       {items.map((h) => <li key={h.id} style={{ paddingLeft: `${(h.level - top) * 0.9}rem` }}><a href={`#${h.id}`} aria-current={now === h.id ? "location" : undefined} className={cn("block border-l-2 border-transparent py-1.5 pl-3 text-stone-600 hover:text-stone-900", now === h.id && "border-amber-600 font-medium text-stone-900")}>{h.text}</a></li>)}
     </ol>
   )
-  return (
-    <>
-      <nav aria-label={tr("In this article")} className="sticky top-24 hidden max-h-[calc(100dvh-8rem)] overflow-y-auto lg:block"><p className="mb-3 text-sm font-semibold text-stone-900">{tr("In this article")}</p>{list}</nav>
-      <details className="rounded-2xl border border-stone-200 px-4 lg:hidden"><summary className="flex min-h-12 cursor-pointer items-center font-semibold text-stone-900">{tr("In this article")}</summary><nav aria-label={tr("In this article")} className="pb-4">{list}</nav></details>
-    </>
+  return small ? (
+    <details className="rounded-2xl border border-stone-200 px-4 lg:hidden"><summary className="flex min-h-12 cursor-pointer items-center font-semibold text-stone-900">{tr("In this article")}</summary><nav aria-label={tr("In this article")} className="pb-4">{list}</nav></details>
+  ) : (
+    <nav aria-label={tr("In this article")} className="sticky top-24 hidden max-h-[calc(100dvh-8rem)] overflow-y-auto lg:block"><p className="mb-3 text-sm font-semibold text-stone-900">{tr("In this article")}</p>{list}</nav>
   )
 }
 

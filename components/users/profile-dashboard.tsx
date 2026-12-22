@@ -58,7 +58,7 @@ export function ProfileDashboard({ account, socialCounts, person, sections }: { 
       <div data-plain data-own-profile className="mx-auto max-w-7xl space-y-8 text-stone-900">
         <p className="text-sm text-stone-600">
           {!person ? tr("Only you can see this page.") : person.restricted ? tr("Your profile is restricted: nobody else can see it.") : <>{tr("Visible to:")} <b>{tr(AUDIENCES[person.audience ?? "private"])}</b></>}{" "}
-          <Link href={person?.restricted ? "/account/appeal" : person ? "/account/professional/privacy" : "/account/professional"} className="font-medium text-amber-800 hover:underline">{person?.restricted ? tr("Read why, or appeal") : person ? tr("Change this") : tr("Create your public profile")}</Link>
+          <Link href={person?.restricted ? "/account/appeal" : person ? "/settings/privacy" : "/account/professional"} className="font-medium text-amber-800 hover:underline">{person?.restricted ? tr("Read why, or appeal") : person ? tr("Change this") : tr("Create your public profile")}</Link>
         </p>
         {person?.cover && <div className="relative aspect-[4/1] overflow-hidden rounded-2xl"><Image src={imageHref(person.slug, "cover", person.cover)} alt="" fill unoptimized priority className="object-cover" /></div>}
         <header className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-5 gap-y-5 sm:gap-x-14">
@@ -81,6 +81,7 @@ export function ProfileDashboard({ account, socialCounts, person, sections }: { 
             <div className="min-w-0"><h1 className="break-words text-xl font-semibold tracking-tight sm:text-2xl">{name}</h1>{account.username && <p className="break-all text-sm text-stone-600">@{account.username}</p>}</div>
             <div className="flex flex-wrap gap-2">
               {edit && <button type="button" onClick={edit} className={BUTTON}>{tr("Edit profile")}</button>}
+              <Link href="/blogs/write" className={BUTTON}>{tr("Write a Blog")}</Link>
               {person && <Link href="/account/professional/preview" className={BUTTON}>{tr("Preview")}</Link>}
             </div>
           </div>

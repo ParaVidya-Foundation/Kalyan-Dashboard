@@ -40,6 +40,9 @@ dependencies:
   '@napi-rs/canvas':
     specifier: ^1.2.1
     version: 1.2.1
+  '@pdf-lib/fontkit':
+    specifier: ^1.1.1
+    version: 1.1.1
   '@photostructure/tz-lookup':
     specifier: 11.8.0
     version: 11.8.0
@@ -1433,6 +1436,12 @@ packages:
   /@opentelemetry/api@1.10.0:
     resolution: {integrity: sha512-lMkyes8iHrG+mk6WH7X70MdCLI2RS0FwNBY1PyQ8UemaijE2m5mv5A0Niy3HtbYTFrgkUEQjFMXmSAk2hQDuPQ==}
     engines: {node: '>=8.0.0'}
+    dev: false
+
+  /@pdf-lib/fontkit@1.1.1:
+    resolution: {integrity: sha512-KjMd7grNapIWS/Dm0gvfHEilSyAmeLvrEGVcqLGi0VYebuqqzTbgF29efCx7tvx+IEbG3zQciRSWl3GkUSvjZg==}
+    dependencies:
+      pako: 1.0.11
     dev: false
 
   /@pdf-lib/standard-fonts@1.0.0:

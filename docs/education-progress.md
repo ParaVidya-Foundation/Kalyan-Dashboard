@@ -1,7 +1,8 @@
 # Learning progress
 
-`/education/test` shows a signed-in person's own progress. Guests see the introduction and can try the first test;
-nothing of theirs is saved.
+`/your-test` shows a signed-in person's own progress and is what "Tests" in the side menu opens. Guests are asked to
+sign in there, but can open the stages and try the first test; nothing of theirs is saved. `/education/test` is the
+public introduction, the same for everybody, with the roadmap and a ten-question quiz below it.
 
 | Where | What |
 |---|---|
@@ -9,7 +10,7 @@ nothing of theirs is saved.
 | `lib/server/education/questions.ts` | The questions with their answers. Server only |
 | `lib/education/actions.ts` | Marking a lesson as read, handing in a test |
 | `lib/server/education/progress.ts` | Reading your own progress |
-| `/education/test/Roadmap/[stage]` | One stage: reading, test, your earlier results |
+| `/your-test/[stage]` | One stage: reading, test, your earlier results. The old addresses under `/education/test/Roadmap` lead here |
 | `supabase/migrations/20261222110000_education_progress.sql` | Tables `education_lessons`, `education_attempts` |
 
 ## Rules
