@@ -29,7 +29,7 @@ export default async function ProjectPage({ params }: Props) {
     if (await tryUser("research_facets")) notFound()
     return <div className={MAIN}><Unavailable /></div>
   }
-  const peers = p.own && (p.status === "open" || p.status === "active") ? await tryUser<Network>("connect_network", { p_view: "connections", p_page: 1 }) : null
+  const peers = p.own && (p.status === "open" || p.status === "active") ? await tryUser<Network>("connect_network", { p_view: "mutual", p_page: 1 }) : null
   return (
     <div className={MAIN}>
       <header className="max-w-3xl">

@@ -14,7 +14,7 @@ export function JoinForm({ name: known = "" }: { name?: string }) {
   return (
     <form className={`${CARD} max-w-xl space-y-4 p-6`} onSubmit={(e) => (e.preventDefault(), void run("join", { p_name: name, accept: true }))}>
       <h2 className="font-playfair text-2xl font-semibold text-stone-900">Become an author</h2>
-      <p className="text-sm text-stone-700">You need an author name to submit papers and articles. Your profile stays hidden until you choose to show it.</p>
+      <p className="text-sm text-stone-700">You need an author name to submit papers and articles. Everyone can see your profile unless you change that in its privacy settings.</p>
       {!known && <TextField label="Name as it should appear on papers" value={name} onChange={setName} required minLength={2} maxLength={100} autoComplete="name" />}
       <Check checked={accept} onChange={setAccept}>I&apos;ve read the <Link href="/research/policies" target="_blank" className={LINK}>editorial policies</Link> and will follow them.</Check>
       <Problem error={error} />

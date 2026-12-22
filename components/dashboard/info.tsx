@@ -56,7 +56,7 @@ export function KundliProfile({
     <GlowCard
       glowIntensity="medium"
       className="
-        w-full max-w-3xl mx-auto rounded-3xl bg-white 
+        w-full rounded-3xl bg-white 
         border border-yellow-100 shadow-[0_10px_40px_rgba(0,0,0,0.04)]
         p-6 select-none
       "

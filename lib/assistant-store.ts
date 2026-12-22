@@ -15,7 +15,7 @@ interface AssistantStore {
   focus: Focus | null
   /** Desktop side panel. */
   open: boolean
-  /** Bottom sheet below the lg breakpoint. */
+  /** Bottom sheet below 1280px. */
   sheet: boolean
   push: (m: Message) => void
   reset: () => void
@@ -48,6 +48,6 @@ export const useAssistantStore = create<AssistantStore>((set, get) => ({
     }),
   askAbout: (chart, division) => {
     get().showChart(chart, division)
-    set(window.matchMedia("(min-width: 1024px)").matches ? { open: true } : { sheet: true })
+    set(window.matchMedia("(min-width: 1280px)").matches ? { open: true } : { sheet: true })
   },
 }))

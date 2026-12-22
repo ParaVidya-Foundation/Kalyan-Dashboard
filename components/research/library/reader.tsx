@@ -70,7 +70,8 @@ export function Reader({ paper, pages, title, path, start = 1, resume = null, no
       })
       .catch(() => stop.signal.aborted || setView({ page, state: "error" }))
     return () => stop.abort()
-  }, [page, source, attempt])
+    // Asked again once the reader has signed in.
+  }, [page, source, attempt, signedIn])
 
   useEffect(() => {
     const changed = () => setFull(!!top.current && document.fullscreenElement === top.current)

@@ -27,13 +27,6 @@ const TestSection: React.FC<Props> = ({ onSubmitEmail }) => {
   const transparentPng =
     "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR4nGNgYAAAAAMAASsJTYQAAAAASUVORK5CYII=";
 
-  const [avatarSrcs, setAvatarSrcs] = useState<string[]>([
-    "/placeholder-user.jpg",
-    "/placeholder-user.jpg",
-    "/placeholder-user.jpg",
-    "/placeholder-user.jpg",
-  ]);
-
   const [heroSrc, setHeroSrc] = useState<string>("/indian-man-profile.webp");
 
   return (
@@ -49,7 +42,7 @@ const TestSection: React.FC<Props> = ({ onSubmitEmail }) => {
       </div>
 
       {/* --- Content Grid --- */}
-      <div className="mx-auto grid max-w-6xl grid-cols-1 items-center gap-12 px-6 md:grid-cols-2 md:gap-16">
+      <div className="mx-auto grid max-w-7xl grid-cols-1 items-center gap-12 px-6 md:grid-cols-2 md:gap-16">
         {/* --- Left Content --- */}
         <div>
           <h2
@@ -110,36 +103,6 @@ const TestSection: React.FC<Props> = ({ onSubmitEmail }) => {
             </button>
           </form>
 
-          {/* --- Avatars Section --- */}
-          <div className="mt-6 flex items-center gap-3">
-            <div className="flex -ml-1">
-              {avatarSrcs.map((src, i) => (
-                <div key={`${src}-${i}`} className="-ml-2 h-9 w-9 rounded-full ring-2 ring-white overflow-hidden">
-                  <Image
-                    src={src || transparentPng}
-                    alt={tr("Student {value}", { value: i + 1 })}
-                    width={36}
-                    height={36}
-                    quality={85}
-                    className="object-cover"
-                    priority={false}
-                    loading="lazy"
-                    onError={() => {
-                      setAvatarSrcs((prev) => {
-                        const copy = [...prev];
-                        copy[i] = transparentPng;
-                        return copy;
-                      });
-                    }}
-                  />
-                </div>
-              ))}
-            </div>
-            <span className="rounded-full bg-gray-100 px-2 py-0.5 text-sm font-semibold text-gray-700">
-              2M+
-            </span>
-            <span className="text-sm text-gray-600">{tr("Students Enrolled")}</span>
-          </div>
         </div>
 
         {/* --- Right Image --- */}

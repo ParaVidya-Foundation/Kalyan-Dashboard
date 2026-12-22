@@ -28,7 +28,7 @@ export default function TestHero() {
 
   return (
     <section
-      className="text-black font-[Inter] relative isolate flex min-h-[90vh] w-full items-center justify-center overflow-hidden z-10 px-6 py-16 sm:py-20"
+      className="text-black font-[Inter] relative isolate flex min-h-[min(90vh,44rem)] w-full items-center justify-center overflow-hidden z-10 px-6 py-16 sm:py-20"
       aria-label={tr("AI-Powered Astrology Test")}
     >
       {/* Orb layer (decorative, behind content) */}

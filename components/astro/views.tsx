@@ -1,5 +1,6 @@
 "use client"
 
+import Link from "next/link"
 import { useEffect, useState } from "react"
 import { ChartDiagram } from "@/components/charts/ChartSwitcher"
 import { useChartStyle } from "@/components/i18n/i18n-sync"
@@ -28,7 +29,7 @@ export function PageFrame({ title, intro, children }: { title: string; intro?: s
   const tr = useTr()
   return (
     <section className="min-h-[calc(100dvh-var(--header-h,64px)-2.5rem)] rounded-3xl border border-gray-200/70 bg-white px-4 py-7 shadow-[0_8px_30px_rgba(0,0,0,0.03)] sm:px-7 sm:py-9 xl:px-9">
-      <div className="@container mx-auto max-w-6xl">
+      <div className="@container mx-auto max-w-[90rem]">
         <h1 className="text-balance text-2xl font-bold tracking-tight text-gray-900 sm:text-3xl">{tr(title)}</h1>
         {intro && <p className="mt-2 max-w-3xl text-gray-600">{tr(intro)}</p>}
         <div className="mt-8 space-y-8">{children}</div>
@@ -460,7 +461,7 @@ export function DashaOverviewView() {
                   const md = s.periods.find((p) => p.start <= now && now < p.end)
                   const ad = md?.sub?.find((p) => p.start <= now && now < p.end)
                   return (
-                    <a key={s.name} href={s.href} className="rounded-xl border border-gray-200 bg-white p-4 transition hover:border-yellow-300 hover:shadow">
+                    <Link key={s.name} href={s.href} className="rounded-xl border border-gray-200 bg-white p-4 transition hover:border-yellow-300 hover:shadow">
                       <p className="text-sm font-medium text-gray-500">{tr(s.name)}</p>
                       <p className="mt-1 text-lg font-semibold text-gray-900">{md ? tr(`${md.lord}${ad ? ` / ${ad.lord}` : ""}`) : "—"}</p>
                       {md && (
@@ -468,7 +469,7 @@ export function DashaOverviewView() {
                           {md.start.slice(0, 10)} → {md.end.slice(0, 10)}
                         </p>
                       )}
-                    </a>
+                    </Link>
                   )
                 })}
               </div>

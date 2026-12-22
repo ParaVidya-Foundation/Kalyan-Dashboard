@@ -13,6 +13,7 @@ export type AuthUser = {
   id: string
   email: string | null
   name: string | null
+  username?: string | null
   avatarUrl: string | null
   roles: string[]
   preferences: Preferences

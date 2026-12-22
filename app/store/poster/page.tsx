@@ -174,7 +174,7 @@ export default function PosterPage() {
     <>
       <PosterHero posters={["/Poster/Posters/pos1.webp", "/Poster/Posters/pos2.webp", "/Poster/Posters/pos3.webp", "/Poster/Posters/pos4.webp", "/Poster/Posters/pos5.webp","/Poster/Posters/pos6.webp"]} marqueeText="Posters" />
       
-      <div className="py-12">
+      <div className="overflow-x-clip py-12">
         <div className="max-w-7xl mx-auto px-6">
           <h1 className="text-4xl md:text-5xl font-bold text-center mb-4 text-gray-900">Collection Posters</h1>
           <p className="text-center text-gray-600 mb-12 max-w-2xl mx-auto">
@@ -209,7 +209,7 @@ export default function PosterPage() {
         />
       </div>
 
-      <div className="py-12 bg-gray-50">
+      <div className="overflow-x-clip bg-gray-50 py-12">
         <div className="max-w-7xl mx-auto px-6">
           <h1 className="text-4xl md:text-5xl font-bold text-center mb-4 text-gray-900">Single Posters</h1>
           <p className="text-center text-gray-600 mb-12 max-w-2xl mx-auto">

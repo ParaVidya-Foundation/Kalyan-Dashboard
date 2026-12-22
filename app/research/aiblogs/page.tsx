@@ -63,7 +63,8 @@ export default function AiBlogs() {
       {/* Animated Hero Section */}
       <div className="relative isolate w-full overflow-hidden">
         <WavyBackground
-          className="flex flex-col items-center justify-center text-center py-32"
+          containerClassName="h-[min(60vh,28rem)] overflow-hidden"
+          className="flex flex-col items-center justify-center px-6 text-center"
           backgroundFill="white"
           speed="fast"
           waveOpacity={0.15}
@@ -81,7 +82,7 @@ export default function AiBlogs() {
 
      
       {/* Main Content */}
-      <div className="relative z-10 mx-auto max-w-7xl px-6 lg:px-10 py-20">
+      <div className="relative z-10 mx-auto max-w-7xl px-6 lg:px-10 py-10 lg:py-14">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12">
           {/* Sidebar */}
           <aside className="lg:col-span-3 lg:pr-4">

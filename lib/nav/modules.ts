@@ -11,6 +11,7 @@ import {
   FolderHeart,
   Gauge,
   Gem,
+  Grid3x3,
   HeartHandshake,
   Home,
   Hourglass,
@@ -143,6 +144,7 @@ export const NAV_SECTIONS: NavSection[] = [
     icon: Sparkles,
     items: [
       { href: "/advanced/life-prediction", label: "Life Prediction", desc: "Reading by area of life", icon: Route, aliases: ["life prediction chart", "predictions", "forecast", "future"] },
+      { href: "/numerology/lo-shu-grid", label: "Lo Shu Grid", desc: "Numerology from your date of birth", icon: Grid3x3, nested: true, aliases: ["numerology", "loshu", "mulank", "bhagyank", "driver", "conductor"] },
       { href: "/ai/dasha", label: "AI Dasha Predictions", desc: "Period-by-period reading", icon: Hourglass, aliases: ["dasha reading", "period prediction"] },
       { href: "/ai/remedies", label: "AI Remedies & Solutions", desc: "Coming soon", icon: Gem, soon: true, aliases: ["upay", "remedy"] },
       { href: "/ai/chat", label: "AI Chatbot", desc: "Coming soon", icon: BotMessageSquare, soon: true, aliases: ["chat", "ask"] },

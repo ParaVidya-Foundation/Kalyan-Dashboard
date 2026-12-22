@@ -200,6 +200,7 @@ word 25 ms, last page of the list 34 ms, subject filters 34 ms, one paper 90 ms,
 
 - The first two pages are public, so anyone can copy them. A signed-in reader can photograph or save the pages they may read.
 - Request limits for guests count per server instance. Limits for signed-in people are kept in the database.
-- React sometimes fails to apply a page that arrives together with new session cookies (seen with Next 15.5.29 in
-  the production build only). The sign-in window therefore acts on the answer itself, and the research pages reload afterwards. Submitting, withdrawing, reviewing and deciding reload the page as well.
+- React sometimes doesn't show a refreshed page until something else on the page changes (seen with Next 15.5.29 in
+  the production build only). `components/layout/router-pulse.tsx` gives it that change when the router's answer has
+  arrived, so pages no longer reload themselves. It can go once Next.js fixes this.
 - Blog pages at `/research/blogs` and `/research/aiblogs` are older sample content and not part of this system.

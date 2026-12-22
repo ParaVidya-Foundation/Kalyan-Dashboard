@@ -130,12 +130,12 @@ export function KundliDashboard() {
 
   return (
     <DashboardShell>
-      <div className="w-full mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-8 sm:py-10">
+      <div className="@container w-full">
 
         {/* Header */}
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6 sm:mb-8">
+        <div className="flex flex-col @4xl:flex-row @4xl:items-center @4xl:justify-between gap-4 mb-6">
           {/* Title */}
-          <div className="flex-1">
+          <div className="min-w-0 flex-1">
             <h1 className="text-2xl sm:text-3xl font-mono font-semibold text-gray-900">
               {tr("Kundli Cloud Storage")}
             </h1>
@@ -145,14 +145,14 @@ export function KundliDashboard() {
           </div>
 
           {/* SEARCH + SORT */}
-          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 w-full sm:w-auto">
+          <div className="flex w-full flex-col items-stretch gap-3 @lg:flex-row @lg:items-center @4xl:w-auto">
             {/* Search */}
-            <div className="relative w-full sm:w-64">
+            <div className="relative min-w-0 flex-1 @4xl:w-72 @4xl:flex-none">
               <input
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder={tr("Search name, place, rashi...")}
-                className="w-full rounded-xl border border-yellow-100 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-yellow-200"
+                className="w-full rounded-xl border border-yellow-100 py-2 pl-3 pr-9 text-sm focus:outline-none focus:ring-2 focus:ring-yellow-200"
               />
               <Search className="absolute right-3 top-2.5 h-4 w-4 text-gray-400" />
             </div>
@@ -162,7 +162,7 @@ export function KundliDashboard() {
               title={tr("Sort by")}
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value as any)}
-              className="rounded-xl border border-yellow-100 bg-white px-3 py-2 text-sm w-full sm:w-auto"
+              className="rounded-xl border border-yellow-100 bg-white px-3 py-2 text-sm w-full @lg:w-auto"
             >
               <option value="date">{tr("Sort: Newest")}</option>
               <option value="name">{tr("Sort: Name")}</option>
@@ -219,7 +219,7 @@ export function KundliDashboard() {
         {/* GRID */}
         <motion.div
           layout
-          className="grid gap-8 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3"
+          className="grid grid-cols-1 gap-5 @xl:grid-cols-2 @4xl:grid-cols-3 @6xl:grid-cols-4"
         >
           {filtered.length === 0 && (
             <div className="col-span-full rounded-2xl border border-yellow-100 bg-white p-8 text-center">

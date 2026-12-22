@@ -432,7 +432,9 @@ describe("people", () => {
   const slug = async () => (await local.pg.query<{ slug: string }>(`select slug from researchers where user_id = '${author.id}'`)).rows[0].slug
   const show = async (who: Who) => good(who, "research_person", { p_slug: await slug() })
 
-  it("a profile is hidden until its owner shows it, and its numbers are real", async () => {
+  it("a profile is public until its owner hides it, and its numbers are real", async () => {
+    expect((await show("guest")).own).toBe(false)
+    await good(author, "research_profile_save", { p: profile({ isPublic: false }) })
     expect(await show("guest")).toBeNull()
     expect((await show(author)).own).toBe(true)
     await good(author, "research_profile_save", { p: profile() })

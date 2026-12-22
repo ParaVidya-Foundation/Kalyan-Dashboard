@@ -6,28 +6,29 @@ import { LINK } from "@/components/research/library/styles"
 import { KINDS, type Contact, type NetworkView } from "@/lib/connect/types"
 import { useTr } from "@/lib/i18n"
 import { personHref } from "@/lib/research/types"
+import { change } from "@/lib/connect/actions"
 import { Face, Trouble, useConnect } from "./kit"
+import { announce } from "./live"
 
-/** One person in a list of your network, with the one or two things you can do about them there. */
+/** One person in a list of your network, with the one or two things you can do about them there. A follower who hides their profile has no name here. */
 export function ContactRow({ person: p, view }: { person: Contact; view?: NetworkView }) {
   const tr = useTr()
-  const { run, busy, error } = useConnect()
+  const { act, busy, error } = useConnect()
   const old = useChange()
-  const answer = (p_accept: boolean) => void run("answer", { p_user: p.id, p_accept }, String(p_accept))
-  const end = (label: string) => <Btn tone="plain" busy={!!busy} onClick={() => void run("disconnect", { p_user: p.id })}>{tr(label)}</Btn>
+  const follow = (on: boolean) => act("follow", () => change("follow", { p_user: p.id, p_on: on }), "refresh").then((r) => r.ok && announce("network"))
   return (
     <li className="space-y-2 p-4 sm:p-5">
       <div className="flex flex-wrap items-center gap-4">
-        <Face person={p} size="size-12" />
+        <Face person={{ ...p, name: p.name ?? "?" }} size="size-12" />
         <div className="min-w-40 flex-1">
-          <p className="font-semibold text-stone-900">{p.slug ? <Link href={personHref(p.slug)} className={LINK}>{p.name}</Link> : p.name}</p>
+          <p className="font-semibold text-stone-900">{p.slug && p.name ? <Link href={personHref(p.slug)} className={LINK}>{p.name}</Link> : p.name ?? tr("A reader")}</p>
           <p className="line-clamp-2 text-sm text-stone-600">{p.headline || tr(KINDS[p.kind])}</p>
+          {view !== "blocked" && p.following && p.followsYou && <p className="text-xs font-medium text-stone-600">{tr("Mutual follow")}</p>}
         </div>
         <div className="flex flex-wrap gap-2">
-          {view === "received" && <><Btn busy={busy === "true"} onClick={() => answer(true)}>{tr("Accept")}</Btn><Btn tone="plain" busy={busy === "false"} onClick={() => answer(false)}>{tr("Decline")}</Btn></>}
-          {view === "sent" && end("Cancel request")}
-          {view === "connections" && end("Remove connection")}
-          {view === "following" && <Btn tone="plain" busy={!!old.busy} onClick={() => void old.run("follow", { p_researcher: p.id, p_on: false })}>{tr("Unfollow")}</Btn>}
+          {view === "followers" && !p.following && p.slug && <Btn busy={busy === "follow"} onClick={() => void follow(true)}>{tr("Follow back")}</Btn>}
+          {view === "followers" && <Btn tone="plain" busy={busy === "remove"} onClick={() => void act("remove", () => change("removeFollower", { p_user: p.id }), "refresh").then((r) => r.ok && announce("network"))}>{tr("Remove")}</Btn>}
+          {view === "following" && <Btn tone="plain" busy={busy === "follow"} onClick={() => void follow(false)}>{tr("Unfollow")}</Btn>}
           {view === "blocked" && <Btn tone="plain" busy={!!old.busy} onClick={() => void old.run("block", { p_researcher: p.id, p_on: false })}>{tr("Unblock")}</Btn>}
         </div>
       </div>

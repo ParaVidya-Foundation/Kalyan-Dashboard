@@ -29,7 +29,7 @@ export default function BlogHero() {
 
   return (
     <section
-      className="relative flex flex-col justify-center sm:py-16 overflow-hidden"
+      className="relative flex flex-col justify-center py-10 sm:py-12 lg:py-16 overflow-hidden"
       aria-label={tr("Blog hero section")}
     >
       <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
@@ -47,7 +47,7 @@ export default function BlogHero() {
 
         {/* Sub-heading */}
         <h2
-          className={`font-playfair text-center mb-10 sm:mb-14 md:mb-16 animate-fade-in-up-delay-2`}
+          className={`font-playfair text-center mb-6 sm:mb-8 lg:mb-10 animate-fade-in-up-delay-2`}
         >
           <span className="text-xl sm:text-2xl md:text-3xl lg:text-4xl font-normal text-gray-900 leading-tight">
             {tr("Verified by")}{" "}
@@ -59,7 +59,7 @@ export default function BlogHero() {
 
         {/* Body Paragraph */}
         <p className="mx-auto max-w-2xl text-center text-base sm:text-lg md:text-xl text-gray-700 leading-relaxed mb-8 sm:mb-10 md:mb-12 animate-fade-in-up-delay-3">
-          {tr("Explore our extensive collection of furniture and home decor that harmoniously blend aesthetics with functionality. From timeless classics to the latest trends, each piece is thoughtfully selected to elevate your home and express your individuality.")}
+          {tr("Articles on Vedic astrology, written by named authors. Read about charts, planets, timing and method, and see who wrote each piece.")}
         </p>
 
         {/* Email Sign-up Form */}

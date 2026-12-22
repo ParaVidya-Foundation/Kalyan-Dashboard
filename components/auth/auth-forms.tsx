@@ -115,7 +115,7 @@ export function SignUpForm({ next, onSignedIn, onConfirmSent, onSwitch }: SignUp
   return (
     <form ref={formRef} action={action} className="space-y-4" noValidate>
       <input type="hidden" name="next" value={next} />
-      <Field label="Name" name="name" autoComplete="name" required maxLength={80} error={state.fieldErrors?.name} />
+      <Field label="Name" name="name" autoComplete="name" required maxLength={80} error={state.fieldErrors?.name} hint={tr("Everyone can see your name on your public profile. You can change that later.")} />
       <Field label="Email" name="email" type="email" autoComplete="email" inputMode="email" required error={state.fieldErrors?.email} />
       <PasswordField
         label="Password"

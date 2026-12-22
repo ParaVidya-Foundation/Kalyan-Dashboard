@@ -1,5 +1,6 @@
 "use client"
 
+import Link from "next/link"
 import React from "react"
 import { Button } from "@/components/ui/button"
 import { tr } from "@/lib/i18n"
@@ -53,8 +54,8 @@ export class ErrorBoundary extends React.Component<ErrorBoundaryProps, ErrorBoun
               <Button onClick={this.resetError} variant="outline">
                 {tr("Try again")}
               </Button>
-              <Button onClick={() => window.location.href = "/"} variant="outline">
-                {tr("Go home")}
+              <Button asChild variant="outline">
+                <Link href="/" onClick={this.resetError}>{tr("Go home")}</Link>
               </Button>
             </div>
           </div>

@@ -1,9 +1,11 @@
-import { JoinForm, ProfileForm } from "@/components/connect/editor"
+import { JoinForm, ProfileForm, Username } from "@/components/connect/editor"
 import { loadMe } from "@/lib/server/connect/me"
 import { getSessionUser } from "@/lib/server/session"
 
 export default async function ProfessionalPage() {
   const me = await loadMe()
   if (!me) return null
-  return me.profile ? <ProfileForm me={me} profile={me.profile} /> : <JoinForm name={(await getSessionUser())?.name ?? ""} />
+  if (me.profile) return <ProfileForm me={me} profile={me.profile} />
+  const user = await getSessionUser()
+  return <div className="space-y-6"><JoinForm name={user?.name ?? ""} />{user?.username && <Username slug={user.username} />}</div>
 }

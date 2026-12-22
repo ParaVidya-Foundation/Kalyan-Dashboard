@@ -298,8 +298,8 @@ unedited imports share them, otherwise Lahiri and the mean node.
 
 Not implemented in Phase 7 (deferred): Muhurta for events (needs rules for
 events, lagna shuddhi and many doshas; a large phase of its own), Dasha Sandhi (no agreed
-definition of the junction span found), Numerology (not a Jyotisha calculation; no source
-chosen), Pancha Pakshi and Ghataka Chakra (no source available here).
+definition of the junction span found), Pancha Pakshi and Ghataka Chakra (no source available here).
+Numerology isn't a Jyotisha calculation and takes no part in the charts; the Lo Shu grid has its own page and rules (docs/lo-shu.md).
 
 ## Transits and annual chart (`predictive.ts`)
 

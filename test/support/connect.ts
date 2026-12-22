@@ -34,19 +34,20 @@ export async function connectLab() {
     name, kind: "astrologer", headline: `${name} headline`, biography: `${name} biography`, expertise: ["Lantern Method"], interests: ["Tide Tables"], systems: ["jaimini"], skills: ["Chart Reading"], languages: ["hi"],
     affiliation: "Lantern College", affiliations: [{ name: "Harbour Society", role: "Fellow" }], education: [{ title: "Course One", place: "Lantern College", from: "2001", to: "2003" }],
     experience: [{ title: "Reader", place: "Harbour", from: "2004" }], city: "Testville", country: "Testland", orcid: null, links: [{ label: "Site", url: "https://example.test/me" }],
-    audience: "public", privacy: {}, showMetrics: true, allowFollow: true, allowConnect: true, ...over,
+    audience: "public", privacy: {}, showMetrics: true, allowFollow: true, ...over,
   })
   /** A member with a professional profile; `over` changes it. */
   async function member(name: string, over: object = {}, role?: any): Promise<User & { slug: string }> {
-    const user = await local.createUser(`${name.toLowerCase().replace(/\W+/g, "-")}@kalyan.test`, role && { role })
+    const user = await local.createUser(`${name.toLowerCase().replace(/\W+/g, "-")}@kalyan.test`, { name, ...(role && { role }) })
     const slug = await good(user, "connect_join", { p_name: name, p_kind: "astrologer" })
     await good(user, "connect_profile_save", { p: profile(name, over) })
     return { ...user, slug }
   }
   const person = (who: Who, slug: string) => good(who, "connect_person", { p_slug: slug })
+  /** Two people who follow each other ("mutual"). */
   async function connect(a: User, b: User) {
-    await good(a, "connect_request", { p_user: b.id })
-    await good(b, "connect_answer", { p_user: a.id, p_accept: true })
+    await good(a, "connect_follow", { p_user: b.id, p_on: true })
+    await good(b, "connect_follow", { p_user: a.id, p_on: true })
   }
   const notes = async (who: User) => (await good(who, "connect_notifications")).items as { id: number; kind: string; title: string; href: string; read: boolean }[]
   /** Daily limits are tested on their own. */
