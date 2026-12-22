@@ -51,7 +51,7 @@ const EduSearchBox: React.FC<EduSearchBoxProps> = ({
       role="search"
     >
       {/* Left Icon */}
-      <div className="ml-2 mr-2 flex h-10 w-10 items-center justify-center rounded-xl bg-blue-50 text-blue-600 ring-1 ring-inset ring-blue-200 transition-all group-hover:bg-blue-100">
+      <div className="ml-2 mr-2 hidden h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-50 sm:flex text-blue-600 ring-1 ring-inset ring-blue-200 transition-all group-hover:bg-blue-100">
         <svg
           width="22"
           height="22"
@@ -69,18 +69,18 @@ const EduSearchBox: React.FC<EduSearchBoxProps> = ({
         value={value}
         onChange={(e) => setValue(e.target.value)}
         placeholder={placeholder}
-        className="peer w-full flex-1 bg-transparent px-2 py-3 text-base text-gray-800 placeholder-gray-400 outline-none sm:text-lg"
+        className="peer w-full min-w-0 flex-1 bg-transparent px-2 py-3 text-base text-gray-800 placeholder-gray-400 outline-none sm:text-lg"
         aria-label="Search field"
       />
 
       {/* Animated Gradient Button */}
       <button
         type="submit"
-        className="relative inline-flex items-center gap-2 overflow-hidden rounded-xl bg-gradient-to-r from-blue-500 via-purple-500 to-pink-500 px-5 py-3 text-sm font-semibold text-white shadow-md transition-all hover:scale-[1.02] sm:px-6 sm:py-3 sm:text-base"
+        className="relative inline-flex shrink-0 items-center gap-2 overflow-hidden rounded-xl bg-gradient-to-r from-blue-500 via-purple-500 to-pink-500 px-4 py-3 text-sm font-semibold text-white shadow-md transition-all hover:scale-[1.02] sm:px-6 sm:py-3 sm:text-base"
       >
         {/* Gradient Animation Layer */}
         <span className="absolute inset-0 bg-[length:200%_200%] animate-gradientMove from-blue-400 via-purple-500 to-pink-500 opacity-90" />
-        <span className="relative z-10 inline-flex h-5 w-5 items-center justify-center rounded-full bg-white/20">
+        <span className="relative z-10 hidden h-5 w-5 items-center sm:inline-flex justify-center rounded-full bg-white/20">
           {/* ✨ Star Icon */}
           <svg
             xmlns="http://www.w3.org/2000/svg"

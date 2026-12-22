@@ -147,7 +147,7 @@ export function Footer() {
       </div>
 
       {/* --- Content --- */}
-      <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 lg:py-20">
+      <div className="relative max-w-[96rem] mx-auto px-4 sm:px-6 lg:px-8 py-16 lg:py-20">
         <motion.div
           variants={containerVariants as any} 
           initial="hidden"
@@ -248,7 +248,7 @@ export function Footer() {
                 </span>
                 <ul className="mt-2 space-y-1.5">
                   {[
-                    { href: "/research/blogs", label: "Blogs" },
+                    { href: "/blogs", label: "Blogs" },
                     { href: "/research/research-papers", label: "Papers" },
                     { href: "/research/policies", label: "Editorial policies" },
                     { href: "/research/aiblogs", label: "AI Blogs" },

@@ -62,7 +62,7 @@ const NAV: NavItem[] = [
     href: "/research",
     icon: FileText,
     dropdown: [
-      { name: "Blogs", href: "/research/blogs", icon: PenLine },
+      { name: "Blogs", href: "/blogs", icon: PenLine },
       { name: "Research Papers", href: "/research/research-papers", icon: FileSpreadsheet },
       { name: "AI Blogs", href: "/research/aiblogs", icon: Sparkles },
     ],
@@ -122,7 +122,7 @@ export function Header(): JSX.Element {
       bg-white/60 dark:bg-neutral-900/60 backdrop-blur-xl 
       supports-[backdrop-filter]:bg-white/50 transition-all duration-200 shadow-sm ${locale === "en" ? GeistSans.className : ""}`}
     >
-      <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
+      <div className="max-w-[96rem] mx-auto px-3 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-14 md:h-16">
           {/* Logo */}
           <Link href="/" className="flex items-center gap-3" aria-label={tr("Home")}>
@@ -269,7 +269,7 @@ export function Header(): JSX.Element {
                 )}
                 <DropdownMenuSeparator />
                 <DropdownMenuItem asChild>
-                  <Link href="/profile" className="flex items-center gap-2">
+                  <Link href={user?.username ? `/${user.username}` : "/profile"} className="flex items-center gap-2">
                     <User className="h-4 w-4" />
                     {tr("Profile")}
                   </Link>
@@ -300,7 +300,7 @@ export function Header(): JSX.Element {
                   </Link>
                 </DropdownMenuItem>
                 <DropdownMenuItem asChild>
-                  <Link href="/SavedPaper" className="flex items-center gap-2">
+                  <Link href="/research/my/library" className="flex items-center gap-2">
                     <BookMarked className="h-4 w-4" />
                     {tr("Saved Papers")}
                   </Link>

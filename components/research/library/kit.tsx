@@ -4,6 +4,7 @@ import { useCallback, useId, useState, type ComponentProps, type ReactNode } fro
 import Link from "next/link"
 import { usePathname, useRouter } from "next/navigation"
 import { Loader2 } from "lucide-react"
+import { useAuth } from "@/components/auth/auth-provider"
 import { SignInDialog } from "@/components/auth/sign-in-dialog"
 import { dateTime, useLocale, useTr } from "@/lib/i18n"
 import { change } from "@/lib/research/actions"
@@ -128,9 +129,6 @@ export function Problem({ error }: { error: { message: string; needs?: string } 
   )
 }
 
-/** Changes that move a whole page on. React sometimes never shows a router.refresh(), and a paper that still says "Draft" after it was sent looks like a failure. */
-const RELOAD: ReadonlySet<ChangeName> = new Set(["join", "submit", "withdraw", "consent", "answerReview", "sendReview", "decide"])
-
 /** Runs one change, then shows the page again with the new data. */
 export function useChange() {
   const router = useRouter()
@@ -141,10 +139,6 @@ export function useChange() {
       setBusy(key)
       setError(null)
       const result = await change(name, input).catch((): ChangeResult => ({ ok: false, message: "Couldn't reach the server. Please try again." }))
-      if (result.ok && refresh && RELOAD.has(name)) {
-        window.location.reload()
-        return result
-      }
       setBusy(null)
       if (!result.ok) setError(result)
       else if (refresh) router.refresh()
@@ -156,11 +150,13 @@ export function useChange() {
 }
 
 /**
- * Asks a guest to sign in without leaving the page, then does what they wanted. The page is loaded
- * again at the same address (the reader keeps its page number there), now with their account.
+ * Asks a guest to sign in without leaving the page, then does what they wanted. The page then
+ * shows itself again at the same address, now with their account.
  */
 export function useSignIn(title: string, text: string, next?: string) {
   const pathname = usePathname()
+  const router = useRouter()
+  const { refresh } = useAuth()
   const [then, setThen] = useState<{ go?: () => unknown } | null>(null)
   const dialog = (
     <SignInDialog
@@ -172,7 +168,7 @@ export function useSignIn(title: string, text: string, next?: string) {
       onSignedIn={() => {
         const go = then?.go
         setThen(null)
-        void Promise.resolve(go?.()).finally(() => window.location.reload())
+        void Promise.resolve(go?.()).finally(() => void Promise.all([refresh(), router.refresh()]))
       }}
     />
   )

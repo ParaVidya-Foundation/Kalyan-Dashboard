@@ -15,12 +15,12 @@ export function DivisionalChartHeader({ title, subtitle }: DivisionalChartHeader
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.6, ease: [0.19, 1, 0.22, 1] }}
-      className="mb-12 sm:mb-16 will-change-transform-opacity"
+      className="mb-6 sm:mb-8 will-change-transform-opacity"
     >
-      <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold text-gray-900 mb-4 sm:mb-6 tracking-tight font-['Inter',system-ui,sans-serif] leading-tight">
+      <h1 className="text-3xl sm:text-4xl 2xl:text-5xl font-bold text-gray-900 mb-2 sm:mb-3 tracking-tight font-['Inter',system-ui,sans-serif] leading-tight">
         {tr(title)}
       </h1>
-      <p className="text-base sm:text-lg lg:text-xl text-gray-600 max-w-3xl leading-relaxed font-['Inter',system-ui,sans-serif]">
+      <p className="text-base sm:text-lg text-gray-600 max-w-3xl leading-relaxed font-['Inter',system-ui,sans-serif]">
         {tr(subtitle)}
       </p>
     </motion.div>

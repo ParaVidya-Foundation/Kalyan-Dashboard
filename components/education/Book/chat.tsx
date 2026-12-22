@@ -136,7 +136,7 @@ const Chat: React.FC<ChatProps> = ({ book, initialQuestion }) => {
           ref={containerRef}
           role="log"
           aria-busy={busy}
-          className="h-[70vh] overflow-y-auto rounded-2xl bg-white/70 p-4 sm:p-6 flex flex-col gap-4 scroll-smooth"
+          className="h-[70dvh] min-h-72 overflow-y-auto lg:h-[calc(100dvh-16rem)] rounded-2xl bg-white/70 p-4 sm:p-6 flex flex-col gap-4 scroll-smooth"
         >
           {messages.map((msg, index) => (
             <motion.div

@@ -1,7 +1,7 @@
 /**
  * A small local stand-in for a Supabase project, for tests and local staging. It runs real Postgres with
  * pgvector in this process (PGlite), applies every file in supabase/migrations, and serves the
- * parts of the Data API, Auth and Storage that this app uses. Roles, grants, Row-Level Security
+ * parts of the Data API, Auth, Storage and Realtime that this app uses. Roles, grants, Row-Level Security
  * and functions are therefore the real ones; only the HTTP layer is imitated.
  *
  * Not a replacement for `pnpm test:db`, which checks the hosted project.
@@ -12,6 +12,7 @@ import { createServer, type IncomingMessage, type ServerResponse } from "node:ht
 import path from "node:path"
 import { PGlite } from "@electric-sql/pglite"
 import { vector } from "@electric-sql/pglite-pgvector"
+import { REALTIME_PLATFORM, serveRealtime } from "./local-realtime"
 
 export const PUBLISHABLE_KEY = "sb_publishable_local_test_only"
 export const SECRET_KEY = "sb_secret_local_test_only_000"
@@ -48,7 +49,7 @@ export async function startLocalSupabase({ port = 0, dataDir }: { port?: number;
   const pg = await PGlite.create({ dataDir: dataDir && path.join(dataDir, "db"), extensions: { vector }, parsers: { 1082: (day) => day } })
   const fresh = !(await pg.query("select 1 from pg_roles where rolname = 'service_role'")).rows.length
   if (fresh) {
-    await pg.exec(PLATFORM)
+    await pg.exec(PLATFORM + REALTIME_PLATFORM)
     const dir = path.resolve(__dirname, "../../supabase/migrations")
     for (const file of readdirSync(dir).filter((f) => f.endsWith(".sql")).sort()) {
       await pg.exec(readFileSync(path.join(dir, file), "utf8"))
@@ -67,10 +68,18 @@ export async function startLocalSupabase({ port = 0, dataDir }: { port?: number;
     const body = `${b64({ alg: "ES256", kid: "local", typ: "JWT" })}.${b64({ sub: user.id, email: user.email, role: "authenticated", aud: "authenticated", iss: `${url}/auth/v1`, iat: now, exp: now + 3600, session_id: randomUUID(), aal })}`
     return `${body}.${sign("sha256", Buffer.from(body), { key: privateKey, dsaEncoding: "ieee-p1363" }).toString("base64url")}`
   }
+  /** Sign-ins that can be renewed, as long as this server runs. */
+  const renewals = new Map<string, { id: string; email: string; aal?: string }>()
   const session = (user: { id: string; email: string }, aal?: string) => ({
-    access_token: token(user, aal), token_type: "bearer", expires_in: 3600, expires_at: Math.floor(Date.now() / 1000) + 3600, refresh_token: randomUUID(),
+    access_token: token(user, aal), token_type: "bearer", expires_in: 3600, expires_at: Math.floor(Date.now() / 1000) + 3600, refresh_token: renewal(user, aal),
     user: { id: user.id, email: user.email, aud: "authenticated", role: "authenticated", app_metadata: {}, user_metadata: {}, created_at: new Date().toISOString(), email_confirmed_at: new Date().toISOString() },
   })
+
+  function renewal(user: { id: string; email: string }, aal?: string) {
+    const key = randomUUID()
+    renewals.set(key, { id: user.id, email: user.email, aal })
+    return key
+  }
 
   /** Run one statement as the role and user a request stands for, like PostgREST does. */
   async function run(request: IncomingMessage, sql: string) {
@@ -140,6 +149,10 @@ export async function startLocalSupabase({ port = 0, dataDir }: { port?: number;
       const { rows } = await pg.query<{ id: string; email: string }>(`select id, email from auth.users where email = ${literal(input.email)} and password = ${literal(input.password)}`)
       return rows[0] ? [200, session(rows[0])] : [400, { error_code: "invalid_credentials", msg: "Invalid login credentials" }]
     }
+    if (route === "token" && target.searchParams.get("grant_type") === "refresh_token") {
+      const known = renewals.get((body as { refresh_token?: string }).refresh_token ?? "")
+      return known ? [200, session(known, known.aal)] : [400, { error_code: "refresh_token_not_found", msg: "Invalid Refresh Token: Refresh Token Not Found" }]
+    }
     if (route === "logout") return [204, undefined]
     // Two-step sign-in: factors live as long as this server.
     const bearer = request.headers.authorization?.replace("Bearer ", "") ?? ""
@@ -183,7 +196,13 @@ export async function startLocalSupabase({ port = 0, dataDir }: { port?: number;
       files.set(name, upload(request, raw))
       return void send(200, { Key: name })
     }
-    if (request.headers.apikey !== SECRET_KEY) return void send(403, { statusCode: "403", message: "new row violates row-level security policy" })
+    // The hosted project's policy: people may read, add and delete files in their own avatars folder.
+    const bearer = request.headers.authorization?.replace("Bearer ", "") ?? ""
+    const sub = bearer.startsWith("eyJ") ? (JSON.parse(Buffer.from(bearer.split(".")[1], "base64url").toString()) as { sub: string }).sub : null
+    const asked = name === "avatars" && request.method === "DELETE" ? (JSON.parse(raw.toString()) as { prefixes: string[] }).prefixes.map((p) => `avatars/${p}`)
+      : name === "list/avatars" ? [`avatars/${(JSON.parse(raw.toString()) as { prefix: string }).prefix}/`] : [name]
+    const own = !!sub && asked.every((p) => p.startsWith(`avatars/${sub}/`))
+    if (!own && request.headers.apikey !== SECRET_KEY) return void send(403, { statusCode: "403", message: "new row violates row-level security policy" })
     if (signed) return void send(200, { url: `/object/upload/sign/${name}?token=one-time-${name}` })
     if (request.method === "DELETE") {
       for (const prefix of (JSON.parse(raw.toString()) as { prefixes: string[] }).prefixes) files.delete(`${name}/${prefix}`)
@@ -234,6 +253,8 @@ export async function startLocalSupabase({ port = 0, dataDir }: { port?: number;
   await new Promise<void>((resolve) => server.listen(port, "127.0.0.1", resolve))
   url = `http://127.0.0.1:${(server.address() as { port: number }).port}`
 
+  const closeRealtime = await serveRealtime(server, pg, (bearer) => (bearer.startsWith("eyJ") ? (JSON.parse(Buffer.from(bearer.split(".")[1], "base64url").toString()) as { sub: string }).sub : null))
+
   return {
     url,
     pg,
@@ -242,12 +263,13 @@ export async function startLocalSupabase({ port = 0, dataDir }: { port?: number;
     /** A signed token for this user; "aal2" is a session with two-step sign-in. */
     token,
     /** A user with a signed token, as if they had just signed in. */
-    async createUser(email: string, { password = randomUUID(), role }: { password?: string; role?: "reviewer" | "moderator" | "editor" | "admin" | "super_admin" } = {}) {
-      const { rows } = await pg.query<{ id: string }>(`insert into auth.users (email, password, raw_user_meta_data) values (${literal(email)}, ${literal(password)}, '{"full_name":"Test Reader"}') returning id`)
+    async createUser(email: string, { password = randomUUID(), role, name = "Test Reader" }: { password?: string; name?: string; role?: "reviewer" | "moderator" | "editor" | "admin" | "super_admin" } = {}) {
+      const { rows } = await pg.query<{ id: string }>(`insert into auth.users (email, password, raw_user_meta_data) values (${literal(email)}, ${literal(password)}, ${literal(JSON.stringify(name ? { full_name: name } : {}))}) returning id`)
       if (role) await pg.query(`insert into public.user_roles (user_id, role) values ('${rows[0].id}', '${role}')`)
       return { id: rows[0].id, email, password, token: token({ id: rows[0].id, email }) }
     },
     async close() {
+      await closeRealtime()
       server.closeAllConnections()
       await new Promise((resolve) => server.close(resolve))
       await pg.close()

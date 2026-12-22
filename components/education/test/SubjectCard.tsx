@@ -87,7 +87,7 @@ export default function SubjectCard() {
 
   return (
     <section aria-label={tr("Knowledge categories")} className="w-full">
-      <div className="mx-auto max-w-6xl px-6 py-12">
+      <div className="mx-auto max-w-7xl px-6 py-12">
         <HoverEffect items={items} />
       </div>
     </section>

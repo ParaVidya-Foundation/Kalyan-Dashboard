@@ -14,7 +14,7 @@ export const metadata: Metadata = {
 export default function D60ChartPage() {
   return (
     <section className="min-h-[calc(100dvh-var(--header-h,64px)-2.5rem)] rounded-3xl border border-gray-200/70 bg-white px-4 py-7 shadow-[0_8px_30px_rgba(0,0,0,0.03)] sm:px-7 sm:py-9 xl:px-9">
-      <div className="mx-auto max-w-6xl">
+      <div className="mx-auto max-w-[90rem]">
         <DivisionalChartHeader
           title="D60 • Shashtiamsa Chart"
           subtitle="Ultimate Refinement and Precision. The most detailed divisional chart, providing the finest level of analysis for precise predictions and comprehensive understanding of all life aspects."

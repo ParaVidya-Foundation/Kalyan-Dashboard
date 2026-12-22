@@ -18,10 +18,11 @@ beforeAll(async () => {
 afterAll(() => lab?.close())
 
 describe("limits", () => {
-  it("requests, endorsements, credentials and applications stop at their daily limit", async () => {
+  it("follows, endorsements, credentials and applications stop at their limit", async () => {
     const eager = await lab.member("Eager Person")
-    await lab.sql(`insert into research_limits select a || ':${eager.id}', to_timestamp(floor(extract(epoch from now()) / 86400) * 86400), 1000 from unnest(array['connect', 'endorse', 'credential', 'apply', 'invite', 'project']) a`)
-    await lab.refused(eager, "connect_request", { p_user: lead.id }, "54000")
+    await lab.sql(`insert into research_limits select a || ':${eager.id}', to_timestamp(floor(extract(epoch from now()) / 86400) * 86400), 1000 from unnest(array['endorse', 'credential', 'apply', 'invite', 'project']) a`)
+    await lab.sql(`insert into research_limits select 'follow:${eager.id}', to_timestamp(floor(extract(epoch from now()) / 3600) * 3600), 1000`)
+    await lab.refused(eager, "connect_follow", { p_user: lead.id, p_on: true }, "54000")
     await lab.refused(eager, "connect_endorse", { p_user: lead.id, p_skill: "Chart Reading", p_on: true }, "54000")
     await lab.refused(eager, "connect_credential_add", { p: { kind: "qualification", title: "Degree", evidence: "Here" } }, "54000")
     await lab.refused(eager, "connect_project_apply", { p_id: none, p_role: null, p_note: null }, "54000")
@@ -34,12 +35,14 @@ describe("endorsements", () => {
   const endorse = (who: User, p_on = true, p_skill = "Chart Reading") => lab.call(who, "connect_endorse", { p_user: lead.id, p_skill, p_on })
   const skill = async () => (await lab.person("guest", lead.slug)).skills[0]
 
-  it("come only from confirmed people who have been connected for a week", async () => {
-    expect((await endorse(stranger)).message).toMatch(/connections/)
+  it("come only from confirmed people who have followed each other for a week", async () => {
+    expect((await endorse(stranger)).message).toMatch(/follow you back/)
+    await lab.good(stranger, "connect_follow", { p_user: lead.id, p_on: true })
+    expect((await endorse(stranger)).message).toMatch(/follow you back/)
     expect((await endorse(lead)).code).toBe("P0001")
     await lab.connect(lead, friend)
     expect((await endorse(friend)).message).toMatch(/week/)
-    await lab.sql("update connect_connections set answered_at = now() - interval '8 days'")
+    await lab.sql("update research_follows set created_at = now() - interval '8 days'")
     expect((await endorse(friend, true, "Invented Skill")).code).toBe("P0001")
     await lab.sql(`update auth.users set email_confirmed_at = null where id = '${friend.id}'`)
     expect((await endorse(friend)).message).toMatch(/e-mail/)
@@ -59,16 +62,16 @@ describe("endorsements", () => {
     await endorse(friend)
     expect((await skill()).count).toBe(0)
   })
-  it("end with the connection, and with the skill", async () => {
+  it("end when either stops following, and with the skill", async () => {
     const [a, b] = [await lab.member("Ida Skilled"), await lab.member("Jon Endorses")]
     const count = async () => (await lab.sql(`select count(*)::int as n from connect_endorsements where user_id = '${a.id}'`))[0].n
     const go = async () => {
       await lab.connect(a, b)
-      await lab.sql("update connect_connections set answered_at = now() - interval '8 days'")
+      await lab.sql("update research_follows set created_at = now() - interval '8 days'")
       await lab.good(b, "connect_endorse", { p_user: a.id, p_skill: "Chart Reading", p_on: true })
     }
     await go()
-    await lab.good(b, "connect_remove", { p_user: a.id })
+    await lab.good(a, "connect_follow", { p_user: b.id, p_on: false })
     expect(await count()).toBe(0)
     await go()
     await lab.good(a, "connect_profile_save", { p: lab.profile("Ida Skilled", { skills: ["Something Else"] }) })
@@ -155,7 +158,7 @@ describe("reports, restrictions and appeals", () => {
     await lab.good(admin, "connect_restrict", args)
     for (const who of [stranger, friend, admin]) expect(await lab.person(who, target.slug)).toBeNull()
     expect((await lab.good(target, "connect_standing"))).toMatchObject({ restricted: true, suspended: false, reason: "Repeated unwanted requests." })
-    await lab.refused(target, "connect_request", { p_user: stranger.id })
+    await lab.refused(target, "connect_follow", { p_user: stranger.id, p_on: true }, "P0001")
     await lab.refused(target, "connect_project_save", { p_id: null, p: {}, p_submit: false })
     await lab.refused(target, "connect_credential_add", { p: { kind: "qualification", title: "Degree", evidence: "Here" } })
     expect((await lab.call(target, "research_follow", { p_researcher: stranger.id, p_on: true })).code).toBe("P0001")
@@ -168,7 +171,7 @@ describe("reports, restrictions and appeals", () => {
     expect((await lab.call(target, "connect_appeal", { p_message: "Please look at this again, it was a mistake." })).code).toBe("P0001")
     for (const who of [stranger, target, moderator, editor]) await lab.refused(who, "connect_appeal_list", { p_status: "open" })
     const [appeal] = await lab.good(admin, "connect_appeal_list", { p_status: "open" })
-    expect(appeal).toMatchObject({ by: "Test Reader", reason: "Repeated unwanted requests." })
+    expect(appeal).toMatchObject({ by: "Al Admin", reason: "Repeated unwanted requests." })
     for (const who of [target, moderator, editor]) await lab.refused(who, "connect_appeal_decide", { p_id: appeal.id, p_grant: true, p_note: "Fine" })
     expect(await lab.refused(admin, "connect_appeal_decide", { p_id: appeal.id, p_grant: false, p_note: "No" })).toMatch(/Someone other/)
     expect((await lab.call(admin2, "connect_appeal_decide", { p_id: appeal.id, p_grant: true, p_note: " " })).code).toBe("P0001")
@@ -240,8 +243,8 @@ describe("projects", () => {
     expect((await lab.notes(worker))[0].kind).toBe("project_answer")
     expect((await lab.good("guest", "connect_project", { p_slug: slug })).people.map((p: any) => p.name)).toEqual(["Wes Worker"])
   })
-  it("only connections can be invited, and only they can accept", async () => {
-    expect((await lab.call(lead, "connect_project_invite", { p_id: id, p_user: admin2.id, p_role: "Writer" })).message).toMatch(/connections/)
+  it("only people who follow each other with the lead can be invited, and only they can accept", async () => {
+    expect((await lab.call(lead, "connect_project_invite", { p_id: id, p_user: admin2.id, p_role: "Writer" })).message).toMatch(/follow you/)
     await lab.refused(worker, "connect_project_invite", { p_id: id, p_user: friend.id, p_role: "Writer" })
     await lab.good(lead, "connect_project_invite", { p_id: id, p_user: friend.id, p_role: "Writer" })
     expect((await lab.call(lead, "connect_project_person", { p_id: id, p_user: friend.id, p_accept: true })).code).toBe("P0001")

@@ -3,14 +3,16 @@
 import { useRef, useState, type FormEvent } from "react"
 import Image from "next/image"
 import Link from "next/link"
+import { useAuth } from "@/components/auth/auth-provider"
 import { useRouter } from "next/navigation"
 import { PhotoDialog } from "@/components/account/photo-dialog"
 import { AreaField, Btn, Check, Section, SelectField, TextField } from "@/components/research/library/kit"
 import { CARD, LINK } from "@/components/research/library/styles"
 import { shareBirth } from "@/lib/connect/actions"
-import { audienceOf, BIRTH_PARTS, BODIES, imageHref, KINDS, LANGUAGES, SECTIONS, SYSTEMS, type Audience, type BirthInput, type BirthPart, type Kind, type Me, type MyProfile, type ProfileInput, type SectionKey } from "@/lib/connect/types"
+import { audienceOf, BIRTH_AUDIENCES, BIRTH_PARTS, BODIES, imageHref, KINDS, LANGUAGES, PROFILE_AUDIENCES, SECTIONS, SYSTEMS, USERNAME, type Audience, type BirthAudience, type BirthInput, type BirthPart, type Kind, type Me, type MyProfile, type ProfileInput, type SectionKey } from "@/lib/connect/types"
 import { useTr } from "@/lib/i18n"
 import { personHref } from "@/lib/research/types"
+import { SITE_URL } from "@/lib/site"
 import { AudienceField, Choices, Face, Rows, Trouble, useConnect } from "./kit"
 
 const words = (text: string) => [...new Set(text.split(/[,;\n]/).map((w) => w.trim()).filter(Boolean))]
@@ -24,12 +26,32 @@ export function JoinForm({ name: known }: { name: string }) {
   const [kind, setKind] = useState<Kind>("student")
   return (
     <form className={`${CARD} max-w-xl space-y-5 p-6 sm:p-8`} onSubmit={(e) => (e.preventDefault(), void run("join", { p_name: name, p_kind: kind }))}>
-      <p className="text-stone-700">{tr("Your professional profile is separate from your account. It starts private, and your birth details stay private unless you open them one by one.")}</p>
+      <p className="text-stone-700">{tr("Your professional profile is separate from your account. Everyone can see it, with your name and photo, until you choose otherwise. Your birth details stay private unless you open them one by one.")}</p>
       <TextField label="Name" value={name} onChange={setName} required minLength={2} maxLength={100} autoComplete="name" />
       <SelectField label="I am a" value={kind} onChange={(k) => setKind(k as Kind)} options={kinds(tr)} />
       <Trouble error={error} />
       <Btn type="submit" busy={!!busy}>{tr("Create profile")}</Btn>
     </form>
+  )
+}
+
+/** The username is the address of the profile. Old addresses keep leading here. */
+export function Username({ slug }: { slug: string }) {
+  const tr = useTr()
+  const { refresh } = useAuth()
+  const { run, busy, error } = useConnect()
+  const [value, setValue] = useState(slug)
+  const clean = value.trim().toLowerCase()
+  const valid = clean.length >= 3 && clean.length <= 30 && USERNAME.test(clean)
+  return (
+    <Section title="Username">
+      <div className="flex flex-wrap items-end gap-3">
+        <TextField label="Username" value={value} onChange={(v) => setValue(v.toLowerCase())} maxLength={30} autoComplete="username" className="min-w-48 flex-1"
+          hint={tr("Your profile address is {name}. Use 3 to 30 letters, digits or single hyphens. You can change it 3 times a month.", { name: `${new URL(SITE_URL).host}/${clean || slug}` })} />
+        <Btn tone="plain" busy={busy === "username"} disabled={!valid || clean === slug} onClick={() => void run("username", { p_slug: clean }, "username", (s) => (void refresh(), personHref(String(s))))}>{tr("Change username")}</Btn>
+      </div>
+      <Trouble error={error} />
+    </Section>
   )
 }
 
@@ -98,8 +120,8 @@ export function ProfileForm({ me, profile }: { me: Me; profile: MyProfile }) {
   const save = async (e: FormEvent) => {
     e.preventDefault()
     // The privacy settings have a page of their own: send what is saved there now.
-    const { audience, privacy, showMetrics, allowFollow, allowConnect } = profile
-    setSaved((await run("profile", { p: { ...p, audience, privacy, showMetrics, allowFollow, allowConnect, expertise: words(lists.expertise), interests: words(lists.interests), skills: words(lists.skills) } })).ok)
+    const { audience, privacy, showMetrics, allowFollow } = profile
+    setSaved((await run("profile", { p: { ...p, audience, privacy, showMetrics, allowFollow, expertise: words(lists.expertise), interests: words(lists.interests), skills: words(lists.skills) } })).ok)
   }
   const entries = (key: "education" | "experience", title: string, place: string, add: string) => (
     <Rows rows={p[key]} max={12} empty={NO_ENTRY} add={add} onChange={(rows) => set({ [key]: rows })}>
@@ -116,13 +138,16 @@ export function ProfileForm({ me, profile }: { me: Me; profile: MyProfile }) {
   return (
     <form className="space-y-6" onSubmit={(e) => void save(e)}>
       <Pictures me={me} profile={profile} />
+      <Username slug={profile.slug} />
       <Section title="About">
         <div className="grid gap-5 sm:grid-cols-2">
           <TextField label="Name" value={p.name} onChange={(name) => set({ name })} required maxLength={100} hint={profile.marks.identity ? tr("A change removes the check mark until we have checked it again.") : undefined} />
           <SelectField label="I am a" value={p.kind} onChange={(k) => set({ kind: k as Kind })} options={kinds(tr)} />
           <TextField label="Headline" value={p.headline ?? ""} onChange={(headline) => set({ headline })} maxLength={160} className="sm:col-span-2" hint={tr("One line about what you do")} />
           <AreaField label="Biography" value={p.biography ?? ""} onChange={(biography) => set({ biography })} maxLength={4000} rows={6} className="sm:col-span-2" />
+          <p className="text-sm text-stone-600 sm:col-span-2">{tr("Location is optional. Who sees it is set under Privacy.")}</p>
           <TextField label="City" value={p.city ?? ""} onChange={(city) => set({ city })} maxLength={80} autoComplete="address-level2" />
+          <TextField label="State or region" value={p.region ?? ""} onChange={(region) => set({ region })} maxLength={80} autoComplete="address-level1" />
           <TextField label="Country" value={p.country ?? ""} onChange={(country) => set({ country })} maxLength={80} autoComplete="country-name" />
         </div>
       </Section>
@@ -132,7 +157,7 @@ export function ProfileForm({ me, profile }: { me: Me; profile: MyProfile }) {
           <div className="grid gap-5 sm:grid-cols-2">
             {list("expertise", "Fields of expertise", "Up to 12, separated by commas")}
             {list("interests", "Research interests", "Up to 12, separated by commas")}
-            {list("skills", "Skills", "Up to 20, separated by commas. Connections can endorse them.")}
+            {list("skills", "Skills", "Up to 20, separated by commas. People who follow each other with you can endorse them.")}
           </div>
           <Choices label="Languages" options={LANGUAGES} value={p.languages} onChange={(languages) => set({ languages })} />
         </div>
@@ -178,13 +203,13 @@ export function PrivacyForm({ profile }: { profile: MyProfile }) {
   const set = (change: Partial<ProfileInput>) => (setP({ ...p, ...change }), setSaved(false))
   const save = async (e: FormEvent) => {
     e.preventDefault()
-    const { audience, privacy, showMetrics, allowFollow, allowConnect } = p
-    setSaved((await run("profile", { p: { ...inputOf(profile), audience, privacy, showMetrics, allowFollow, allowConnect } })).ok)
+    const { audience, privacy, showMetrics, allowFollow } = p
+    setSaved((await run("profile", { p: { ...inputOf(profile), audience, privacy, showMetrics, allowFollow } })).ok)
   }
   return (
     <form className="space-y-6" onSubmit={(e) => void save(e)}>
       <Section title="Who can see your profile">
-        <AudienceField label="Profile" className="max-w-sm" value={p.audience} onChange={(audience) => set({ audience })} />
+        <AudienceField label="Profile" className="max-w-sm" choices={PROFILE_AUDIENCES} value={p.audience} onChange={(audience) => set({ audience })} />
         <p className="mt-3 max-w-prose text-sm text-stone-600">{tr("Your name on published papers and articles is always visible. What everyone can see may also be found and kept by search engines.")}</p>
         {p.audience !== "private" && (
           <details className="mt-5 border-t border-stone-200 pt-2">
@@ -195,10 +220,10 @@ export function PrivacyForm({ profile }: { profile: MyProfile }) {
           </details>
         )}
       </Section>
-      <Section title="Contact">
-        <Check checked={p.allowConnect} onChange={(allowConnect) => set({ allowConnect })}>{tr("Members can ask to connect with me")}</Check>
+      <Section title="Followers">
         <Check checked={p.allowFollow} onChange={(allowFollow) => set({ allowFollow })}>{tr("Members can follow me")}</Check>
         <Check checked={p.showMetrics} onChange={(showMetrics) => set({ showMetrics })}>{tr("Show how many readers and followers I have")}</Check>
+        <p className="mt-2 max-w-prose text-sm text-stone-600">{tr("Anyone who may see your profile can follow it. What you show to \"My followers\" is therefore only a little more private than what you show to members.")}</p>
       </Section>
       <SaveBar busy={!!busy} saved={saved} slug={profile.slug} error={error} />
     </form>
@@ -207,6 +232,7 @@ export function PrivacyForm({ profile }: { profile: MyProfile }) {
 
 const CLOSED: BirthInput = { date: "private", time: "private", place: "private", chart: "private", placements: "private", show: [] }
 export function BirthForm({ me, audience }: { me: Me; audience: Audience }) {
+  // Birth details: everyone, followers or nobody, never wider than the profile itself.
   const tr = useTr()
   const { act, busy, error } = useConnect()
   const [b, setB] = useState<BirthInput>(() => (me.birth ? { ...CLOSED, ...Object.fromEntries((Object.keys(CLOSED) as (keyof BirthInput)[]).map((k) => [k, me.birth![k]])) } : CLOSED))
@@ -224,7 +250,7 @@ export function BirthForm({ me, audience }: { me: Me; audience: Audience }) {
       <form className="space-y-5" onSubmit={(e) => (e.preventDefault(), void save(b))}>
         <p className="max-w-prose text-sm text-stone-700">{tr("Everything here is private until you choose otherwise. Each part has its own setting, and you can take it back at any time.")}</p>
         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {(Object.keys(BIRTH_PARTS) as BirthPart[]).map((k) => <AudienceField key={k} label={BIRTH_PARTS[k]} atMost={audience} value={b[k]} onChange={(a) => set({ [k]: a })} />)}
+          {(Object.keys(BIRTH_PARTS) as BirthPart[]).map((k) => <AudienceField<BirthAudience> key={k} label={BIRTH_PARTS[k]} choices={BIRTH_AUDIENCES} atMost={audience} value={b[k]} onChange={(a) => set({ [k]: a })} />)}
         </div>
         {b.placements !== "private" && <Choices label="Placements to show" options={Object.fromEntries(BODIES.map((x) => [x, x])) as Record<(typeof BODIES)[number], string>} value={b.show} onChange={(show) => set({ show })} />}
         {(b.chart !== "private" || b.placements !== "private") && (

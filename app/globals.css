@@ -267,6 +267,17 @@ body{
   html {
     font-family: var(--font-sans);
   }
+  /* Large monitors: everything measured in rem (text, spacing, page widths) grows together, so pages
+     fill the screen and stay readable from further away. Percentages keep the reader's own text size. */
+  @media (min-width: 1800px) {
+    html { font-size: 106.25%; }
+  }
+  @media (min-width: 2400px) {
+    html { font-size: 125%; }
+  }
+  @media (min-width: 3400px) {
+    html { font-size: 162.5%; }
+  }
   body {
     @apply bg-background text-foreground;
   }
@@ -449,6 +460,83 @@ html:not([lang="en"]) :is(label, legend).whitespace-nowrap {
 
 /* The account sidebar is fixed to the left edge, so the footer starts beside it. */
 @media (min-width: 1024px) {
-  body:has([data-dock="wide"]) footer { margin-left: 15rem; }
-  body:has([data-dock="narrow"]) footer { margin-left: 4.75rem; }
+  body:has([data-dock="wide"]):is(:has([data-account-shell="always"]), :has([data-own-profile])) footer,
+  :is([data-account-shell="always"], [data-account-shell]:has([data-own-profile])) > [data-dock="wide"] ~ [data-beside-dock] { margin-left: 13.5rem; }
+  body:has([data-dock="narrow"]):is(:has([data-account-shell="always"]), :has([data-own-profile])) footer,
+  :is([data-account-shell="always"], [data-account-shell]:has([data-own-profile])) > [data-dock="narrow"] ~ [data-beside-dock] { margin-left: 4.75rem; }
+}
+/* Until somebody chooses: icons only on small laptops, the full menu from 1280px. */
+@media (min-width: 1024px) {
+  body:has([data-dock="auto"]):is(:has([data-account-shell="always"]), :has([data-own-profile])) footer,
+  :is([data-account-shell="always"], [data-account-shell]:has([data-own-profile])) > [data-dock="auto"] ~ [data-beside-dock] { margin-left: 4.75rem; }
+}
+@media (min-width: 1280px) {
+  body:has([data-dock="auto"]):is(:has([data-account-shell="always"]), :has([data-own-profile])) footer,
+  :is([data-account-shell="always"], [data-account-shell]:has([data-own-profile])) > [data-dock="auto"] ~ [data-beside-dock] { margin-left: 13.5rem; }
+}
+
+/* Somebody else's profile has no account menu (components/layout/account-shell.tsx). */
+[data-account-shell="own"]:not(:has([data-own-profile])) > [data-dock] { display: none; }
+
+/* A page is on its way (components/layout/router-pulse.tsx). Shown only when it takes a moment. */
+.route-progress { position: fixed; inset: 0 0 auto; z-index: 100; height: 2px; background: #b45309; transform-origin: left; animation: route-progress 8s cubic-bezier(0.1, 0.7, 0.2, 1) 120ms both; }
+@keyframes route-progress { from { transform: scaleX(0); } to { transform: scaleX(0.95); } }
+@media (prefers-reduced-motion: reduce) { .route-progress { animation-duration: 1ms; } }
+
+/* The text of a blog article: the same rules for readers (components/blogs/article-body.tsx) and in the editor. */
+.blog-text { font-size: 1.125rem; line-height: 1.75; color: #292524; overflow-wrap: break-word; }
+.blog-text > * + * { margin-top: 1.4em; }
+.blog-text :is(h2, h3, h4, h5), .blog-text.ProseMirror h1 { color: #1c1917; line-height: 1.25; scroll-margin-top: 6rem; text-wrap: balance; }
+.blog-text :is(h2[data-level="1"]), .blog-text.ProseMirror h1 { font-family: "Playfair Display Variable", Georgia, serif; font-size: 1.875rem; font-weight: 600; margin-top: 2em; }
+.blog-text :is(h3[data-level="2"]), .blog-text.ProseMirror h2 { font-family: "Playfair Display Variable", Georgia, serif; font-size: 1.5rem; font-weight: 600; margin-top: 1.8em; }
+.blog-text :is(h4[data-level="3"]), .blog-text.ProseMirror h3 { font-size: 1.25rem; font-weight: 600; margin-top: 1.6em; }
+.blog-text :is(h5[data-level="4"]), .blog-text.ProseMirror h4 { font-size: 1.0625rem; font-weight: 700; margin-top: 1.5em; }
+.blog-text > :first-child { margin-top: 0; }
+.blog-text a { color: #92400e; text-decoration: underline; text-underline-offset: 0.2em; }
+.blog-text ul { list-style: disc; padding-left: 1.5rem; }
+.blog-text ol { list-style: decimal; padding-left: 1.5rem; }
+.blog-text li + li, .blog-text li > * + * { margin-top: 0.5em; }
+.blog-text li::marker { color: #78716c; }
+.blog-text blockquote { border-left: 3px solid #d97706; padding-left: 1.25rem; color: #44403c; font-style: italic; }
+.blog-text blockquote > * + * { margin-top: 0.75em; }
+.blog-text code { border-radius: 0.3rem; background: #f5f5f4; padding: 0.15em 0.35em; font-size: 0.875em; }
+.blog-text pre { overflow-x: auto; border-radius: 0.75rem; background: #1c1917; padding: 1rem 1.25rem; color: #fafaf9; font-size: 0.9375rem; line-height: 1.6; }
+.blog-text pre code { background: none; padding: 0; font-size: inherit; }
+.blog-text hr { width: 6rem; margin: 2.5em auto; border: 0; border-top: 2px solid #d6d3d1; }
+.blog-text figure img { width: 100%; height: auto; border-radius: 0.75rem; }
+.blog-text figcaption { margin-top: 0.6rem; text-align: center; font-size: 0.875rem; line-height: 1.5; color: #57534e; }
+.blog-text .blog-table, .blog-text .tableWrapper { overflow-x: auto; }
+.blog-text table { min-width: 100%; border-collapse: collapse; font-size: 1rem; line-height: 1.5; }
+.blog-text :is(th, td) { position: relative; min-width: 6rem; border: 1px solid #d6d3d1; padding: 0.6rem 0.75rem; text-align: left; vertical-align: top; }
+.blog-text th { background: #fafaf9; font-weight: 600; }
+/* Only in the editor. */
+.ProseMirror.blog-text { min-height: 50vh; outline: none; }
+.ProseMirror.blog-text p.is-editor-empty:first-child::before { content: attr(data-placeholder); float: left; height: 0; color: #78716c; pointer-events: none; }
+.ProseMirror.blog-text .selectedCell { background: #fef3c7; }
+.ProseMirror.blog-text .ProseMirror-selectednode img { outline: 3px solid #d97706; outline-offset: 3px; }
+.ProseMirror.blog-text .blog-hit { background: #fde68a; }
+.ProseMirror.blog-text .blog-hit-now { background: #f59e0b; }
+.ProseMirror .ProseMirror-gapcursor { display: none; position: absolute; pointer-events: none; }
+.ProseMirror .ProseMirror-gapcursor::after { content: ""; position: absolute; top: -2px; width: 20px; border-top: 1px solid #1c1917; }
+.ProseMirror.ProseMirror-focused .ProseMirror-gapcursor { display: block; }
+
+/* ---------- Lo Shu grid (components/numerology) ---------- */
+.lo-shu-board { background: radial-gradient(circle at 50% 45%, #44403c 0%, #1c1917 72%); box-shadow: 0 24px 50px -28px rgba(68, 50, 10, 0.55); }
+.lo-shu-digit { animation: lo-shu-digit 420ms cubic-bezier(0.2, 0.7, 0.2, 1) both; text-shadow: 0 0 18px rgba(251, 191, 36, 0.28); }
+@keyframes lo-shu-digit { from { opacity: 0; transform: translateY(-10px); } }
+.lo-shu-line { stroke: #fbbf24; stroke-width: 3; stroke-linecap: round; stroke-dasharray: 1; opacity: 0.75; animation: lo-shu-line 380ms ease-out both; }
+.lo-shu-line-open { stroke-width: 2; opacity: 0.45; }
+@keyframes lo-shu-line { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@media (prefers-reduced-motion: reduce) { .lo-shu-digit, .lo-shu-line { animation: none; } }
+@media print {
+  /* Only the report: no header, menus or buttons, and dark cells turned to ink on paper. */
+  body:has(.lo-shu-report) :is(header, footer, aside, nav) { display: none !important; }
+  .lo-shu-report .lo-shu-board, .lo-shu-report .lo-shu-board button { background: none !important; box-shadow: none !important; border-color: #a8a29e !important; opacity: 1 !important; }
+  .lo-shu-report .lo-shu-board { max-width: 9cm; }
+  .lo-shu-report :is(.lo-shu-digit, .lo-shu-line) { animation: none; }
+  .lo-shu-report details::details-content { block-size: auto; content-visibility: visible; }
+  .lo-shu-report .lo-shu-board span { color: #1c1917 !important; text-shadow: none; }
+  .lo-shu-report section, .lo-shu-report details { break-inside: auto; border-color: #d6d3d1; }
+  .lo-shu-report h2, .lo-shu-report h3 { break-after: avoid; }
+  .lo-shu-report .lg\:sticky { position: static; }
 }

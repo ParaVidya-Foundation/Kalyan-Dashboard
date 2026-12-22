@@ -10,13 +10,13 @@ import ChartAssistant from "@/components/Chatbot/ChartAssistant"
 import { useAssistantStore } from "@/lib/assistant-store"
 import { useTr } from "@/lib/i18n"
 
-/** Pages that already embed their own chat surface: no second chatbot there. */
-const NO_CHAT: string[] = []
+/** Pages the chart chatbot can't answer questions about: it reads birth charts only. */
+const NO_CHAT: string[] = ["/numerology"]
 
 /**
  * Layout for every dashboard tool (dashboard, charts, dashas, calculations, advanced, AI tools):
  * left navigation sidebar, the page, and a chatbot that stays in view while the page scrolls.
- * Below the lg breakpoint the chatbot opens from a floating button as a bottom sheet.
+ * Below 1280px, where the page needs the room, the chatbot opens from a floating button as a bottom sheet.
  */
 export function ToolShell({ children }: { children: React.ReactNode }) {
   const tr = useTr()
@@ -47,7 +47,7 @@ export function ToolShell({ children }: { children: React.ReactNode }) {
         <div className="min-w-0 flex-1">{children}</div>
 
         {chatOpen && (
-          <aside className="hidden w-[300px] shrink-0 lg:block 2xl:w-[360px]" aria-label={tr("Chat")}>
+          <aside className="hidden w-[300px] shrink-0 xl:block 2xl:w-[22.5rem]" aria-label={tr("Chat")}>
             <div className="sticky top-[calc(var(--header-h,64px)+1.25rem)] h-[calc(100dvh-var(--header-h,64px)-2.5rem)] max-h-[860px] min-h-[420px]">
               <ChartAssistant onClose={() => setOpen(false)} />
             </div>
@@ -57,14 +57,14 @@ export function ToolShell({ children }: { children: React.ReactNode }) {
 
       {showChat && (
         <>
-          {/* Reopen button (desktop, when hidden) and launcher (below lg) */}
+          {/* Reopen button (desktop, when hidden) and launcher (below xl) */}
           <motion.button
             initial={{ scale: 0.8, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}
             whileHover={{ scale: 1.05 }}
             whileTap={{ scale: 0.95 }}
-            onClick={() => (window.matchMedia("(min-width: 1024px)").matches ? setOpen(true) : setSheet(true))}
-            className={`fixed bottom-5 right-5 z-40 inline-flex h-14 items-center gap-2 rounded-full bg-gradient-to-r from-fuchsia-500 to-rose-400 px-5 text-sm font-medium text-white shadow-[0_10px_30px_rgba(217,70,239,0.35)] ${open ? "lg:hidden" : ""} ${sheet ? "hidden" : ""}`}
+            onClick={() => (window.matchMedia("(min-width: 1280px)").matches ? setOpen(true) : setSheet(true))}
+            className={`fixed bottom-5 right-5 z-40 inline-flex h-14 items-center gap-2 rounded-full bg-gradient-to-r from-fuchsia-500 to-rose-400 px-5 text-sm font-medium text-white shadow-[0_10px_30px_rgba(217,70,239,0.35)] ${open ? "xl:hidden" : ""} ${sheet ? "hidden" : ""}`}
             aria-label={tr("Open chatbot")}
           >
             <MessageCircle className="h-5 w-5" />
@@ -73,7 +73,7 @@ export function ToolShell({ children }: { children: React.ReactNode }) {
 
           <AnimatePresence>
             {sheet && (
-              <motion.div className="fixed inset-0 z-[60] lg:hidden" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+              <motion.div className="fixed inset-0 z-[60] xl:hidden" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
                 <div className="absolute inset-0 bg-black/30 backdrop-blur-[2px]" onClick={() => setSheet(false)} />
                 <motion.div
                   initial={{ y: "100%" }}

@@ -1,4 +1,5 @@
 import Link from "next/link"
+import Form from "next/form"
 import { Empty, Heading, Pill, SelectField, StatusPill, TextField, When } from "@/components/research/library/kit"
 import { Pager } from "@/components/research/library/search"
 import { btn, CARD, LINK } from "@/components/research/library/styles"
@@ -18,11 +19,11 @@ export default async function DeskPapersPage({ searchParams }: { searchParams: P
   return (
     <>
       <Heading title="Papers" action={<Link href="/research/my/submissions/new" className={btn("plain")}>New paper</Link>} />
-      <form className="flex flex-wrap items-end gap-3">
+      <Form action="/admin/research/papers" className="flex flex-wrap items-end gap-3">
         <SelectField key={status} name="status" label="Show" options={VIEWS} defaultValue={status} className="w-56" />
         <TextField name="q" type="search" label="Title contains" defaultValue={q} className="min-w-48 flex-1 sm:max-w-sm" />
         <button className={btn("plain")}>Show</button>
-      </form>
+      </Form>
       {items.length ? (
         <ul className={`${CARD} divide-y divide-stone-200`}>
           {items.map((p) => (

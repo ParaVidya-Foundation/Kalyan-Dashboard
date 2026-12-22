@@ -13,7 +13,7 @@ const FEATURED = ["grahas", "rashis", "bhavas", "nakshatras", "yogas", "dashas",
 export function LibraryTeaser() {
   const tr = useTr()
   return (
-    <section aria-labelledby="library-teaser" className="relative mx-auto mt-10 w-[95%] max-w-6xl overflow-hidden rounded-3xl border border-amber-200/80 bg-gradient-to-br from-amber-50 via-white to-orange-50 p-6 sm:p-10">
+    <section aria-labelledby="library-teaser" className="relative mx-auto mt-10 w-[95%] max-w-7xl overflow-hidden rounded-3xl border border-amber-200/80 bg-gradient-to-br from-amber-50 via-white to-orange-50 p-6 sm:p-10">
       <div aria-hidden className="pointer-events-none absolute -right-20 -top-20 size-72 rounded-full bg-amber-200/30 blur-3xl" />
       <div className="relative flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
         <div className="max-w-2xl">

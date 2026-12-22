@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react"
 import Link from "next/link"
-import { usePathname } from "next/navigation"
+import { usePathname, useRouter } from "next/navigation"
 import { Bell as BellIcon } from "lucide-react"
 import { useAuth } from "@/components/auth/auth-provider"
 import { Btn, Check, When } from "@/components/research/library/kit"
@@ -13,11 +13,17 @@ import { NOTES, TOPICS, type BellNews, type Note, type Topic } from "@/lib/conne
 import { useTr } from "@/lib/i18n"
 import { cn } from "@/lib/utils"
 import { Trouble, useConnect } from "./kit"
+import { useLive } from "./live"
+import { isProfilePath } from "@/lib/usernames"
 
 const PERIOD = 120_000
 const markRead = (id: number | null) => change("read", { p_id: id, p_read: true }).catch(() => null)
 
-/** The bell of the header. One small request when the page opens, when the reader comes back to it, and every two minutes while it is in view. */
+/**
+ * The bell of the header. It asks for news when the page opens, when the reader comes back to it and
+ * whenever the live stream (./live) says something changed; every two minutes as well, in case the
+ * stream isn't available.
+ */
 export function Bell() {
   const tr = useTr()
   const { status } = useAuth()
@@ -31,6 +37,12 @@ export function Bell() {
     if (fresh) setNews(fresh)
   }, [])
   const signedIn = status === "signed-in"
+  const router = useRouter()
+  useLive((event) => {
+    if (event === "bell") void load()
+    // Pages that show follows or notifications show the new state without a reload.
+    if (event === "network" ? /^\/(people|network|profile)/.test(pathname) || isProfilePath(pathname.replace(/\/network$/, "")) : pathname.startsWith("/notifications")) router.refresh()
+  }, signedIn)
   useEffect(() => {
     if (!signedIn) return
     const back = () => void load(15_000)
@@ -114,7 +126,7 @@ export function NoteList({ items }: { items: Note[] }) {
 export function MarkAll() {
   const tr = useTr()
   const { run, busy } = useConnect()
-  return <Btn tone="plain" busy={!!busy} onClick={() => void run("read", { p_id: null, p_read: true }, "read", "reload")}>{tr("Mark all as read")}</Btn>
+  return <Btn tone="plain" busy={!!busy} onClick={() => void run("read", { p_id: null, p_read: true }, "read")}>{tr("Mark all as read")}</Btn>
 }
 
 /** What to be told about. Decisions by the editors and the team always arrive. */

@@ -83,7 +83,7 @@ export function ShareButton({ title }: { title: string }) {
 
 /** Copyright, privacy and impersonation can be reported without an account. */
 const OPEN = ["copyright", "privacy", "impersonation"]
-export function ReportButton({ type, id, signedIn }: { type: "paper" | "researcher" | "post" | "project"; id: string; signedIn: boolean }) {
+export function ReportButton({ type, id, signedIn, to = "/api/research/report" }: { type: "paper" | "researcher" | "post" | "project" | "blog"; id: string; signedIn: boolean; to?: string }) {
   const tr = useTr()
   const ref = useRef<HTMLDialogElement>(null)
   const [reason, setReason] = useState("")
@@ -94,7 +94,7 @@ export function ReportButton({ type, id, signedIn }: { type: "paper" | "research
     setState("busy")
     setError(null)
     const body = JSON.stringify({ ...Object.fromEntries(new FormData(form)), targetType: type, targetId: id })
-    const problem = await fetch("/api/research/report", { method: "POST", headers: { "content-type": "application/json" }, body }).then(
+    const problem = await fetch(to, { method: "POST", headers: { "content-type": "application/json" }, body }).then(
       async (r) => (r.ok ? null : ((await r.json()) as { error: string }).error),
       () => "Couldn't reach the server. Please try again.",
     )

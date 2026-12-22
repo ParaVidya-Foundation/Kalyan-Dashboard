@@ -165,15 +165,15 @@ export function Manage({ project: p, connections }: { project: Project; connecti
         {p.queue?.length ? <ul className="divide-y divide-stone-200">{p.queue.map((q) => <Applicant key={q.id} project={p} person={q} />)}</ul> : <p className="text-sm text-stone-600">{tr("Nobody yet")}</p>}
       </Section>
       {(p.status === "open" || p.status === "active") && (
-        <Section title="Invite a connection">
+        <Section title="Invite someone"><p className="mb-3 text-sm text-stone-600">{tr("You can invite people who follow you and whom you follow.")}</p>
           {free.length ? (
             <form className="flex flex-wrap items-end gap-3" onSubmit={(e) => (e.preventDefault(), void run("invite", { p_id: p.id, p_user: who, p_role: role }))}>
-              <SelectField label="Person" required value={who} onChange={setWho} className="min-w-48 flex-1" options={[["", tr("Please choose")], ...free.map((c): [string, string] => [c.id, c.name])]} />
+              <SelectField label="Person" required value={who} onChange={setWho} className="min-w-48 flex-1" options={[["", tr("Please choose")], ...free.map((c): [string, string] => [c.id, c.name ?? ""])]} />
               <SelectField label="Role" value={role} onChange={setRole} className="min-w-48 flex-1" options={p.roles.map((r) => [r.name, r.name])} />
               <Btn type="submit" busy={busy === "invite"}>{tr("Invite")}</Btn>
             </form>
           ) : (
-            <p className="text-sm text-stone-600">{tr("You can invite your connections.")}</p>
+            <p className="text-sm text-stone-600">{tr("Nobody to invite yet.")}</p>
           )}
         </Section>
       )}

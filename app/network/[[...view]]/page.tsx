@@ -16,7 +16,7 @@ type Props = { params: Promise<{ view?: string[] }>; searchParams: Promise<{ pag
 export const metadata: Metadata = { title: "My network", robots: { index: false, follow: false } }
 export const dynamic = "force-dynamic"
 const VIEWS: Record<string, [NetworkView, string]> = {
-  "": ["connections", "No connections yet"], requests: ["received", "No requests"], sent: ["sent", "No requests waiting for an answer"], followers: ["followers", "No followers yet"], following: ["following", "You follow nobody yet"], blocked: ["blocked", "You have blocked nobody"],
+  "": ["followers", "No followers yet"], followers: ["followers", "No followers yet"], following: ["following", "You follow nobody yet"], blocked: ["blocked", "You have blocked nobody"],
 }
 
 export default async function NetworkPage({ params, searchParams }: Props) {
@@ -29,7 +29,7 @@ export default async function NetworkPage({ params, searchParams }: Props) {
   return (
     <div className={MAIN}>
       <Heading title="My network" action={<Link href="/people" className={btn("plain")}><T>Find people</T></Link>} />
-      <NetworkTabs requests={me?.requests ?? 0} />
+      <NetworkTabs />
       {!list ? (
         <Unavailable />
       ) : list.items.length ? (
@@ -37,7 +37,7 @@ export default async function NetworkPage({ params, searchParams }: Props) {
       ) : (
         <Empty title={none}>{me && !me.profile && <Link href="/account/professional" className={btn("plain", "mt-3")}><T>Create profile</T></Link>}</Empty>
       )}
-      {list && view === "followers" && list.total > list.shown && <p className="text-sm text-stone-600">{list.total - list.shown === 1 ? <T>1 follower keeps their profile private.</T> : <T v={{ n: list.total - list.shown }}>{"{n} followers keep their profile private."}</T>}</p>}
+      {list && view === "followers" && <p className="text-sm text-stone-600"><T>Anyone can follow a profile that is open to members. To stop someone seeing what you show your followers, remove them or block them.</T></p>}
       {list && <Pager page={page} pages={Math.ceil(list.shown / 30)} previous={href(page - 1)} next={href(page + 1)} />}
     </div>
   )

@@ -79,7 +79,7 @@ export default function AIBlogLayout({ post }: LayoutProps) {
           initial={{ opacity: 0, y: -12 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5 }}
-          className="pt-16 pb-6 px-6 max-w-4xl mx-auto"
+          className="pt-8 pb-4 px-6 lg:pt-12 max-w-4xl mx-auto"
         >
           <ol
             className={`${mono} flex items-center space-x-3 text-[0.62rem] tracking-[0.28em] text-gray-500 uppercase`}
@@ -93,7 +93,7 @@ export default function AIBlogLayout({ post }: LayoutProps) {
         </motion.nav>
 
         {/* TITLE BLOCK */}
-        <section className="px-6 pt-10 pb-20">
+        <section className="px-6 pt-4 pb-10 lg:pt-8 lg:pb-14">
           <div className="max-w-4xl mx-auto">
 
             {/* Main Title */}

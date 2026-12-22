@@ -8,36 +8,33 @@ import { Btn, Pill, SelectField } from "@/components/research/library/kit"
 import { CARD } from "@/components/research/library/styles"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { change } from "@/lib/connect/actions"
-import { AUDIENCES, imageHref, KINDS, SYSTEMS, type Audience, type Card, type ChangeInput, type ChangeName, type Marks } from "@/lib/connect/types"
+import { AUDIENCES, imageHref, KINDS, SYSTEMS, type Audience, type Card, type ChangeInput, type ChangeName, type FollowState, type Marks } from "@/lib/connect/types"
 import { useTr } from "@/lib/i18n"
 import { personHref, type ChangeResult } from "@/lib/research/types"
 import { cn } from "@/lib/utils"
+import { announce } from "./live"
 
 type Failure = { message: string; needs?: string }
-/** Changes shown in place. After all others the page is loaded again: React sometimes never shows a router.refresh(), and a button that still says "Connect" looks like a failure. */
-const IN_PLACE: ReadonlySet<string> = new Set<ChangeName>(["profile", "endorse", "hideEndorsement", "read", "mute"])
-
 /** Runs one change, then shows the page again with the new data. `go` leads to another page instead. */
 export function useConnect() {
   const router = useRouter()
   const [busy, setBusy] = useState<string | null>(null)
   const [error, setError] = useState<Failure | null>(null)
   const act = useCallback(
-    async (key: string, work: () => Promise<ChangeResult>, done: "refresh" | "reload" | "nothing" | ((data: unknown) => string) = "refresh") => {
+    async (key: string, work: () => Promise<ChangeResult>, done: "refresh" | "nothing" | ((data: unknown) => string) = "refresh") => {
       setBusy(key)
       setError(null)
       const result = await work().catch((): ChangeResult => ({ ok: false, message: "Couldn't reach the server. Please try again." }))
-      if (result.ok && typeof done === "function") return window.location.assign(done(result.data)), result
-      if (result.ok && done === "reload") return window.location.reload(), result
       setBusy(null)
       if (!result.ok) setError(result)
+      else if (typeof done === "function") router.push(done(result.data))
       else if (done === "refresh") router.refresh()
       return result
     },
     [router],
   )
   const run = useCallback(
-    <N extends ChangeName>(name: N, input: ChangeInput<N>, key: string = name, done?: Parameters<typeof act>[2]) => act(key, () => change(name, input), done ?? (IN_PLACE.has(name) ? "refresh" : "reload")),
+    <N extends ChangeName>(name: N, input: ChangeInput<N>, key: string = name, done?: Parameters<typeof act>[2]) => act(key, () => change(name, input), done),
     [act],
   )
   return { run, act, busy, error, setError }
@@ -78,7 +75,7 @@ export function MarkPills({ marks, email }: { marks: Marks; email?: boolean }) {
   )
 }
 
-export function PersonTile({ person: p, reason, children }: { person: Card; reason?: ReactNode; children?: ReactNode }) {
+export function PersonTile({ person: p, reason, children, signedIn }: { person: Card & { following?: boolean; mutual?: number }; reason?: ReactNode; children?: ReactNode; signedIn?: boolean }) {
   const tr = useTr()
   const topics = [...p.systems.map((s) => tr(SYSTEMS[s])), ...p.expertise]
   return (
@@ -87,7 +84,8 @@ export function PersonTile({ person: p, reason, children }: { person: Card; reas
         <Face person={p} />
         <div className="min-w-0">
           <h3 className="font-playfair text-lg font-semibold leading-snug text-stone-900"><Link href={personHref(p.slug)} className="break-words after:absolute after:inset-0 after:rounded-2xl focus:outline-none">{p.name}</Link></h3>
-          <p className="text-sm text-stone-600">{[tr(KINDS[p.kind]), p.city, p.country].filter(Boolean).join(", ")}</p>
+          <p className="break-all text-sm text-stone-600">@{p.slug}</p>
+          <p className="text-sm text-stone-600">{[tr(KINDS[p.kind]), p.city, p.region, p.country].filter(Boolean).join(", ")}</p>
         </div>
       </div>
       {(p.headline || p.affiliation) && <p className="mt-3 line-clamp-2 text-sm text-stone-800">{p.headline || p.affiliation}</p>}
@@ -96,9 +94,30 @@ export function PersonTile({ person: p, reason, children }: { person: Card; reas
         <MarkPills marks={p.marks} />
         {p.papers > 0 && <span>{p.papers === 1 ? tr("1 paper") : tr("{n} papers", { n: p.papers })}</span>}
       </div>
+      {!reason && !!p.mutual && <p className="mt-3 text-xs text-stone-600">{p.mutual === 1 ? tr("Followed by 1 person you follow") : tr("Followed by {n} people you follow", { n: p.mutual })}</p>}
       {reason && <p className="mt-3 border-t border-stone-200 pt-3 text-xs font-medium text-amber-800">{reason}</p>}
+      {signedIn && p.following !== undefined && <div className="relative z-10 mt-4"><TileFollow id={p.id} following={p.following} /></div>}
       {children && <div className="relative z-10 mt-4">{children}</div>}
     </article>
+  )
+}
+
+/** Follow from a list. The button shows what the database answered. */
+function TileFollow({ id, following }: { id: string; following: boolean }) {
+  const tr = useTr()
+  const { act, busy, error } = useConnect()
+  const [on, setOn] = useState(following)
+  const follow = async () => {
+    const r = await act("follow", () => change("follow", { p_user: id, p_on: !on }), "nothing")
+    if (!r.ok) return
+    setOn((r.data as FollowState).following)
+    announce("network")
+  }
+  return (
+    <>
+      <Btn tone={on ? "plain" : "primary"} className="min-h-9 w-full rounded-lg" busy={busy === "follow"} aria-pressed={on} onClick={() => void follow()}>{on ? tr("Following") : tr("Follow")}</Btn>
+      <Trouble error={error} />
+    </>
   )
 }
 
@@ -123,12 +142,14 @@ export function Choices<K extends string>({ label, options, value, onChange }: {
   )
 }
 
-export function AudienceField({ label, value, onChange, hint, atMost = "public", className }: { label: string; value: Audience; onChange: (a: Audience) => void; hint?: ReactNode; atMost?: Audience; className?: string }) {
+const RANK: Record<Audience, number> = { public: 0, members: 1, followers: 2, private: 3 }
+export function AudienceField<A extends Audience = Audience>({ label, value, onChange, hint, atMost = "public", className, choices = AUDIENCES as Partial<Record<Audience, string>> as Record<A, string> }: {
+  label: string; value: A; onChange: (a: A) => void; hint?: ReactNode; atMost?: Audience; className?: string; choices?: Record<A, string>
+}) {
   const tr = useTr()
-  const keys = Object.keys(AUDIENCES) as Audience[]
   // A part can't be more open than the profile around it, so wider choices aren't offered.
-  const open = keys.slice(keys.indexOf(atMost))
-  return <SelectField label={label} hint={hint} className={className} value={open.includes(value) ? value : atMost} onChange={(v) => onChange(v as Audience)} options={open.map((k) => [k, tr(AUDIENCES[k])])} />
+  const open = (Object.keys(choices) as A[]).filter((k) => RANK[k] >= RANK[atMost])
+  return <SelectField label={label} hint={hint} className={className} value={open.includes(value) ? value : open[0]} onChange={(v) => onChange(v as A)} options={open.map((k) => [k, tr(choices[k])])} />
 }
 
 /** A short list of rows that can be added and removed. */

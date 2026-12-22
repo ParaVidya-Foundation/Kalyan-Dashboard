@@ -1,5 +1,6 @@
 import "server-only"
 import { createHmac } from "node:crypto"
+import { cache } from "react"
 import type { SupabaseClient } from "@supabase/supabase-js"
 import { clientIpFrom } from "@/lib/auth/client-ip"
 import { sampleAnswer } from "@/lib/research/samples"
@@ -28,6 +29,8 @@ function explain(error: Failure, fn: string): ResearchError {
   // Functions that only signed-in people may call are refused by the database itself.
   if (error.code === "42501") return new ResearchError("Please sign in first.", 401, "sign-in")
   if (error.code === "P0001") return new ResearchError(error.message, 409)
+  // Blogs: somebody else, or another window, saved this article in the meantime.
+  if (error.code === "BL001") return new ResearchError(error.message, 412)
   if (error.code === "54000") return new ResearchError(error.message, 429)
   if (error.code === "23514" || error.code === "22P02" || error.code === "23502" || error.code === "22008") return new ResearchError("Some of the details are too long or not valid.", 400)
   console.error("[research]", fn, error.code, error.message)
@@ -61,9 +64,7 @@ export async function tryUser<T>(fn: string, args: object = {}): Promise<T | nul
 }
 
 /** The signed-in person's research account, or null for guests. */
-export async function getMe(): Promise<Me | null> {
-  return asUser<Me | null>("research_me").catch(() => null)
-}
+export const getMe = cache((): Promise<Me | null> => asUser<Me | null>("research_me").catch(() => null))
 
 /** A stand-in for a visitor that can't be turned back into an address. `period` limits how long it stays the same. */
 export function visitorKey(request: Request, period: string, who?: string | null): string | null {

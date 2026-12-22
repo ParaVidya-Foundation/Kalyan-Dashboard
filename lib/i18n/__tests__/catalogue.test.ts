@@ -62,6 +62,7 @@ it("has no leftover entries: every key is found in the source or in what the eng
   const source = [...files, ...engineTexts(60)].join("\n").replace(/\\(["'`])/g, "$1").toLowerCase()
   const piece = (k: string) => k.split(/\{\w+\}/).sort((a, b) => b.length - a.length)[0].trim().toLowerCase()
   // Built from pieces, for charts too rare to turn up among the made-up ones.
-  const rare = ["{n} yoga is present:", "{x} in the 7th house support the marriage.", "In your Hora (D2) chart, {a} is in the Sun's hora (wealth through your own effort) and {b} is in the Moon's hora (wealth that is held and preserved)."]
+  // Names of blog categories, which come from the database.
+  const rare = ["Case Studies", "Parashari Jyotish", "Tutorials", "{n} yoga is present:", "{x} in the 7th house support the marriage.", "In your Hora (D2) chart, {a} is in the Sun's hora (wealth through your own effort) and {b} is in the Moon's hora (wealth that is held and preserved)."]
   expect(keys.filter((k) => !source.includes(piece(k)) && !rare.includes(k))).toEqual([])
 })

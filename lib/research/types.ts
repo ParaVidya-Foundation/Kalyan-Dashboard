@@ -276,7 +276,8 @@ export const can = (me: Me | null, permission: string) => !!me?.permissions.incl
 export const year = (iso: string) => new Date(iso).getUTCFullYear()
 export const paperHref = (s: string) => `/research/research-papers/${s}`
 /** The one professional profile (docs/connect.md). Older /research/researchers addresses lead there. */
-export const personHref = (s: string) => `/people/${s}`
+/** A profile's address is the username alone (lib/usernames.ts). */
+export const personHref = (s: string) => `/${s}`
 
 // ---------------------------------------------------------------- the editorial desk
 export type DeskPaper = { id: string; title: string; status: PaperStatus; submittedAt: string | null; updatedAt: string; authors: PublicAuthor[]; own: boolean; reviews: number; reports: number; consent: number }

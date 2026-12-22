@@ -11,6 +11,8 @@ import { Field, FormMessage } from "@/components/auth/form-parts"
 import { ChartDiagram } from "@/components/charts/chart-diagram"
 import { Button } from "@/components/ui/button"
 import { updateAccountAction, type AccountResult } from "@/lib/account/actions"
+import { showcaseBirth } from "@/lib/connect/actions"
+import { BIRTH_AUDIENCES, BIRTH_PARTS, BODIES, PROFILE_AUDIENCES, type BirthAudience, type BirthInput, type BirthPart, type Kind, type ProfileAudience } from "@/lib/connect/types"
 import { PERSONAS, type Persona, type ProfileDetails } from "@/lib/account/details"
 import { finishOnboardingAction, saveDetailsAction, saveOwnBirthAction } from "@/lib/account/profile-actions"
 import type { BirthChart } from "@/lib/astro/types"
@@ -20,14 +22,15 @@ import { cn } from "@/lib/utils"
 import { ZodiacWheel } from "./zodiac-wheel"
 import { useTr } from "@/lib/i18n"
 
-const STEPS = ["name", "persona", "when", "where", "interests"] as const
+const STEPS = ["name", "persona", "when", "where", "showcase", "interests"] as const
 type Step = (typeof STEPS)[number] | "done"
 
 const COPY: Record<(typeof STEPS)[number], { title: string; why: string }> = {
-  name: { title: "Welcome to Kalyan", why: "Let's set up your space. It takes about a minute. First, what should we call you?" },
+  name: { title: "Welcome to Kalyan", why: "Let's set up your space. It takes about a minute. First, what should we call you? Everyone can see your name on your public profile, and you can change that in its privacy settings." },
   persona: { title: "What brings you here?", why: "This helps us understand who uses Kalyan. You'll have every tool either way." },
   when: { title: "When were you born?", why: "The date places the planets. The time sets your Lagna, which changes about every two hours." },
   where: { title: "Where were you born?", why: "The place tells us the horizon and local time at your birth. The rest of your chart follows from it." },
+  showcase: { title: "Would you like to showcase your astrology details on your profile?", why: "Optional. Your saved charts are never shown on their own. Each detail has its own setting, everything starts private, and you can take it back at any time." },
   interests: { title: "A little about your interests", why: "These go on your private profile. You can change them whenever you like." },
 }
 const PERSONA_ICONS: Record<Persona, typeof Compass> = { student: GraduationCap, enthusiast: Sparkles, professional: ScrollText, other: Compass }
@@ -59,6 +62,8 @@ export function Onboarding({ account, details, next }: { account: Account; detai
   const [experience, setExperience] = useState(details.experience)
   const [interests, setInterests] = useState(details.interests)
   const [chart, setChart] = useState<BirthChart | null>(null)
+  const [show, setShow] = useState<BirthInput | null>(null)
+  const [audience, setAudience] = useState<ProfileAudience | null>(null)
   const [result, setResult] = useState<AccountResult | null>(null)
   const [pending, start] = useTransition()
 
@@ -123,8 +128,16 @@ export function Onboarding({ account, details, next }: { account: Account; detai
         }
         openChart(r.chart, account.id)
         setChart(r.chart)
-        go("interests")
+        go("showcase")
       })
+    }
+    if (step === "showcase") {
+      if (!show || !(Object.keys(BIRTH_PARTS) as BirthPart[]).some((k) => show[k] !== "private")) return go("interests")
+      const kind: Kind = persona === "professional" ? "astrologer" : "student"
+      return save(async () => {
+        const r = await showcaseBirth(name.trim(), kind, audience, show)
+        return r.ok ? { ok: true } : { ok: false, message: r.message }
+      }, "interests")
     }
     start(async () => {
       const r = await saveDetailsAction({ experience, interests }).catch(offline)
@@ -133,7 +146,7 @@ export function Onboarding({ account, details, next }: { account: Account; detai
     })
   }
 
-  const skip = step === "persona" ? () => go("when") : step === "when" || step === "where" ? () => go("interests") : step === "interests" ? () => start(finish) : null
+  const skip = step === "persona" ? () => go("when") : step === "when" || step === "where" || step === "showcase" ? () => go("interests") : step === "interests" ? () => start(finish) : null
   const moon = chart?.planets.find((p) => p.id === "Moon")
   const errors = result?.fieldErrors
 
@@ -187,6 +200,7 @@ export function Onboarding({ account, details, next }: { account: Account; detai
                 {step === "persona" && <PersonaCards value={persona} onChange={setPersona} />}
                 {step === "when" && <WhenFields value={birth} onChange={(p) => setBirth((b) => ({ ...b, ...p }))} errors={errors} />}
                 {step === "where" && <WhereFields value={birth} onChange={(p) => setBirth((b) => ({ ...b, ...p }))} errors={errors} />}
+                {step === "showcase" && <Showcase value={show} onChange={setShow} audience={audience} onAudience={setAudience} />}
                 {step === "interests" && (
                   <>
                     <ExperienceField value={experience} onChange={setExperience} />
@@ -203,7 +217,7 @@ export function Onboarding({ account, details, next }: { account: Account; detai
               <div className="mt-9 flex flex-wrap items-center gap-x-5 gap-y-3">
                 <Button type="submit" disabled={pending} className="h-12 rounded-full bg-yellow-500 px-8 text-base text-gray-900 hover:bg-yellow-400 max-sm:w-full">
                   {pending ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : null}
-                  {step === "where" ? (pending ? tr("Calculating…") : tr("Create my chart")) : step === "interests" ? tr("Finish") : tr("Continue")}
+                  {step === "where" ? (pending ? tr("Calculating…") : tr("Create my chart")) : step === "interests" ? tr("Finish") : step === "showcase" && !show ? tr("No, keep them private") : tr("Continue")}
                   {!pending && <ArrowRight className="h-4 w-4" aria-hidden />}
                 </Button>
                 {skip && (
@@ -216,6 +230,60 @@ export function Onboarding({ account, details, next }: { account: Account; detai
           )}
         </div>
       </div>
+    </div>
+  )
+}
+
+const PRIVATE: BirthInput = { date: "private", time: "private", place: "private", chart: "private", placements: "private", show: [] }
+/** Showing birth details: off unless chosen, then one setting for each detail, all private to begin with. */
+function Showcase({ value, onChange, audience, onAudience }: { value: BirthInput | null; onChange: (v: BirthInput | null) => void; audience: ProfileAudience | null; onAudience: (a: ProfileAudience) => void }) {
+  const tr = useTr()
+  const field = "h-11 w-full rounded-xl border border-stone-300 bg-white px-3 text-base text-stone-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
+  return (
+    <div className="space-y-5">
+      <fieldset className="flex flex-wrap gap-3">
+        <legend className="sr-only">{tr("Would you like to showcase your astrology details on your profile?")}</legend>
+        {([[false, "No, keep them private"], [true, "Yes, let me choose"]] as const).map(([on, label]) => (
+          <label key={label} className={cn("flex min-h-11 cursor-pointer items-center rounded-full border px-5 text-sm has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-amber-500", !!value === on ? "border-amber-500 bg-amber-100" : "border-stone-300 bg-white")}>
+            <input type="radio" name="showcase" className="sr-only" checked={!!value === on} onChange={() => onChange(on ? PRIVATE : null)} />
+            {tr(label)}
+          </label>
+        ))}
+      </fieldset>
+      {value && (
+        <>
+          <div className="grid gap-4 sm:grid-cols-2">
+            {(Object.keys(BIRTH_PARTS) as BirthPart[]).map((k) => (
+              <label key={k} className="block space-y-1.5 text-sm font-medium text-stone-800">
+                <span>{tr(BIRTH_PARTS[k])}</span>
+                <select className={field} value={value[k]} onChange={(e) => onChange({ ...value, [k]: e.target.value as BirthAudience })}>
+                  {(Object.keys(BIRTH_AUDIENCES) as BirthAudience[]).map((a) => <option key={a} value={a}>{tr(BIRTH_AUDIENCES[a])}</option>)}
+                </select>
+              </label>
+            ))}
+          </div>
+          {value.placements !== "private" && (
+            <fieldset>
+              <legend className="mb-2 text-sm font-medium text-stone-800">{tr("Placements to show")}</legend>
+              <div className="flex flex-wrap gap-2">
+                {BODIES.map((b) => (
+                  <label key={b} className={cn("flex min-h-10 cursor-pointer items-center rounded-full border px-4 text-sm has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-amber-500", value.show.includes(b) ? "border-amber-500 bg-amber-100" : "border-stone-300 bg-white")}>
+                    <input type="checkbox" className="sr-only" checked={value.show.includes(b)} onChange={(e) => onChange({ ...value, show: e.target.checked ? [...value.show, b] : value.show.filter((x) => x !== b) })} />
+                    {tr(b)}
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+          )}
+          <label className="block space-y-1.5 text-sm font-medium text-stone-800">
+            <span>{tr("Who can see your profile")}</span>
+            <select className={field} value={audience ?? "public"} onChange={(e) => onAudience(e.target.value as ProfileAudience)}>
+              {(Object.keys(PROFILE_AUDIENCES) as ProfileAudience[]).map((a) => <option key={a} value={a}>{tr(PROFILE_AUDIENCES[a])}</option>)}
+            </select>
+          </label>
+          <p className="text-sm text-stone-600">{tr("This starts your professional profile, with your name and photo. Everyone can see it unless you choose otherwise here. A detail is shown only to people who may also see the profile.")}</p>
+        </>
+      )}
     </div>
   )
 }

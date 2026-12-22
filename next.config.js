@@ -30,6 +30,8 @@ const nextConfig = {
   },
   typescript: {
     ignoreBuildErrors: false,
+    // `pnpm demo` type-checks with its own file, so that its build folder never enters tsconfig.json.
+    tsconfigPath: process.env.NEXT_TSCONFIG || "tsconfig.json",
   },
 
   images: {
@@ -165,13 +167,14 @@ const nextConfig = {
         ],
       },
       {
-        source: "/:all*(svg|jpg|jpeg|png|gif|webp|ico|avif)",
+        // With the dot: "/blogs/learning-css" is a page, and must not be kept for a year.
+        source: "/:all*.(svg|jpg|jpeg|png|gif|webp|ico|avif)",
         headers: [
           { key: "Cache-Control", value: "public, max-age=31536000, immutable" },
         ],
       },
       {
-        source: "/:all*(css|js)",
+        source: "/:all*.(css|js)",
         headers: [
           { key: "Cache-Control", value: "public, max-age=31536000, immutable" },
         ],
@@ -186,7 +189,10 @@ const nextConfig = {
       { source: "/store/perfume", destination: "https://anandrasa.com", permanent: true },
       { source: "/store/perfume/:path*", destination: "https://anandrasa.com", permanent: true },
       // Everyone has one profile now (docs/connect.md).
-      { source: "/research/researchers/:slug", destination: "/people/:slug", permanent: true },
+      // A profile's address is the username alone; /people is the search.
+      { source: "/people/:slug", destination: "/:slug", permanent: true },
+      { source: "/people/:slug/network", destination: "/:slug/network", permanent: true },
+      { source: "/research/researchers/:slug", destination: "/:slug", permanent: true },
       { source: "/research/researchers", destination: "/people", permanent: true },
       { source: "/research/my/profile", destination: "/account/professional", permanent: false },
     ]

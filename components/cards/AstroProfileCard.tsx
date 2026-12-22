@@ -42,7 +42,7 @@ export default function AstroProfileCard({
       initial={{ opacity: 0, y: 14, scale: 0.995 }}
       animate={{ opacity: 1, y: 0, scale: 1 }}
       transition={{ duration: 0.42, ease: "easeOut" }}
-      className="relative w-full max-w-sm rounded-2xl bg-white border border-yellow-100/60 p-5 shadow-sm"
+      className="relative h-full w-full rounded-2xl bg-white border border-yellow-100/60 p-5 shadow-sm"
     >
       {/* Avatar - using local uploaded image path (transform to URL in your build) */}
       <div className="flex items-center gap-4">
@@ -56,12 +56,12 @@ export default function AstroProfileCard({
           />
         </div>
 
-        <div className="flex-1">
+        <div className="min-w-0 flex-1 [overflow-wrap:anywhere]">
           <h3 className="text-base font-mono font-semibold text-gray-900">{name}</h3>
           <p className="text-xs text-gray-500">{place}</p>
         </div>
 
-        <time className="text-xs text-gray-400">{createdAt ? dateTime("en-IN", {}).format(new Date(createdAt)) : ""}</time>
+        <time className="shrink-0 self-start text-xs text-gray-400">{createdAt ? dateTime("en-IN", {}).format(new Date(createdAt)) : ""}</time>
       </div>
 
       {/* Info rows */}
@@ -112,9 +112,9 @@ export default function AstroProfileCard({
 function Row({ label, value }: { label: string; value: string }) {
   const tr = useTr()
   return (
-    <div className="flex justify-between text-xs">
+    <div className="flex justify-between gap-3 text-xs">
       <span className="text-gray-500">{tr(label)}</span>
-      <span className="font-mono text-gray-700">{tr(value)}</span>
+      <span className="min-w-0 text-right font-mono text-gray-700">{tr(value)}</span>
     </div>
   );
 }

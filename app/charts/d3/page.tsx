@@ -14,7 +14,7 @@ export const metadata: Metadata = {
 export default function D3ChartPage() {
   return (
     <section className="min-h-[calc(100dvh-var(--header-h,64px)-2.5rem)] rounded-3xl border border-gray-200/70 bg-white px-4 py-7 shadow-[0_8px_30px_rgba(0,0,0,0.03)] sm:px-7 sm:py-9 xl:px-9">
-      <div className="mx-auto max-w-6xl">
+      <div className="mx-auto max-w-[90rem]">
         <DivisionalChartHeader
           title="D3 • Drekkana Chart"
           subtitle="Siblings, Courage, and Communication. A divisional chart focusing on sibling relationships, courage, valor, communication skills, and short journeys."

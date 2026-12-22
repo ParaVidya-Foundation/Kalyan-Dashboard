@@ -1,28 +1,28 @@
 "use client"
 
+import Image from "next/image"
 import Link from "next/link"
 import { useState, type ReactNode } from "react"
 import { Camera, ChevronRight, FolderOpen, Link2, MapPin, Orbit, ShieldCheck, UserRound } from "lucide-react"
 import { SignInPrompt } from "@/components/account/parts"
 import { PhotoDialog } from "@/components/account/photo-dialog"
 import { FormMessage } from "@/components/auth/form-parts"
-import { ViewTabs } from "@/components/connect/view-tabs"
+import { ViewTabs, type ViewTab } from "@/components/connect/view-tabs"
 import { DashboardShell } from "@/components/dashboard/dashboard-shell"
 import { BirthSection } from "@/components/users/birth-section"
 import { EditProfile, PrivacyPanel } from "@/components/users/profile-sections"
 import { SavedCharts } from "@/components/users/saved-charts"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { EXPERIENCE_LEVELS, INTERESTS, PERSONAS } from "@/lib/account/details"
-import { LANGUAGES, SYSTEMS, type Person } from "@/lib/connect/types"
+import { AUDIENCES, imageHref, LANGUAGES, SYSTEMS, type Person } from "@/lib/connect/types"
 import { formatDay } from "@/lib/format-birth"
 import { useTr } from "@/lib/i18n"
-import { personHref } from "@/lib/research/types"
 import type { Account } from "@/lib/server/account"
 
 type SocialCounts = { followers: number | null; following: number | null }
 const BUTTON = "inline-flex min-h-9 items-center justify-center rounded-lg bg-stone-100 px-4 text-sm font-semibold text-stone-900 outline-none transition-colors hover:bg-stone-200 focus-visible:ring-2 focus-visible:ring-amber-600"
 
-export function ProfileDashboard({ account, socialCounts, person }: { account: Account | null; socialCounts: SocialCounts; person: Person | null }) {
+export function ProfileDashboard({ account, socialCounts, person, sections }: { account: Account | null; socialCounts: SocialCounts; person: Person | null; sections: ViewTab[] }) {
   const tr = useTr()
   const [editing, setEditing] = useState(false)
   const [photoOpen, setPhotoOpen] = useState(false)
@@ -30,7 +30,7 @@ export function ProfileDashboard({ account, socialCounts, person }: { account: A
   if (!account)
     return (
       <DashboardShell>
-        <div data-plain>
+        <div data-plain data-own-profile>
           <SignInPrompt next="/profile">{tr("Sign in to keep your name, birth details and charts in a private account. You can use every chart and calculation without one.")}</SignInPrompt>
         </div>
       </DashboardShell>
@@ -49,13 +49,18 @@ export function ProfileDashboard({ account, socialCounts, person }: { account: A
   if (editing && details)
     return (
       <DashboardShell>
-        <div data-plain className="mx-auto max-w-2xl"><EditProfile account={account} details={details} onClose={() => setEditing(false)} /></div>
+        <div data-plain data-own-profile className="mx-auto max-w-2xl"><EditProfile account={account} details={details} onClose={() => setEditing(false)} /></div>
       </DashboardShell>
     )
 
   return (
     <DashboardShell>
-      <div data-plain className="mx-auto max-w-4xl space-y-8 text-stone-900">
+      <div data-plain data-own-profile className="mx-auto max-w-7xl space-y-8 text-stone-900">
+        <p className="text-sm text-stone-600">
+          {!person ? tr("Only you can see this page.") : person.restricted ? tr("Your profile is restricted: nobody else can see it.") : <>{tr("Visible to:")} <b>{tr(AUDIENCES[person.audience ?? "private"])}</b></>}{" "}
+          <Link href={person?.restricted ? "/account/appeal" : person ? "/account/professional/privacy" : "/account/professional"} className="font-medium text-amber-800 hover:underline">{person?.restricted ? tr("Read why, or appeal") : person ? tr("Change this") : tr("Create your public profile")}</Link>
+        </p>
+        {person?.cover && <div className="relative aspect-[4/1] overflow-hidden rounded-2xl"><Image src={imageHref(person.slug, "cover", person.cover)} alt="" fill unoptimized priority className="object-cover" /></div>}
         <header className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-5 gap-y-5 sm:gap-x-14">
           <div className="sm:row-span-3 sm:px-6">
             <button
@@ -73,10 +78,10 @@ export function ProfileDashboard({ account, socialCounts, person }: { account: A
             </button>
           </div>
           <div className="flex min-w-0 flex-col items-start gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-5">
-            <h1 className="min-w-0 break-words text-xl font-semibold tracking-tight sm:text-2xl">{name}</h1>
+            <div className="min-w-0"><h1 className="break-words text-xl font-semibold tracking-tight sm:text-2xl">{name}</h1>{account.username && <p className="break-all text-sm text-stone-600">@{account.username}</p>}</div>
             <div className="flex flex-wrap gap-2">
               {edit && <button type="button" onClick={edit} className={BUTTON}>{tr("Edit profile")}</button>}
-              {person && <Link href={personHref(person.slug)} className={BUTTON}>{tr("View profile")}</Link>}
+              {person && <Link href="/account/professional/preview" className={BUTTON}>{tr("Preview")}</Link>}
             </div>
           </div>
           <ul className="col-span-2 flex justify-around border-y border-stone-200 py-3 text-center text-stone-700 sm:col-span-1 sm:col-start-2 sm:justify-start sm:gap-10 sm:border-0 sm:py-0 sm:text-left">
@@ -90,8 +95,8 @@ export function ProfileDashboard({ account, socialCounts, person }: { account: A
           </ul>
           <div className="col-span-2 min-w-0 space-y-1.5 leading-relaxed text-stone-800 sm:col-span-1 sm:col-start-2">
             {(person?.headline || details?.profession) && <p className="font-semibold text-stone-900">{person?.headline || details?.profession}</p>}
-            {preferences.bio ? (
-              <p className="max-w-prose whitespace-pre-line break-words">{preferences.bio}</p>
+            {person?.biography || preferences.bio ? (
+              <p className="max-w-prose whitespace-pre-line break-words">{person?.biography || preferences.bio}</p>
             ) : (
               edit && <button type="button" onClick={edit} className="text-left text-stone-500 hover:text-stone-900">{tr("Add a bio to tell people about yourself.")}</button>
             )}
@@ -106,11 +111,13 @@ export function ProfileDashboard({ account, socialCounts, person }: { account: A
           <ViewTabs
             label="Your profile"
             tabs={[
+              ...sections,
               {
                 id: "about", label: "About", icon: <UserRound aria-hidden />, panel: (
-                  <div className="space-y-10">
+                  <div className="grid items-start gap-x-14 gap-y-10 xl:grid-cols-2">
                     <Group title="Personal">
                       <Row label="Name" value={account.name} onEdit={edit} />
+                      {account.username && <Row label="Username" value={`@${account.username}`} href="/account/professional" />}
                       <Row label="Email" value={account.email} />
                       <Row label="Phone" value={details.phone} onEdit={edit} note="Only you can see this" />
                       <Row label="Location" value={preferences.location} onEdit={edit} />

@@ -81,6 +81,11 @@ const Fact = ({ label, children }: { label: string; children: React.ReactNode })
   </div>
 )
 
+/** A file is downloaded by the browser; guests go to the sign-in page without a page load. */
+function FileLink({ href, path, children }: { href: string | null; path: string; children: React.ReactNode }) {
+  return href ? <a href={href} className={btn("plain")}>{children}</a> : <Link href={`/login?next=${encodeURIComponent(path)}`} className={btn("plain")}>{children}</Link>
+}
+
 export default async function PaperPage({ params, searchParams }: Props) {
   const [{ slug }, query] = await Promise.all([params, searchParams])
   const [p, me, facets] = await Promise.all([load(slug), getMe(), tryUser<Facets>("research_facets").catch(() => null)])
@@ -148,7 +153,7 @@ export default async function PaperPage({ params, searchParams }: Props) {
               {!sample && <CiteButton paper={citation} />}
               <ShareButton title={p.title} />
               {!sample && <BookmarkButton paper={p.id} on={p.bookmarked} signedIn={!!me} path={path} />}
-              {p.downloadable && <a href={me ? `/api/research/papers/${p.id}/file` : `/login?next=${encodeURIComponent(path)}`} className={btn("plain")}><Download aria-hidden /><T>Download PDF</T></a>}
+              {p.downloadable && <FileLink href={me ? `/api/research/papers/${p.id}/file` : null} path={path}><Download aria-hidden /><T>Download PDF</T></FileLink>}
             </div>
           </header>
 
@@ -256,7 +261,7 @@ export default async function PaperPage({ params, searchParams }: Props) {
                 {p.supplements.map((s) => (
                   <li key={s.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
                     <div className="min-w-0"><p className="font-medium text-stone-900">{s.title}</p><p className="break-all text-sm text-stone-600">{s.filename}, {Math.max(1, Math.round(s.bytes / 1024))} KB</p></div>
-                    <a href={me ? `/api/research/papers/${p.id}/file?supplement=${s.id}` : `/login?next=${encodeURIComponent(path)}`} className={btn("plain")}><Download aria-hidden />{me ? <T>Download</T> : <T>Sign in to download</T>}</a>
+                    <FileLink href={me ? `/api/research/papers/${p.id}/file?supplement=${s.id}` : null} path={path}><Download aria-hidden />{me ? <T>Download</T> : <T>Sign in to download</T>}</FileLink>
                   </li>
                 ))}
               </ul>

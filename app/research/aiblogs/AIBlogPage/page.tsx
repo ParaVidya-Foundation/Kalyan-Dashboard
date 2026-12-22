@@ -166,12 +166,12 @@ export default function AIBlogPage() {
           "
         >
           {/* LEFT — THE BLOG */}
-          <div className="order-2 lg:order-1">
+          <div className="min-w-0">
             <AIBlogLayout post={featuredPost} />
           </div>
 
           {/* RIGHT — SIDEBAR (Visible from start) */}
-          <aside className="order-1 lg:order-2 lg:sticky lg:top-24 space-y-8">
+          <aside className="lg:sticky lg:top-24 space-y-8">
 
             {/* RECENT POSTS */}
             <motion.div

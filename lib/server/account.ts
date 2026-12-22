@@ -11,6 +11,7 @@ export type Account = {
   id: string
   email: string | null
   name: string | null
+  username: string | null
   avatarUrl: string | null
   roles: string[]
   memberSince: string
@@ -37,6 +38,7 @@ export async function getAccount(): Promise<Account | null> {
     id: user.id,
     email: user.email,
     name: user.name,
+    username: user.username,
     avatarUrl: user.avatarUrl,
     roles: user.roles,
     memberSince: data.created_at,

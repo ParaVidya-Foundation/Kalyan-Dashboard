@@ -1,27 +1,20 @@
 import type { Metadata } from "next"
-import { ProfileDashboard } from "@/components/users/profile-dashboard"
-import { getAccount } from "@/lib/server/account"
+import { redirect } from "next/navigation"
+import { OwnProfile } from "@/app/profile/own-profile"
 import type { Person } from "@/lib/connect/types"
+import { personHref } from "@/lib/research/types"
 import { loadMe } from "@/lib/server/connect/me"
 import { asUser } from "@/lib/server/research/db"
+import { getSessionUser } from "@/lib/server/session"
 
 export const metadata: Metadata = { title: "Profile", robots: { index: false, follow: false } }
 export const dynamic = "force-dynamic"
 
-export default async function ProfilePage() {
-  const [account, me] = await Promise.all([getAccount(), loadMe().catch(() => null)])
-  const count = (view: string) => asUser<{ total: number }>("connect_network", { p_view: view, p_page: 1 }).then((r) => r.total).catch(() => null)
-  const slug = account && me?.profile?.slug
-  const [followers, following, person] = account
-    ? await Promise.all([count("followers"), count("following"), slug ? asUser<Person | null>("connect_person", { p_slug: slug }).catch(() => null) : null])
-    : [null, null, null]
-
-  return (
-    <ProfileDashboard
-      key={account?.id ?? "guest"}
-      account={account}
-      socialCounts={{ followers, following }}
-      person={person}
-    />
-  )
+/** The old address of your own profile: it leads to /username. Guests are asked to sign in here. */
+export default async function ProfilePage({ searchParams }: { searchParams: Promise<{ tab?: string }> }) {
+  const [user, { tab }] = await Promise.all([getSessionUser(), searchParams])
+  if (user?.status === "active" && user.username) redirect(`${personHref(user.username)}${typeof tab === "string" ? `?tab=${encodeURIComponent(tab)}` : ""}`)
+  // The database has no usernames yet (migration 20261222100000): show the profile here, as before.
+  const slug = user && (await loadMe().catch(() => null))?.profile?.slug
+  return <OwnProfile person={slug ? await asUser<Person | null>("connect_person", { p_slug: slug }).catch(() => null) : null} />
 }

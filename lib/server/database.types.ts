@@ -56,6 +56,7 @@ export type Database = {
       profiles: {
         Row: {
           id: string
+          username: string
           display_name: string | null
           avatar_url: string | null
           locale: string
@@ -259,6 +260,25 @@ export type Database = {
         Row: { id: number; slug: string; data: Json; status: "draft" | "published"; hidden: boolean; actor_id: string | null; note: string | null; created_at: string }
         Insert: { slug: string; data: Json; status: "draft" | "published"; hidden?: boolean; actor_id?: string | null; note?: string | null }
         Update: never
+        Relationships: []
+      }
+      // ---- Lo Shu grid (20261224100000). Content: server only. Reports: written by the server, read and deleted by their owner.
+      numerology_content: {
+        Row: { kind: string; key: string; published: Json | null; draft: Json | null; hidden: boolean; updated_by: string | null; created_at: string; updated_at: string }
+        Insert: { kind: string; key: string; published?: Json | null; draft?: Json | null; hidden?: boolean; updated_by?: string | null }
+        Update: { published?: Json | null; draft?: Json | null; hidden?: boolean; updated_by?: string | null }
+        Relationships: []
+      }
+      numerology_content_revisions: {
+        Row: { id: number; kind: string; key: string; action: string; data: Json | null; actor_id: string | null; note: string | null; created_at: string }
+        Insert: { kind: string; key: string; action: string; data?: Json | null; actor_id?: string | null; note?: string | null }
+        Update: never
+        Relationships: []
+      }
+      numerology_reports: {
+        Row: { id: string; user_id: string; label: string; birth_date: string; method_id: string; method_version: number; content_version: string; report: Json; share_token: string | null; share_date: boolean; created_at: string }
+        Insert: { user_id: string; label: string; birth_date: string; method_id: string; method_version: number; content_version: string; report: Json }
+        Update: { label?: string; share_token?: string | null; share_date?: boolean }
         Relationships: []
       }
     }

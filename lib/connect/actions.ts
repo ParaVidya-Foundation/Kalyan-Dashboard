@@ -4,7 +4,7 @@ import { computeBirthChart } from "@/lib/astro/chart"
 import type { ChangeResult } from "@/lib/research/types"
 import { listAccountCharts } from "@/lib/server/profile-data"
 import { asUser, ResearchError } from "@/lib/server/research/db"
-import { BODIES, birthSchema, CHANGES, type BirthInput, type ChangeInput, type ChangeName } from "./types"
+import { BODIES, birthSchema, CHANGES, type BirthInput, type ChangeInput, type ChangeName, type Kind, type ProfileAudience } from "./types"
 
 async function run(name: string, work: () => Promise<unknown>): Promise<ChangeResult> {
   try {
@@ -46,4 +46,20 @@ export async function shareBirth(input: BirthInput): Promise<ChangeResult> {
     }
     return asUser("connect_birth_save", { p: { ...parsed.data, signs } })
   })
+}
+
+/**
+ * From the first-run setup: show some birth details on a professional profile. A profile is made for
+ * this when there is none yet. Everyone can see a new one unless the person chose
+ * otherwise in the same step; `audience` is null when they left it alone. No birth detail is shared unless a detail was set to something other than private.
+ */
+export async function showcaseBirth(name: string, kind: Kind, audience: ProfileAudience | null, input: BirthInput): Promise<ChangeResult> {
+  const join = CHANGES.join.input.safeParse({ p_name: name, p_kind: kind })
+  if (!join.success) return { ok: false, message: join.error.issues[0]?.message ?? "Please check the form." }
+  const made = await run("join", async () => {
+    await asUser("connect_join", join.data)
+    // Only the choice made in this step; an existing profile keeps its setting unless one was made.
+    if (audience) await asUser("connect_audience_set", { p_audience: CHANGES.profileAudience.input.parse({ p_audience: audience }).p_audience })
+  })
+  return made.ok ? shareBirth(input) : made
 }

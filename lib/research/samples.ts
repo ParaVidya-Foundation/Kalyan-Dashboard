@@ -1,21 +1,16 @@
-import type { Person } from "@/lib/connect/types"
 import type { Facets, Paper, PaperCard, Policies, PublicAuthor, ResearchType } from "./types"
 
 /**
- * Placeholder papers and authors, shown only while the research library can't be reached: its migrations
+ * Placeholder papers, shown only while the research library can't be reached: its migrations
  * aren't applied yet, or the database is down (tryUser in lib/server/research/db.ts). These people don't
  * exist and the papers report no findings, so every page marks them as examples and keeps them out of
- * search engines.
+ * search engines. Their authors have no profile: no example person is ever shown as a member.
  */
 const PREFIX = "sample-"
 export const isSample = (slug: string) => slug.startsWith(PREFIX)
 
 const AT = "2026-12-18T00:00:00.000Z"
-const PEOPLE = [
-  { slug: "sample-asha", name: "Asha Sample", kind: "researcher", systems: ["parashari"], expertise: ["Jupiter", "Psychology"] },
-  { slug: "sample-rohan", name: "Rohan Sample", kind: "teacher", systems: ["parashari", "jaimini"], expertise: ["Nakshatras", "Moon"] },
-  { slug: "sample-meera", name: "Meera Sample", kind: "author", systems: ["parashari"], expertise: ["Pitra Dosh", "Classical texts"] },
-] as const
+const PEOPLE = [{ name: "Example author A" }, { name: "Example author B" }, { name: "Example author C" }] as const
 
 const SUBJECTS = [
   { slug: "planets", name: "Planets", description: null },
@@ -57,7 +52,7 @@ const PAPERS: Sample[] = [
   },
 ]
 
-const author = (i: number): PublicAuthor => ({ name: PEOPLE[i].name, affiliation: null, orcid: null, corresponding: false, profile: PEOPLE[i].slug, verified: false })
+const author = (i: number): PublicAuthor => ({ name: PEOPLE[i].name, affiliation: null, orcid: null, corresponding: false, profile: null, verified: false })
 const card = (p: Sample): PaperCard => ({
   id: p.slug, slug: p.slug, title: p.title, abstract: p.abstract, authors: p.by.map(author), type: p.type, categories: [p.category], tags: [], language: "en", licence: "cc-by-4.0",
   publishedAt: AT, peerReviewed: false, retracted: false, reads: 0, version: 1, pages: 1,
@@ -82,20 +77,6 @@ function paper(slug: unknown): Paper | null {
   } : null
 }
 
-function person(slug: unknown): Person | null {
-  const i = PEOPLE.findIndex((x) => x.slug === slug)
-  if (i < 0) return null
-  const p = PEOPLE[i]
-  const publications = PAPERS.filter((x) => x.by.includes(i)).map(card)
-  return {
-    id: p.slug, slug: p.slug, name: p.name, kind: p.kind, headline: "Example profile", affiliation: null, city: null, country: null, systems: [...p.systems], expertise: [...p.expertise], photo: null,
-    marks: { email: false, identity: false, affiliation: false, qualification: false }, papers: publications.length, own: false, audience: null, restricted: false, indexed: false, joinedAt: AT, cover: null,
-    biography: "This person doesn't exist. The profile shows how an author's page looks.", interests: [], education: [], experience: [], affiliations: [], languages: ["en"], links: [], orcid: null,
-    credentials: [], skills: [], birth: null, allowFollow: false, following: false, blocked: false, allowConnect: false, relation: "none", followers: null, connections: null, reads: null, mutual: [],
-    publications, posts: [], coauthors: [], projects: [], achievements: [],
-  }
-}
-
 const facets = (): Facets => ({ categories: SUBJECTS.map((s) => ({ ...s, count: PAPERS.filter((p) => p.category === s.slug).length })), tags: [], total: PAPERS.length })
 const policies = (): Policies => ({
   minReviewers: 2, submissionsOpen: false, maxFileMb: 20, maxPages: 100,
@@ -112,7 +93,6 @@ export function sampleAnswer(fn: string, args: object): unknown {
     case "research_facets": return facets()
     case "research_search": return search(a.p ?? {})
     case "research_paper": return paper(a.p_slug)
-    case "connect_person": return person(a.p_slug)
     case "research_policy_list": return policies()
     default: return null
   }

@@ -9,13 +9,13 @@ import { existsSync, readFileSync } from "node:fs"
 import ts from "typescript"
 
 /** Outside the translated interface: see docs/i18n.md for why each is in English. */
-const ENGLISH_ONLY = /^(app\/(api|auth|store|Cart|privacy|terms|layout)|components\/(store|seo|ui|common|education\/Book|cards\/cart)|app\/education\/(Books|chat)|components\/(theme-provider|providers)|components\/i18n\/i18n-sync)/
+const ENGLISH_ONLY = /^(app\/admin\/(blogs|numerology)|components\/numerology\/admin|app\/blogs\/(write|new|edit)|components\/blogs\/(studio|desk)|app\/(api|auth|store|Cart|privacy|terms|layout)|components\/(store|seo|ui|common|education\/Book|cards\/cart)|app\/education\/(Books|chat)|components\/(theme-provider|providers)|components\/i18n\/i18n-sync)/
 /** Articles, papers, quizzes and other sample content: only their buttons and labels are translated. */
 const CONTENT = /research|education|SavedPaper|document-card|test-card/
 /** Shared data whose text reaches the screen. */
 const DATA = [
   "lib/nav/modules.ts", "lib/viz/planets.ts", "lib/account/actions.ts", "lib/account/details.ts", "lib/account/preferences.ts", "lib/account/profile-actions.ts", "lib/account-charts.ts",
-  "lib/connect/types.ts", "lib/connect/messages.ts", "lib/auth/actions.ts", "lib/auth/messages.ts", "lib/auth/schemas.ts", "lib/birth-form.ts", "lib/api-helpers.ts", "lib/services/http.ts", "lib/server/profile-data.ts", "lib/astro/schema.ts", "lib/astro/options.ts",
+  "lib/connect/types.ts", "lib/connect/messages.ts", "lib/education/actions.ts", "lib/auth/actions.ts", "lib/auth/messages.ts", "lib/auth/schemas.ts", "lib/birth-form.ts", "lib/api-helpers.ts", "lib/services/http.ts", "lib/server/profile-data.ts", "lib/astro/schema.ts", "lib/astro/options.ts",
 ]
 
 const PROSE = /[A-Za-z]{2}/
@@ -24,7 +24,7 @@ const CLASSES = /(^|\s)(flex|grid|block|inline|absolute|relative|sticky|fixed|te
 const ATTR_SKIP = /class|style|href|src|key|^id$|^d$|points|transform|viewBox|path|type|name$|role|autoComplete|sizes|fill|stroke|anchor|initial|target|rel|variant|size|tone|value|mode|method|lang|xmlns|accept|inputMode|preserveAspect|content|family|layout|side|align|offset/i
 
 /** Selectors, lengths and id suffixes that look like words. */
-const NOT_TEXT = /^(-?\d+px|\(min-width.*|\[[\w-]+\]|input, textarea.*|\{\w+\}-\w+|outline-none .*|persona, profession.*)$/
+const NOT_TEXT = /^(\.\/\S+|-?\d+px|\(min-width.*|\[[\w-]+\]|input, textarea.*|\{\w+\}-\w+|outline-none .*|persona, profession.*)$/
 /** Names, addresses and text that only developers see. */
 const NAMES = new Set(["Kalyan", "en-IN", "support@kalyan.com", "ApiError", "Request body too large", "Request body must be valid JSON", "Invalid request", "© {value} PARAVIDYA FOUNDATION"])
 

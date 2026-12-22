@@ -16,7 +16,7 @@ export const dashboardNavLinks: DashboardNavLink[] = [
   { label: "Settings", href: "/settings", icon: "Settings" },
   { label: "Tests", href: "/education/test", icon: "ScrollText" },
   { label: "Kundlis", href: "/KundliCloud", icon: "Layers" },
-  { label: "Saved Papers", href: "/SavedPaper", icon: "BookMarked" },
+  { label: "Saved Papers", href: "/research/my/library", icon: "BookMarked" },
 ]
 
 export type CartItem = {

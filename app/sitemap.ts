@@ -1,4 +1,6 @@
 import type { MetadataRoute } from "next"
+import { articleHref } from "@/lib/blogs/types"
+import { STAGES } from "@/lib/education/course"
 import { SITE_URL } from "@/lib/site"
 import { paperHref, personHref } from "@/lib/research/types"
 import { publishedEntries } from "@/lib/server/library"
@@ -18,6 +20,8 @@ const ROUTES = [
   "/education/Books",
   "/education/test",
   "/education/test/Roadmap",
+  ...STAGES.map((s) => `/education/test/Roadmap/${s.id}`),
+  "/blogs",
   "/research",
   "/research/blogs",
   "/research/aiblogs",
@@ -36,6 +40,7 @@ const ROUTES = [
   ...DIVISIONAL.map((d) => `/charts/d${d}`),
   "/panchang",
   "/muhurta",
+  "/numerology/lo-shu-grid",
   "/dasha",
   "/dasha/vimshottari",
   "/dasha/yogini",
@@ -52,6 +57,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // Without a database (or before its migrations) the fixed pages are still listed.
   const research = await asServer<{ papers: Listed; people: Listed; posts: Listed }>("research_sitemap").catch(() => ({ papers: [], people: [], posts: [] }))
   const listed = (items: Listed, href: (slug: string) => string): MetadataRoute.Sitemap => items.map(({ slug, at }) => ({ url: `${SITE_URL}${href(slug)}`, lastModified: new Date(at) }))
+  const articles = await asServer<Listed>("blog_sitemap").catch((): Listed => [])
   const library = await publishedEntries()
   return [
     ...ROUTES.map((route) => ({
@@ -62,6 +68,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...library.map(({ slug, updatedAt }) => ({ url: `${SITE_URL}/education/library/${slug}`, ...(updatedAt && { lastModified: new Date(updatedAt) }) })),
     ...listed(research.papers, paperHref),
     ...listed(research.people, personHref),
+    ...listed(articles, articleHref),
     ...listed(research.posts, (slug) => `/research/posts/${slug}`),
   ]
 }

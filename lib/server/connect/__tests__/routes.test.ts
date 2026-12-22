@@ -79,7 +79,7 @@ describe("covers", () => {
     expect(await seen()).toEqual([200, 200, 200, 404, 200])
     await save({ audience: "members" })
     expect(await seen()).toEqual([200, 200, 200, 404, 404])
-    await save({ audience: "connections" })
+    await save({ privacy: { cover: "followers" } })
     expect(await seen()).toEqual([200, 200, 404, 404, 404])
     await save({ audience: "private" })
     expect(await seen()).toEqual([200, 404, 404, 404, 404])
@@ -109,7 +109,7 @@ describe("the bell", () => {
     const response = await bell()
     const news = await response.json()
     expect(response.headers.get("cache-control")).toMatch(/no-store/)
-    expect([news.unread, news.items.map((n: any) => n.kind)]).toEqual([1, ["connect_accepted"]])
+    expect([news.unread, news.items.map((n: any) => n.kind)]).toEqual([1, ["follower"]])
     await as(stranger)
     expect((await (await bell()).json()).unread).toBe(0)
   })
@@ -129,10 +129,15 @@ describe("actions", () => {
   it("check what they are sent, and don't let one person act for another", async () => {
     const { change } = await actions()
     await as(null)
-    expect(await change("request", { p_user: stranger.id })).toMatchObject({ ok: false, needs: "sign-in" })
+    expect(await change("follow", { p_user: stranger.id, p_on: true })).toMatchObject({ ok: false, needs: "sign-in" })
     await as(stranger)
-    expect((await change("toString" as "request", { p_user: stranger.id })).ok).toBe(false)
-    expect((await change("request", { p_user: "not-an-id" })).ok).toBe(false)
+    expect((await change("toString" as "follow", { p_user: stranger.id, p_on: true })).ok).toBe(false)
+    expect((await change("follow", { p_user: "not-an-id", p_on: true })).ok).toBe(false)
+    expect((await change("username", { p_slug: "Not Valid!" })).ok).toBe(false)
+    expect((await change("profileAudience", { p_audience: "followers" as never })).ok).toBe(false)
+    // The answer is what the database stored.
+    expect(await change("follow", { p_user: owner.id, p_on: true })).toMatchObject({ ok: true, data: { following: true } })
+    expect(await change("follow", { p_user: owner.id, p_on: false })).toMatchObject({ ok: true, data: { following: false } })
     expect((await change("restrict", { p_user: owner.id, p_kind: "suspension", p_on: true, p_reason: "Because I say so" })).ok).toBe(false)
     expect((await change("profile", { p: { ...lab.profile("Sten"), links: [{ label: "x", url: "javascript:alert(1)" }] } as never })).ok).toBe(false)
   })
@@ -150,7 +155,7 @@ describe("actions", () => {
     await lab.sql(`insert into profile_details (user_id, birth_consent_at, birth_consent_version) values ('${owner.id}', now(), '2026-12-12') on conflict (user_id) do update set birth_consent_at = now(), birth_consent_version = '2026-12-12'`)
     expect(await saveAccountChart({ input, options: {} }, chart, true)).toBe("saved")
     // A sign sent along by the browser is ignored.
-    expect((await shareBirth({ ...share({ chart: "connections", placements: "public", show: ["Moon"] }), signs: { Moon: 11 } } as never))).toMatchObject({ ok: true })
+    expect((await shareBirth({ ...share({ chart: "followers", placements: "public", show: ["Moon"] }), signs: { Moon: 11 } } as never))).toMatchObject({ ok: true })
 
     const moon = chart.planets.find((p) => p.id === "Moon")!.sign
     const raw = async (who: User | "guest" | "server") => (await lab.call(who, "connect_person", { p_slug: owner.slug })).raw
@@ -161,7 +166,60 @@ describe("actions", () => {
   })
 })
 
+it("live updates answer 204 without an account, so the browser stops asking and polls instead", async () => {
+  await as(null)
+  const { GET } = await import("@/app/api/live/route")
+  expect((await GET(request())).status).toBe(204)
+})
+
 it("every translated answer is still one the database gives", () => {
-  const sql = ["20261218100200_research_functions", "20261219100000_connect_tables", "20261219100100_connect_functions"].map((f) => readFileSync(`supabase/migrations/${f}.sql`, "utf8")).join("\n")
+  const sql = ["20261218100200_research_functions", "20261219100000_connect_tables", "20261219100100_connect_functions", "20261221100000_connect_follow_only"].map((f) => readFileSync(`supabase/migrations/${f}.sql`, "utf8")).join("\n")
   expect([...REFUSALS, ...TITLES].filter((m) => !sql.includes(m.replace(/'/g, "''")))).toEqual([])
+})
+
+describe("live updates", () => {
+  /** Reads the stream until every wanted text came, or `ms` passed. */
+  async function hear(wanted: string[], act: () => Promise<unknown>, ms = 8000) {
+    const stop = new AbortController()
+    const { GET } = await import("@/app/api/live/route")
+    const response = await GET(new Request("http://localhost/api/live", { signal: stop.signal, headers: { host: "localhost", "x-real-ip": "203.0.113.9" } }))
+    if (response.status !== 200) return String(response.status)
+    const reader = response.body!.getReader(), text = new TextDecoder()
+    let heard = "", acted = false
+    const late = setTimeout(() => stop.abort(), ms)
+    while (!wanted.every((w) => heard.includes(w))) {
+      const { value, done } = await reader.read()
+      if (done) break
+      heard += text.decode(value)
+      if (!acted && heard.includes("event: ready")) { acted = true; await act() }
+    }
+    clearTimeout(late)
+    stop.abort()
+    return heard
+  }
+  it("tell the followed person at once, by name of the event only", async () => {
+    await as(stranger)
+    const heard = await hear(["event: bell", "event: network"], () => lab.good(friend, "connect_follow", { p_user: stranger.id, p_on: true }))
+    expect(heard).toMatch(/event: bell\ndata: 1/)
+    expect(heard).toMatch(/event: network\ndata: 1/)
+    expect(heard.match(/^data: .*$/gm)!.every((d) => d === "data: 1")).toBe(true)
+  })
+  it("never reach anybody else, and need an account", async () => {
+    await as(blocked)
+    expect(await hear(["event: bell"], () => lab.good(stranger, "connect_follow", { p_user: friend.id, p_on: true }), 1500)).not.toMatch(/event: (bell|network)/)
+    await as(null)
+    expect(await hear([], async () => {})).toBe("204")
+  })
+  it("a channel of another person is refused by the database's own policy", async () => {
+    const { createClient } = await import("@supabase/supabase-js")
+    const listen = async (topic: string) => {
+      const client = createClient(lab.local.env.SUPABASE_URL, lab.local.env.SUPABASE_PUBLISHABLE_KEY, { auth: { persistSession: false } })
+      await client.realtime.setAuth(lab.local.token(stranger, "aal1"))
+      const status = await new Promise<string>((resolve) => client.channel(topic, { config: { private: true } }).subscribe((s) => resolve(s)))
+      await client.removeAllChannels()
+      return status
+    }
+    expect(await listen(`user:${stranger.id}`)).toBe("SUBSCRIBED")
+    expect(await listen(`user:${owner.id}`)).toBe("CHANNEL_ERROR")
+  })
 })

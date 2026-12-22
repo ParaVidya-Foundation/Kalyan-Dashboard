@@ -12,6 +12,6 @@ export default defineConfig({
     },
   },
   test: {
-    exclude: ["**/node_modules/**", "**/.next/**", "**/.next-*/**", "VedAstro-master/**", "**/*.db.test.ts"],
+    exclude: ["**/node_modules/**", "**/.next/**", "**/.next-*/**", "VedAstro-master/**", "**/*.db.test.ts", "e2e/**"],
   },
 })

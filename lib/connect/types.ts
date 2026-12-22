@@ -4,7 +4,7 @@ import { isOrcid, webUrl, type PaperCard } from "@/lib/research/types"
 
 /** KALYAN Connect, shared by the server and the browser. The database checks all of this again (supabase/migrations/20261219*). */
 
-export const KINDS = { student: "Student", astrologer: "Astrologer", researcher: "Researcher", teacher: "Teacher", author: "Author", institution: "Institution" } as const
+export const KINDS = { member: "Member", student: "Student", astrologer: "Astrologer", researcher: "Researcher", teacher: "Teacher", author: "Author", institution: "Institution" } as const
 export type Kind = keyof typeof KINDS
 export const SYSTEMS = {
   parashari: "Parashari", jaimini: "Jaimini", kp: "KP system", tajika: "Tajika", nadi: "Nadi", "lal-kitab": "Lal Kitab", prashna: "Prashna", muhurta: "Muhurta", mundane: "Mundane astrology", western: "Western astrology",
@@ -16,11 +16,17 @@ export const LANGUAGES = {
 } as const
 export type Language = keyof typeof LANGUAGES
 
-export const AUDIENCES = { public: "Everyone", members: "Signed-in members", connections: "My connections", private: "Only me" } as const
+export const AUDIENCES = { public: "Everyone", members: "Signed-in members", followers: "My followers", private: "Only me" } as const
 export type Audience = keyof typeof AUDIENCES
+/** Who can see the profile at all. "Followers" alone would hide it from anyone who might follow. */
+export const PROFILE_AUDIENCES = { public: "Everyone", members: "Signed-in members", private: "Only me" } as const
+export type ProfileAudience = keyof typeof PROFILE_AUDIENCES
+/** Birth details: everyone, followers, or nobody. */
+export const BIRTH_AUDIENCES = { public: "Everyone", followers: "My followers", private: "Only me" } as const
+export type BirthAudience = keyof typeof BIRTH_AUDIENCES
 /** Parts of a profile with a setting of their own, and what applies until the owner chooses. */
 export const SECTIONS = {
-  photo: { label: "Profile photo", start: "private" },
+  photo: { label: "Profile photo", start: "public" },
   cover: { label: "Cover image", start: "public" },
   about: { label: "About", start: "public" },
   fields: { label: "Systems, expertise and interests", start: "public" },
@@ -28,13 +34,13 @@ export const SECTIONS = {
   education: { label: "Education", start: "public" },
   experience: { label: "Experience", start: "public" },
   affiliations: { label: "Affiliations", start: "public" },
-  location: { label: "City and country", start: "public" },
+  location: { label: "City, state and country", start: "public" },
   languages: { label: "Languages", start: "public" },
   links: { label: "Links and ORCID", start: "public" },
   projects: { label: "Projects", start: "public" },
   achievements: { label: "Achievements", start: "public" },
-  network: { label: "My connections, followers and who I follow", start: "private" },
-  mutual: { label: "Being shown as a mutual connection", start: "members" },
+  network: { label: "Lists of my followers and who I follow", start: "private" },
+  mutual: { label: "Being shown as a mutual follower", start: "members" },
 } as const satisfies Record<string, { label: string; start: Audience }>
 export type SectionKey = keyof typeof SECTIONS
 
@@ -45,8 +51,8 @@ export const BIRTH_PARTS = { date: "Date of birth", time: "Exact time of birth",
 export type BirthPart = keyof typeof BIRTH_PARTS
 
 export const TOPICS = {
-  followers: "New followers", connections: "Connection requests and answers", endorsements: "Endorsements", research: "New papers and articles by people I follow",
-  updates: "New affiliations of my connections", projects: "Project invitations, applications and credits",
+  followers: "New followers", endorsements: "Endorsements", research: "New papers and articles by people I follow",
+  updates: "New affiliations of people who follow each other with me", projects: "Project invitations, applications and credits",
 } as const
 export type Topic = keyof typeof TOPICS
 
@@ -57,8 +63,10 @@ export const NOTES: Record<string, string> = {
   decision_reject: "Your paper wasn't accepted", decision_reopen: "Your paper is open again", decision_approve: "Your paper was approved", decision_publish: "Your paper is published", decision_publish_direct: "Your paper is published",
   decision_publish_version: "A new version is published", decision_archive: "Your paper was archived", decision_restore: "Your paper is back", decision_note: "Message from the editors",
   article_published: "Your article is published", article_rejected: "Your article wasn't accepted", article_archived: "Your article was taken down",
+  blog_approved: "Your article was approved", blog_revision: "The editors ask for changes to your article", blog_rejected: "Your article wasn't accepted", blog_published: "Your article is published", blog_scheduled: "Your article has a publication date",
+  blog_unpublished: "Your article was taken down", blog_edited: "An editor changed your article", blog_removed: "Your article was deleted",
   new_paper: "New paper by someone you follow", new_article: "New article by someone you follow",
-  follower: "Started following you", connect_request: "Wants to connect with you", connect_accepted: "Accepted your request", endorsed: "Endorsed a skill of yours", profile_update: "Has a new affiliation",
+  follower: "Started following you", endorsed: "Endorsed a skill of yours", profile_update: "Has a new affiliation",
   project_apply: "Someone is interested in your project", project_invited: "You are invited to a project", project_answer: "News about a project", project_credit: "Please confirm your credit",
   project_decision_open: "Your project is listed", project_decision_rejected: "Your project wasn't listed", project_decision_removed: "Your project was taken down",
   credential_verified: "We checked your credential", credential_declined: "We couldn't confirm your credential", credential_revoked: "A check was withdrawn", mark_added: "A check was added to your profile", mark_removed: "A check was removed from your profile",
@@ -114,17 +122,20 @@ export const profileSchema = z.object({
   education: z.array(entry).max(12),
   experience: z.array(entry).max(12),
   city: optional(80),
+  region: optional(80),
   country: optional(80),
   orcid: optional(60).transform((v) => v?.replace(/^https?:\/\/orcid\.org\//, "") ?? null).refine((v) => v === null || isOrcid(v), "That isn't a valid ORCID iD."),
   links: z.array(z.object({ label: text(40).pipe(z.string().min(1, EMPTY_ROW)), url: webUrl })).max(6),
-  audience,
+  audience: enumOf(PROFILE_AUDIENCES),
   privacy: z.partialRecord(enumOf(SECTIONS), audience),
   showMetrics: z.boolean(),
   allowFollow: z.boolean(),
-  allowConnect: z.boolean(),
 })
 export type ProfileInput = z.input<typeof profileSchema>
-export const birthSchema = z.object({ date: audience, time: audience, place: audience, chart: audience, placements: audience, show: unique(z.enum(BODIES), 10) })
+const birthAudience = enumOf(BIRTH_AUDIENCES)
+export const birthSchema = z.object({ date: birthAudience, time: birthAudience, place: birthAudience, chart: birthAudience, placements: birthAudience, show: unique(z.enum(BODIES), 10) })
+/** Usernames: what the database accepts, checked here first for a quick answer. */
+export { USERNAME } from "@/lib/usernames"
 export type BirthInput = z.input<typeof birthSchema>
 export const projectSchema = z.object({
   title: text(160).pipe(z.string().min(8, "The title needs at least 8 characters.")),
@@ -141,13 +152,14 @@ const note = optional(1000)
 export const CHANGES = {
   join: { fn: "connect_join", input: z.object({ p_name: text(100).pipe(z.string().min(2, "Please enter your name.")), p_kind: enumOf(KINDS) }) },
   profile: { fn: "connect_profile_save", input: z.object({ p: profileSchema }) },
-  request: { fn: "connect_request", input: z.object({ p_user: uuid }) },
-  answer: { fn: "connect_answer", input: z.object({ p_user: uuid, p_accept: z.boolean() }) },
-  disconnect: { fn: "connect_remove", input: z.object({ p_user: uuid }) },
+  username: { fn: "connect_username_set", input: z.object({ p_slug: text(30).pipe(z.string().min(3, "A username has 3 to 30 letters, digits or single hyphens.").regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, "A username has 3 to 30 letters, digits or single hyphens.")) }) },
+  profileAudience: { fn: "connect_audience_set", input: z.object({ p_audience: enumOf(PROFILE_AUDIENCES) }) },
+  follow: { fn: "connect_follow", input: z.object({ p_user: uuid, p_on: z.boolean() }) },
+  removeFollower: { fn: "connect_follower_remove", input: z.object({ p_user: uuid }) },
   endorse: { fn: "connect_endorse", input: z.object({ p_user: uuid, p_skill: text(60), p_on: z.boolean() }) },
   hideEndorsement: { fn: "connect_endorsement_hide", input: z.object({ p_endorser: uuid, p_skill: text(60) }) },
   read: { fn: "connect_notification_read", input: z.object({ p_id: z.number().int().positive().nullable(), p_read: z.boolean() }) },
-  mute: { fn: "connect_mute", input: z.object({ p_muted: unique(enumOf(TOPICS), 6) }) },
+  mute: { fn: "connect_mute", input: z.object({ p_muted: unique(enumOf(TOPICS), 5) }) },
   credential: {
     fn: "connect_credential_add",
     input: z.object({
@@ -181,35 +193,39 @@ export type ChangeInput<N extends ChangeName> = z.input<(typeof CHANGES)[N]["inp
 // ---------------------------------------------------------------- output of the database functions
 export type Marks = { email: boolean; identity: boolean; affiliation: boolean; qualification: boolean }
 export type Card = {
-  id: string; slug: string; name: string; kind: Kind; headline: string | null; affiliation: string | null; city: string | null; country: string | null; systems: System[]; expertise: string[]
+  id: string; slug: string; name: string; kind: Kind; headline: string | null; affiliation: string | null; city: string | null; region: string | null; country: string | null; systems: System[]; expertise: string[]
   photo: string | null; marks: Marks; papers: number
 }
 /** Someone whose profile the viewer may not see, but whom they have to be able to answer or let go. */
-export type Contact = (Card | { id: string; slug: null; name: string; kind: Kind; headline: string | null }) & { since?: string }
+export type Contact = (Card | { id: string; slug: null; name: string | null; kind: Kind; headline: string | null }) & { since?: string; following?: boolean; followsYou?: boolean }
 export type Named = { name: string; slug: string }
 export type Entry = { title: string; place?: string; from?: string; to?: string }
 export type Birth = { date?: string; time?: string; place?: string; chart?: Record<Body, number>; placements?: Partial<Record<Body, number>> }
-export type Relation = "none" | "sent" | "received" | "connected"
 export type Person = Card & {
   own: boolean; audience: Audience | null; restricted: boolean; indexed: boolean; joinedAt: string; cover: string | null; biography: string | null; interests: string[]; education: Entry[]; experience: Entry[]
   affiliations: { name: string; role?: string }[]; languages: Language[]; links: { label: string; url: string }[]; orcid: string | null
   credentials: { title: string; issuer: string | null; year: number | null; checkedAt: string }[]
   skills: { skill: string; count: number; mine: boolean; by: (Named & { id: string })[] }[]
-  birth: Birth | null; allowFollow: boolean; following: boolean; blocked: boolean; allowConnect: boolean; relation: Relation; followers: number | null; connections: number | null; reads: number | null
-  mutual: Named[]; publications: PaperCard[]; posts: { slug: string; title: string; summary: string; publishedAt: string }[]; coauthors: (Named & { papers: number })[]
+  birth: Birth | null; allowFollow: boolean; following: boolean; followsYou: boolean; blocked: boolean; followers: number | null; followingCount: number | null; lists: boolean; reads: number | null
+  mutual: { count: number; names: Named[] }; publications: PaperCard[]; posts: { slug: string; title: string; summary: string; publishedAt: string }[]; coauthors: (Named & { papers: number })[]
   projects: { slug: string; title: string; status: ProjectStatus; lead: boolean; role?: string | null; credits: Credit[]; updatedAt: string }[]
   achievements: { key: string; at: string | null }[]
 }
+/** An old username: where the profile is now. */
+export type Moved = { moved: string }
 export type Found<T> = { total: number; items: T[] }
-export type Suggested = Card & { why: { mutual: number; coauthor: boolean; systems: System[]; topics: string[]; place: boolean } }
+export type Listed = Card & { following: boolean; mutual: number }
+export type Suggested = Listed & { why: { mutual: number; coauthor: boolean; systems: System[]; topics: string[]; place: boolean } }
 export type Suggestions = { people: Suggested[]; papers: PaperCard[] }
-export type NetworkView = "connections" | "received" | "sent" | "followers" | "following" | "blocked"
+export type NetworkView = "followers" | "following" | "mutual" | "blocked"
 export type Network = Found<Contact> & { shown: number }
 export type Credential = { id: string; kind: keyof typeof CREDENTIAL_KINDS; title: string; issuer: string | null; year: number | null; status: keyof typeof CREDENTIAL_STATUS; note: string | null; createdAt: string }
-export type MyProfile = ProfileInput & { slug: string; cover: string | null; restricted: boolean; marks: Marks; privacy: Partial<Record<SectionKey, Audience>> }
-export type MyBirth = Record<BirthPart, Audience> & { show: Body[]; current: boolean }
-export type Me = { id: string; email: boolean; hasChart: boolean; photo: string | null; requests: number; profile: MyProfile | null; birth: MyBirth | null; credentials: Credential[] }
+export type MyProfile = Omit<ProfileInput, "audience"> & { audience: ProfileAudience; slug: string; cover: string | null; restricted: boolean; marks: Marks; privacy: Partial<Record<SectionKey, Audience>> }
+export type MyBirth = Record<BirthPart, BirthAudience> & { show: Body[]; current: boolean }
+export type Me = { id: string; email: boolean; hasChart: boolean; photo: string | null; profile: MyProfile | null; birth: MyBirth | null; credentials: Credential[] }
 export type Note = { id: number; kind: string; title: string; href: string; read: boolean; createdAt: string }
+/** What connect_follow answers: the state as stored. */
+export type FollowState = { following: boolean; followsYou: boolean; followers: number | null }
 export type BellNews = { unread: number; items: Note[] }
 export type Notes = BellNews & { muted: Topic[] }
 export type Standing = { suspended: boolean; restricted: boolean; reason: string | null; appeals: { status: "open" | "granted" | "refused"; message: string; note: string | null; createdAt: string; decidedAt: string | null }[] }

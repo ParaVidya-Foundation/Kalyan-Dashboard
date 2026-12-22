@@ -25,13 +25,15 @@ export default function SettingsClient({ account }: { account: Account | null })
   return (
     <DashboardShell title="Settings" description="Your account, chart defaults, security and data.">
       {account ? (
-        <>
+        <div className="@container">
+        <div className="grid items-start gap-6 @5xl:grid-cols-2 @5xl:[&>:last-child]:col-span-2">
           <AccountSection account={account} />
           <ChartSection prefs={account.preferences} />
           <EmailSection prefs={account.preferences} />
           <SecuritySection />
           <DataSection account={account} />
-        </>
+        </div>
+        </div>
       ) : (
         <SignInPrompt next="/settings">{tr("Sign in to set your chart defaults, change your password, or download and delete your data.")}</SignInPrompt>
       )}
@@ -60,7 +62,7 @@ function AccountSection({ account }: { account: Account }) {
           save({ name, timezone })
         }}
       >
-        <div className="grid gap-4 md:grid-cols-2">
+        <div className="grid gap-4 grid-cols-[repeat(auto-fit,minmax(min(100%,14rem),1fr))]">
           <Field label="Full name" name="name" autoComplete="name" maxLength={80} value={name} onChange={(e) => setName(e.target.value)} error={result?.fieldErrors?.name} />
           <Field label="Email" name="email" type="email" value={account.email ?? ""} readOnly className="bg-gray-50 text-gray-600" hint="Your sign-in email. It can't be changed here yet." />
           <SelectField label="Time zone" value={timezone} options={options} onChange={setTimezone} hint="For dates on your profile. Charts always use the birth place's time zone." />
@@ -86,7 +88,7 @@ function ChartSection({ prefs }: { prefs: Preferences }) {
           save(form)
         }}
       >
-        <div className="grid gap-4 md:grid-cols-2">
+        <div className="grid gap-4 grid-cols-[repeat(auto-fit,minmax(min(100%,14rem),1fr))]">
           <SelectField label="Chart style" value={form.chartStyle} options={CHART_STYLES} onChange={set("chartStyle")} />
           {english && <SelectField label="Planet names in charts" value={form.locale} options={CHART_LANGUAGES} onChange={set("locale")} />}
           <SelectField label="Ayanamsa" value={form.ayanamsa} options={AYANAMSA_OPTIONS} onChange={set("ayanamsa")} />
@@ -144,7 +146,7 @@ function SecuritySection() {
     start(async () => setResult(await signOutOthersAction().catch((): AccountResult => ({ ok: false, message: "Couldn't reach the server. Please try again." }))))
   return (
     <Panel eyebrow="Security" title="Password and devices" icon={<Lock className={ICON} aria-hidden />}>
-      <div className="grid gap-4 md:grid-cols-2">
+      <div className="grid gap-4 grid-cols-[repeat(auto-fit,minmax(min(100%,14rem),1fr))]">
         <Card title="Password" desc="Changing it signs you out on your other devices.">
           <Button asChild variant="outline" className="rounded-full border-yellow-200">
             <Link href="/account/update-password">{tr("Change password")}</Link>
@@ -188,7 +190,7 @@ function DataSection({ account }: { account: Account }) {
 
   return (
     <Panel eyebrow="Data" title="Your data" icon={<Database className={ICON} aria-hidden />}>
-      <div className="grid items-start gap-4 md:grid-cols-2">
+      <div className="grid items-start gap-4 grid-cols-[repeat(auto-fit,minmax(min(100%,14rem),1fr))]">
         <Card title="Download my data" desc="Your account, settings, saved charts and the kundlis in this browser, as a JSON file. Your photo is not included.">
           <Button variant="outline" className="rounded-full border-yellow-200" disabled={!ready} onClick={exportData}>
             {tr("Download")}

@@ -20,6 +20,8 @@ import StructuredData from "@/components/seo/structured-data"
 import { Providers } from "@/components/providers"
 import { LOCALE_BOOT_SCRIPT } from "@/lib/i18n/config"
 import { SITE_URL as siteUrl } from "@/lib/site"
+import { AccountShellGate } from "@/components/layout/account-shell"
+import { RouterPulse } from "@/components/layout/router-pulse"
 import { ToolShellGate } from "@/components/layout/tool-shell-gate"
 
 export const viewport: Viewport = {
@@ -108,9 +110,10 @@ export default function RootLayout({
       <body className="min-h-screen bg-gray-50 flex flex-col">
         <Providers>
           <StructuredData />
+          <RouterPulse />
           <HideOnWelcome><Header /></HideOnWelcome>
           <main className="flex-1">
-            <ToolShellGate>{children}</ToolShellGate>
+            <ToolShellGate><AccountShellGate>{children}</AccountShellGate></ToolShellGate>
           </main>
           <HideOnWelcome><Footer /></HideOnWelcome>
         </Providers>
