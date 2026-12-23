@@ -9,9 +9,9 @@ One place for everything connected to the site. Public ids may stand here. Secre
 | Supabase | project Kalyan-Dashboard | `fatfaovaygushzqczhir` | working |
 | Vercel | project `kalyan-dashboard`, branch `Production` | – | working |
 | Google sign-in | Kalyan Tech Google account, Cloud project KALYAN | `kalyan-518606` (number `751842390219`) | consent screen made; the owner creates the client and pastes its id and secret into Supabase |
-| Google Analytics 4 | Kalyan Tech Google account, property KALYAN | `G-6YCEWMFDS9` (stream `16610533147`) | set in Vercel; India time, rupees; history page views, site search and forms switched off |
-| Google Tag Manager | Kalyan Tech Google account, container KALYAN Website | `GTM-KPLS2DW6` | set in Vercel; empty, for later tags |
-| Search Console | Kalyan Tech Google account | `https://kalyan-dashboard.vercel.app/` | added; code saved in Vercel; verified after the next deployment |
+| Google Analytics 4 | Kalyan Tech Google account, account `421861467`, property `571434243` | `G-6YCEWMFDS9` (stream `16610533147`) | live and receiving |
+| Google Tag Manager | Kalyan Tech Google account, container KALYAN Website | `GTM-KPLS2DW6` | live; empty, for later tags |
+| Search Console | Kalyan Tech Google account | `https://kalyan-dashboard.vercel.app/` | verified by HTML tag; sitemap read, 299 pages |
 | Merchant Center | – | – | not possible yet, see below |
 | Meta business | Kalyan Tech | `2204999963472184` | exists |
 | Meta Pixel (dataset "KALYAN Website") | Kalyan Tech | not yet | paused by the owner |
@@ -62,6 +62,8 @@ A change takes effect with the next deployment. Set them for Production only, so
 | `CompleteRegistration` | Meta Pixel and Conversions API | an account was made; both carry the same id, so Meta counts it once |
 
 In Analytics, switch off "Page changes based on browser history events" and "Site search" under Enhanced measurement: the site reports its own pages, with cleaned addresses. In Tag Manager, don't add another Analytics tag or Pixel, or visits are counted twice. The container is for later tags only.
+
+Google also keeps a container of its own for the Analytics stream (`GTM-N5XJKPTC`, Analytics > stream > Configure tag settings). Its tag ignores what the site says about automatic page views, so the same is set there: `send_page_view`, `allow_google_signals` and `allow_ad_personalization_signals` are `false`, and user-provided data (reading emails, phone numbers and addresses off the page) is off. Without this every page counts twice. Don't put that container on the site.
 
 `META_TEST_EVENT_CODE` shows server events under "Test events"; remove it afterwards.
 

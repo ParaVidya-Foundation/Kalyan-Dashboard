@@ -98,6 +98,8 @@ test("privacy, notifications and preferences save by themselves", async ({ page 
   await page.waitForLoadState("networkidle")
   await page.reload()
   await expect(page.getByRole("switch", { name: "Members can follow me" })).not.toBeChecked()
+  // While the page is still arriving, two copies of it exist for a moment.
+  await expect(page.getByLabel("Who can see your profile")).toHaveCount(1)
   await expect(page.getByLabel("Who can see your profile")).toHaveValue("members")
   await page.getByText("Choose for each part").click()
   await expect(page.getByLabel("Education", { exact: true })).toHaveValue("private")
