@@ -8,9 +8,9 @@ One place for everything connected to the site. Public ids may stand here. Secre
 | --- | --- | --- | --- |
 | Supabase | project Kalyan-Dashboard | `fatfaovaygushzqczhir` | working |
 | Vercel | project `kalyan-dashboard`, branch `Production` | – | working |
-| Google sign-in | Kalyan Tech Google account, Cloud project KALYAN | `kalyan-518606` (number `751842390219`) | project made; the owner accepts the policy, then the client is made |
-| Google Analytics 4 | Kalyan Tech Google account | not yet | code ready; the owner accepts the terms |
-| Google Tag Manager | Kalyan Tech Google account | not yet | code ready; the owner accepts the terms |
+| Google sign-in | Kalyan Tech Google account, Cloud project KALYAN | `kalyan-518606` (number `751842390219`) | consent screen made; the owner creates the client and pastes its id and secret into Supabase |
+| Google Analytics 4 | Kalyan Tech Google account, property KALYAN | `G-6YCEWMFDS9` (stream `16610533147`) | set in Vercel; India time, rupees; history page views, site search and forms switched off |
+| Google Tag Manager | Kalyan Tech Google account, container KALYAN Website | `GTM-KPLS2DW6` | set in Vercel; empty, for later tags |
 | Search Console | Kalyan Tech Google account | `https://kalyan-dashboard.vercel.app/` | added; code saved in Vercel; verified after the next deployment |
 | Merchant Center | – | – | not possible yet, see below |
 | Meta business | Kalyan Tech | `2204999963472184` | exists |
