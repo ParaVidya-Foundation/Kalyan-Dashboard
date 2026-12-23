@@ -8,7 +8,8 @@ vi.setConfig({ testTimeout: 60_000, hookTimeout: 120_000 })
 const jar = new Map<string, string>()
 vi.mock("next/headers", () => ({
   cookies: async () => ({ getAll: () => [...jar].map(([name, value]) => ({ name, value })), set: (name: string, value: string) => void (value ? jar.set(name, value) : jar.delete(name)) }),
-  headers: async () => new Headers(),
+  // What a browser sends: Supabase refuses the secret key together with a browser's own name.
+  headers: async () => new Headers({ "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36", "x-forwarded-for": "203.0.113.7" }),
 }))
 vi.mock("next/navigation", () => ({ redirect: (to: string) => { throw new Error(`REDIRECT ${to}`) } }))
 
@@ -64,6 +65,16 @@ describe("a forgotten password", () => {
   const ask = (email: string) => act("requestPasswordResetAction", { email })
   const reset = (token: string, password = NEW, over: Record<string, string> = {}, prev = {}) => act("resetPasswordAction", { token, password, confirmPassword: password, ...over }, prev)
 
+  it("says so, and leaves a note, when Supabase refuses the request itself", async () => {
+    const noted = vi.spyOn(console, "error").mockImplementation(() => {})
+    vi.stubEnv("SUPABASE_SECRET_KEY", "sb_secret_wrong_key_for_this_test")
+    vi.spyOn(globalThis, "fetch").mockImplementation(async () => Response.json({ message: "Invalid API key" }, { status: 401 }))
+    for (const email of ["mira@kalyan.test", "nobody@kalyan.test"]) expect(await ask(email)).toEqual({ ok: false, message: MSG.emailUnavailable })
+    expect((await act("signInHereAction", { email: "mira@kalyan.test", password: OLD })).message).toBe(MSG.generic)
+    vi.stubEnv("SUPABASE_SECRET_KEY", local.env.SUPABASE_SECRET_KEY)
+    expect(noted).toHaveBeenCalledTimes(3)
+    expect(JSON.stringify(noted.mock.calls)).not.toContain("@")
+  })
   it("answers the same, and as slowly, with and without an account, also when asked twice", async () => {
     const answers = [], times: number[] = []
     for (const email of ["mira@kalyan.test", "mira@kalyan.test", "nobody@kalyan.test", "nobody@kalyan.test"]) {

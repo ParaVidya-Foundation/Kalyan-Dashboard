@@ -57,7 +57,7 @@ describe("devices", () => {
     const [theirs] = (await (await settings()).loadSessions())!
     const laptop = await signIn(asha.email)
     const mine = (await (await settings()).loadSessions())!
-    expect(mine.map((s) => [s.agent, s.current])).toEqual(expect.arrayContaining([[CHROME, true], [PHONE, false]]))
+    expect(mine.map((s) => [s.agent, s.current])).toEqual(expect.arrayContaining([[`Kalyan ${CHROME}`, true], [`Kalyan ${PHONE}`, false]]))
     expect(mine).toHaveLength(2)
 
     // Somebody else's session is out of reach, whatever is sent.

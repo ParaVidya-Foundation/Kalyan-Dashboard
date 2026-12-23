@@ -24,7 +24,8 @@ export type CookieAdapter = {
 export function createAuthClient(cookies: CookieAdapter, clientIp: string | null, userAgent?: string | null) {
   const { url, publishableKey, secretKey } = getSupabaseEnv()
   // Supabase notes the browser with each session, which is how people recognise their devices in the settings.
-  const browser = userAgent?.replace(/[^\x20-\x7e]/g, "").slice(0, 300)
+  // The name in front is needed: Supabase refuses a secret key in any request whose User-Agent starts like a browser's.
+  const browser = userAgent && `Kalyan ${userAgent.replace(/[^\x20-\x7e]/g, "")}`.slice(0, 300)
   const headers = { ...(secretKey && clientIp && { "sb-forwarded-for": clientIp }), ...(browser && { "User-Agent": browser }) }
 
   const client = createServerClient<Database>(url, secretKey ?? publishableKey, {

@@ -374,6 +374,8 @@ export async function startLocalSupabase({ port = 0, dataDir }: { port?: number;
     const raw = Buffer.concat(parts)
     try {
       // The post box of the browser tests.
+      // As the real one does: a secret key never works for something that looks like a browser.
+      if (request.headers.apikey === SECRET_KEY && /^Mozilla/.test(request.headers["user-agent"] ?? "")) return void response.writeHead(401, { "content-type": "application/json", "x-sb-error-code": "UNAUTHORIZED_INVALID_API_KEY_TYPE" }).end(JSON.stringify({ message: "Forbidden use of secret API key in browser" }))
       if (target.pathname === "/test/mails") return void response.end(JSON.stringify(mails))
       if (target.pathname.startsWith("/storage/v1/")) return storage(request, response, target, raw)
       const answer = target.pathname.startsWith("/auth/v1/") ? await provider(target) : null
