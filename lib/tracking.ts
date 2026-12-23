@@ -22,7 +22,7 @@ export function parseConsent(value: string | undefined | null): Consent | null {
 export const consentValue = (c: Consent) => `1.${+c.analytics}.${+c.marketing}`
 
 /** Pages about one person, or holding a secret link. Nothing is measured there. */
-const PRIVATE = ["/account", "/admin", "/api", "/auth", "/Cart", "/dashboard", "/KundliCloud", "/network", "/notifications", "/paper-view", "/profile", "/projects/new", "/projects/mine", "/reset-password", "/research/my", "/SavedPaper", "/settings", "/welcome", "/blogs/write", "/blogs/new", "/blogs/edit"]
+const PRIVATE = ["/account", "/admin", "/api", "/auth", "/birth-time-rectification", "/Cart", "/dashboard", "/KundliCloud", "/network", "/notifications", "/paper-view", "/profile", "/projects/new", "/projects/mine", "/reset-password", "/research/my", "/SavedPaper", "/settings", "/welcome", "/blogs/write", "/blogs/new", "/blogs/edit"]
 export const isPublic = (path: string) => !PRIVATE.some((p) => path === p || path.startsWith(`${p}/`))
 const CAMPAIGN = /^(utm_[a-z_]+|gclid|gbraid|wbraid|fbclid)$/
 

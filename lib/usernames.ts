@@ -8,7 +8,7 @@ export const USERNAME = /^[a-z0-9]+(-[a-z0-9]+)*$/
 
 /** Pages at the first level whose names would pass as a username. */
 export const PAGES = new Set([
-  "account", "admin", "advanced", "ai", "api", "auth", "blogs", "calculations", "charts", "contact", "dasha", "dashboard", "education", "forgot-password", "login", "match-making", "muhurta", "network",
+  "account", "admin", "advanced", "ai", "api", "auth", "birth-time-rectification", "blogs", "calculations", "charts", "contact", "dasha", "dashboard", "education", "forgot-password", "login", "match-making", "muhurta", "network",
   "notifications", "numerology", "panchang", "paper-view", "people", "privacy", "profile", "projects", "research", "reset-password", "settings", "signup", "store", "terms", "welcome", "your-test",
 ])
 

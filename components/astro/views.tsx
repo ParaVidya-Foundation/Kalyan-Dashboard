@@ -6,12 +6,13 @@ import { ChartDiagram } from "@/components/charts/ChartSwitcher"
 import { useChartStyle } from "@/components/i18n/i18n-sync"
 import { astroAPI } from "@/lib/api"
 import { SEVEN_PLANETS, SIGNS } from "@/lib/astro/constants"
-import { DASHA_YEARS, VIMSHOTTARI_LEVELS, VIMSHOTTARI_MAX_DEPTH, vimshottariChildren } from "@/lib/astro/dasha"
+import { DASHA_YEARS, VIMSHOTTARI_LEVELS, VIMSHOTTARI_MAX_DEPTH, vimshottariChildren, yoginiChildren } from "@/lib/astro/dasha"
 import { formatDms } from "@/lib/astro/math"
 import type { TransitReport, Varshaphala } from "@/lib/astro/predictive"
 import type { PredictionReport } from "@/lib/astro/prediction/engine"
 import type { BirthChart } from "@/lib/astro/types"
 import { AshtakavargaExplorer } from "@/components/viz/ashtakavarga"
+import { DashaSheet } from "@/components/viz/dasha-sheet"
 import { DashaTimeline } from "@/components/viz/dasha-timeline"
 import { Disclosure, Panel, PlanetName, Segmented, ToneTag } from "@/components/viz/kit"
 import { KundliExplorer } from "@/components/viz/kundli-explorer"
@@ -22,7 +23,7 @@ import { WindowTimeline } from "@/components/viz/window-timeline"
 import { ZodiacWheel, planetPoint } from "@/components/viz/zodiac-wheel"
 import { savTone } from "@/lib/viz/read"
 import { BirthSummary, ChartLoading, WithChart } from "./chart-guard"
-import { DashaTable, HouseTable, PanchangCard, PlanetTable, PrastarakaTable, ShodhanaTable, TableShell } from "./tables"
+import { HouseTable, PanchangCard, PlanetTable, PrastarakaTable, ShodhanaTable, TableShell } from "./tables"
 import { dateTime, Tx, useTr } from "@/lib/i18n"
 
 export function PageFrame({ title, intro, children }: { title: string; intro?: string; children: React.ReactNode }) {
@@ -359,9 +360,18 @@ function DashaYearNote({ chart }: { chart: BirthChart }) {
   return <p className="text-xs text-gray-500">{tr("Dasha year: {label}. Times shown for short periods are UTC.", { label: DASHA_YEARS[chart.meta.dashaYear ?? "julian"].label })}</p>
 }
 
-function VimshottariTable({ chart }: { chart: BirthChart }) {
-  // Stored charts carry two levels; deeper levels (down to prana) are derived when a row is opened.
-  return <DashaTable periods={chart.dashas.vimshottari.periods} getChildren={vimshottariChildren} maxDepth={VIMSHOTTARI_MAX_DEPTH} />
+/** Levels of each system. Chara stops at the antardasha: K.N. Rao's rule for a further level wasn't found in a source. */
+const YOGINI_LEVELS = VIMSHOTTARI_LEVELS.slice(0, 3)
+const MUDDA_LEVELS = ["Mudda dasha"]
+const CHARA_LEVELS = VIMSHOTTARI_LEVELS.slice(0, 2)
+const sheetOf = (chart: BirthChart) => {
+  const { vimshottari, yogini, chara } = chart.dashas
+  const same = { birth: chart.meta.utc, dashaYear: chart.meta.dashaYear }
+  return {
+    vimshottari: { ...same, periods: vimshottari.periods, getChildren: vimshottariChildren, levels: VIMSHOTTARI_LEVELS },
+    yogini: { ...same, periods: yogini.periods, getChildren: yoginiChildren, levels: YOGINI_LEVELS },
+    chara: { ...same, periods: chara.periods, levels: CHARA_LEVELS },
+  }
 }
 
 export function VimshottariView() {
@@ -378,13 +388,13 @@ export function VimshottariView() {
                 v={{ nakshatra: <b>{tr(chart.panchang.nakshatra.name)}</b>, lord: chart.panchang.nakshatra.lord, lord2: chart.dashas.vimshottari.periods[0].lord, years: <b>{tr("{value} years", { value: chart.dashas.vimshottari.balanceYears.toFixed(2) })}</b> }}
               />
             </p>
+            <Section title="Every period and date">
+              <DashaSheet {...sheetOf(chart).vimshottari} />
+            </Section>
             <Panel title="Your periods on a timeline" note="Widths are true to length. Tap a period to open the next level.">
               <DashaTimeline periods={chart.dashas.vimshottari.periods} getChildren={vimshottariChildren} maxDepth={VIMSHOTTARI_MAX_DEPTH} levels={VIMSHOTTARI_LEVELS} birth={chart.meta.utc} />
             </Panel>
-            <Section title="Every period and date">
-              <VimshottariTable chart={chart} />
-              <DashaYearNote chart={chart} />
-            </Section>
+            <DashaYearNote chart={chart} />
           </>
         )}
       </WithChart>
@@ -403,10 +413,12 @@ export function YoginiView() {
             <p className="text-sm text-gray-700">
               <Tx k="Balance of {lord} at birth: {years}." v={{ lord: chart.dashas.yogini.periods[0].lord, years: <b>{tr("{value} years", { value: chart.dashas.yogini.balanceYears.toFixed(2) })}</b> }} />
             </p>
+            <Section title="Every period and date">
+              <DashaSheet {...sheetOf(chart).yogini} />
+            </Section>
             <Panel title="Your periods on a timeline" note="Each yogini is coloured by her planet. Tap a period to open its sub-periods.">
               <DashaTimeline periods={chart.dashas.yogini.periods} birth={chart.meta.utc} />
             </Panel>
-            <DashaTable periods={chart.dashas.yogini.periods} />
             <DashaYearNote chart={chart} />
           </>
         )}
@@ -426,10 +438,12 @@ export function CharaView() {
             <p className="text-sm text-gray-700">
               <Tx k="Dasha order runs {direction} from {signName}." v={{ direction: <b>{tr(chart.dashas.chara.direction)}</b>, signName: chart.ascendant.signName }} />
             </p>
+            <Section title="Every period and date">
+              <DashaSheet {...sheetOf(chart).chara} />
+            </Section>
             <Panel title="Your periods on a timeline" note="Each sign is coloured by its lord. Tap a period to open its sub-periods.">
               <DashaTimeline periods={chart.dashas.chara.periods} birth={chart.meta.utc} />
             </Panel>
-            <DashaTable periods={chart.dashas.chara.periods} />
             <p className="text-xs text-gray-500">
               {tr("K.N. Rao's rules: no extra year for an exalted lord or deduction for a debilitated one; later cycles repeat the first cycle's years; each mahadasha's antardashas run in that sign's own direction and end with the sign itself.")}
             </p>
@@ -438,6 +452,18 @@ export function CharaView() {
         )}
       </WithChart>
     </PageFrame>
+  )
+}
+
+/** The three systems on one sheet, one at a time. */
+function AllDashas({ chart }: { chart: BirthChart }) {
+  const [system, setSystem] = useState<"vimshottari" | "yogini" | "chara">("vimshottari")
+  return (
+    <Section title="Every period and date">
+      <Segmented label="Dasha system" value={system} onChange={setSystem} options={[{ value: "vimshottari", label: "Vimshottari" }, { value: "yogini", label: "Yogini" }, { value: "chara", label: "Chara (Jaimini)" }]} />
+      <DashaSheet key={system} {...sheetOf(chart)[system]} />
+      <DashaYearNote chart={chart} />
+    </Section>
   )
 }
 
@@ -473,11 +499,7 @@ export function DashaOverviewView() {
                   )
                 })}
               </div>
-              {systems.map((s) => (
-                <Panel key={s.name} title={s.name}>
-                  <DashaTimeline periods={s.periods} birth={chart.meta.utc} />
-                </Panel>
-              ))}
+              <AllDashas chart={chart} />
             </>
           )
         }}
@@ -569,7 +591,7 @@ function VarshphalContent({ chart }: { chart: BirthChart }) {
               </tbody>
             </TableShell>
             <h3 className="font-semibold text-gray-900">{tr("Mudda dasha")}</h3>
-            <DashaTable periods={data.muddaDasha} />
+            <DashaSheet periods={data.muddaDasha} levels={MUDDA_LEVELS} />
           </div>
         </div>
         </>

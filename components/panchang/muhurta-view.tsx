@@ -5,6 +5,7 @@ import { useMemo, useState } from "react"
 import { CircleDot, CircleSlash, Sparkles, ThumbsUp } from "lucide-react"
 import { useAuth } from "@/components/auth/auth-provider"
 import { CONTROL, FormField } from "@/components/forms/form-kit"
+import { RemindMe } from "@/components/notices/reminders"
 import { Disclosure, Legend, Panel, Segmented } from "@/components/viz/kit"
 import { useAccountChartList } from "@/lib/account-charts"
 import { NAKSHATRAS, SIGNS } from "@/lib/astro/constants"
@@ -187,6 +188,7 @@ function Window({ w, day, on, past }: { w: MuhurtaWindow; day: DayPanchang; on: 
         <span className="text-sm text-gray-600">{tr(length(w))}</span>
         {on && <span className="rounded-full bg-rose-600 px-2 py-0.5 text-xs font-semibold text-white">{tr("Now")}</span>}
         {past && <span className="text-sm text-gray-600">{tr("Passed")}</span>}
+        {!on && !past && (w.grade === "best" || w.grade === "good") && <RemindMe start={w.start} end={w.end} timezone={day.place.timezone} title={tr("Good hours")} />}
       </div>
       <ul className="mt-2 flex flex-wrap gap-1.5 text-xs">
         {w.reasons.map((r) => {

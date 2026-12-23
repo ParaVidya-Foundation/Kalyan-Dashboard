@@ -1,11 +1,13 @@
 import "server-only"
 import { randomUUID } from "node:crypto"
 import sharp from "sharp"
+import { fnOf, type DeskName } from "@/lib/blogs/desks"
 import { PICTURE_WIDTHS, type Size } from "@/lib/blogs/types"
 import { createSupabaseAdminClient } from "../admin"
 import { asServer, asUser, ResearchError } from "../research/db"
 
-const files = () => createSupabaseAdminClient().storage.from("blogs")
+/** Each blog has its own bucket. */
+const files = (desk: DeskName) => createSupabaseAdminClient().storage.from(desk === "ai" ? "ai-blogs" : "blogs")
 type Variant = { name: string; data: Buffer; type: string }
 
 /**
@@ -35,32 +37,32 @@ export async function preparePicture(bytes: Uint8Array): Promise<(Size & { varia
 }
 
 /** Store a picture of an article. The database is asked first, as the person, whether they may (`blog_asset_may`). */
-export async function savePicture(blog: string, user: string, bytes: Uint8Array): Promise<{ id: string } & Size> {
-  await asUser("blog_asset_may", { p_blog: blog })
+export async function savePicture(blog: string, user: string, bytes: Uint8Array, desk: DeskName = "blog"): Promise<{ id: string } & Size> {
+  await asUser(fnOf(desk, "asset_may"), { p_blog: blog })
   const picture = await preparePicture(bytes)
   if (!picture) throw new ResearchError("That file isn't a JPEG, PNG or WebP picture, or it is too small.", 415)
   const id = randomUUID()
   const { variants, ...size } = picture
   const names = variants.map((v) => `${blog}/${id}/${v.name}`)
   try {
-    const stored = await Promise.all(variants.map((v, i) => files().upload(names[i], v.data, { contentType: v.type })))
+    const stored = await Promise.all(variants.map((v, i) => files(desk).upload(names[i], v.data, { contentType: v.type })))
     if (stored.some((s) => s.error)) throw new ResearchError("The picture couldn't be saved. Please try again.", 503)
-    await asServer("blog_asset_add", { p_id: id, p_blog: blog, p_user: user, p_size: variants.reduce((n, v) => n + v.data.length, 0), p_width: size.width, p_height: size.height, p_widths: size.widths, p_alt: null })
+    await asServer(fnOf(desk, "asset_add"), { p_id: id, p_blog: blog, p_user: user, p_size: variants.reduce((n, v) => n + v.data.length, 0), p_width: size.width, p_height: size.height, p_widths: size.widths, p_alt: null })
   } catch (error) {
-    await files().remove(names)
+    await files(desk).remove(names)
     throw error
   }
-  return { id, ...size }
+  return { id, ...size, ...(desk === "ai" && { ai: true as const }) }
 }
 
 type Stored = { path: string; widths: number[] }
 /** The nearest size that exists. Public pictures for everyone; others only for the author and administrators. */
-export async function readPicture(id: string, size: number | "og", signedIn: boolean): Promise<{ file: Blob; open: boolean } | null> {
-  const open = await asServer<Stored | null>("blog_asset_public", { p_id: id })
-  const asset = open ?? (signedIn ? await asUser<Stored | null>("blog_asset_private", { p_id: id }) : null)
+export async function readPicture(id: string, size: number | "og", signedIn: boolean, desk: DeskName = "blog"): Promise<{ file: Blob; open: boolean } | null> {
+  const open = await asServer<Stored | null>(fnOf(desk, "asset_public"), { p_id: id })
+  const asset = open ?? (signedIn ? await asUser<Stored | null>(fnOf(desk, "asset_private"), { p_id: id }) : null)
   if (!asset) return null
   const name = size === "og" ? "og.jpg" : `${asset.widths.find((w) => w >= size) ?? asset.widths.at(-1)}.webp`
-  const { data } = await files().download(`${asset.path}/${name}`)
+  const { data } = await files(desk).download(`${asset.path}/${name}`)
   return data && { file: data, open: !!open }
 }
 
@@ -68,13 +70,13 @@ export async function readPicture(id: string, size: number | "og", signedIn: boo
  * Delete files nothing refers to any more. The database decides which: rows of pictures without a use go first, and every
  * deleted row (also when an article or account is deleted) leaves its path in a list that is worked off here.
  */
-export async function sweepFiles(blog: string | null = null): Promise<number> {
-  await asServer("blog_orphans", { p_blog: blog })
-  const waiting = await asServer<Stored[]>("blog_trash_list")
+export async function sweepFiles(blog: string | null = null, desk: DeskName = "blog"): Promise<number> {
+  await asServer(fnOf(desk, "orphans"), { p_blog: blog })
+  const waiting = await asServer<Stored[]>(fnOf(desk, "trash_list"))
   if (!waiting.length) return 0
-  const { error } = await files().remove(waiting.flatMap((f) => [...f.widths.map((w) => `${f.path}/${w}.webp`), `${f.path}/og.jpg`]))
+  const { error } = await files(desk).remove(waiting.flatMap((f) => [...f.widths.map((w) => `${f.path}/${w}.webp`), `${f.path}/og.jpg`]))
   if (error) throw error
-  await asServer("blog_trash_done", { p_paths: waiting.map((f) => f.path) })
+  await asServer(fnOf(desk, "trash_done"), { p_paths: waiting.map((f) => f.path) })
   return waiting.length
 }
-export const sweepQuietly = (blog?: string) => sweepFiles(blog).catch((error) => console.error("[blogs] sweep", error instanceof Error ? error.message : error))
+export const sweepQuietly = (desk: DeskName = "blog") => sweepFiles(null, desk).catch((error) => console.error("[blogs] sweep", error instanceof Error ? error.message : error))

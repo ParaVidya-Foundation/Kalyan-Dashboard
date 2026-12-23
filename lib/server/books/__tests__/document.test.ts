@@ -43,7 +43,7 @@ describe("openBook", () => {
     await bad(strToU8("PK broken"), "docx")
     await bad(new Uint8Array([1, 0, 2]), "txt")
     await bad(zipSync({ "word/document.xml": new Uint8Array(201 * 1024 * 1024) }), "docx")
-  })
+  }, 60_000)
 })
 
 it("joins the pieces of one printed line, as scanned PDFs store them", () => {

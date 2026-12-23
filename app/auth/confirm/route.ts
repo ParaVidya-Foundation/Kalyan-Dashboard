@@ -1,3 +1,4 @@
+import { noteSecurity } from "@/lib/server/notices"
 import { NextResponse, type NextRequest } from "next/server"
 import type { EmailOtpType, Session } from "@supabase/supabase-js"
 import { safeNextPath } from "@/lib/auth/redirect"
@@ -58,6 +59,7 @@ export async function GET(request: NextRequest) {
   }
   if (!session) return reset ? resetPage() : fail("link")
 
+  if (type === "email_change") await noteSecurity("email")
   const onboarded = await isOnboarded(session)
   const response = go(settings ? "/settings?email=changed" : afterSignIn(next, onboarded))
   response.headers.set("Cache-Control", "private, no-store")

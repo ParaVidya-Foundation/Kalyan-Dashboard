@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react"
 import { Btn, Problem, When } from "@/components/research/library/kit"
 import { history, revision } from "@/lib/blogs/actions"
+import type { DeskName } from "@/lib/blogs/desks"
 import type { Revision, RevisionLine } from "@/lib/blogs/types"
 import { ArticleBody } from "../article-body"
 import { Dialog } from "../dialog"
@@ -10,15 +11,15 @@ import { Dialog } from "../dialog"
 const KIND = { auto: "Saved automatically", saved: "Saved", submitted: "Sent for review", published: "Published", admin: "Changed by an editor" } as const
 
 /** Earlier states of the text. Bringing one back is an ordinary change: what is there now stays in the list. */
-export function History({ id, onClose, onRestore }: { id: string; onClose: () => void; onRestore?: (r: Revision) => void }) {
+export function History({ id, desk = "blog", onClose, onRestore }: { id: string; desk?: DeskName; onClose: () => void; onRestore?: (r: Revision) => void }) {
   const [lines, setLines] = useState<RevisionLine[] | null>(null)
   const [shown, setShown] = useState<Revision | null>(null)
   const [error, setError] = useState<{ message: string } | null>(null)
   useEffect(() => {
-    void history(id).then((r) => (r.ok ? setLines(r.data as RevisionLine[]) : setError(r)), () => setError({ message: "Couldn't reach the server. Please try again." }))
-  }, [id])
+    void history(id, desk).then((r) => (r.ok ? setLines(r.data as RevisionLine[]) : setError(r)), () => setError({ message: "Couldn't reach the server. Please try again." }))
+  }, [id, desk])
   const show = async (no: number) => {
-    const r = await revision(id, no).catch(() => null)
+    const r = await revision(id, no, desk).catch(() => null)
     if (r?.ok && r.data) setShown(r.data as Revision)
     else setError({ message: "This version can't be shown." })
   }

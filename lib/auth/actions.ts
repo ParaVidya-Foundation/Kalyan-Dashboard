@@ -1,5 +1,6 @@
 "use server"
 
+import { noteSecurity } from "@/lib/server/notices"
 import { redirect } from "next/navigation"
 import type { Session } from "@supabase/supabase-js"
 import { SITE_URL } from "@/lib/site"
@@ -229,6 +230,7 @@ async function setPassword({ password, currentPassword, captchaToken }: { passwo
   }
   // A changed password should end every other session (e.g. a thief's).
   await auth.signOut({ scope: "others" })
+  await noteSecurity("password")
   redirect("/reset-password?done=1")
 }
 

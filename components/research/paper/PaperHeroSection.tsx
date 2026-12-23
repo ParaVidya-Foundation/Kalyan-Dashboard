@@ -83,6 +83,7 @@ export const PaperHeroSection: React.FC<PaperHeroSectionProps> = ({ filters }) =
       >
         <EduSearchBox
           placeholder={tr("Search Your Topic")}
+          buttonText={tr("Start with AI")}
           onSearch={handleSearch}
           enableRealtimeSearch={true}
           redirectTo={undefined}

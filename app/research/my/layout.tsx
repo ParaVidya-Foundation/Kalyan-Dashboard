@@ -2,6 +2,7 @@ import type { Metadata } from "next"
 import { Empty } from "@/components/research/library/kit"
 import { MAIN } from "@/components/research/library/styles"
 import { Tabs } from "@/components/research/library/tabs"
+import { T } from "@/lib/i18n"
 import { can } from "@/lib/research/types"
 import { getMe } from "@/lib/server/research/db"
 
@@ -15,11 +16,11 @@ export default async function MyLayout({ children }: { children: React.ReactNode
     <div className={MAIN}>
       {me ? (
         <>
-          <Tabs label="My research" items={[["/research/my", "Overview"], ["/research/my/library", "Saved and history"], ["/account/professional", "Profile"], ...(can(me, "research.moderate") ? [["/admin/research", "Editorial desk"] as [string, string]] : [])]} />
+          <Tabs label="My research" items={[["/research/my", "Overview"], ["/research/my/library", "Saved and history"], ...(can(me, "research.moderate") ? [["/admin/research", "Editorial desk"] as [string, string]] : [])]} />
           {children}
         </>
       ) : (
-        <Empty title="Paper submission opens soon">The editorial desk isn't connected yet. Please come back later.</Empty>
+        <Empty title="Paper submission opens soon"><T>{"The editorial desk isn't connected yet. Please come back later."}</T></Empty>
       )}
     </div>
   )

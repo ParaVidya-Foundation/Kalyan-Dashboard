@@ -203,4 +203,4 @@ word 25 ms, last page of the list 34 ms, subject filters 34 ms, one paper 90 ms,
 - React sometimes doesn't show a refreshed page until something else on the page changes (seen with Next 15.5.29 in
   the production build only). `components/layout/router-pulse.tsx` gives it that change when the router's answer has
   arrived, so pages no longer reload themselves. It can go once Next.js fixes this.
-- Blog pages at `/research/blogs` and `/research/aiblogs` are older sample content and not part of this system.
+- Blog pages at `/research/blogs` are older sample content and not part of this system. `/research/aiblogs` has its own (docs/ai-blogs.md).

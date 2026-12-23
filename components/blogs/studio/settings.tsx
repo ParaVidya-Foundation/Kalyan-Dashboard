@@ -4,6 +4,7 @@ import { useRef, useState } from "react"
 import { ImagePlus, Plus, Trash2, X } from "lucide-react"
 import { AreaField, Btn, Field, SelectField, TextField } from "@/components/research/library/kit"
 import { INPUT } from "@/components/research/library/styles"
+import { DESKS, type DeskName } from "@/lib/blogs/desks"
 import { referenceSchema, slugSchema, type Article, type Choices, type Picture } from "@/lib/blogs/types"
 import { Img } from "../article-body"
 import { ACCEPT } from "./upload"
@@ -22,7 +23,7 @@ const Group = ({ title, open, children }: { title: string; open?: boolean; child
   </details>
 )
 
-export function Settings({ meta, set, choices, address, taken, cover, onCover, busy }: { meta: Meta; set: Set; choices: Choices; address: string; taken: string | null; cover: Picture | null; onCover: (file: File) => void; busy: boolean }) {
+export function Settings({ desk = "blog", meta, set, choices, address, taken, cover, onCover, busy }: { desk?: DeskName; meta: Meta; set: Set; choices: Choices; address: string; taken: string | null; cover: Picture | null; onCover: (file: File) => void; busy: boolean }) {
   const file = useRef<HTMLInputElement>(null)
   const title = meta.seoTitle || meta.title || "Title of the article", text = meta.seoDescription || meta.excerpt || meta.subtitle || "The first lines of the article."
   const ordered = choices.categories.filter((c) => !c.parent).flatMap((c) => [c, ...choices.categories.filter((s) => s.parent === c.id).map((s) => ({ ...s, name: `– ${s.name}` }))])
@@ -52,13 +53,13 @@ export function Settings({ meta, set, choices, address, taken, cover, onCover, b
         <References rows={meta.references} onChange={(references) => set({ references })} />
       </Group>
       <Group title="Search engines and address">
-        <Field label="Address" hint={slugProblem(meta.slug) ?? (taken && taken === meta.slug ? "That address is taken." : `/blogs/${meta.slug || address || "…"}`)}>
+        <Field label="Address" hint={slugProblem(meta.slug) ?? (taken && taken === meta.slug ? "That address is taken." : DESKS[desk].article(meta.slug || address || "…"))}>
           {(id, h) => <input id={id} aria-describedby={h} aria-invalid={!!slugProblem(meta.slug) || (!!taken && taken === meta.slug)} className={INPUT} value={meta.slug ?? ""} maxLength={100} placeholder={address || "Made from the title"} onChange={(e) => set({ slug: e.target.value.toLowerCase().replace(/\s+/g, "-") || null })} />}
         </Field>
         <TextField label="Title for search engines" hint={`Empty: the title. ${meta.seoTitle.length}/70`} maxLength={70} value={meta.seoTitle} onChange={(seoTitle) => set({ seoTitle })} />
         <AreaField label="Description for search engines" hint={`Empty: the summary. ${meta.seoDescription.length}/200`} rows={3} maxLength={200} value={meta.seoDescription} onChange={(seoDescription) => set({ seoDescription })} />
         <div aria-label="How a search result may look" role="group" className="rounded-xl border border-stone-200 p-3">
-          <p className="truncate text-xs text-stone-600">kalyan › blogs › {meta.slug || address || "…"}</p>
+          <p className="truncate text-xs text-stone-600">{DESKS[desk].crumb} › {meta.slug || address || "…"}</p>
           <p className="line-clamp-1 text-base text-blue-800">{title}</p>
           <p className="line-clamp-2 text-xs text-stone-700">{text}</p>
         </div>

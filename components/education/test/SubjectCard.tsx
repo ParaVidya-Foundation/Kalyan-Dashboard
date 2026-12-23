@@ -79,8 +79,8 @@ const CARDS: Card[] = [
 export default function SubjectCard() {
   const tr = useTr()
   const items = CARDS.map((c) => ({
-    title: c.title,
-    description: c.desc,
+    title: tr(c.title),
+    description: tr(c.desc),
     href: c.href,
     Icon: c.Icon,
   }));

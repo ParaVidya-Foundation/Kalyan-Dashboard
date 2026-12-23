@@ -73,10 +73,10 @@ const Roadmap: React.FC = () => {
                 className={`w-56 h-56 rounded-full bg-gradient-to-br ${section.gradient} flex flex-col items-center justify-center shadow-xl`}
               >
                 <h2 className="text-xl font-semibold text-gray-900">
-                  {section.label}
+                  {tr(section.label)}
                 </h2>
                 <p className="mt-1 text-xs text-gray-700 text-center px-4">
-                  {section.subtitle}
+                  {tr(section.subtitle)}
                 </p>
               </div>
             </div>
@@ -91,10 +91,10 @@ const Roadmap: React.FC = () => {
                         {tr("Step {step}", { step: item.step })}
                       </span>
                       <h3 className="mt-2 text-lg font-semibold text-gray-900 group-hover:text-indigo-600 transition-colors">
-                        {item.title}
+                        {tr(item.title)}
                       </h3>
                       <p className="mt-2 text-sm text-gray-600 leading-relaxed">
-                        {item.description}
+                        {tr(item.description)}
                       </p>
 
                       <div className="mt-4 text-sm font-medium text-indigo-600 opacity-0 group-hover:opacity-100 transition-opacity">

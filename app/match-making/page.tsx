@@ -13,7 +13,7 @@ export const metadata: Metadata = pageMetadata({
 
 export default function MatchMakingPage() {
   return (
-    <div className="px-4 py-10 font-inter sm:px-6 sm:py-14">
+    <div className="font-app px-4 py-10 sm:px-6 sm:py-14">
       <MovingGradient />
       <div className="mx-auto w-full max-w-5xl">
         <header className="mx-auto mb-8 max-w-xl text-center sm:mb-10">

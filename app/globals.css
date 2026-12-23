@@ -36,6 +36,35 @@
   font-variation-settings: "wdth" 100;
 }
 
+/* ---------- Home, dashboard tools and Match Making ----------
+   Lora for page and section titles, Inter for the header, menus, buttons, forms, text and data. In
+   tables and charts digits have equal widths, so degrees, times and scores line up. Every other page keeps its own fonts.
+   Indian scripts keep the fonts they had: --font-indic below, for every letter Lora and Inter don't have. */
+body:has(.font-app) {
+  --font-app: "Inter Variable", system-ui, sans-serif;
+  /* Lora has no dotted Sanskrit letters (ṛ, ṣ, ṇ), nor has Playfair: use Inter where a title needs them. */
+  --font-title: "Lora Variable", Georgia, serif;
+}
+html:not([lang="en"]) body:has(.font-app) {
+  --font-app: "Inter Variable", var(--font-indic), system-ui, sans-serif;
+  --font-title: "Lora Variable", var(--font-indic), Georgia, serif;
+}
+body:has(.font-app),
+body:has(.font-app) header,
+html[lang="en"] body:has(.font-app) footer,
+.font-app :is(.font-inter, .font-sans, .font-poppins, .font-mono) {
+  font-family: var(--font-app);
+}
+/* Data only: in running text this would also widen every hyphen. */
+.font-app :is(table, svg, .font-mono) { font-variant-numeric: tabular-nums; }
+.font-app :is(h1, h2, .font-playfair) {
+  font-family: var(--font-title);
+  font-variant-numeric: lining-nums;
+  letter-spacing: -0.01em;
+}
+/* Letters of Indian scripts join up, so they are never pulled together. */
+html:not([lang="en"]) .font-app :is(h1, h2, .font-playfair) { letter-spacing: normal; }
+
 /* ---------- Indian scripts ----------
    Latin fonts stay first, so digits and Latin names look the same in every language. */
 html[data-i18n="pending"] body {
@@ -492,6 +521,10 @@ html:not([lang="en"]) :is(label, legend).whitespace-nowrap {
 .blog-text :is(h4[data-level="3"]), .blog-text.ProseMirror h3 { font-size: 1.25rem; font-weight: 600; margin-top: 1.6em; }
 .blog-text :is(h5[data-level="4"]), .blog-text.ProseMirror h4 { font-size: 1.0625rem; font-weight: 700; margin-top: 1.5em; }
 .blog-text > :first-child { margin-top: 0; }
+/* AI Blogs: the look of their article page. */
+.blog-text.ai-text { color: #1d1d1f; }
+.blog-text.ai-text :is(h2, h3)[data-level] { font-family: "Geist Mono", SFMono-Regular, Menlo, "Roboto Mono", monospace; font-weight: 500; letter-spacing: -0.025em; }
+.blog-text.ai-text a { color: #0369a1; }
 .blog-text a { color: #92400e; text-decoration: underline; text-underline-offset: 0.2em; }
 .blog-text ul { list-style: disc; padding-left: 1.5rem; }
 .blog-text ol { list-style: decimal; padding-left: 1.5rem; }

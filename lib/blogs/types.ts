@@ -17,7 +17,7 @@ export const articleHref = (slug: string) => `/blogs/${slug}`
 /** The writer's own articles. /blogs/write is the editor. */
 export const MINE_HREF = "/blogs/edit"
 export const editHref = (id: string) => `/blogs/edit/${id}`
-export const pictureSrc = (id: string, size: number | "og") => `/api/blogs/pictures/${id}/${size}`
+export const pictureSrc = (id: string, size: number | "og", ai?: boolean) => `/api/${ai ? "aiblogs" : "blogs"}/pictures/${id}/${size}`
 
 // ---------------------------------------------------------------- input
 const uuid = z.uuid()
@@ -50,6 +50,8 @@ export type Publishing = keyof typeof PUBLISHING
 export const CHANGES = {
   submit: { fn: "blog_submit", live: true, input: z.object({ p_id: uuid, p_version: version, p_at: when.nullable(), p_summary: line(300).nullable() }) },
   act: { fn: "blog_author_act", live: true, input: z.object({ p_id: uuid, p_action: z.enum(AUTHOR_ACTIONS) }) },
+  aiSubmit: { fn: "ai_blog_submit", live: true, input: z.object({ p_id: uuid, p_version: version, p_at: when.nullable(), p_summary: line(300).nullable() }) },
+  aiAct: { fn: "ai_blog_act", live: true, input: z.object({ p_id: uuid, p_action: z.enum(AUTHOR_ACTIONS) }) },
   adminAct: { fn: "blog_admin_act", live: true, input: z.object({ p_id: uuid, p_action: z.enum(ADMIN_ACTIONS), p_version: version, p_feedback: line(4000).nullable(), p_at: when.nullable() }) },
   category: { fn: "blog_category_save", live: true, input: z.object({ p_id: uuid.nullable(), p: categorySchema }) },
   categoryDelete: { fn: "blog_category_delete", live: true, input: z.object({ p_id: uuid }) },
@@ -63,7 +65,8 @@ export type ChangeName = keyof typeof CHANGES
 export type ChangeInput<N extends ChangeName> = z.input<(typeof CHANGES)[N]["input"]>
 
 // ---------------------------------------------------------------- output
-export type Size = { width: number; height: number; widths: number[] }
+/** `ai`: a picture of AI Blogs, which are stored apart. */
+export type Size = { width: number; height: number; widths: number[]; ai?: boolean }
 export type Pictures = Record<string, Size>
 export type Picture = Size & { id: string; alt: string }
 export type Byline = { name: string; slug: string | null; headline: string | null; photo: string | null; verified: boolean }
@@ -85,7 +88,9 @@ export type Review = { decision: "approved" | "revision" | "rejected" | "unpubli
 export type Full = State & Omit<Article, "slug"> & { createdAt: string; author: { id: string; name: string; slug: string; public: boolean }; pictures: Pictures; reviews: Review[] }
 export type Editing = Full & { own: boolean; direct: boolean }
 export type Choices = { categories: { id: string; slug: string; name: string; parent: string | null }[]; tags: string[] }
-export type MineItem = State & { title: string; reads: number; cover: Picture | null; category: string | null; ownDelete: boolean }
+export type MineItem = State & { title: string; reads: number; cover: Picture | null; category: string | null; ownDelete: boolean; author?: string }
+/** All AI Blogs: the desk is shared by its administrators. */
+export type AiMine = { total: number; items: MineItem[]; stats: { total: number; published: number; drafts: number; scheduled: number } }
 export type Mine = { total: number; items: MineItem[]; stats: { total: number; published: number; drafts: number; pending: number; revision: number; reads: number } }
 export type RevisionLine = { no: number; version: number; kind: "auto" | "saved" | "submitted" | "published" | "admin"; title: string; summary: string | null; at: string; editor: "author" | "editor" }
 export type Revision = Omit<Article, "slug"> & { no: number; at: string; pictures: Pictures }

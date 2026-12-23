@@ -15,7 +15,8 @@ import { questionToEnglish } from "@/lib/i18n/question"
 
 const ICON_BUTTON = "rounded-lg p-1.5 text-gray-500 transition hover:bg-gray-200 hover:text-gray-800"
 
-export default function ChartAssistant({ onClose, className = "" }: { onClose?: () => void; className?: string }) {
+/** `page`: the chatbot is the whole page (/ai/chat), so it has the page's heading and a readable column. */
+export default function ChartAssistant({ onClose, page = false, className = "" }: { onClose?: () => void; page?: boolean; className?: string }) {
   const tr = useTr()
   const { chart } = useCurrentChart()
   const { messages, focus, push, reset } = useAssistantStore()
@@ -47,13 +48,15 @@ export default function ChartAssistant({ onClose, className = "" }: { onClose?: 
   }
 
   const last = messages[messages.length - 1]
+  const Heading = page ? "h1" : "h2"
+  const column = page ? "mx-auto w-full max-w-3xl" : ""
 
   return (
     <div className={`flex h-full min-h-0 w-full flex-col overflow-hidden rounded-3xl border border-gray-200 bg-[#f7f7f7] shadow-[0_12px_40px_rgba(0,0,0,0.08)] ${className}`}>
       <div className="grid grid-cols-[4rem_1fr_4rem] items-center px-3 pb-2 pt-4">
         <span />
         <div className="min-w-0 text-center">
-          <h2 className="text-lg font-semibold uppercase tracking-tight text-gray-900">{tr("AI Chat")}</h2>
+          <Heading className="text-lg font-semibold uppercase tracking-tight text-gray-900">{tr(page ? "AI Chatbot" : "AI Chat")}</Heading>
           {chart && <p className="truncate text-xs text-gray-600">{chart.input.name}</p>}
         </div>
         <div className="flex justify-end">
@@ -72,21 +75,21 @@ export default function ChartAssistant({ onClose, className = "" }: { onClose?: 
 
       <div ref={scroller} className="relative flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain px-3 py-3" aria-live="polite">
         {messages.length === 0 ? (
-          <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="m-auto flex flex-col items-center text-center">
+          <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="m-auto flex w-full max-w-sm flex-col items-center px-1 text-center">
             <div className="relative flex h-28 w-28 items-center justify-center">
               <Orb hoverIntensity={0.8} rotateOnHover hue={220} />
             </div>
-            <p className="mt-3 max-w-[30ch] text-[13px] leading-relaxed text-gray-700">
+            <p className="mt-4 max-w-[34ch] text-balance text-sm leading-relaxed text-gray-700">
               {chart ? tr("Click any chart to ask about it, or ask about your Lagna, planets, houses, dashas or yogas.") : tr("Generate a kundli to ask about its charts, or ask what a term means.")}
             </p>
-            <Chips questions={SUGGESTED_QUESTIONS.slice(0, chart ? 4 : 1)} onPick={ask} className="mt-4 justify-center" />
+            <Chips questions={SUGGESTED_QUESTIONS.slice(0, chart ? 4 : 1)} onPick={ask} stacked className="mt-5" />
           </motion.div>
         ) : (
           // Short conversations sit at the bottom, next to the input.
-          <div className="mt-auto space-y-3">
+          <div className={`mt-auto space-y-3 ${column}`}>
             {messages.map((m) => (
               <motion.div key={m.id} data-last={m.id === lastId ? "" : undefined} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.2 }}>
-                <Bubble message={m} />
+                <Bubble message={m} page={page} />
               </motion.div>
             ))}
             {last?.role === "chart" && division === last.division && <Chips questions={suggestionsFor(last.division)} onPick={ask} />}
@@ -101,7 +104,7 @@ export default function ChartAssistant({ onClose, className = "" }: { onClose?: 
         )}
       </div>
 
-      <div className="px-3 pb-3 pt-1">
+      <div className={`px-3 pb-3 pt-1 ${column}`}>
         <form
           onSubmit={(e) => {
             e.preventDefault()
@@ -128,12 +131,13 @@ export default function ChartAssistant({ onClose, className = "" }: { onClose?: 
   )
 }
 
-function Chips({ questions, onPick, className = "" }: { questions: readonly string[]; onPick: (q: string) => void; className?: string }) {
+/** `stacked`: one under another, all the same width. */
+function Chips({ questions, onPick, stacked = false, className = "" }: { questions: readonly string[]; onPick: (q: string) => void; stacked?: boolean; className?: string }) {
   const tr = useTr()
   return (
-    <div className={`flex flex-wrap gap-1.5 ${className}`}>
+    <div className={`${stacked ? "grid w-full gap-2" : "flex flex-wrap gap-1.5"} ${className}`}>
       {questions.map((q) => (
-        <button key={q} onClick={() => onPick(q)} className="rounded-full border border-gray-300 bg-white px-3 py-1.5 text-xs text-gray-800 transition hover:border-gray-500">
+        <button key={q} onClick={() => onPick(q)} className={`rounded-full border border-gray-300 bg-white text-gray-800 transition hover:border-gray-500 ${stacked ? "px-4 py-2.5 text-[13px]" : "px-3 py-1.5 text-xs"}`}>
           {tr(q)}
         </button>
       ))}
@@ -145,14 +149,14 @@ function Grey({ children, wide }: { children: ReactNode; wide?: boolean }) {
   return <div className={`mr-auto rounded-2xl rounded-tl-none bg-[#dcdcdc] px-3.5 py-2.5 text-[13.5px] leading-relaxed text-gray-900 ${wide ? "w-[92%]" : "w-fit max-w-[92%]"}`}>{children}</div>
 }
 
-function Bubble({ message: m }: { message: Message }) {
+function Bubble({ message: m, page }: { message: Message; page: boolean }) {
   const tr = useTr()
   if (m.role === "user") return <div className="ml-auto w-fit max-w-[88%] break-words rounded-2xl bg-[#ecfb8f] px-3.5 py-2 text-[13.5px] text-gray-900">{tr(m.text)}</div>
   if (m.role === "chart") {
     return (
       <Grey wide>
         <p className="mb-1.5">{tr("Here is your {division} Chart", { division: chartLabel(m.division) })}</p>
-        <div className="bg-white p-1.5">
+        <div className={`bg-white p-1.5 ${page ? "max-w-md" : ""}`}>
           <ChartDiagram chart={m.chart} division={m.division} compact />
         </div>
       </Grey>

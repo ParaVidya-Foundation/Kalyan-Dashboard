@@ -24,7 +24,7 @@ function Named({ text }: { text: string }) {
 function Fact({ label, value, sub, term }: { label: string; value: string; sub?: string | ReactNode; term?: string }) {
   const tr = useTr()
   return (
-    <div className="rounded-xl border border-yellow-100 bg-yellow-50/40 px-4 py-3">
+    <div className="min-w-0 rounded-xl border border-yellow-100 bg-yellow-50/40 px-4 py-3 [overflow-wrap:anywhere] max-[359px]:px-3">
       <p className="text-xs font-medium uppercase tracking-wide text-gray-500">{term ? <Term slug={term} quiet>{tr(label)}</Term> : tr(label)}</p>
       <p className="mt-1 font-semibold text-gray-900"><Named text={value} /></p>
       {sub && <p className="text-xs text-gray-500">{typeof sub === "string" ? <Named text={sub} /> : sub}</p>}
@@ -48,7 +48,7 @@ export function KeyFacts({ chart }: { chart: BirthChart }) {
         term="vimshottari-dasha"
         label="Current dasha"
         value={now.length ? now.slice(0, 2).map((x) => x.lord).join(" / ") : "—"}
-        sub={now[0] ? tr("Mahadasha until {name}", { name: now[0].end.slice(0, 10) }) : undefined}
+        sub={now[0] ? tr("Mahadasha until {name}", { name: now[0].end.slice(0, 10).replaceAll("-", "\u2011") /* a date never breaks */ }) : undefined}
       />
       <Fact term="tithi" label="Tithi" value={`${p.tithi.paksha} ${p.tithi.name}`} sub={`${p.vara.name}`} />
       <Fact term="panchang-yoga" label="Yoga / Karana" value={p.yoga.name} sub={p.karana.name} />

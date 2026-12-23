@@ -54,14 +54,19 @@ export interface AIBlogPostData {
 }
 
 interface LayoutProps {
-  post: AIBlogPostData;
+  post: Pick<AIBlogPostData, "title" | "date" | "author" | "readingTime"> & { subtitle?: string; content?: AIBlogPostData["content"] };
+  /** A published article brings its own picture and text; `post.content` is for the placeholders. */
+  hero?: React.ReactNode;
+  children?: React.ReactNode;
+  /** In the editor: without the way back to the list. */
+  preview?: boolean;
 }
 
 /* -------------------------------------------------------------
    COMPONENT
 ------------------------------------------------------------- */
 
-export default function AIBlogLayout({ post }: LayoutProps) {
+export default function AIBlogLayout({ post, hero, children, preview }: LayoutProps) {
   const tr = useTr()
   const formattedDate =
     typeof post.date === "string"
@@ -75,25 +80,25 @@ export default function AIBlogLayout({ post }: LayoutProps) {
       <div className="min-h-screen bg-white text-black selection:bg-black selection:text-white">
 
         {/* BREADCRUMB — Thin, techy, discreet */}
-        <motion.nav
+        {!preview && <motion.nav
           initial={{ opacity: 0, y: -12 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5 }}
-          className="pt-8 pb-4 px-6 lg:pt-12 max-w-4xl mx-auto"
+          className="pt-4 pb-4 sm:px-6 lg:pt-12 max-w-4xl mx-auto"
         >
           <ol
             className={`${mono} flex items-center space-x-3 text-[0.62rem] tracking-[0.28em] text-gray-500 uppercase`}
           >
             <li><Link href="/" className="hover:text-black/90">{tr("Home")}</Link></li>
             <li>›</li>
-            <li><Link href="/research/aiblogs" className="hover:text-black/90">{tr("AI Blogs")}</Link></li>
+            <li className="whitespace-nowrap"><Link href="/research/aiblogs" className="hover:text-black/90">{tr("AI Blogs")}</Link></li>
             <li>›</li>
-            <li className="opacity-80 truncate">{post.title}</li>
+            <li className="min-w-0 truncate">{post.title}</li>
           </ol>
-        </motion.nav>
+        </motion.nav>}
 
         {/* TITLE BLOCK */}
-        <section className="px-6 pt-4 pb-10 lg:pt-8 lg:pb-14">
+        <section className="pt-4 pb-10 sm:px-6 lg:pt-8 lg:pb-14">
           <div className="max-w-4xl mx-auto">
 
             {/* Main Title */}
@@ -102,6 +107,7 @@ export default function AIBlogLayout({ post }: LayoutProps) {
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.7 }}
               className={`${mono} 
+                break-words
                 text-[2rem] md:text-[2.6rem] lg:text-[3rem]
                 leading-[1.15]
                 tracking-tight 
@@ -110,6 +116,8 @@ export default function AIBlogLayout({ post }: LayoutProps) {
             >
               {post.title}
             </motion.h1>
+
+            {post.subtitle && <p className={`${body} mt-4 text-lg leading-relaxed text-gray-600 text-center md:text-left`}>{post.subtitle}</p>}
 
             {/* Meta Info */}
             <motion.div
@@ -121,8 +129,7 @@ export default function AIBlogLayout({ post }: LayoutProps) {
               {post.author && (
                 <span className="text-black">{post.author}</span>
               )}
-              <span>•</span>
-              <span>{formattedDate}</span>
+              {formattedDate && <><span>•</span><span>{formattedDate}</span></>}
               <span>•</span>
               <span>{readingTime}</span>
             </motion.div>
@@ -130,7 +137,7 @@ export default function AIBlogLayout({ post }: LayoutProps) {
         </section>
 
         {/* HERO IMAGE — Square, clean, premium */}
-        <motion.div
+        {(hero || post.content) && <motion.div
           initial={{ opacity: 0, scale: 1.02 }}
           animate={{ opacity: 1, scale: 1 }}
           transition={{ duration: 1, ease: "easeOut" }}
@@ -144,27 +151,29 @@ export default function AIBlogLayout({ post }: LayoutProps) {
             shadow-[0_12px_60px_-20px_rgba(0,0,0,0.12)]
           "
         >
-          <Image
+          {hero || (post.content && <Image
             src={post.content.heroImage}
             alt={post.content.heroImageAlt}
             fill
-            quality={100}
+            priority
+            sizes="(min-width: 1024px) 48rem, 100vw"
             className="object-cover scale-[1.02]"
-          />
+          />)}
 
           {/* Glass Film */}
           <div className="absolute inset-0 bg-gradient-to-t from-black/15 via-transparent to-transparent pointer-events-none" />
-        </motion.div>
+        </motion.div>}
 
         {/* ARTICLE CONTENT */}
         <motion.article
           variants={container}
           initial="hidden"
           whileInView="show"
-          viewport={{ once: true, margin: "-200px" }}
-          className="px-6 py-24 max-w-3xl mx-auto"
+          viewport={{ once: true, margin: children ? "0px" : "-200px" }}
+          className="py-12 sm:px-6 sm:py-24 max-w-3xl mx-auto"
         >
-          {post.content.sections.map((section, i) => (
+          {children && <motion.div variants={item as any}>{children}</motion.div>}
+          {post.content?.sections.map((section, i) => (
             <motion.section key={i} variants={item as any} className="mb-24">
 
               <h2

@@ -36,7 +36,7 @@ async function signIn(user: User | null) {
   if (error) throw error
 }
 
-const json = (body: unknown) => new Request("http://localhost/api", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) })
+const json = (body: unknown) => new Request("http://localhost/api", { method: "POST", headers: { "content-type": "application/json", origin: "http://localhost", host: "localhost" }, body: JSON.stringify(body) })
 const at = (id: string) => ({ params: Promise.resolve({ id }) })
 async function ask(body: object): Promise<{ status: number; body: BookAnswer & { error?: string }; retryAfter: string | null }> {
   const { POST } = await import("@/app/api/books/chat/route")
@@ -171,7 +171,7 @@ describe("isolation", () => {
   })
   it("keeps conversations to their owner", async () => {
     const route = await import("@/app/api/books/conversations/[id]/route")
-    const request = new Request("http://localhost/api")
+    const request = new Request("http://localhost/api", { headers: { origin: "http://localhost", host: "localhost" } })
     await signIn(reader)
     const id = (await ask({ question: "When must the blue lantern be lit?" })).body.conversationId!
     expect(await (await route.GET(request, at(id))).json()).toMatchObject({ messages: [{ role: "user" }, { role: "assistant", sources: [{ n: 1 }] }] })

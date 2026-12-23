@@ -66,12 +66,12 @@ export function KundliProfile({
         initial={{ opacity: 0, y: 14 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.55, ease: [0.19, 1, 0.22, 1] }}
-        className="flex items-start justify-between"
+        className="flex flex-wrap items-start justify-between gap-3 sm:flex-nowrap"
       >
         {/* Profile */}
-        <div className="flex items-center gap-3">
+        <div className="flex min-w-0 items-center gap-3">
           <motion.div
-            className="h-12 w-12 rounded-xl bg-gradient-to-br from-yellow-100 to-yellow-200 flex items-center justify-center shadow-sm"
+            className="h-12 w-12 shrink-0 rounded-xl bg-gradient-to-br from-yellow-100 to-yellow-200 flex items-center justify-center shadow-sm"
             initial={{ scale: 0.85, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}
             transition={{ delay: 0.15, type: "spring", stiffness: 200 }}
@@ -79,15 +79,15 @@ export function KundliProfile({
             <User className="w-6 h-6 text-yellow-700" />
           </motion.div>
 
-          <div>
-            <h2 className="text-2xl font-semibold text-gray-900">{name}</h2>
+          <div className="min-w-0">
+            <h2 className="break-words text-2xl font-semibold text-gray-900">{name}</h2>
             <p className="text-xs text-gray-500 tracking-wide">{tr("Birth Details")}</p>
           </div>
         </div>
 
         {/* Action Buttons */}
         <motion.div
-          className="flex gap-2"
+          className="flex shrink-0 gap-2"
           initial={{ opacity: 0, x: 20 }}
           animate={{ opacity: 1, x: 0 }}
           transition={{ delay: 0.2 }}

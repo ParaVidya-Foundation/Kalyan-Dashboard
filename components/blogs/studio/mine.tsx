@@ -6,7 +6,8 @@ import { useRouter } from "next/navigation"
 import { Btn, Pill, Problem, When } from "@/components/research/library/kit"
 import { btn, CARD, LINK } from "@/components/research/library/styles"
 import { change } from "@/lib/blogs/actions"
-import { articleHref, editHref, EDITABLE, STATUS, type AuthorAction, type MineItem } from "@/lib/blogs/types"
+import { DESKS, type DeskName } from "@/lib/blogs/desks"
+import { EDITABLE, STATUS, type AuthorAction, type MineItem } from "@/lib/blogs/types"
 import { cn } from "@/lib/utils"
 import { Img } from "../article-body"
 import { Dialog } from "../dialog"
@@ -21,7 +22,7 @@ const ASK: Partial<Record<AuthorAction, [string, string]>> = {
   purge: ["Delete for good", "The text, its earlier versions and its pictures are erased. This can't be undone."],
 }
 
-export function MineRow({ item: a }: { item: MineItem }) {
+export function MineRow({ item: a, desk = "blog" }: { item: MineItem; desk?: DeskName }) {
   const router = useRouter()
   const [ask, setAsk] = useState<AuthorAction | null>(null)
   const [busy, setBusy] = useState<string | null>(null)
@@ -29,7 +30,7 @@ export function MineRow({ item: a }: { item: MineItem }) {
   const run = async (action: AuthorAction) => {
     setBusy(action)
     setError(null)
-    const result = await change("act", { p_id: a.id, p_action: action }).catch(() => ({ ok: false as const, message: "Couldn't reach the server. Please try again." }))
+    const result = await change(desk === "ai" ? "aiAct" : "act", { p_id: a.id, p_action: action }).catch(() => ({ ok: false as const, message: "Couldn't reach the server. Please try again." }))
     setBusy(null)
     setAsk(null)
     if (result.ok) router.refresh()
@@ -42,15 +43,15 @@ export function MineRow({ item: a }: { item: MineItem }) {
       {a.cover ? <Img id={a.cover.id} size={a.cover} alt="" sizes="8rem" className="hidden aspect-[4/3] h-24 w-32 shrink-0 rounded-xl object-cover sm:block" /> : <div aria-hidden className="hidden aspect-[4/3] h-24 w-32 shrink-0 place-items-center rounded-xl bg-stone-100 font-playfair text-2xl text-stone-500 sm:grid">{(a.title || "?").charAt(0)}</div>}
       <div className="min-w-0 flex-1 space-y-1.5">
         <div className="flex flex-wrap items-center gap-2"><BlogStatus status={a.status} />{live && a.live!.version !== a.version && a.status === "published" && <Pill tone="bg-amber-50 text-amber-900 ring-amber-300">Unpublished changes</Pill>}{a.category && <span className="text-xs text-stone-600">{a.category}</span>}</div>
-        <h2 className="break-words font-playfair text-lg font-semibold leading-snug text-stone-900">{a.deleted ? a.title || "Untitled" : <Link href={editHref(a.id)} className="underline-offset-4 hover:underline">{a.title || "Untitled"}</Link>}</h2>
-        <p className="text-sm text-stone-600">Edited <When at={a.updatedAt} time /> · {a.wordCount} words{a.publishedAt ? ` · ${a.reads} ${a.reads === 1 ? "read" : "reads"}` : ""}{a.status === "scheduled" && a.scheduledAt && <> · goes online <When at={a.scheduledAt} time /></>}</p>
+        <h2 className="break-words font-playfair text-lg font-semibold leading-snug text-stone-900">{a.deleted ? a.title || "Untitled" : <Link href={DESKS[desk].edit(a.id)} className="underline-offset-4 hover:underline">{a.title || "Untitled"}</Link>}</h2>
+        <p className="text-sm text-stone-600">Edited <When at={a.updatedAt} time /> · {a.wordCount} words{a.author && ` · by ${a.author}`}{a.publishedAt && desk === "blog" ? ` · ${a.reads} ${a.reads === 1 ? "read" : "reads"}` : ""}{a.status === "scheduled" && a.scheduledAt && <> · goes online <When at={a.scheduledAt} time /></>}</p>
         <div className="flex flex-wrap gap-x-4">
           {a.deleted ? (
             a.ownDelete ? <>{act("restore", "Restore")}{act("purge", "Delete for good")}</> : <p className="text-sm text-stone-700">An administrator deleted this article.</p>
           ) : (
             <>
-              <Link href={editHref(a.id)} className={`${LINK} inline-flex min-h-10 items-center text-sm`}>{EDITABLE.includes(a.status) ? "Edit" : "Open"}</Link>
-              {live && <Link href={articleHref(a.live!.slug)} className={`${LINK} inline-flex min-h-10 items-center text-sm`}>Read</Link>}
+              <Link href={DESKS[desk].edit(a.id)} className={`${LINK} inline-flex min-h-10 items-center text-sm`}>{EDITABLE.includes(a.status) ? "Edit" : "Open"}</Link>
+              {live && <Link href={DESKS[desk].article(a.live!.slug)} className={`${LINK} inline-flex min-h-10 items-center text-sm`}>Read</Link>}
               {["submitted", "review", "approved", "scheduled"].includes(a.status) && act("withdraw", "Take back")}
               {live && act("unpublish", "Take down")}
               {a.status === "archived" ? act("unarchive", "Take out of the archive") : act("archive", "Archive")}

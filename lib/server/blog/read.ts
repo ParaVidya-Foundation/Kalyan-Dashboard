@@ -11,6 +11,11 @@ import { asServer } from "../research/db"
  * A failed answer is thrown and never cached.
  */
 export const BLOGS = "blogs"
+/** AI Blogs, apart from the others: administrators' articles at /research/aiblogs. */
+export const AI_BLOGS = "ai-blogs"
+export const aiArticles = unstable_cache(() => asServer<Card[]>("ai_blog_list"), ["ai-blog-list"], { tags: [AI_BLOGS], revalidate: 60 })
+export const aiArticle = unstable_cache((slug: string) => asServer<Published | { moved: string } | null>("ai_blog_article", { p_slug: slug }), ["ai-blog-article"], { tags: [AI_BLOGS], revalidate: 300 })
+
 export type Query = { q?: string; category?: string; tag?: string; author?: string; own?: string; featured?: "1"; sort?: "new" | "popular" | "relevance"; page?: number; size?: number }
 
 const list = (p: Query) => asServer<Listing>("blog_list", { p })

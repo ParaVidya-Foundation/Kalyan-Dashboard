@@ -5,7 +5,8 @@ import { usePathname } from "next/navigation"
 import { DEFAULT_PREFERENCES } from "@/lib/account/default-preferences"
 import type { Preferences } from "@/lib/account/preferences"
 import { signOutAction } from "@/lib/auth/actions"
-import { forgetAccountCharts } from "@/lib/store"
+import { forgetAccountCharts, hasWaitingKundlis } from "@/lib/store"
+import { syncKundlis } from "@/lib/kundli-sync"
 import { AUTH_ROUTES, PROTECTED_ROUTES, matchesRoute } from "@/lib/auth/redirect"
 
 /** Mirrors SessionUser from lib/server/session.ts (kept separate: that module is server-only). */
@@ -67,6 +68,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         announce(body.user?.id ?? null)
         // Charts opened from an account don't stay behind for the next person on this browser.
         void forgetAccountCharts(body.user?.id ?? null)
+        // Kundlis that couldn't reach the account earlier.
+        if (body.user) void syncKundlis(body.user.id)
       })
       .catch(() => {
         // Network trouble: keep whatever we knew; fall back to guest on first load.
@@ -79,6 +82,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [announce])
 
   const signOut = useCallback(async () => {
+    // Kundlis still on their way go to the account first, but a bad connection doesn't hold anyone here.
+    if (user && hasWaitingKundlis()) await Promise.race([syncKundlis(user.id), new Promise((r) => setTimeout(r, 4000))])
     const result = await signOutAction()
     setUser(null)
     setStatus("guest")
@@ -86,7 +91,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     void forgetAccountCharts(null)
     // A full load: nothing of the account stays in memory, and it can't get stuck behind a pending page update.
     window.location.assign(result.redirectTo ?? "/")
-  }, [announce])
+  }, [announce, user])
 
   useEffect(() => {
     void refresh()
@@ -95,11 +100,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (document.visibilityState === "visible" && Date.now() - checkedAt.current > REFRESH_AFTER_MS) void refresh()
     }
     document.addEventListener("visibilitychange", onVisible)
+    const onOnline = () => void refresh()
+    window.addEventListener("online", onOnline)
     const tabs = typeof BroadcastChannel === "undefined" ? null : new BroadcastChannel("kalyan-auth")
     channel.current = tabs
     if (tabs) tabs.onmessage = () => void refresh()
     return () => {
       document.removeEventListener("visibilitychange", onVisible)
+      window.removeEventListener("online", onOnline)
       tabs?.close()
       channel.current = null
     }

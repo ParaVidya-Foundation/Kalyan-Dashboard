@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useMemo } from "react";
+import React from "react";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { m as motion } from "framer-motion";
@@ -18,7 +18,7 @@ export default function AIBlogSidebar({
   onCategoryChange,
 }: AIBlogSidebarProps) {
   const tr = useTr()
-  const now = useMemo(() => new Date(), []);
+  const year = new Date().getFullYear();
 
   const handleCatClick = (cat?: string) => onCategoryChange?.(cat);
 
@@ -41,7 +41,7 @@ export default function AIBlogSidebar({
       initial="hidden"
       animate="show"
       variants={container}
-      className="w-full font-mono"
+      className="contents font-mono lg:sticky lg:top-24 lg:block lg:w-full lg:[@media(max-height:820px)]:static"
       aria-label={tr("Blog sidebar")}
       itemScope
       itemType="https://schema.org/WPSideBar"
@@ -49,13 +49,13 @@ export default function AIBlogSidebar({
         {/* Filters / Topics */}
         <motion.section
           variants={fadeUp as any}
-          className="relative rounded-2xl bg-white/80 backdrop-blur-md border border-gray-100 p-5"
+          className="relative order-1 rounded-2xl border border-gray-100 bg-white/80 p-5 font-mono md:col-span-2"
           itemScope
           itemType="https://schema.org/SiteNavigationElement"
           role="region"
           aria-labelledby="filter-heading"
         >
-          <h2 id="filter-heading" className="text-sm font-semibold text-gray-800 tracking-tight">
+          <h2 id="filter-heading" className="text-base font-semibold text-gray-800">
             {tr("Filter")}
           </h2>
 
@@ -64,22 +64,21 @@ export default function AIBlogSidebar({
           <p className="mt-3 text-xs text-gray-500">{tr("By topic")}</p>
 
           <motion.ul
-            className="mt-3 space-y-2"
-            role="listbox"
+            className="mt-3 flex flex-wrap gap-x-4 gap-y-1 lg:block lg:space-y-2"
             aria-label={tr("Topics")}
-            tabIndex={-1}
           >
             <motion.li>
               <button
                 onClick={() => handleCatClick(undefined)}
-                className={`inline-flex items-center gap-2 text-sm transition-colors focus:outline-none focus:ring-2 focus:ring-sky-300 px-1 py-1 rounded ${
+                className={`inline-flex min-h-11 items-center text-left text-sm transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-300 px-1 rounded lg:min-h-8 ${
                   !activeCategory
-                    ? "font-medium text-sky-600"
+                    ? "font-medium text-sky-700"
                     : "text-gray-600 hover:text-sky-600"
                 }`}
-                aria-current={!activeCategory ? "page" : undefined}
+                aria-pressed={!activeCategory}
               >
-                {tr("• All")}
+                <span aria-hidden className="w-4 shrink-0">{!activeCategory && "•"}</span>
+                {tr("All")}
               </button>
             </motion.li>
 
@@ -87,13 +86,14 @@ export default function AIBlogSidebar({
               <li key={cat}>
                 <button
                   onClick={() => handleCatClick(cat)}
-                  className={`inline-flex items-center gap-2 text-sm transition-colors focus:outline-none focus:ring-2 focus:ring-sky-300 px-1 py-1 rounded ${
+                  className={`inline-flex min-h-11 items-center text-left text-sm transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-300 px-1 rounded lg:min-h-8 ${
                     activeCategory === cat
-                      ? "font-medium text-sky-600"
+                      ? "font-medium text-sky-700"
                       : "text-gray-600 hover:text-sky-600"
                   }`}
-                  aria-current={activeCategory === cat ? "page" : undefined}
+                  aria-pressed={activeCategory === cat}
                 >
+                  <span aria-hidden className="w-4 shrink-0">{activeCategory === cat && "•"}</span>
                   {cat}
                 </button>
               </li>
@@ -104,7 +104,7 @@ export default function AIBlogSidebar({
         {/* CTA */}
         <motion.section
           variants={fadeUp as any}
-          className="mt-6 rounded-2xl bg-white/70 backdrop-blur-md border border-gray-100 p-5"
+          className="order-3 rounded-2xl border border-gray-100 bg-white/70 p-5 font-mono lg:mt-6"
           role="region"
           aria-labelledby="cta-heading"
         >
@@ -117,7 +117,7 @@ export default function AIBlogSidebar({
 
           <Link
             href="/contact"
-            className="mt-4 inline-flex items-center justify-between w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm text-gray-800 hover:bg-sky-600 hover:text-white transition-colors"
+            className="mt-4 inline-flex items-center justify-between min-h-11 w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm text-gray-800 hover:bg-sky-600 hover:text-white transition-colors"
             aria-label={tr("Reach out")}
           >
             <span>{tr("Reach out")}</span>
@@ -128,7 +128,7 @@ export default function AIBlogSidebar({
         {/* About */}
         <motion.section
           variants={fadeUp as any}
-          className="mt-6 rounded-2xl bg-white/70 backdrop-blur-md border border-gray-100 p-5"
+          className="order-3 rounded-2xl border border-gray-100 bg-white/70 p-5 font-mono lg:mt-6"
           itemScope
           itemType="https://schema.org/AboutPage"
           role="region"
@@ -143,14 +143,14 @@ export default function AIBlogSidebar({
 
           <Link
             href="/research/blogs"
-            className="mt-4 inline-block text-sm font-medium text-sky-600 hover:underline"
+            className="mt-2 inline-flex min-h-11 items-center text-sm font-medium text-sky-700 hover:underline"
             aria-label={tr("Read more about Kalyan")}
           >
             {tr("Learn more →")}
           </Link>
 
-          <div className="mt-4 text-xs text-gray-400">
-            <time dateTime={now.toISOString()}>{now.getFullYear()}</time>
+          <div className="mt-2 text-xs text-gray-500">
+            <time suppressHydrationWarning dateTime={String(year)}>{year}</time>
           </div>
         </motion.section>
       </motion.aside>

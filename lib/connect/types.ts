@@ -1,3 +1,4 @@
+import type { NoteData } from "@/lib/notices/types"
 import { z } from "zod"
 import { cleanText } from "@/lib/account/details"
 import { isOrcid, webUrl, type PaperCard } from "@/lib/research/types"
@@ -39,7 +40,7 @@ export const SECTIONS = {
   links: { label: "Links and ORCID", start: "public" },
   projects: { label: "Projects", start: "public" },
   achievements: { label: "Achievements", start: "public" },
-  network: { label: "Lists of my followers and who I follow", start: "private" },
+  network: { label: "Lists of my followers and who I follow", start: "members" },
   mutual: { label: "Being shown as a mutual follower", start: "members" },
 } as const satisfies Record<string, { label: string; start: Audience }>
 export type SectionKey = keyof typeof SECTIONS
@@ -223,10 +224,11 @@ export type Credential = { id: string; kind: keyof typeof CREDENTIAL_KINDS; titl
 export type MyProfile = Omit<ProfileInput, "audience"> & { audience: ProfileAudience; slug: string; cover: string | null; restricted: boolean; marks: Marks; privacy: Partial<Record<SectionKey, Audience>> }
 export type MyBirth = Record<BirthPart, BirthAudience> & { show: Body[]; current: boolean }
 export type Me = { id: string; email: boolean; hasChart: boolean; photo: string | null; profile: MyProfile | null; birth: MyBirth | null; credentials: Credential[] }
-export type Note = { id: number; kind: string; title: string; href: string; read: boolean; createdAt: string }
+export type Note = { id: number; kind: string; title: string; href: string; read: boolean; createdAt: string; /** Text in parts, for calendar, personal, reminder and account notices. */ data?: NoteData | null; priority?: number }
 /** What connect_follow answers: the state as stored. */
 export type FollowState = { following: boolean; followsYou: boolean; followers: number | null }
-export type BellNews = { unread: number; items: Note[] }
+/** `more`: the coming days are being worked out right now, so ask again in a moment. */
+export type BellNews = { unread: number; items: Note[]; more?: boolean }
 export type Notes = BellNews & { muted: Topic[] }
 export type Standing = { suspended: boolean; restricted: boolean; reason: string | null; appeals: { status: "open" | "granted" | "refused"; message: string; note: string | null; createdAt: string; decidedAt: string | null }[] }
 export type Role = { name: string; about?: string }

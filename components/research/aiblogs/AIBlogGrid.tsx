@@ -7,6 +7,7 @@ import { useTr } from "@/lib/i18n"
 
 export default function AIBlogGrid({ posts }: { posts: AIBlogCardProps[] }) {
   const tr = useTr()
+  const [shown, setShown] = React.useState(12)
   const safePosts = Array.isArray(posts) ? posts.filter(Boolean) : [];
 
   return (
@@ -26,13 +27,14 @@ export default function AIBlogGrid({ posts }: { posts: AIBlogCardProps[] }) {
             grid-cols-1 
             md:grid-cols-2 
             gap-10 
-            auto-rows-[minmax(350px,1fr)] 
-            lg:gap-14 
+            md:gap-8 
+            xl:gap-12 
+            items-start 
             justify-items-center
           "
         >
           <AnimatePresence mode="popLayout">
-            {safePosts.slice(0, 6).map((post, idx) => (
+            {safePosts.slice(0, shown).map((post, idx) => (
               <motion.div
                 key={post.id}
                 layout
@@ -44,21 +46,20 @@ export default function AIBlogGrid({ posts }: { posts: AIBlogCardProps[] }) {
                   duration: 0.45,
                   ease: "easeOut",
                 }}
-                className="
-                  w-full 
-                  max-w-2xl 
-                  sm:max-w-none 
-           
-           
-                 
-                  overflow-hidden
-                "
+                className="w-full max-w-2xl sm:max-w-none"
               >
-                <AIBlogCard {...post} />
+                <AIBlogCard {...post} eager={idx < 2} />
               </motion.div>
             ))}
           </AnimatePresence>
         </motion.div>
+      )}
+      {safePosts.length > shown && (
+        <div className="mt-12 text-center">
+          <button type="button" onClick={() => setShown((n) => n + 12)} className="inline-flex min-h-11 items-center rounded-lg border border-gray-200 bg-white px-6 font-mono text-sm text-gray-800 transition-colors hover:bg-sky-700 hover:text-white">
+            {tr("Show more")}
+          </button>
+        </div>
       )}
     </section>
   );

@@ -1,11 +1,10 @@
 "use client";
 
 import React, { useRef } from "react";
-import Image from "next/image";
 import Link from "next/link";
 import { m as motion } from "framer-motion";
 import { ChevronRight } from "lucide-react";
-import type { AIBlogCardProps } from "@/components/research/aiblogs/AIBlogCard";
+import { AIBlogImage, type AIBlogCardProps } from "@/components/research/aiblogs/AIBlogCard";
 
 const mono =
   "font-[family:'Geist_Mono','SFMono-Regular','Menlo',monospace]";
@@ -26,7 +25,7 @@ export default function AIBlogRelatedPosts({
   if (!posts.length) return null;
 
   return (
-    <section className="px-6 sm:px-12 lg:px-20 py-24 relative">
+    <section className="px-4 sm:px-12 lg:px-20 py-16 sm:py-24 relative">
       {/* Title */}
       <motion.h2
         initial={{ opacity: 0, y: 14 }}
@@ -59,10 +58,8 @@ export default function AIBlogRelatedPosts({
                 {/* IMAGE */}
                 <div className="relative aspect-square overflow-hidden rounded-2xl">
 
-                  <Image
-                    src={post.image}
-                    alt={post.imageAlt}
-                    fill
+                  <AIBlogImage
+                    post={post}
                     sizes="(max-width: 768px) 85vw, 25vw"
                     className="object-cover transition-transform duration-[1400ms] ease-[cubic-bezier(.19,1,.22,1)] group-hover:scale-[1.12]"
                   />
@@ -95,7 +92,8 @@ export default function AIBlogRelatedPosts({
             whileHover={{ scale: 1.1 }}
             whileTap={{ scale: 0.95 }}
             onClick={scrollRight}
-            className="absolute right-0 top-1/2 -translate-y-1/2 translate-x-6 bg-white/70 backdrop-blur-xl border border-black/10 shadow-lg rounded-full p-3"
+            aria-label="More"
+            className="absolute right-0 top-1/2 -translate-y-1/2 sm:translate-x-6 bg-white/70 backdrop-blur-xl border border-black/10 shadow-lg rounded-full p-3"
           >
             <ChevronRight className="w-6 h-6 text-gray-700" />
           </motion.button>

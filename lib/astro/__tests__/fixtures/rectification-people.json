@@ -1,0 +1,14 @@
+{
+ "source": "Public figures whose birth time is on public record. Birth times: birth certificate or official announcement as published by Astro-Databank and Astrotheme (Prince William's AA rating was read on 23 December 2026; the other times were entered from general knowledge and not looked up again). Event dates are public record, entered from general knowledge.",
+ "use": "Consistency and benchmark only. Four people cannot show whether the method works.",
+ "people": [
+  { "id": "william", "birth": { "name": "Prince William", "gender": "male", "date": "1982-06-21", "place": { "name": "London", "latitude": 51.5174, "longitude": -0.1748, "timezone": "Europe/London" } }, "time": "21:03",
+    "events": [["mother-loss", "1997-08-31"], ["education", "2005-06-23"], ["marriage", "2011-04-29"], ["child", "2013-07-22"], ["child", "2015-05-02"], ["child", "2018-04-23"], ["promotion", "2022-09-09"]] },
+  { "id": "charles", "birth": { "name": "Charles III", "gender": "male", "date": "1948-11-14", "place": { "name": "London", "latitude": 51.5014, "longitude": -0.1419, "timezone": "Europe/London" } }, "time": "21:14",
+    "events": [["marriage", "1981-07-29"], ["child", "1982-06-21"], ["child", "1984-09-15"], ["separation", "1996-08-28"], ["marriage", "2005-04-09"], ["father-loss", "2021-04-09"], ["mother-loss", "2022-09-08"], ["promotion", "2022-09-08"]] },
+  { "id": "obama", "birth": { "name": "Barack Obama", "gender": "male", "date": "1961-08-04", "place": { "name": "Honolulu", "latitude": 21.3069, "longitude": -157.8583, "timezone": "Pacific/Honolulu" } }, "time": "19:24",
+    "events": [["father-loss", "1982-11-24"], ["marriage", "1992-10-03"], ["mother-loss", "1995-11-07"], ["child", "1998-07-04"], ["child", "2001-06-10"], ["job", "2005-01-03"], ["promotion", "2009-01-20"]] },
+  { "id": "elizabeth", "birth": { "name": "Elizabeth II", "gender": "female", "date": "1926-04-21", "place": { "name": "London", "latitude": 51.5106, "longitude": -0.1453, "timezone": "Europe/London" } }, "time": "02:40",
+    "events": [["sibling", "1930-08-21"], ["marriage", "1947-11-20"], ["child", "1948-11-14"], ["child", "1950-08-15"], ["father-loss", "1952-02-06"], ["promotion", "1952-02-06"], ["child", "1960-02-19"], ["child", "1964-03-10"], ["mother-loss", "2002-03-30"]] }
+ ]
+}

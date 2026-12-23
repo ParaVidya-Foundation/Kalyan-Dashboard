@@ -1,14 +1,12 @@
 "use client"
 
-import { Fragment, useMemo, useState } from "react"
-import { ChevronRight } from "lucide-react"
+import { useMemo, useState } from "react"
 import { ashtakavargaSigns, computePrastaraka, CONTRIBUTORS, reduceAshtakavarga } from "@/lib/astro/ashtakavarga"
 import { SEVEN_PLANETS, SIGNS, type SevenPlanet } from "@/lib/astro/constants"
-import { activePeriods, type DashaPeriod } from "@/lib/astro/dasha"
 import { formatDms } from "@/lib/astro/math"
 import type { BirthChart } from "@/lib/astro/types"
 import { PlanetName } from "@/components/viz/kit"
-import { dateTime, tr, useTr } from "@/lib/i18n"
+import { dateTime, useTr } from "@/lib/i18n"
 
 const th = "px-3 py-2 text-left font-medium text-gray-600"
 const td = "px-3 py-2"
@@ -108,111 +106,6 @@ export function HouseTable({ chart }: { chart: BirthChart }) {
             <td className={`${td} tabular-nums`}>{chart.ashtakavarga.sav[h.sign]}</td>
           </tr>
         ))}
-      </tbody>
-    </TableShell>
-  )
-}
-
-const DAY_MS = 86400000
-
-/** Date, optionally with the UTC time (for levels with short periods). */
-function fmtDate(iso: string, withTime: boolean) {
-  return withTime ? `${iso.slice(0, 10)} ${iso.slice(11, 16)}` : iso.slice(0, 10)
-}
-
-function fmtLength(p: DashaPeriod) {
-  if (p.years >= 1) return tr("{value} y", { value: p.years.toFixed(2) })
-  const days = (Date.parse(p.end) - Date.parse(p.start)) / DAY_MS
-  if (days >= 1) return tr("{value} d", { value: Math.round(days) })
-  const hours = days * 24
-  return hours >= 1 ? tr("{value} h", { value: hours.toFixed(1) }) : tr("{value} min", { value: Math.round(hours * 60) })
-}
-
-const sameP = (a: DashaPeriod | undefined, b: DashaPeriod) => !!a && a.start === b.start && a.lord === b.lord
-
-interface DashaRowsProps {
-  periods: DashaPeriod[]
-  depth: number
-  activeChain: DashaPeriod[]
-  /** Derives sub-periods that are not stored, for levels below `maxDepth`. */
-  getChildren?: (p: DashaPeriod) => DashaPeriod[]
-  maxDepth: number
-}
-
-function childrenOf(p: DashaPeriod, depth: number, getChildren: DashaRowsProps["getChildren"], maxDepth: number): DashaPeriod[] | undefined {
-  if (p.sub?.length) return p.sub
-  return getChildren && depth + 1 < maxDepth ? getChildren(p) : undefined
-}
-
-function DashaRows({ periods, depth, activeChain, getChildren, maxDepth }: DashaRowsProps) {
-  const tr = useTr()
-  const [open, setOpen] = useState<string | null>(() => activeChain[depth]?.start ?? null)
-  // Show times for the whole level when any of its periods is shorter than about a month.
-  const withTime = periods.some((p) => Date.parse(p.end) - Date.parse(p.start) < 31 * DAY_MS)
-  return (
-    <>
-      {periods.map((p) => {
-        const isActive = sameP(activeChain[depth], p)
-        const expandable = !!p.sub?.length || (!!getChildren && depth + 1 < maxDepth)
-        const isOpen = open === p.start
-        return (
-          <Fragment key={p.start}>
-            <tr className={`border-t border-gray-100 ${isActive ? "bg-yellow-50" : ""}`}>
-              <td className={td} style={{ paddingLeft: 12 + depth * 20 }}>
-                {expandable ? (
-                  <button type="button" onClick={() => setOpen(isOpen ? null : p.start)} className="inline-flex items-center gap-1 font-medium text-gray-900">
-                    <ChevronRight className={`h-4 w-4 transition-transform ${isOpen ? "rotate-90" : ""}`} />
-                    {tr(p.lord)}
-                  </button>
-                ) : (
-                  <span className="pl-5">{tr(p.lord)}</span>
-                )}
-                {isActive && <span className="ml-2 rounded bg-yellow-200 px-1.5 py-0.5 text-[10px] font-semibold uppercase text-yellow-900">{tr("Now")}</span>}
-              </td>
-              <td className={`${td} tabular-nums`}>{fmtDate(p.start, withTime)}</td>
-              <td className={`${td} tabular-nums`}>{fmtDate(p.end, withTime)}</td>
-              <td className={`${td} tabular-nums text-gray-600`}>{fmtLength(p)}</td>
-            </tr>
-            {expandable && isOpen && (
-              <DashaRows periods={childrenOf(p, depth, getChildren, maxDepth) ?? []} depth={depth + 1} activeChain={activeChain} getChildren={getChildren} maxDepth={maxDepth} />
-            )}
-          </Fragment>
-        )
-      })}
-    </>
-  )
-}
-
-/**
- * Expandable dasha table. Stored levels come from `periods`; with `getChildren`, levels
- * below the stored ones are derived only when a row is opened, down to `maxDepth` levels.
- * Times shown for short periods are UTC.
- */
-export function DashaTable({ periods, getChildren, maxDepth = 1 }: { periods: DashaPeriod[]; getChildren?: (p: DashaPeriod) => DashaPeriod[]; maxDepth?: number }) {
-  const tr = useTr()
-  const chain = useMemo(() => {
-    const now = new Date()
-    const c = activePeriods(periods, now)
-    const t = now.toISOString()
-    while (getChildren && c.length > 0 && c.length < maxDepth) {
-      const next = childrenOf(c[c.length - 1], c.length - 1, getChildren, maxDepth)?.find((x) => x.start <= t && t < x.end)
-      if (!next) break
-      c.push(next)
-    }
-    return c
-  }, [periods, getChildren, maxDepth])
-  return (
-    <TableShell>
-      <thead className="bg-gray-50">
-        <tr>
-          <th className={th}>{tr("Period")}</th>
-          <th className={th}>{tr("Start")}</th>
-          <th className={th}>{tr("End")}</th>
-          <th className={th}>{tr("Length")}</th>
-        </tr>
-      </thead>
-      <tbody>
-        <DashaRows periods={periods} depth={0} activeChain={chain} getChildren={getChildren} maxDepth={maxDepth} />
       </tbody>
     </TableShell>
   )

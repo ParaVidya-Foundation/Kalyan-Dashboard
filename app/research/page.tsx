@@ -51,7 +51,7 @@ export default async function ResearchPage() {
                   <Link href={searchHref({ category: c.slug })} className="flex h-full items-start justify-between gap-3 p-5 hover:bg-amber-50/60">
                     <span>
                       <span className="block font-semibold text-stone-900"><T>{c.name}</T></span>
-                      {c.description && <span className="mt-1 block text-sm text-stone-600">{c.description}</span>}
+                      {c.description && <span className="mt-1 block text-sm text-stone-600"><T>{c.description}</T></span>}
                     </span>
                     <span className="text-sm tabular-nums text-stone-600">{c.count}</span>
                   </Link>

@@ -1,8 +1,8 @@
 import Image from "next/image"
 import Link from "next/link"
-import { Award, BookOpen, FolderKanban, LayoutGrid, Link2, MapPin, Newspaper, UserRound } from "lucide-react"
+import { Award, BookOpen, FolderKanban, LayoutGrid, Link2, Newspaper, UserRound } from "lucide-react"
 import { BlogGrid } from "@/components/blogs/card"
-import { Face, MarkPills } from "@/components/connect/kit"
+import { Face, LocationTag, MarkPills } from "@/components/connect/kit"
 import { BirthDetails, PersonActions, Skills } from "@/components/connect/profile"
 import { ProjectPill } from "@/components/connect/projects"
 import { ViewTabs, type ViewTab } from "@/components/connect/view-tabs"
@@ -149,7 +149,7 @@ export function PersonView({ p, signedIn, preview, blogs }: { p: Person; signedI
           <p className="font-semibold text-stone-900">{p.headline ?? <T>{KINDS[p.kind]}</T>}</p>
           <p className="text-stone-600">{p.headline && <T>{KINDS[p.kind]}</T>}{p.headline && p.affiliation && ", "}{p.affiliation}</p>
           {p.biography && <p className="max-w-prose whitespace-pre-line break-words">{p.biography}</p>}
-          {place && <p className="flex items-center gap-1.5 text-sm text-stone-600"><MapPin className="size-4 shrink-0" aria-hidden />{place}</p>}
+          {place && <LocationTag>{place}</LocationTag>}
           {(p.orcid || p.links.length > 0) && (
             <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
               <Link2 className="size-4 shrink-0 text-stone-600" aria-hidden />
@@ -157,7 +157,7 @@ export function PersonView({ p, signedIn, preview, blogs }: { p: Person; signedI
               {p.orcid && <a href={`https://orcid.org/${p.orcid}`} rel="noopener" className={LINK}>ORCID</a>}
             </p>
           )}
-          <div className="flex flex-wrap gap-2"><MarkPills marks={p.marks} email /></div>
+          <div className="flex flex-wrap gap-2 empty:hidden"><MarkPills marks={p.marks} /></div>
           {p.mutual.count > 0 && <p className="text-sm text-stone-600"><T>Followed by</T> <Names people={p.mutual.names} />{p.mutual.count > p.mutual.names.length && <> <T v={{ n: p.mutual.count - p.mutual.names.length }}>{"and {n} more you follow"}</T></>}</p>}
         </div>
       </header>

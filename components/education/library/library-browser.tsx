@@ -216,7 +216,7 @@ export function LibraryBrowser() {
 
       {/* ---------------- views and filters */}
       <div className="mt-5 flex flex-wrap items-center gap-2">
-        <div role="tablist" aria-label={tr("Show")} className="relative inline-flex rounded-xl border border-stone-200 bg-white p-1">
+        <div role="tablist" aria-label={tr("Show")} className="relative inline-flex max-w-full flex-wrap rounded-xl border border-stone-200 bg-white p-1">
           {([
             ["all", "All entries", BookOpen, null],
             ["bookmarks", "Bookmarks", Bookmark, bookmarks.length],

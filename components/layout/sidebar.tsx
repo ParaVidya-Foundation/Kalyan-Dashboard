@@ -12,7 +12,7 @@ import { useTr } from "@/lib/i18n"
 
 type Device = "mobile" | "tablet" | "laptop" | "desktop"
 
-const QUERIES = ["(min-width: 768px)", "(min-width: 1024px)", "(min-width: 1440px)"]
+const QUERIES = ["(min-width: 768px)", "(min-width: 1024px)", "(min-width: 1536px)"]
 const watchDevice = (onChange: () => void) => {
   const lists = QUERIES.map((q) => window.matchMedia(q))
   lists.forEach((l) => l.addEventListener("change", onChange))
@@ -412,7 +412,7 @@ export default function Sidebar({ className }: { className?: string }) {
           "fixed inset-y-0 left-0 z-[60] w-[min(20rem,88vw)] shrink-0 duration-300 ease-out motion-reduce:transition-none",
           "md:sticky md:bottom-auto md:top-[var(--header-h,64px)] md:h-[calc(100dvh-var(--header-h,64px))]",
           // The server can't know the screen: until the script runs, CSS picks the usual width.
-          !ready ? "md:w-[76px] min-[1440px]:w-72" : compact ? "md:w-[76px]" : "md:w-72",
+          !ready ? "md:w-[76px] min-[1536px]:w-72" : compact ? "md:w-[76px]" : "md:w-72",
           ready && (mobile ? "transition-transform" : "transition-[width]"),
           !overlay && "-translate-x-full md:translate-x-0",
           overlay ? "md:z-[45]" : "md:z-30",

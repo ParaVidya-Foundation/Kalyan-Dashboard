@@ -18,7 +18,8 @@ const categories = [
   "Spiritual Technology",
 ];
 
-export default function AICategories() {
+/** `topics`: the topics of published articles, each leading to its list. Without them, the placeholders. */
+export default function AICategories({ topics }: { topics?: string[] }) {
   const tr = useTr()
   return (
     <section
@@ -49,7 +50,7 @@ export default function AICategories() {
 
       <nav>
         <ul className="space-y-3">
-          {categories.map((category, index) => (
+          {(topics ?? categories).map((category, index) => (
             <motion.li
               key={category}
               initial={{ opacity: 0, y: 6 }}
@@ -62,7 +63,7 @@ export default function AICategories() {
               viewport={{ once: true }}
             >
               <Link
-                href={`/research/blogs?category=${encodeURIComponent(
+                href={topics ? `/research/aiblogs?topic=${encodeURIComponent(category)}` : `/research/blogs?category=${encodeURIComponent(
                   category.toLowerCase().replace(/\s+/g, "-")
                 )}`}
                 aria-label={tr("View posts in {category}", { category })}

@@ -16,7 +16,7 @@ import { PERSONAS, profileCompletion, type CompletionItem, type ProfileDetails }
 import { deleteBirthDataAction, saveDetailsAction } from "@/lib/account/profile-actions"
 import { formatDay } from "@/lib/format-birth"
 import type { Account } from "@/lib/server/account"
-import { forgetAccountCharts } from "@/lib/store"
+import { withdrawAccountCharts } from "@/lib/store"
 import { Tx, useTr } from "@/lib/i18n"
 
 const offline = (): AccountResult => ({ ok: false, message: "Couldn't reach the server. Please try again." })
@@ -139,7 +139,7 @@ export function PrivacyPanel({ account, details }: { account: Account; details: 
       setResult(r)
       setConfirming(false)
       if (!r.ok) return
-      await forgetAccountCharts(null)
+      await withdrawAccountCharts()
       router.refresh()
     })
 
@@ -164,7 +164,7 @@ export function PrivacyPanel({ account, details }: { account: Account; details: 
       {details.birthConsentAt &&
         (confirming ? (
           <div className="mt-4 rounded-2xl border border-red-200 bg-red-50 p-4 text-sm text-red-900">
-            <p>{tr("Delete every chart in your account and withdraw your agreement? This can't be undone. Kundlis you made in this browser stay here.")}</p>
+            <p>{tr("Delete every chart in your account and withdraw your agreement? This can't be undone. Kundlis kept only in this browser stay here.")}</p>
             <div className="mt-3 flex flex-wrap gap-2">
               <Button onClick={remove} disabled={pending} className="rounded-full bg-red-600 text-white hover:bg-red-700">
                 {pending ? tr("Deleting…") : tr("Delete all birth data")}

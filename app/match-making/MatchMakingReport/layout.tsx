@@ -18,7 +18,7 @@ export default function MatchMakingLayout({
   };
 
   return (
-    <div className="relative flex min-h-screen bg-white">
+    <div className="font-app relative flex min-h-screen bg-white">
       {/* FIXED SIDEBAR */}
       <Sidebar />
 

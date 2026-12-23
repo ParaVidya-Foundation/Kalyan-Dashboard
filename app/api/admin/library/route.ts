@@ -2,6 +2,7 @@ import { revalidatePath } from "next/cache"
 import { NextResponse } from "next/server"
 import { jsonError, parseJson } from "@/lib/api-helpers"
 import { applyEdit, editSchema, getLibraryEditor, listEditorRows, listRevisions } from "@/lib/server/library"
+import { fromThisSite } from "@/lib/server/origin"
 
 export const runtime = "nodejs"
 export const dynamic = "force-dynamic"
@@ -23,6 +24,7 @@ export async function GET(request: Request) {
 
 /** POST /api/admin/library: {action: draft | publish | hide | unhide | revert, entry | slug}. Needs `library.manage`. */
 export async function POST(request: Request) {
+  if (!fromThisSite(request)) return jsonError("Not allowed.", 403)
   const editor = await getLibraryEditor().catch(() => null)
   if (!editor) return jsonError("Not found.", 404)
   const parsed = await parseJson(request, editSchema)

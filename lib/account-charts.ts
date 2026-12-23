@@ -1,57 +1,37 @@
-import { useCallback, useEffect, useState } from "react"
+import { useCallback, useEffect } from "react"
 import { useRouter } from "next/navigation"
-import { create } from "zustand"
 import { useAuth } from "@/components/auth/auth-provider"
 import type { AccountChart } from "@/lib/account/details"
 import { astroAPI } from "@/lib/api"
-import { useKundliStore } from "@/lib/store"
-
-type State = { userId: string | null; charts: AccountChart[]; set: (userId: string | null, charts: AccountChart[]) => void }
-const useAccountChartsStore = create<State>((set) => ({ userId: null, charts: [], set: (userId, charts) => set({ userId, charts }) }))
+import { loadAccountCharts, useAccountChartsStore } from "@/lib/kundli-sync"
+import { birthKey, chartKey, useKundliStore, useStoreHydrated } from "@/lib/store"
 
 /** Charts saved to the signed-in user's account. Held in memory only, and only for that user. */
 export const useAccountCharts = (): AccountChart[] => useAccountChartList().charts
 
-/** The same charts, with whether they are loading or couldn't be loaded. */
+const NONE: AccountChart[] = []
+/** The same charts, with whether they are loading or couldn't be loaded. Read again when the tab comes back into view. */
 export function useAccountChartList(): { charts: AccountChart[]; status: "guest" | "loading" | "ready" | "failed"; retry: () => void } {
   const auth = useAuth()
   const userId = auth.user?.id ?? null
-  const [attempt, setAttempt] = useState(0)
-  const [failed, setFailed] = useState(false)
+  const hydrated = useStoreHydrated()
   const state = useAccountChartsStore()
-  const { set } = state
   useEffect(() => {
-    if (!userId) return
-    const ctrl = new AbortController()
-    fetch("/api/account/charts", { cache: "no-store", signal: ctrl.signal })
-      .then((r) => {
-        if (!r.ok) throw new Error("Saved charts are unavailable")
-        return r.json()
-      })
-      .then((body: { charts: AccountChart[] }) => {
-        set(userId, body.charts)
-        setFailed(false)
-      })
-      // Offline: this browser's own list still shows.
-      .catch(() => !ctrl.signal.aborted && setFailed(true))
-    return () => ctrl.abort()
-  }, [userId, set, attempt])
+    if (!userId || !hydrated) return
+    void loadAccountCharts(userId)
+    const back = () => document.visibilityState === "visible" && void loadAccountCharts(userId)
+    document.addEventListener("visibilitychange", back)
+    return () => document.removeEventListener("visibilitychange", back)
+  }, [userId, hydrated])
   const loaded = !!userId && state.userId === userId
   const retry = useCallback(() => {
-    setFailed(false)
-    setAttempt((n) => n + 1)
-  }, [])
-  const status = auth.status === "guest" ? "guest" : loaded ? "ready" : failed ? "failed" : "loading"
-  return { charts: loaded ? state.charts : [], status, retry }
+    if (userId) void loadAccountCharts(userId, true)
+  }, [userId])
+  const status = auth.status === "guest" ? "guest" : loaded ? "ready" : state.failed ? "failed" : "loading"
+  return { charts: loaded ? state.charts : NONE, status, retry }
 }
 
-/** Drop a chart that was just deleted from the account, without asking the server for the list again. */
-export function forgetAccountChart(id: string) {
-  const { userId, charts, set } = useAccountChartsStore.getState()
-  set(userId, charts.filter((c) => c.id !== id))
-}
-
-/** Recalculate an account chart with the engine and open it on the dashboard. */
+/** Open an account chart on the dashboard: this browser's copy at once, or calculated again by the engine. */
 export function useOpenAccountChart() {
   const router = useRouter()
   const { user } = useAuth()
@@ -59,7 +39,9 @@ export function useOpenAccountChart() {
   return useCallback(
     async (item: AccountChart) => {
       if (!user) return
-      open(await astroAPI.generateChart(item.input, item.options), user.id)
+      const key = birthKey(item.input, item.options)
+      const here = useKundliStore.getState().savedCharts.find((s) => chartKey(s.chart) === key)
+      open(here?.chart ?? (await astroAPI.generateChart(item.input, item.options)), user.id)
       router.push("/dashboard")
     },
     [open, router, user],

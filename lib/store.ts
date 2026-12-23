@@ -11,6 +11,8 @@ export interface SavedChart {
   tags: string[]
   /** Set on charts opened from an account: they leave this browser when that user signs out. */
   accountId?: string
+  /** Made by this user and still to be saved to their account (lib/kundli-sync.ts). */
+  waiting?: string
 }
 
 interface KundliStore {
@@ -28,6 +30,9 @@ interface KundliStore {
   /** Remove charts that came from an account, except those of `keepAccountId`. */
   forgetAccountCharts: (keepAccountId: string | null) => void
   removeChart: (id: string) => void
+  mark: (id: string, change: Pick<SavedChart, "accountId" | "waiting">) => void
+  /** Remove these copies, and close the current chart if it is one of them. */
+  dropCopies: (which: (c: SavedChart) => boolean) => void
   updateChartTags: (id: string, tags: string[]) => void
   setLoading: (loading: boolean) => void
   setError: (error: string | null) => void
@@ -120,7 +125,7 @@ export const useKundliStore = create<KundliStore>()(
           return existing.id
         }
         const id = newId()
-        set({ savedCharts: [{ id, chart, savedAt: new Date().toISOString(), tags }, ...get().savedCharts].slice(0, MAX_SAVED) })
+        set({ savedCharts: [{ id, chart, savedAt: new Date().toISOString(), tags }, ...get().savedCharts].filter((c, i) => i < MAX_SAVED || c.waiting) })
         return id
       },
       openAccountChart: (chart, accountId) => {
@@ -129,7 +134,10 @@ export const useKundliStore = create<KundliStore>()(
         if (!known) set({ savedCharts: get().savedCharts.map((s) => (s.chart === chart ? { ...s, accountId } : s)) })
       },
       forgetAccountCharts: (keep) => {
-        const gone = get().savedCharts.filter((s) => s.accountId && s.accountId !== keep)
+        get().dropCopies((s) => !!s.accountId && s.accountId !== keep && !s.waiting)
+      },
+      dropCopies: (which) => {
+        const gone = get().savedCharts.filter(which)
         if (!gone.length) return
         const current = get().currentKundli
         set({
@@ -137,6 +145,7 @@ export const useKundliStore = create<KundliStore>()(
           currentKundli: current && gone.some((s) => chartKey(s.chart) === chartKey(current)) ? null : current,
         })
       },
+      mark: (id, change) => set({ savedCharts: get().savedCharts.map((s) => (s.id === id ? { ...s, ...change } : s)) }),
       removeChart: (id) => set({ savedCharts: get().savedCharts.filter((s) => s.id !== id) }),
       updateChartTags: (id, tags) => set({ savedCharts: get().savedCharts.map((s) => (s.id === id ? { ...s, tags } : s)) }),
       setLoading: (loading) => set({ isLoading: loading }),
@@ -185,6 +194,16 @@ export function dropAccountCopy(input: BirthInput, options?: ChartOptions) {
   if (!copy) return
   if (currentKundli && chartKey(currentKundli) === key) clearCurrentKundli()
   removeChart(copy.id)
+}
+
+/** Is any kundli still to be saved to an account? Asked on every page, so it doesn't load the store. */
+export const hasWaitingKundlis = () => (useKundliStore.persist?.hasHydrated?.() ? useKundliStore.getState().savedCharts.some((c) => c.waiting) : !!safeLocalStorage.getItem(STORAGE_KEY)?.toString().includes('"waiting"'))
+
+/** After birth data was deleted from the account: nothing of it stays here, and nothing is sent again. */
+export async function withdrawAccountCharts() {
+  if (!useKundliStore.persist.hasHydrated()) await useKundliStore.persist.rehydrate()
+  for (const c of useKundliStore.getState().savedCharts) if (c.waiting) useKundliStore.getState().mark(c.id, { waiting: undefined })
+  await forgetAccountCharts(null)
 }
 
 /** Remove an account's charts from this browser, loading the store only if it holds any. */

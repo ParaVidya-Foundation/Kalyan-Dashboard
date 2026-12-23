@@ -4,13 +4,14 @@ import { useState } from "react"
 import { Check, Circle } from "lucide-react"
 import { AreaField, Btn, Problem, TextField } from "@/components/research/library/kit"
 import { change } from "@/lib/blogs/actions"
+import type { DeskName } from "@/lib/blogs/desks"
 import type { State } from "@/lib/blogs/types"
 import { Dialog } from "../dialog"
 import type { Meta } from "./settings"
 
 /** The last step: what is still needed, then "send for review", "publish now" or a date. */
-export function Submit({ meta, words, missingAlt, id, version, direct, approved, live, onClose, onDone }: {
-  meta: Meta; words: number; missingAlt: number; id: string; version: () => number; direct: boolean; approved: boolean; live: boolean; onClose: () => void; onDone: (state: State) => void
+export function Submit({ meta, words, missingAlt, id, version, direct, approved, live, desk = "blog", onClose, onDone }: {
+  desk?: DeskName; meta: Meta; words: number; missingAlt: number; id: string; version: () => number; direct: boolean; approved: boolean; live: boolean; onClose: () => void; onDone: (state: State) => void
 }) {
   const publish = direct || approved
   const [note, setNote] = useState("")
@@ -24,7 +25,7 @@ export function Submit({ meta, words, missingAlt, id, version, direct, approved,
   const send = async () => {
     setBusy(true)
     setError(null)
-    const result = await change("submit", { p_id: id, p_version: version(), p_at: publish && later && at ? new Date(at).toISOString() : null, p_summary: note || null }).catch(() => ({ ok: false as const, message: "Couldn't reach the server. Please try again." }))
+    const result = await change(desk === "ai" ? "aiSubmit" : "submit", { p_id: id, p_version: version(), p_at: publish && later && at ? new Date(at).toISOString() : null, p_summary: note || null }).catch(() => ({ ok: false as const, message: "Couldn't reach the server. Please try again." }))
     setBusy(false)
     if (result.ok) onDone(result.data as State)
     else setError(result)

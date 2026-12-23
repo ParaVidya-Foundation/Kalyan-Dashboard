@@ -3,6 +3,8 @@
 The blog is part of the existing site: same accounts, same professional profiles, same notification bell, same database, same
 look. It adds a public magazine (`/blogs`), a writing studio (`/blogs/write`) and an editors' desk (`/admin/blogs`).
 
+AI Blogs (`/research/aiblogs`) use this editor with their own database, picture store and rights: see `docs/ai-blogs.md`.
+
 ## What was there before
 
 - `/research/blogs` and `/research/aiblogs`: sample pages with fixed texts, no database. They are untouched but no longer linked.

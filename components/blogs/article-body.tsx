@@ -10,8 +10,8 @@ export function Img({ id, size, alt, sizes, eager, className }: { id: string; si
     // The sizes are made at upload, so Next.js has nothing left to optimise.
     // eslint-disable-next-line @next/next/no-img-element
     <img
-      src={pictureSrc(id, size.widths.find((w) => w >= 1280) ?? size.widths.at(-1)!)}
-      srcSet={size.widths.map((w) => `${pictureSrc(id, w)} ${w}w`).join(", ")}
+      src={pictureSrc(id, size.widths.find((w) => w >= 1280) ?? size.widths.at(-1)!, size.ai)}
+      srcSet={size.widths.map((w) => `${pictureSrc(id, w, size.ai)} ${w}w`).join(", ")}
       sizes={sizes} width={size.width} height={size.height} alt={alt} className={className}
       {...(eager ? { fetchPriority: "high" as const } : { loading: "lazy" as const, decoding: "async" as const })}
     />

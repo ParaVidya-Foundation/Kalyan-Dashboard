@@ -316,6 +316,11 @@ describe("following", () => {
     expect((await lab.person(x, y.slug)).mutual).toEqual({ count: 1, names: [{ name: "Hub Person", slug: hub.slug }] })
     expect((await lab.person(stranger, y.slug)).mutual).toEqual({ count: 0, names: [] })
     expect((await lab.good(x, "connect_people", { p: { q: "yul peer" } })).items[0]).toMatchObject({ following: false, mutual: 1 })
+    // Every signed-in member sees them until the owner says otherwise; a guest never does.
+    expect((await lab.good(stranger, "connect_lists", { p_slug: hub.slug, p_view: "followers" })).items.map((p: any) => p.name)).toEqual(["Xan Peer", "Yul Peer"])
+    expect((await lab.person(stranger, hub.slug)).lists).toBe(true)
+    expect((await lab.person("guest", hub.slug)).lists).toBe(false)
+    await lab.good(hub, "connect_profile_save", { p: lab.profile("Hub Person", { privacy: { network: "private" } }) })
     expect(await lab.good(x, "connect_lists", { p_slug: hub.slug, p_view: "followers" })).toBeNull()
     expect((await lab.person(x, hub.slug)).lists).toBe(false)
     await lab.good(hub, "connect_profile_save", { p: lab.profile("Hub Person", { privacy: { network: "followers" } }) })
