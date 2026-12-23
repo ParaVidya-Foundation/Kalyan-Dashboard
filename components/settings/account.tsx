@@ -8,6 +8,7 @@ import { useAuth } from "@/components/auth/auth-provider"
 import { Field, FormMessage, PasswordField, SubmitButton } from "@/components/auth/form-parts"
 import { OAuthButtons } from "@/components/auth/oauth-buttons"
 import { Turnstile } from "@/components/auth/turnstile"
+import { useUsername, UsernameStatus } from "@/components/auth/username-field"
 import { Btn, TextField } from "@/components/research/library/kit"
 import { btn } from "@/components/research/library/styles"
 import { changeEmailAction } from "@/lib/account/settings-actions"
@@ -16,7 +17,8 @@ import type { OAuthProvider } from "@/lib/auth/oauth"
 import { change } from "@/lib/connect/actions"
 import { useTr } from "@/lib/i18n"
 import { SITE_URL } from "@/lib/site"
-import { USERNAME } from "@/lib/usernames"
+import { splitName } from "@/lib/names"
+import { isPlaceholder } from "@/lib/usernames"
 import { useRouter } from "next/navigation"
 import { Dialog, Group, offline, Outcome, PageTitle, Row, Tag } from "./kit"
 
@@ -54,7 +56,7 @@ export function AccountSettings({ name, username, memberSince, email, newEmail, 
       <Outcome result={(news && Object.hasOwn(EMAIL_NEWS, news) && EMAIL_NEWS[news]) || null} />
       <Group title="Your details">
         <NameForm known={name ?? ""} />
-        {username && <UsernameForm known={username} />}
+        {username && <UsernameForm known={username} name={name} />}
         <LinkRow href="/profile" label="Photo, birth details and interests" desc="On your profile page." />
         <LinkRow href="/account/professional" label="Professional profile" desc="What other people see about you." />
       </Group>
@@ -114,16 +116,16 @@ function NameForm({ known }: { known: string }) {
   )
 }
 
-function UsernameForm({ known }: { known: string }) {
+function UsernameForm({ known, name }: { known: string; name: string | null }) {
   const tr = useTr()
   const router = useRouter()
   const { refresh } = useAuth()
-  const [value, setValue] = useState(known)
   const [saved, setSaved] = useState(known)
+  const { username, status, refused, ideas, setUsername } = useUsername(splitName(name), saved)
   const [busy, setBusy] = useState(false)
   const [result, setResult] = useState<AccountResult | null>(null)
-  const clean = value.trim().toLowerCase()
-  const valid = clean.length >= 3 && clean.length <= 30 && USERNAME.test(clean)
+  const clean = username.trim().toLowerCase()
+  const type = (v: string) => (setUsername(v.toLowerCase()), setResult(null))
   const save = async () => {
     setBusy(true)
     const r = await change("username", { p_slug: clean }).catch(offline)
@@ -131,15 +133,16 @@ function UsernameForm({ known }: { known: string }) {
     setResult(r.ok ? { ok: true, message: "Saved." } : r)
     if (!r.ok) return
     setSaved(clean)
-    setValue(clean)
+    setUsername(null)
     void refresh()
     router.refresh()
   }
   return (
     <form noValidate className="space-y-3 px-4 py-4 sm:px-6" onSubmit={(e) => (e.preventDefault(), void save())}>
-      <TextField label="Username" name="username" autoComplete="off" autoCapitalize="none" spellCheck={false} maxLength={30} value={value} onChange={(v) => (setValue(v.toLowerCase()), setResult(null))} className="max-w-md" aria-invalid={!valid || undefined}
-        hint={tr("Your profile address is {name}. Use 3 to 30 letters, digits or single hyphens. You can change it 3 times a month.", { name: `${new URL(SITE_URL).host}/${clean || saved}` })} />
-      {clean !== saved && <Buttons busy={busy} disabled={!valid} onCancel={() => (setValue(saved), setResult(null))} />}
+      <TextField label="Username" name="username" autoComplete="off" autoCapitalize="none" spellCheck={false} maxLength={30} value={username} onChange={type} className="max-w-md" aria-invalid={refused || undefined}
+        hint={tr("Your profile address is {name}. You can change it 3 times a month, and old addresses lead to the new one.", { name: `${new URL(SITE_URL).host}/${clean || saved}` })} />
+      {(clean !== saved || isPlaceholder(saved)) && <UsernameStatus status={status} ideas={ideas} onPick={type} />}
+      {clean !== saved && <Buttons busy={busy} disabled={!clean || refused} onCancel={() => (setUsername(null), setResult(null))} />}
       <Outcome result={result} />
     </form>
   )

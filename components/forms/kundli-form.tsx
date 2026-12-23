@@ -1,5 +1,6 @@
 "use client"
 
+import { track } from "@/components/tracking/tracking"
 import { useCallback, useEffect, useRef, useState } from "react"
 import { useRouter } from "next/navigation"
 import { ChevronDown } from "lucide-react"
@@ -69,6 +70,7 @@ export function KundliForm({ title = "Generate your Kundli" }: { title?: string 
       setSubmitError(null)
       try {
         setCurrentKundli(await astroAPI.generateChart(input, options))
+        track("generate_kundli")
         dropDraft()
         // Stay busy until the dashboard replaces this page, so a second press can't send again.
         router.push("/dashboard")

@@ -3,6 +3,7 @@ import { DEFAULT_CHART_OPTIONS } from "@/lib/astro/options"
 import { isValidTimeZone } from "@/lib/astro/time"
 import { LOCALES } from "@/lib/i18n/config"
 import { cleanText } from "./details"
+import { fullNameSchema } from "@/lib/names"
 
 /**
  * User preferences, stored in `profiles.preferences` (jsonb) plus the `locale` and `timezone`
@@ -64,7 +65,7 @@ export const DEFAULT_PREFERENCES: Preferences = parsePreferences({})
 /** What a user may change about themself. Unknown keys (status, roles, …) are rejected. */
 export const accountUpdateSchema = z
   .strictObject({
-    name: z.string().transform(cleanText).pipe(z.string().min(1, "Enter your name.").max(80, "Use at most 80 characters.")),
+    name: z.string().transform(cleanText).pipe(fullNameSchema),
     location: z.string().transform(cleanText).pipe(z.string().max(120, "Use at most 120 characters.")),
     bio: z.string().transform(cleanText).pipe(z.string().max(500, "Use at most 500 characters.")),
     locale,

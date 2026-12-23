@@ -56,7 +56,7 @@ beforeAll(async () => {
   lab = await connectLab()
   for (const [name, value] of Object.entries(lab.local.env)) vi.stubEnv(name, value)
   await lab.noLimits()
-  ;[ana, ben, admin] = [await lab.member("Ana Author"), await lab.member("Ben Writer"), await lab.member("Ada Admin", {}, "admin")]
+  ;[ana, ben, admin] = [await lab.member("Ana Author"), await lab.member("Ben Writer"), await lab.member("Ada Adler", {}, "admin")]
   category = (await lab.good(ana, "blog_choices")).categories.find((c: { slug: string }) => c.slug === "nakshatras").id
   await lab.good(admin, "blog_settings_set", { p: { writingOpen: true, reviewAll: false, trustedAfter: 100 } })
   photo = new Uint8Array(await sharp({ create: { width: 1500, height: 900, channels: 3, background: "#b45309" } }).jpeg().withExif({ IFD0: { Copyright: "Hidden note" }, IFD3: { GPSLatitude: "12/1 0/1 0/1" } }).toBuffer())

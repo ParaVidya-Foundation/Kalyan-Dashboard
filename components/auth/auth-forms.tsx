@@ -4,6 +4,7 @@ import { useActionState, useEffect, useRef, useState } from "react"
 import Link from "next/link"
 import {
   requestPasswordResetAction,
+  resetPasswordAction,
   resendVerificationAction,
   signInAction,
   signInHereAction,
@@ -14,7 +15,9 @@ import {
 import { PASSWORD_MIN } from "@/lib/auth/schemas"
 import { Field, FormMessage, PasswordField, SubmitButton } from "./form-parts"
 import { Turnstile } from "./turnstile"
+import { useUsername, UsernameStatus } from "./username-field"
 import { Tx, useTr } from "@/lib/i18n"
+import { SITE_URL } from "@/lib/site"
 
 const initial: AuthFormState = { ok: false }
 
@@ -43,7 +46,7 @@ export function LoginForm({ next, initialError, onSignedIn }: { next: string; in
         <Field label="Email" name="email" type="email" autoComplete="email" inputMode="email" required value={email} onChange={(e) => setEmail(e.target.value)} error={state.fieldErrors?.email} />
         <PasswordField label="Password" name="password" autoComplete="current-password" required error={state.fieldErrors?.password} />
         <div className="flex justify-end">
-          <Link href="/forgot-password" target={onSignedIn ? "_blank" : undefined} className="text-xs font-medium text-amber-700 hover:underline">
+          <Link href="/forgot-password" target={onSignedIn ? "_blank" : undefined} className="-my-2 py-2 text-sm font-medium text-amber-800 underline-offset-4 hover:underline">
             {tr("Forgot password?")}
           </Link>
         </div>
@@ -82,6 +85,12 @@ export function SignUpForm({ next, onSignedIn, onConfirmSent, onSwitch }: SignUp
   const tr = useTr()
   const [state, action] = useActionState(signUpAction, initial)
   const formRef = useRef<HTMLFormElement>(null)
+  // Kept here, because React empties a form after each try.
+  const [name, setName] = useState({ first: "", middle: "", last: "" })
+  const [email, setEmail] = useState("")
+  const { username, status, ideas, setUsername } = useUsername(name)
+  // The server's answer is about the username that was sent, not about one typed since.
+  const [sent, setSent] = useState("")
   useEffect(() => {
     if (!state.ok) return
     formRef.current?.reset()
@@ -113,10 +122,20 @@ export function SignUpForm({ next, onSignedIn, onConfirmSent, onSwitch }: SignUp
   }
 
   return (
-    <form ref={formRef} action={action} className="space-y-4" noValidate>
+    <form ref={formRef} action={action} onSubmit={() => setSent(username)} className="space-y-4" noValidate>
       <input type="hidden" name="next" value={next} />
-      <Field label="Name" name="name" autoComplete="name" required maxLength={80} error={state.fieldErrors?.name} hint={tr("Everyone can see your name on your public profile. You can change that later.")} />
-      <Field label="Email" name="email" type="email" autoComplete="email" inputMode="email" required error={state.fieldErrors?.email} />
+      <div className="grid gap-4 min-[24rem]:grid-cols-2">
+        <Field label="First name" name="firstName" autoComplete="given-name" required maxLength={40} value={name.first} onChange={(e) => setName({ ...name, first: e.target.value })} error={state.fieldErrors?.firstName} />
+        <Field label="Last name" name="lastName" autoComplete="family-name" required maxLength={40} value={name.last} onChange={(e) => setName({ ...name, last: e.target.value })} error={state.fieldErrors?.lastName} />
+      </div>
+      <Field label="Middle name (optional)" name="middleName" autoComplete="additional-name" maxLength={40} value={name.middle} onChange={(e) => setName({ ...name, middle: e.target.value })} error={state.fieldErrors?.middleName}
+        hint={tr("Use your real name. Everyone can see it on your public profile. You can change that later.")} />
+      <div className="space-y-1.5">
+        <Field label="Username" name="username" autoComplete="off" autoCapitalize="none" spellCheck={false} required maxLength={30} value={username} onChange={(e) => setUsername(e.target.value.toLowerCase())}
+          error={sent === username ? state.fieldErrors?.username : undefined} hint={tr("Your profile address: {name}", { name: `${new URL(SITE_URL).host}/${username}` })} />
+        <UsernameStatus status={sent === username && state.fieldErrors?.username ? "idle" : status} ideas={ideas} onPick={setUsername} />
+      </div>
+      <Field label="Email" name="email" type="email" autoComplete="email" inputMode="email" required value={email} onChange={(e) => setEmail(e.target.value)} error={state.fieldErrors?.email} />
       <PasswordField
         label="Password"
         name="password"
@@ -141,37 +160,85 @@ export function SignUpForm({ next, onSignedIn, onConfirmSent, onSwitch }: SignUp
   )
 }
 
+const WAIT = 60
+/** Asks for the link, and after a minute for another one. Always the same answer, whether or not there is an account. */
 export function ForgotPasswordForm() {
   const tr = useTr()
   const [state, action] = useActionState(requestPasswordResetAction, initial)
-  if (state.ok) return <FormMessage ok>{tr(state.message)}</FormMessage>
+  const [email, setEmail] = useState("")
+  const [left, setLeft] = useState(0)
+  useEffect(() => {
+    if (!state.ok) return
+    const until = Date.now() + WAIT * 1000
+    const tick = () => setLeft(Math.max(0, Math.ceil((until - Date.now()) / 1000)))
+    tick()
+    const timer = setInterval(tick, 1000)
+    return () => clearInterval(timer)
+  }, [state])
   return (
     <form action={action} className="space-y-4" noValidate>
-      <Field label="Email" name="email" type="email" autoComplete="email" inputMode="email" required error={state.fieldErrors?.email} />
+      {state.ok ? (
+        <>
+          <input type="hidden" name="email" value={email} />
+          <FormMessage ok>{tr(state.message)}</FormMessage>
+          <p className="text-sm text-gray-700">{tr("The link works once and expires after an hour. If it doesn't arrive, look in your spam folder and check the address: {name}", { name: email })}</p>
+        </>
+      ) : (
+        <Field label="Email" name="email" type="email" autoComplete="email" inputMode="email" required value={email} onChange={(e) => setEmail(e.target.value)} error={state.fieldErrors?.email} />
+      )}
       <Turnstile resetKey={state} />
-      <FormMessage ok={false}>{tr(state.message)}</FormMessage>
-      <SubmitButton pendingLabel="Sending…">{tr("Send reset link")}</SubmitButton>
+      <FormMessage ok={false}>{state.ok ? undefined : tr(state.message)}</FormMessage>
+      <SubmitButton pendingLabel="Sending…" disabled={state.ok && left > 0}>{state.ok ? (left > 0 ? tr("Send again in {left} s", { left }) : tr("Send the link again")) : tr("Send reset link")}</SubmitButton>
     </form>
   )
 }
 
-export function UpdatePasswordForm() {
+function NewPasswordFields({ state }: { state: AuthFormState }) {
+  const tr = useTr()
+  return (
+    <>
+      <PasswordField label="New password" name="password" autoComplete="new-password" required minLength={PASSWORD_MIN} error={state.fieldErrors?.password} hint={tr("At least {PASSWORDMIN} characters, with letters and numbers.", { PASSWORDMIN: PASSWORD_MIN })} />
+      <PasswordField label="Confirm new password" name="confirmPassword" autoComplete="new-password" required error={state.fieldErrors?.confirmPassword} />
+      <FormMessage ok={state.ok}>{tr(state.message)}</FormMessage>
+      <SubmitButton pendingLabel="Saving…">{tr("Update password")}</SubmitButton>
+    </>
+  )
+}
+
+/** From the link in the e-mail. A link that can't be used makes room for asking for a new one. */
+export function ResetPasswordForm({ token }: { token: string }) {
+  const tr = useTr()
+  const [state, action] = useActionState(resetPasswordAction, token ? initial : { ok: false, expired: true, message: "This link has expired or was already used. Request a new one below." })
+  if (state.expired) {
+    return (
+      <div className="space-y-4">
+        <FormMessage ok={false}>{tr(state.message)}</FormMessage>
+        <ForgotPasswordForm />
+      </div>
+    )
+  }
+  return (
+    <form action={action} className="space-y-4" noValidate>
+      <input type="hidden" name="token" value={token} />
+      <NewPasswordFields state={state} />
+    </form>
+  )
+}
+
+/** `askCurrent`: somebody signed in changes a password they know. */
+export function UpdatePasswordForm({ askCurrent }: { askCurrent: boolean }) {
   const tr = useTr()
   const [state, action] = useActionState(updatePasswordAction, initial)
   return (
     <form action={action} className="space-y-4" noValidate>
-      <PasswordField
-        label="New password"
-        name="password"
-        autoComplete="new-password"
-        required
-        minLength={PASSWORD_MIN}
-        error={state.fieldErrors?.password}
-        hint={tr("At least {PASSWORDMIN} characters, with letters and numbers.", { PASSWORDMIN: PASSWORD_MIN })}
-      />
-      <PasswordField label="Confirm new password" name="confirmPassword" autoComplete="new-password" required error={state.fieldErrors?.confirmPassword} />
-      <FormMessage ok={state.ok}>{tr(state.message)}</FormMessage>
-      <SubmitButton pendingLabel="Saving…">{tr("Update password")}</SubmitButton>
+      {askCurrent && (
+        <>
+          <PasswordField label="Current password" name="currentPassword" autoComplete="current-password" required error={state.fieldErrors?.currentPassword} />
+          <div className="flex justify-end"><Link href="/account/update-password?forgot=1" className="-my-2 py-2 text-sm font-medium text-amber-800 underline-offset-4 hover:underline">{tr("Forgot password?")}</Link></div>
+          <Turnstile resetKey={state} />
+        </>
+      )}
+      <NewPasswordFields state={state} />
     </form>
   )
 }

@@ -8,10 +8,10 @@ describe("preferences", () => {
     for (const raw of [null, [], "x", 3]) expect(parsePreferences(raw)).toEqual(DEFAULT_PREFERENCES)
   })
   it("rejects fields a user may not change, and bad values", () => {
-    for (const bad of [{ status: "active" }, { roles: ["admin"] }, { name: " " }, { name: "x".repeat(81) }, { timezone: "Nowhere" }, { chartStyle: "east" }, { bio: "x".repeat(501) }]) {
+    for (const bad of [{ status: "active" }, { roles: ["admin"] }, { name: " " }, { name: "Asha" }, { name: "Kalyan Support" }, { name: `Asha ${"xy".repeat(40)}` }, { timezone: "Nowhere" }, { chartStyle: "east" }, { bio: "x".repeat(501) }]) {
       expect(accountUpdateSchema.safeParse(bad).success).toBe(false)
     }
-    expect(accountUpdateSchema.parse({ name: " Asha " })).toEqual({ name: "Asha" })
+    expect(accountUpdateSchema.parse({ name: " Asha  Example " })).toEqual({ name: "Asha Example" })
   })
 })
 

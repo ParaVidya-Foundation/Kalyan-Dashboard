@@ -49,10 +49,10 @@ test("account: name, username, and the start of an email change", async ({ page 
   await page.reload()
   await expect(page.getByLabel("Full name").filter({ visible: true })).toHaveValue("Changed Name")
 
-  const username = `set-${Date.now().toString(36)}`
-  await page.getByLabel("Username").fill("a")
+  const username = `sam-${Date.now().toString(36).replace(/\d/g, (d) => "ghjkmnpqrs"[Number(d)])}`
+  await page.getByLabel("Username").filter({ visible: true }).fill("a")
   await expect(page.getByRole("button", { name: "Save", exact: true })).toBeDisabled()
-  await page.getByLabel("Username").fill(username)
+  await page.getByLabel("Username").filter({ visible: true }).fill(username)
   await page.getByRole("button", { name: "Save", exact: true }).click()
   await saved(page)
   await page.reload()

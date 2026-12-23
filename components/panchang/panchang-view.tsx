@@ -170,7 +170,7 @@ function Times({ title, rows, day, now, columns }: { title: string; rows: Row[];
                 {r.sub && <span className="font-normal text-gray-600"> · {tr(r.sub)}</span>}
                 {on && <span className="ml-2 rounded-full bg-rose-600 px-1.5 py-0.5 text-[11px] font-semibold text-white">{tr("Now")}</span>}
               </span>
-              <span className="shrink-0 text-right tabular-nums text-gray-700">
+              <span className="min-w-0 text-right tabular-nums text-gray-700">
                 {tr(clock(r.start, day))} <span className="whitespace-nowrap">{tr("to {end}", { end: clock(r.end, day) })}</span>
               </span>
             </li>

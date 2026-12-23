@@ -1,5 +1,6 @@
 "use client"
 
+import { track } from "@/components/tracking/tracking"
 import { useCallback, useRef, useState } from "react"
 import { useRouter } from "next/navigation"
 import { Download, Heart } from "lucide-react"
@@ -83,6 +84,7 @@ export function MatchMakingForm() {
     setBusy(true)
     try {
       setResult(await astroAPI.match(boy, girl, sharedOptions(one.source, two.source)), one.imported?.accountId ?? two.imported?.accountId ?? null)
+      track("match_kundli")
       // Stay busy until the report replaces this page, so a second press can't send again.
       router.push("/match-making/MatchMakingReport")
     } catch (err) {

@@ -31,7 +31,7 @@ beforeAll(async () => {
   lab = await connectLab()
   await lab.noLimits()
   await lab.sql("create or replace function private.research_count(p_key text, p_max integer, p_seconds integer) returns boolean language sql as $$ select true $$")
-  ;[ana, ben, admin, editor] = [await lab.member("Ana Author"), await lab.member("Ben Writer", { audience: "private" }), await lab.member("Ada Admin", {}, "admin"), await lab.member("Edi Editor", {}, "editor")]
+  ;[ana, ben, admin, editor] = [await lab.member("Ana Author"), await lab.member("Ben Writer", { audience: "private" }), await lab.member("Ada Adler", {}, "admin"), await lab.member("Edi Editor", {}, "editor")]
   newcomer = await lab.local.createUser("new@kalyan.test", { name: "" })
   category = (await lab.good(ana, "blog_choices")).categories.find((c: { slug: string }) => c.slug === "nakshatras").id
   await lab.good(admin, "blog_settings_set", { p: { writingOpen: true, reviewAll: false, trustedAfter: 100 } })

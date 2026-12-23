@@ -27,6 +27,8 @@ const saved = async (p: Page) => {
 }
 const tool = (p: Page, name: string) => p.getByRole("button", { name, exact: true })
 const accessible = async (p: Page) => {
+  // Text that is still fading in would be measured at half its colour.
+  await p.evaluate(() => Promise.allSettled(document.getAnimations().filter((x) => x.effect?.getComputedTiming().endTime !== Infinity).map((x) => x.finished)))
   const { violations } = await new AxeBuilder({ page: p }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).include("main").analyze()
   expect(violations.map((v) => `${v.id}: ${v.nodes.slice(0, 3).map((n) => n.html.slice(0, 160)).join(" | ")}`)).toEqual([])
 }

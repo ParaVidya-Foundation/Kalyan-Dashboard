@@ -1,4 +1,6 @@
 import { z } from "zod"
+import { namePartsSchema } from "@/lib/names"
+import { USERNAME_TROUBLE } from "@/lib/usernames"
 
 /** Version of the Terms of Service a new user accepts (the "Last updated" date on /terms). */
 export const TERMS_VERSION = "2025-11-18"
@@ -28,7 +30,8 @@ const existingPasswordSchema = z.string({ error: "Enter your password." }).min(1
 const captchaToken = z.string().max(4096).optional()
 
 export const signUpSchema = z.object({
-  name: z.string().trim().min(1, "Enter your name.").max(80, "Use at most 80 characters."),
+  ...namePartsSchema,
+  username: z.string().trim().toLowerCase().min(1, "Choose a username.").max(30, USERNAME_TROUBLE.invalid),
   email: emailSchema,
   password: newPasswordSchema,
   acceptTerms: z.literal("on", { error: "Please accept the Terms and Privacy Policy." }),
@@ -44,7 +47,13 @@ export const signInSchema = z.object({
 export const emailOnlySchema = z.object({ email: emailSchema, captchaToken })
 
 export const updatePasswordSchema = z
-  .object({ password: newPasswordSchema, confirmPassword: z.string() })
+  .object({
+    password: newPasswordSchema,
+    confirmPassword: z.string(),
+    /** The password until now, asked for unless a reset link was opened. */
+    currentPassword: z.string().max(PASSWORD_MAX).optional(),
+    captchaToken,
+  })
   .refine((v) => v.password === v.confirmPassword, { path: ["confirmPassword"], message: "The passwords don't match." })
 
 export type FieldErrors = Partial<Record<string, string>>

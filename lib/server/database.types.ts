@@ -289,6 +289,7 @@ export type Database = {
     // the shapes in lib/research/types.ts.
     Views: { [_ in never]: never }
     Functions: {
+      username_check: { Args: { p_username: string; p_first: string; p_middle: string; p_last: string; p_user: string | null }; Returns: { state: "free" | "taken" | "reserved" | "invalid" | null; ideas: string[] } }
       admin_set_account_status: { Args: { target: string; new_status: AccountStatus }; Returns: undefined }
       admin_grant_role: { Args: { target: string; grant_role: AppRole }; Returns: undefined }
       admin_revoke_role: { Args: { target: string; revoke_role: AppRole }; Returns: undefined }

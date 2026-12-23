@@ -13,6 +13,8 @@ export const MSG = {
   weakPassword: "Choose a stronger password: at least 8 characters with letters and numbers.",
   samePassword: "Your new password must be different from the current one.",
   captcha: "Please complete the verification check and try again.",
+  resetLinkInvalid: "This link has expired or was already used. Request a new one below.",
+  recentSignIn: "For your safety, sign out and sign in again first. Then you can set a password.",
   linkInvalid: "That link is invalid or has expired. Please request a new one.",
   sessionExpired: "Your session has expired. Please sign in again.",
   generic: "Something went wrong. Please try again.",
@@ -58,6 +60,8 @@ export function messageForAuthError(error: AuthLikeError, fallback: string = MSG
       return MSG.rateLimited
     case "weak_password":
       return MSG.weakPassword
+    case "reauthentication_needed":
+      return MSG.recentSignIn
     case "same_password":
       return MSG.samePassword
     case "captcha_failed":

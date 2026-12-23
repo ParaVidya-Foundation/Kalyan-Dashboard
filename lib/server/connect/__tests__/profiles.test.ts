@@ -352,7 +352,7 @@ describe("usernames and previews", () => {
     expect(await lab.good(mover, "connect_username_set", { p_slug: "max-astro" })).toBe("max-astro")
     expect(await lab.person("guest", old)).toEqual({ moved: "max-astro" })
     expect((await lab.person("guest", "max-astro")).name).toBe("Max Mover")
-    for (const taken of [old, "max-astro", stranger.slug, "admin", "kalyan"]) expect((await lab.call(other, "connect_username_set", { p_slug: taken })).message, taken).toMatch(/taken/)
+    for (const taken of [old, "max-astro", stranger.slug, "admin", "kalyan"]) expect((await lab.call(other, "connect_username_set", { p_slug: taken })).message, taken).toMatch(/taken|reserved/)
     for (const bad of ["ab", "Has Space", "-lead", "a--b", "x".repeat(31), "<b>"]) expect((await lab.call(other, "connect_username_set", { p_slug: bad })).code, bad).toBe("P0001")
     // The old name can be taken back by its owner, and a hidden profile doesn't say where it went.
     expect(await lab.good(mover, "connect_username_set", { p_slug: old })).toBe(old)

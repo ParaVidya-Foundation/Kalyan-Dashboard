@@ -13,7 +13,7 @@ const none = "00000000-0000-4000-8000-000000000000"
 beforeAll(async () => {
   lab = await connectLab()
   ;[lead, friend, stranger] = [await lab.member("Lea Lead"), await lab.member("Finn Friend"), await lab.member("Sam Stranger")]
-  ;[moderator, editor, admin, admin2, boss] = [await lab.member("Mo Moderator", {}, "moderator"), await lab.member("Ed Editor", {}, "editor"), await lab.member("Al Admin", {}, "admin"), await lab.member("Ann Admin", {}, "admin"), await lab.member("Bea Boss", {}, "super_admin")]
+  ;[moderator, editor, admin, admin2, boss] = [await lab.member("Mo Miller", {}, "moderator"), await lab.member("Ed Editor", {}, "editor"), await lab.member("Al Adler", {}, "admin"), await lab.member("Ann Adler", {}, "admin"), await lab.member("Bea Boss", {}, "super_admin")]
 })
 afterAll(() => lab?.close())
 
@@ -171,7 +171,7 @@ describe("reports, restrictions and appeals", () => {
     expect((await lab.call(target, "connect_appeal", { p_message: "Please look at this again, it was a mistake." })).code).toBe("P0001")
     for (const who of [stranger, target, moderator, editor]) await lab.refused(who, "connect_appeal_list", { p_status: "open" })
     const [appeal] = await lab.good(admin, "connect_appeal_list", { p_status: "open" })
-    expect(appeal).toMatchObject({ by: "Al Admin", reason: "Repeated unwanted requests." })
+    expect(appeal).toMatchObject({ by: "Al Adler", reason: "Repeated unwanted requests." })
     for (const who of [target, moderator, editor]) await lab.refused(who, "connect_appeal_decide", { p_id: appeal.id, p_grant: true, p_note: "Fine" })
     expect(await lab.refused(admin, "connect_appeal_decide", { p_id: appeal.id, p_grant: false, p_note: "No" })).toMatch(/Someone other/)
     expect((await lab.call(admin2, "connect_appeal_decide", { p_id: appeal.id, p_grant: true, p_note: " " })).code).toBe("P0001")

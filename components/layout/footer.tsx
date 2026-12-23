@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { CookieChoicesButton } from "@/components/tracking/tracking";
 import Image from "next/image";
 import { m as motion, useMotionValue, useSpring, useTransform } from "framer-motion";
 import { useEffect, useRef } from "react";
@@ -380,7 +381,7 @@ export function Footer() {
               {tr("© {currentYear} Kalyan. Crafted at the intersection of code & cosmos.", { currentYear })}
             </p>
 
-            <div className="flex items-center gap-6">
+            <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2">
               <Link href="/privacy" className="text-xs text-gray-500 hover:text-yellow-700">
                 {tr("Privacy Policy")}
               </Link>
@@ -390,6 +391,7 @@ export function Footer() {
               <Link href="/contact" className="text-xs text-gray-500 hover:text-yellow-700">
                 {tr("Contact")}
               </Link>
+              <CookieChoicesButton className="text-xs text-gray-500 hover:text-yellow-700" />
             </div>
           </div>
         </motion.div>

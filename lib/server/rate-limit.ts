@@ -19,6 +19,8 @@ export const LIMITS = {
   reading: { limit: 400, windowMs: 60_000 },
   /** Downloads and reports. */
   files: { limit: 30, windowMs: 60_000 },
+  /** Is this username free: one request per pause in typing. */
+  username: { limit: 60, windowMs: 60_000 },
 } as const
 
 type Window = { start: number; count: number; previous: number }
@@ -57,6 +59,7 @@ const limiters = {
   search: new RateLimiter(LIMITS.search.limit, LIMITS.search.windowMs),
   reading: new RateLimiter(LIMITS.reading.limit, LIMITS.reading.windowMs),
   files: new RateLimiter(LIMITS.files.limit, LIMITS.files.windowMs),
+  username: new RateLimiter(LIMITS.username.limit, LIMITS.username.windowMs),
 }
 
 /** A ready 429 response, or null to go on. Requests without a known address (local use) are not limited. */
