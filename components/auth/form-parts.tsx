@@ -71,11 +71,11 @@ export function PasswordField(props: Omit<FieldProps, "type">) {
   )
 }
 
-export function SubmitButton({ children, pendingLabel }: { children: ReactNode; pendingLabel: string }) {
+export function SubmitButton({ children, pendingLabel, disabled }: { children: ReactNode; pendingLabel: string; disabled?: boolean }) {
   const tr = useTr()
   const { pending } = useFormStatus()
   return (
-    <Button type="submit" disabled={pending} aria-disabled={pending} className="h-10 w-full bg-amber-600 text-white hover:bg-amber-700">
+    <Button type="submit" disabled={pending || disabled} aria-disabled={pending || disabled} className="h-10 w-full bg-amber-600 text-white hover:bg-amber-700">
       {pending ? (
         <>
           <Loader2 className="h-4 w-4 animate-spin" aria-hidden />

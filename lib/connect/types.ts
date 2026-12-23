@@ -152,7 +152,7 @@ const note = optional(1000)
 export const CHANGES = {
   join: { fn: "connect_join", input: z.object({ p_name: text(100).pipe(z.string().min(2, "Please enter your name.")), p_kind: enumOf(KINDS) }) },
   profile: { fn: "connect_profile_save", input: z.object({ p: profileSchema }) },
-  username: { fn: "connect_username_set", input: z.object({ p_slug: text(30).pipe(z.string().min(3, "A username has 3 to 30 letters, digits or single hyphens.").regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, "A username has 3 to 30 letters, digits or single hyphens.")) }) },
+  username: { fn: "connect_username_set", input: z.object({ p_slug: text(30).pipe(z.string().min(3, "A username has 3 to 30 letters or single hyphens.").regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, "A username has 3 to 30 letters or single hyphens.")) }) },
   profileAudience: { fn: "connect_audience_set", input: z.object({ p_audience: enumOf(PROFILE_AUDIENCES) }) },
   follow: { fn: "connect_follow", input: z.object({ p_user: uuid, p_on: z.boolean() }) },
   removeFollower: { fn: "connect_follower_remove", input: z.object({ p_user: uuid }) },

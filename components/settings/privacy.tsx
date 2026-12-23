@@ -6,6 +6,7 @@ import { BirthForm } from "@/components/connect/editor"
 import { savePrivacyAction, type PrivacyUpdate } from "@/lib/account/settings-actions"
 import { AUDIENCES, audienceOf, PROFILE_AUDIENCES, SECTIONS, type Audience, type Me, type MyProfile, type SectionKey } from "@/lib/connect/types"
 import { useTr } from "@/lib/i18n"
+import { CookieChoicesButton } from "@/components/tracking/tracking"
 import { LinkRow } from "./account"
 import { entries, Group, PageTitle, SelectRow, ToggleRow, useAutosave } from "./kit"
 
@@ -58,6 +59,7 @@ function ProfilePrivacy({ me, profile }: { me: Me; profile: MyProfile }) {
         <LinkRow href="/network/blocked" label="Blocked people" desc="They can't follow you or see your profile." />
       </Group>
       <div className="[&_h2]:font-inter [&_h2]:text-base [&_section]:p-4 sm:[&_section]:p-6"><BirthForm key={p.audience} me={me} audience={p.audience} /></div>
+      <CookieChoicesButton className="min-h-11 text-sm font-medium text-stone-700 underline underline-offset-4 outline-none focus-visible:ring-2 focus-visible:ring-amber-600" />
     </>
   )
 }

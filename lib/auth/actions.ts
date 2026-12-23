@@ -7,7 +7,11 @@ import { isSupabaseConfigured } from "@/lib/server/env"
 import { afterSignIn } from "@/lib/account/details"
 import { getAccountStatus, isOnboarded } from "@/lib/server/accounts"
 import { createRequestAuthClient } from "@/lib/server/supabase"
+import { checkUsername } from "@/lib/server/usernames"
+import { joinName } from "@/lib/names"
+import { USERNAME_TROUBLE } from "@/lib/usernames"
 import { MSG, messageForAuthError } from "./messages"
+import { isRecovery, signInMethodsOf } from "./recent"
 import { safeNextPath } from "./redirect"
 import {
   TERMS_VERSION,
@@ -37,7 +41,16 @@ export type AuthFormState = {
   canResend?: boolean
   /** The session started, for forms that stay on their page instead of redirecting. */
   signedIn?: boolean
+  /** The reset link can't be used (any more): offer a new one. */
+  expired?: boolean
+  /** The reset link was accepted and only the new password is still missing. */
+  opened?: boolean
 }
+
+/** Supabase lets one address have an e-mail a minute, and only says so for addresses that have an account. */
+const sentJustNow = (error: { code?: string } | null) => error?.code === "over_email_send_rate_limit"
+/** At least this long, so that the time an e-mail takes doesn't tell whether there is an account. */
+const steady = async <R>(work: Promise<R>): Promise<R> => (await Promise.all([work, new Promise((done) => setTimeout(done, 2000))]))[0]
 
 const confirmUrl = (next: string) => `${SITE_URL}/auth/confirm?next=${encodeURIComponent(next)}`
 
@@ -50,23 +63,27 @@ export async function signUpAction(_prev: AuthFormState, form: FormData): Promis
   if (blocked) return blocked
   const parsed = signUpSchema.safeParse(formToObject(form))
   if (!parsed.success) return { ok: false, fieldErrors: fieldErrorsOf(parsed.error) }
-  const { name, email, password, captchaToken } = parsed.data
+  const { firstName, middleName = "", lastName, username, email, password, captchaToken } = parsed.data
+  const parts = { first: firstName, middle: middleName, last: lastName }
+  const check = await checkUsername(username, parts, null)
+  if (check?.state && check.state !== "free") return { ok: false, fieldErrors: { username: USERNAME_TROUBLE[check.state] } }
   const next = safeNextPath(form.get("next"))
 
   const auth = await createRequestAuthClient()
-  const { data, error } = await auth.signUp({
+  const { data, error } = await steady(auth.signUp({
     email,
     password,
     options: {
-      data: { full_name: name, terms_version: TERMS_VERSION },
+      // The database gives the username when the address is confirmed.
+      data: { full_name: joinName(parts), first_name: firstName, middle_name: middleName, last_name: lastName, username, terms_version: TERMS_VERSION },
       emailRedirectTo: confirmUrl(next),
       captchaToken,
     },
-  })
+  }))
   if (error) {
     // Password problems are about the input, not the account, so they are safe to show.
     if (error.code === "weak_password") return { ok: false, fieldErrors: { password: MSG.weakPassword } }
-    return { ok: false, message: messageForAuthError(error) }
+    if (!sentJustNow(error)) return { ok: false, message: messageForAuthError(error) }
   }
   // Same answer whether or not the email was already registered (no account enumeration).
   return { ok: true, message: MSG.checkInbox, signedIn: !!data.session }
@@ -112,13 +129,13 @@ export async function resendVerificationAction(_prev: AuthFormState, form: FormD
   if (!parsed.success) return { ok: false, fieldErrors: fieldErrorsOf(parsed.error) }
 
   const auth = await createRequestAuthClient()
-  const { error } = await auth.resend({
+  const { error } = await steady(auth.resend({
     type: "signup",
     email: parsed.data.email,
     options: { emailRedirectTo: confirmUrl(safeNextPath(form.get("next"))), captchaToken: parsed.data.captchaToken },
-  })
+  }))
   // Only rate limits and delivery problems are reported; everything else looks like success.
-  if (error && (error.status === 429 || error.code === "captcha_failed" || error.code === "email_address_not_authorized")) return { ok: false, message: messageForAuthError(error) }
+  if (error && !sentJustNow(error) && (error.status === 429 || error.code === "captcha_failed" || error.code === "email_address_not_authorized")) return { ok: false, message: messageForAuthError(error) }
   return { ok: true, message: MSG.checkInbox }
 }
 
@@ -129,35 +146,75 @@ export async function requestPasswordResetAction(_prev: AuthFormState, form: For
   if (!parsed.success) return { ok: false, fieldErrors: fieldErrorsOf(parsed.error) }
 
   const auth = await createRequestAuthClient()
-  const { error } = await auth.resetPasswordForEmail(parsed.data.email, {
+  const { error } = await steady(auth.resetPasswordForEmail(parsed.data.email, {
     redirectTo: confirmUrl("/account/update-password"),
     captchaToken: parsed.data.captchaToken,
-  })
-  if (error && (error.status === 429 || error.code === "captcha_failed")) return { ok: false, message: messageForAuthError(error) }
+  }))
+  if (error && !sentJustNow(error) && (error.status === 429 || error.code === "captcha_failed")) return { ok: false, message: messageForAuthError(error) }
   return { ok: true, message: MSG.resetSent }
+}
+
+/**
+ * A new password from the link in the e-mail. The link is used up only now, not when it is opened: mail programs
+ * that look at links beforehand can't spend it, and nobody is signed in by opening it.
+ */
+export async function resetPasswordAction(prev: AuthFormState, form: FormData): Promise<AuthFormState> {
+  const blocked = notConfigured()
+  if (blocked) return blocked
+  const parsed = updatePasswordSchema.safeParse(formToObject(form))
+  if (!parsed.success) return { ok: false, opened: prev.opened, fieldErrors: fieldErrorsOf(parsed.error) }
+
+  // Opened on an earlier try whose password was refused: the session of that link goes on.
+  if (!prev.opened) {
+    const token = String(form.get("token") ?? "")
+    if (!token || token.length > 200) return { ok: false, expired: true, message: MSG.resetLinkInvalid }
+    const auth = await createRequestAuthClient()
+    const { data, error } = await auth.verifyOtp({ type: "recovery", token_hash: token })
+    if (error?.status === 429) return { ok: false, message: MSG.rateLimited }
+    if (error || !data.user) return { ok: false, expired: true, message: MSG.resetLinkInvalid }
+    if ((await getAccountStatus(data.user.id)) !== "active") {
+      await auth.signOut({ scope: "local" })
+      return { ok: false, message: MSG.accountUnavailable }
+    }
+  }
+  return { ...(await setPassword(parsed.data)), opened: true }
 }
 
 export async function updatePasswordAction(_prev: AuthFormState, form: FormData): Promise<AuthFormState> {
   const blocked = notConfigured()
   if (blocked) return blocked
   const parsed = updatePasswordSchema.safeParse(formToObject(form))
-  if (!parsed.success) return { ok: false, fieldErrors: fieldErrorsOf(parsed.error) }
+  return parsed.success ? setPassword(parsed.data) : { ok: false, fieldErrors: fieldErrorsOf(parsed.error) }
+}
 
+/** Sets the password of whoever is signed in. Supabase asks for the one until now, except after a reset link. */
+async function setPassword({ password, currentPassword, captchaToken }: { password: string; currentPassword?: string; captchaToken?: string }): Promise<AuthFormState> {
   const auth = await createRequestAuthClient()
   // getUser() asks the Auth server, so a revoked session cannot change the password.
   const { data: current } = await auth.getUser()
-  if (!current.user) return { ok: false, message: MSG.sessionExpired }
+  const user = current.user
+  if (!user) return { ok: false, message: MSG.sessionExpired }
+  const { data: token } = await auth.getClaims()
+  const known = signInMethodsOf(user.app_metadata).includes("email") && !isRecovery(token?.claims.amr)
+  if (known && !currentPassword) return { ok: false, fieldErrors: { currentPassword: "Enter your current password." } }
 
-  const { error } = await auth.updateUser({ password: parsed.data.password })
+  const save = () => auth.updateUser({ password, ...(known && { current_password: currentPassword }) })
+  let { error } = await save()
+  // Supabase wants a sign-in within the last day. They have just typed their password, so do it with that.
+  if (error?.code === "reauthentication_needed" && known && user.email) {
+    const again = await auth.signInWithPassword({ email: user.email, password: currentPassword!, options: { captchaToken } })
+    error = again.error ?? (await save()).error
+  }
   if (error) {
-    if (error.code === "weak_password" || error.code === "same_password") {
-      return { ok: false, fieldErrors: { password: messageForAuthError(error) } }
-    }
+    // Two-step sign-in is on: the code first, then back here.
+    if (error.code === "insufficient_aal") redirect("/account/security?next=/account/update-password")
+    if (["current_password_invalid", "current_password_mismatch", "invalid_credentials"].includes(error.code ?? "")) return { ok: false, fieldErrors: { currentPassword: "That password is incorrect." } }
+    if (error.code === "weak_password" || error.code === "same_password") return { ok: false, fieldErrors: { password: messageForAuthError(error) } }
     return { ok: false, message: messageForAuthError(error) }
   }
   // A changed password should end every other session (e.g. a thief's).
   await auth.signOut({ scope: "others" })
-  redirect("/")
+  redirect("/reset-password?done=1")
 }
 
 export async function signOutAction(): Promise<AuthFormState> {

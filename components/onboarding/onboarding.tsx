@@ -11,7 +11,7 @@ import { Field, FormMessage } from "@/components/auth/form-parts"
 import { ChartDiagram } from "@/components/charts/chart-diagram"
 import { Button } from "@/components/ui/button"
 import { updateAccountAction, type AccountResult } from "@/lib/account/actions"
-import { showcaseBirth } from "@/lib/connect/actions"
+import { change, showcaseBirth } from "@/lib/connect/actions"
 import { BIRTH_AUDIENCES, BIRTH_PARTS, BODIES, PROFILE_AUDIENCES, type BirthAudience, type BirthInput, type BirthPart, type Kind, type ProfileAudience } from "@/lib/connect/types"
 import { PERSONAS, type Persona, type ProfileDetails } from "@/lib/account/details"
 import { finishOnboardingAction, saveDetailsAction, saveOwnBirthAction } from "@/lib/account/profile-actions"
@@ -19,6 +19,10 @@ import type { BirthChart } from "@/lib/astro/types"
 import type { Account } from "@/lib/server/account"
 import { useKundliStore, useStoreHydrated } from "@/lib/store"
 import { cn } from "@/lib/utils"
+import { useUsername, UsernameStatus } from "@/components/auth/username-field"
+import { joinName, splitName } from "@/lib/names"
+import { SITE_URL } from "@/lib/site"
+import { isPlaceholder } from "@/lib/usernames"
 import { ZodiacWheel } from "./zodiac-wheel"
 import { useTr } from "@/lib/i18n"
 
@@ -26,7 +30,7 @@ const STEPS = ["name", "persona", "when", "where", "showcase", "interests"] as c
 type Step = (typeof STEPS)[number] | "done"
 
 const COPY: Record<(typeof STEPS)[number], { title: string; why: string }> = {
-  name: { title: "Welcome to Kalyan", why: "Let's set up your space. It takes about a minute. First, what should we call you? Everyone can see your name on your public profile, and you can change that in its privacy settings." },
+  name: { title: "Welcome to Kalyan", why: "Let's set up your space. It takes about a minute. First, your real name and your username. Everyone can see them on your public profile, and you can change that in its privacy settings." },
   persona: { title: "What brings you here?", why: "This helps us understand who uses Kalyan. You'll have every tool either way." },
   when: { title: "When were you born?", why: "The date places the planets. The time sets your Lagna, which changes about every two hours." },
   where: { title: "Where were you born?", why: "The place tells us the horizon and local time at your birth. The rest of your chart follows from it." },
@@ -36,7 +40,7 @@ const COPY: Record<(typeof STEPS)[number], { title: string; why: string }> = {
 const PERSONA_ICONS: Record<Persona, typeof Compass> = { student: GraduationCap, enthusiast: Sparkles, professional: ScrollText, other: Compass }
 
 /** Errors shown beside their field; any other goes above the buttons. */
-const SHOWN = ["name", "date", "time", "place"]
+const SHOWN = ["name", "last", "username", "date", "time", "place"]
 
 const offline = (): AccountResult => ({ ok: false, message: "Couldn't reach the server. Check your connection and try again." })
 
@@ -56,7 +60,11 @@ export function Onboarding({ account, details, next }: { account: Account; detai
   const own = account.charts?.find((c) => c.isSelf)
 
   const [step, setStep] = useState<Step>(() => firstOpenStep(account, details))
-  const [name, setName] = useState(account.name ?? "")
+  const [parts, setParts] = useState(() => splitName(account.name))
+  const name = joinName(parts)
+  // The username they chose at sign-up, or was made from their name; a placeholder gives way to a suggestion.
+  const [ownUsername, setOwnUsername] = useState(isPlaceholder(account.username) ? undefined : (account.username ?? undefined))
+  const { username, status, ideas, setUsername } = useUsername(parts, ownUsername)
   const [persona, setPersona] = useState(details.persona)
   const [birth, setBirth] = useState<BirthDraft>(() => birthDraftFrom(own))
   const [experience, setExperience] = useState(details.experience)
@@ -109,7 +117,21 @@ export function Onboarding({ account, details, next }: { account: Account; detai
     e.preventDefault()
     if (pending) return
     setResult(null)
-    if (step === "name") return save(() => updateAccountAction({ name }), "persona")
+    if (step === "name") {
+      if (!parts.first.trim() || !parts.last.trim()) return setResult({ ok: false, fieldErrors: { [parts.first.trim() ? "last" : "name"]: parts.first.trim() ? "Enter your last name." : "Enter your first name." } })
+      return save(async () => {
+        const named = await updateAccountAction({ name })
+        const wish = username.trim().toLowerCase()
+        // A database without usernames yet, or nothing to change.
+        if (!named.ok || !account.username || wish === ownUsername) return named
+        if (!wish) return { ok: false, fieldErrors: { username: "Choose a username." } }
+        const r = await change("username", { p_slug: wish })
+        if (!r.ok) return { ok: false, fieldErrors: { username: r.message } }
+        setOwnUsername(wish)
+        setUsername(null)
+        return named
+      }, "persona")
+    }
     if (step === "persona") return persona ? save(() => saveDetailsAction({ persona }), "when") : go("when")
     if (step === "when") {
       const fieldErrors = whenErrors(birth)
@@ -178,9 +200,11 @@ export function Onboarding({ account, details, next }: { account: Account; detai
                   {tr("Step {value} of {count}", { value: index + 1, count: STEPS.length })}
                 </p>
               </div>
-              <button type="button" onClick={leave} disabled={pending} className="rounded-full px-3 py-2 text-stone-600 underline-offset-4 hover:text-stone-900 hover:underline">
-                {tr("Finish later")}
-              </button>
+              {(step !== "name" || splitName(account.name).last) && (
+                <button type="button" onClick={leave} disabled={pending} className="rounded-full px-3 py-2 text-stone-600 underline-offset-4 hover:text-stone-900 hover:underline">
+                  {tr("Finish later")}
+                </button>
+              )}
             </>
           )}
         </div>
@@ -196,7 +220,22 @@ export function Onboarding({ account, details, next }: { account: Account; detai
               <p className="mt-4 max-w-prose text-base leading-relaxed text-stone-600">{tr(COPY[step].why)}</p>
 
               <div className="mt-8 space-y-7">
-                {step === "name" && <Field label="Your name" name="name" autoComplete="name" maxLength={80} autoFocus className="h-12 text-base" value={name} onChange={(e) => setName(e.target.value)} error={errors?.name} />}
+                {step === "name" && (
+                  <div className="space-y-5">
+                    <div className="grid gap-5 sm:grid-cols-2">
+                      <Field label="First name" name="firstName" autoComplete="given-name" maxLength={40} autoFocus className="h-12 text-base" value={parts.first} onChange={(e) => setParts({ ...parts, first: e.target.value })} error={errors?.name} />
+                      <Field label="Last name" name="lastName" autoComplete="family-name" maxLength={40} className="h-12 text-base" value={parts.last} onChange={(e) => setParts({ ...parts, last: e.target.value })} error={errors?.last} />
+                    </div>
+                    <Field label="Middle name (optional)" name="middleName" autoComplete="additional-name" maxLength={40} className="h-12 text-base" value={parts.middle} onChange={(e) => setParts({ ...parts, middle: e.target.value })} />
+                    {account.username && (
+                      <div className="space-y-1.5">
+                        <Field label="Username" name="username" autoComplete="off" autoCapitalize="none" spellCheck={false} maxLength={30} className="h-12 text-base" value={username} onChange={(e) => (setUsername(e.target.value.toLowerCase()), setResult(null))} error={errors?.username}
+                          hint={tr("Your profile address: {name}", { name: `${new URL(SITE_URL).host}/${username}` })} />
+                        <UsernameStatus status={errors?.username ? "idle" : status} ideas={ideas} onPick={(u) => (setUsername(u), setResult(null))} />
+                      </div>
+                    )}
+                  </div>
+                )}
                 {step === "persona" && <PersonaCards value={persona} onChange={setPersona} />}
                 {step === "when" && <WhenFields value={birth} onChange={(p) => setBirth((b) => ({ ...b, ...p }))} errors={errors} />}
                 {step === "where" && <WhereFields value={birth} onChange={(p) => setBirth((b) => ({ ...b, ...p }))} errors={errors} />}

@@ -5,11 +5,13 @@ import Image from "next/image"
 import Link from "next/link"
 import { useAuth } from "@/components/auth/auth-provider"
 import { useRouter } from "next/navigation"
+import { useUsername, UsernameStatus } from "@/components/auth/username-field"
+import { splitName } from "@/lib/names"
 import { PhotoDialog } from "@/components/account/photo-dialog"
 import { AreaField, Btn, Section, SelectField, TextField } from "@/components/research/library/kit"
 import { CARD, LINK } from "@/components/research/library/styles"
 import { shareBirth } from "@/lib/connect/actions"
-import { audienceOf, BIRTH_AUDIENCES, BIRTH_PARTS, BODIES, imageHref, KINDS, LANGUAGES, SYSTEMS, USERNAME, type Audience, type BirthAudience, type BirthInput, type BirthPart, type Kind, type Me, type MyProfile, type ProfileInput } from "@/lib/connect/types"
+import { audienceOf, BIRTH_AUDIENCES, BIRTH_PARTS, BODIES, imageHref, KINDS, LANGUAGES, SYSTEMS, type Audience, type BirthAudience, type BirthInput, type BirthPart, type Kind, type Me, type MyProfile, type ProfileInput } from "@/lib/connect/types"
 import { useTr } from "@/lib/i18n"
 import { personHref } from "@/lib/research/types"
 import { SITE_URL } from "@/lib/site"
@@ -36,20 +38,20 @@ export function JoinForm({ name: known }: { name: string }) {
 }
 
 /** The username is the address of the profile. Old addresses keep leading here. */
-export function Username({ slug }: { slug: string }) {
+export function Username({ slug, name }: { slug: string; name: string }) {
   const tr = useTr()
   const { refresh } = useAuth()
   const { run, busy, error } = useConnect()
-  const [value, setValue] = useState(slug)
-  const clean = value.trim().toLowerCase()
-  const valid = clean.length >= 3 && clean.length <= 30 && USERNAME.test(clean)
+  const { username, status, refused, ideas, setUsername } = useUsername(splitName(name), slug)
+  const clean = username.trim().toLowerCase()
   return (
     <Section title="Username">
       <div className="flex flex-wrap items-end gap-3">
-        <TextField label="Username" value={value} onChange={(v) => setValue(v.toLowerCase())} maxLength={30} autoComplete="username" className="min-w-48 flex-1"
-          hint={tr("Your profile address is {name}. Use 3 to 30 letters, digits or single hyphens. You can change it 3 times a month.", { name: `${new URL(SITE_URL).host}/${clean || slug}` })} />
-        <Btn tone="plain" busy={busy === "username"} disabled={!valid || clean === slug} onClick={() => void run("username", { p_slug: clean }, "username", (s) => (void refresh(), personHref(String(s))))}>{tr("Change username")}</Btn>
+        <TextField label="Username" value={username} onChange={(v) => setUsername(v.toLowerCase())} maxLength={30} autoComplete="username" className="min-w-48 flex-1"
+          hint={tr("Your profile address is {name}. You can change it 3 times a month, and old addresses lead to the new one.", { name: `${new URL(SITE_URL).host}/${clean || slug}` })} />
+        <Btn tone="plain" busy={busy === "username"} disabled={!clean || refused || clean === slug} onClick={() => void run("username", { p_slug: clean }, "username", (s) => (void refresh(), personHref(String(s))))}>{tr("Change username")}</Btn>
       </div>
+      {clean !== slug && <UsernameStatus status={status} ideas={ideas} onPick={setUsername} />}
       <Trouble error={error} />
     </Section>
   )
@@ -138,7 +140,7 @@ export function ProfileForm({ me, profile }: { me: Me; profile: MyProfile }) {
   return (
     <form className="space-y-6" onSubmit={(e) => void save(e)}>
       <Pictures me={me} profile={profile} />
-      <Username slug={profile.slug} />
+      <Username slug={profile.slug} name={profile.name} />
       <Section title="About">
         <div className="grid gap-5 sm:grid-cols-2">
           <TextField label="Name" value={p.name} onChange={(name) => set({ name })} required maxLength={100} hint={profile.marks.identity ? tr("A change removes the check mark until we have checked it again.") : undefined} />

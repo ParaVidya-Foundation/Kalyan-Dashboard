@@ -402,10 +402,11 @@ export default function PrivacyPolicyPage() {
                       cannot opt out of these.
                     </li>
                     <li>
-                      <strong>Analytics Cookies:</strong> Help us understand
-                      how visitors interact with our platform. We use services
-                      like Google Analytics (with IP anonymization) to track
-                      page views, user flows, and engagement metrics.
+                      <strong>Analytics Cookies:</strong> Only with your
+                      consent. Google Analytics counts visits and shows us which
+                      pages are used. We don&apos;t send names, email addresses,
+                      birth details or chart results, and private pages such as
+                      your dashboard and settings are not measured.
                     </li>
                     <li>
                       <strong>Functional Cookies:</strong> Remember your
@@ -413,17 +414,19 @@ export default function PrivacyPolicyPage() {
                       to provide a personalized experience.
                     </li>
                     <li>
-                      <strong>Marketing Cookies:</strong> Used to deliver
-                      relevant advertisements and track campaign effectiveness.
-                      These are optional and can be disabled.
+                      <strong>Marketing Cookies:</strong> Only with your
+                      consent. The Meta Pixel and Meta&apos;s Conversions API show
+                      us whether our ads on Facebook and Instagram work: visits
+                      to public pages and that an account was created, together
+                      with your IP address, browser type and Meta&apos;s own
+                      cookie numbers. No birth details are sent.
                     </li>
                   </ul>
                 </div>
                 <p>
-                  You can control cookies through your browser settings. However,
-                  disabling certain cookies may limit functionality. We also
-                  provide a cookie consent banner where you can manage your
-                  preferences.
+                  Optional cookies stay off until you allow them. You can change
+                  your mind at any time with &quot;Cookie choices&quot; at the
+                  bottom of every page.
                 </p>
               </div>
             </motion.section>

@@ -4,6 +4,7 @@ import { safeNextPath } from "@/lib/auth/redirect"
 import { afterSignIn } from "@/lib/account/details"
 import { isOnboarded } from "@/lib/server/accounts"
 import { isSupabaseConfigured } from "@/lib/server/env"
+import { reportNewAccount } from "@/lib/server/signup-event"
 import { createRequestAuthClient } from "@/lib/server/supabase"
 
 const OTP_TYPES: readonly EmailOtpType[] = ["signup", "email", "recovery", "email_change", "invite", "magiclink"]
@@ -25,11 +26,19 @@ export async function GET(request: NextRequest) {
   // A change of email address starts and ends in the settings, where the person may well be signed in.
   const settings = next.startsWith("/settings") || params.get("type") === "email_change"
   const go = (path: string) => NextResponse.redirect(new URL(path, request.url), { status: 303 })
+  // A link to choose a new password is opened on a page of its own, and used up only when the form is sent.
+  const reset = params.get("type") === "recovery" || next.startsWith("/account/update-password")
+  const resetPage = (token?: string) => {
+    const response = go(token ? `/reset-password?token=${encodeURIComponent(token)}` : "/reset-password")
+    response.headers.set("Referrer-Policy", "no-referrer")
+    return response
+  }
   const fail = (reason: string) => go(settings ? "/settings?email=failed" : `/login?error=${reason}`)
 
   if (!isSupabaseConfigured()) return fail("unavailable")
+  if (reset && params.get("token_hash")) return resetPage(params.get("token_hash")!)
   // Supabase reports errors from its own verify endpoint in the query string.
-  if (params.get("error") || params.get("error_code")) return fail("link")
+  if (params.get("error") || params.get("error_code")) return reset ? resetPage() : fail("link")
 
   const auth = await createRequestAuthClient()
   const tokenHash = params.get("token_hash")
@@ -47,9 +56,12 @@ export async function GET(request: NextRequest) {
   } else if (code) {
     session = (await auth.exchangeCodeForSession(code)).data.session
   }
-  if (!session) return fail("link")
+  if (!session) return reset ? resetPage() : fail("link")
 
-  const response = go(settings ? "/settings?email=changed" : afterSignIn(next, await isOnboarded(session)))
+  const onboarded = await isOnboarded(session)
+  const response = go(settings ? "/settings?email=changed" : afterSignIn(next, onboarded))
   response.headers.set("Cache-Control", "private, no-store")
+  // The default sign-up link carries no type, but it leads to the welcome steps the first time only.
+  if (!settings && !reset && !onboarded) reportNewAccount(request, response, "email")
   return response
 }

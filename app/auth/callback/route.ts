@@ -4,6 +4,7 @@ import { oauthFailure } from "@/lib/auth/oauth"
 import { getAccountStatus, isOnboarded } from "@/lib/server/accounts"
 import { isSupabaseConfigured } from "@/lib/server/env"
 import { completeProfile, endTrip, oauthOrigin } from "@/lib/server/oauth"
+import { reportNewAccount } from "@/lib/server/signup-event"
 import { createRequestAuthClient } from "@/lib/server/supabase"
 
 export const dynamic = "force-dynamic"
@@ -43,5 +44,8 @@ export async function GET(request: NextRequest) {
   }
   if (trip?.link) return go(`/settings/connections?connected=${trip.provider}`)
   await completeProfile(data.session)
-  return go(trip?.popup ? "/auth/done" : afterSignIn(next, await isOnboarded(data.session)))
+  const response = go(trip?.popup ? "/auth/done" : afterSignIn(next, await isOnboarded(data.session)))
+  // Supabase makes the account during this very sign-in when it is a new one.
+  if (Date.now() - Date.parse(data.session.user.created_at) < 120_000) reportNewAccount(request, response, trip?.provider ?? "provider")
+  return response
 }

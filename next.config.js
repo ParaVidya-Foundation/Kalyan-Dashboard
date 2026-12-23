@@ -103,16 +103,21 @@ const nextConfig = {
     // Content Security Policy
     const isProd = process.env.NODE_ENV === "production"
 
-    const scriptSrc = isProd
-      ? "script-src 'self' 'unsafe-inline' https://challenges.cloudflare.com"
-      : "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://challenges.cloudflare.com"
+    // Google and Meta are let in only when their ids are set (docs/integrations.md).
+    const google = process.env.NEXT_PUBLIC_GA_ID || process.env.NEXT_PUBLIC_GTM_ID
+    const meta = process.env.NEXT_PUBLIC_META_PIXEL_ID
+    const measuring = {
+      script: [google && "https://www.googletagmanager.com", meta && "https://connect.facebook.net"],
+      connect: [google && "https://www.googletagmanager.com https://*.google-analytics.com https://*.analytics.google.com", meta && "https://www.facebook.com https://connect.facebook.net"],
+    }
+    const scriptSrc = ["script-src 'self' 'unsafe-inline'", ...(isProd ? [] : ["'unsafe-eval'"]), "https://challenges.cloudflare.com", ...measuring.script.filter(Boolean)].join(" ")
 
     // The browser talks to this site only, unless a calculation service is moved elsewhere.
     const services = ["CHART", "PLACES", "MATCHING", "PREDICTIVE"]
       .map((name) => process.env[`NEXT_PUBLIC_${name}_SERVICE_URL`])
       .filter((url) => url && URL.canParse(url))
       .map((url) => new URL(url).origin)
-    const connectSrc = ["connect-src 'self'", "https://challenges.cloudflare.com", ...new Set(services), ...(isProd ? [] : ["ws:"])].join(" ")
+    const connectSrc = ["connect-src 'self'", "https://challenges.cloudflare.com", ...measuring.connect.filter(Boolean), ...new Set(services), ...(isProd ? [] : ["ws:"])].join(" ")
 
     const ContentSecurityPolicy = [
       "default-src 'self'",
@@ -123,7 +128,7 @@ const nextConfig = {
       connectSrc,
       "frame-ancestors 'none'",
       "base-uri 'self'",
-      "form-action 'self' https://formspree.io",
+      `form-action 'self' https://formspree.io${meta ? " https://www.facebook.com" : ""}`,
       // Cloudflare Turnstile (optional bot check on the auth forms) renders in an iframe.
       "frame-src 'self' https://challenges.cloudflare.com",
       "object-src 'none'",

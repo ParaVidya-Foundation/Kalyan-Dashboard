@@ -63,11 +63,11 @@ describe("route matching", () => {
 })
 
 describe("form schemas", () => {
-  const valid = { name: " Asha ", email: " Asha@Example.COM ", password: "secret123", acceptTerms: "on" }
+  const valid = { firstName: " Asha ", lastName: "Example", username: " Asha-Example ", email: " Asha@Example.COM ", password: "secret123", acceptTerms: "on" }
 
   it("normalises sign-up input", () => {
     const r = signUpSchema.parse(valid)
-    expect(r).toMatchObject({ name: "Asha", email: "asha@example.com" })
+    expect(r).toMatchObject({ firstName: "Asha", lastName: "Example", username: "asha-example", email: "asha@example.com" })
   })
 
   it.each([
@@ -76,8 +76,8 @@ describe("form schemas", () => {
     [{ password: "12345678" }, "password"],
     [{ password: "é".repeat(37) + "1" }, "password"], // > 72 bytes in UTF-8
     [{ email: "not-an-email" }, "email"],
-    [{ name: "   " }, "name"],
-    [{ name: "x".repeat(81) }, "name"],
+    [{ firstName: "   " }, "firstName"],
+    [{ lastName: "xy".repeat(21) }, "lastName"],
     [{ acceptTerms: undefined }, "acceptTerms"],
   ])("rejects bad sign-up field %j", (patch, field) => {
     const r = signUpSchema.safeParse({ ...valid, ...patch })

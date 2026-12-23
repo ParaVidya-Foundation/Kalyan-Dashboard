@@ -78,6 +78,7 @@ export async function startLocalSupabase({ port = 0, dataDir }: { port?: number;
   const renewals = new Map<string, { id: string; email: string; aal?: string; session: string }>()
   /** Emails that would have been sent. */
   const mails: { to: string; type: string; token_hash: string; user: string; newEmail: string }[] = []
+  const sentAt = new Map<string, number>()
   const identitiesOf = (user: { id: string; email: string }) => [
     ...(passwordless.has(user.id) ? [] : [{ id: user.id, identity_id: user.id, user_id: user.id, provider: "email", identity_data: { email: user.email }, created_at: new Date(0).toISOString() }]),
     ...(linked.get(user.id) ?? []).map((l) => ({ id: l.id, identity_id: l.id, user_id: user.id, provider: l.provider, identity_data: l.meta, created_at: l.at })),
@@ -206,7 +207,8 @@ export async function startLocalSupabase({ port = 0, dataDir }: { port?: number;
     const input = (body ?? {}) as { email: string; password: string }
     if (route === ".well-known/jwks.json") return [200, { keys: [jwk] }]
     if (route === "token" && target.searchParams.get("grant_type") === "password") {
-      const { rows } = await pg.query<{ id: string; email: string }>(`select id, email from auth.users where email = ${literal(input.email)} and password = ${literal(input.password)}`)
+      const { rows } = await pg.query<{ id: string; email: string; confirmed: boolean }>(`select id, email, email_confirmed_at is not null as confirmed from auth.users where email = ${literal(input.email)} and password = ${literal(input.password)}`)
+      if (rows[0] && !rows[0].confirmed) return [400, { error_code: "email_not_confirmed", msg: "Email not confirmed" }]
       return rows[0] ? [200, await session(rows[0], { agent })] : [400, { error_code: "invalid_credentials", msg: "Invalid login credentials" }]
     }
     if (route === "token" && target.searchParams.get("grant_type") === "refresh_token") {
@@ -223,10 +225,28 @@ export async function startLocalSupabase({ port = 0, dataDir }: { port?: number;
       if (createHash("sha256").update(verifier ?? "").digest("base64url") !== flow.challenge) return [400, { error_code: "bad_code_verifier", msg: "code challenge does not match previously saved code verifier" }]
       return [200, await session(flow.user, { method: "oauth", agent })]
     }
+    // An address gets one e-mail a minute, and only addresses with an account can run into that, as in the hosted project.
+    if (route === "signup" || route === "recover" || route === "resend") {
+      const known = (await pg.query<{ id: string; email: string; confirmed: boolean }>("select id, email, email_confirmed_at is not null as confirmed from auth.users where email = $1", [input.email])).rows[0]
+      if (route === "signup" && known?.confirmed) return [200, { id: randomUUID(), email: input.email, identities: [] }]
+      if ((route === "recover" && !known) || (route === "resend" && (!known || known.confirmed))) return [200, {}]
+      if (known && Date.now() - (sentAt.get(`${known.id}:${route === "recover"}`) ?? 0) < 60_000) return [429, { error_code: "over_email_send_rate_limit", msg: "For security purposes, you can only request this after 60 seconds." }]
+      const id = known?.id ?? (await pg.query<{ id: string }>("insert into auth.users (email, password, raw_user_meta_data, email_confirmed_at) values ($1, $2, $3, null) returning id", [input.email, input.password, JSON.stringify((body as { data?: object }).data ?? {})])).rows[0].id
+      sentAt.set(`${id}:${route === "recover"}`, Date.now())
+      const type = route === "recover" ? "recovery" : "signup"
+      // Only the newest link of a kind works.
+      for (const m of mails.filter((m) => m.user === id && m.type === type)) mails.splice(mails.indexOf(m), 1)
+      mails.push({ to: input.email, type, token_hash: randomUUID(), user: id, newEmail: input.email })
+      return [200, type === "signup" ? { id, email: input.email, identities: [{ id }] } : {}]
+    }
     if (route === "verify") {
       const at = mails.findIndex((m) => m.token_hash === (body as { token_hash?: string }).token_hash)
       if (at < 0) return [403, { error_code: "otp_expired", msg: "Email link is invalid or has expired" }]
       const [mail] = mails.splice(at, 1)
+      if (mail.type !== "email_change") {
+        await pg.query("update auth.users set email_confirmed_at = coalesce(email_confirmed_at, now()) where id = $1", [mail.user])
+        return [200, await session({ id: mail.user, email: mail.to }, { method: "otp", agent })]
+      }
       // Both addresses have to agree, as in the hosted project ("Secure email change").
       if (mails.some((m) => m.user === mail.user)) return [200, { msg: "Confirmation link accepted. Please proceed to confirm link sent to the other email" }]
       await pg.query("update auth.users set email = $1 where id = $2", [mail.newEmail, mail.user])
@@ -234,7 +254,7 @@ export async function startLocalSupabase({ port = 0, dataDir }: { port?: number;
     }
     // Two-step sign-in: factors live as long as this server.
     const bearer = request.headers.authorization?.replace("Bearer ", "") ?? ""
-    const claims = bearer.startsWith("eyJ") ? (JSON.parse(Buffer.from(bearer.split(".")[1], "base64url").toString()) as { sub: string; email: string; aal?: string; session_id: string }) : null
+    const claims = bearer.startsWith("eyJ") ? (JSON.parse(Buffer.from(bearer.split(".")[1], "base64url").toString()) as { sub: string; email: string; aal?: string; session_id: string; amr?: { method: string }[] }) : null
     if (route === "logout") {
       const scope = target.searchParams.get("scope") ?? "global"
       if (claims) await pg.query(`delete from auth.sessions where user_id = $1 ${scope === "global" ? "and $2::uuid is not null" : scope === "others" ? "and id <> $2" : "and id = $2"}`, [claims.sub, claims.session_id])
@@ -256,7 +276,17 @@ export async function startLocalSupabase({ port = 0, dataDir }: { port?: number;
         return [200, {}]
       }
       if (route === "user" && request.method === "PUT") {
-        const change = body as { email?: string; password?: string }
+        const change = body as { email?: string; password?: string; current_password?: string }
+        if (change.password) {
+          // "Require current password" is on in the hosted project. Links from an e-mail are exempt, two-step sign-in comes first.
+          if (mine.some((f) => f.status === "verified") && claims.aal !== "aal2") return [401, { error_code: "insufficient_aal", msg: "AAL2 session is required" }]
+          const { rows } = await pg.query<{ password: string }>("select password from auth.users where id = $1", [user.id])
+          if (!passwordless.has(user.id) && claims.amr?.[0]?.method !== "otp") {
+            if (!change.current_password) return [400, { error_code: "current_password_required", msg: "Current password required when setting new password." }]
+            if (change.current_password !== rows[0].password) return [400, { error_code: "current_password_invalid", msg: "Current password required when setting new password." }]
+          }
+          if (rows[0].password === change.password) return [422, { error_code: "same_password", msg: "New password should be different from the old password." }]
+        }
         if (change.password) await pg.query("update auth.users set password = $1 where id = $2", [change.password, user.id])
         if (change.email) {
           if ((await pg.query("select 1 from auth.users where email = $1", [change.email])).rows.length) return [422, { error_code: "email_exists", msg: "A user with this email address has already been registered" }]
@@ -343,6 +373,8 @@ export async function startLocalSupabase({ port = 0, dataDir }: { port?: number;
     for await (const part of request) parts.push(part as Buffer)
     const raw = Buffer.concat(parts)
     try {
+      // The post box of the browser tests.
+      if (target.pathname === "/test/mails") return void response.end(JSON.stringify(mails))
       if (target.pathname.startsWith("/storage/v1/")) return storage(request, response, target, raw)
       const answer = target.pathname.startsWith("/auth/v1/") ? await provider(target) : null
       if (answer) return void ("to" in answer ? response.writeHead(302, { location: answer.to }).end() : response.writeHead(200, { "content-type": "text/html; charset=utf-8" }).end(answer.page))

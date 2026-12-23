@@ -21,6 +21,7 @@ import { Providers } from "@/components/providers"
 import { LOCALE_BOOT_SCRIPT } from "@/lib/i18n/config"
 import { LOOK_BOOT_SCRIPT } from "@/lib/account/appearance"
 import { SITE_URL as siteUrl } from "@/lib/site"
+import { Tracking } from "@/components/tracking/tracking"
 import { AccountShellGate } from "@/components/layout/account-shell"
 import { RouterPulse } from "@/components/layout/router-pulse"
 import { ToolShellGate } from "@/components/layout/tool-shell-gate"
@@ -88,9 +89,9 @@ export const metadata: Metadata = {
     },
   },
   verification: {
-    // Add your verification codes here when available
-    // google: "your-google-verification-code",
-    // yandex: "your-yandex-verification-code",
+    // The codes come from Search Console and Meta's domain settings (docs/integrations.md).
+    google: process.env.GOOGLE_SITE_VERIFICATION || undefined,
+    ...(process.env.META_DOMAIN_VERIFICATION && { other: { "facebook-domain-verification": process.env.META_DOMAIN_VERIFICATION } }),
   },
 }
 
@@ -117,6 +118,7 @@ export default function RootLayout({
             <ToolShellGate><AccountShellGate>{children}</AccountShellGate></ToolShellGate>
           </main>
           <HideOnWelcome><Footer /></HideOnWelcome>
+          <Tracking />
         </Providers>
       </body>
     </html>

@@ -173,7 +173,7 @@ it("live updates answer 204 without an account, so the browser stops asking and 
 })
 
 it("every translated answer is still one the database gives", () => {
-  const sql = ["20261218100200_research_functions", "20261219100000_connect_tables", "20261219100100_connect_functions", "20261221100000_connect_follow_only"].map((f) => readFileSync(`supabase/migrations/${f}.sql`, "utf8")).join("\n")
+  const sql = ["20261218100200_research_functions", "20261219100000_connect_tables", "20261219100100_connect_functions", "20261221100000_connect_follow_only", "20261231100000_real_name_usernames"].map((f) => readFileSync(`supabase/migrations/${f}.sql`, "utf8")).join("\n")
   expect([...REFUSALS, ...TITLES].filter((m) => !sql.includes(m.replace(/'/g, "''")))).toEqual([])
 })
 
