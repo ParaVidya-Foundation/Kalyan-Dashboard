@@ -52,6 +52,17 @@ const sentJustNow = (error: { code?: string } | null) => error?.code === "over_e
 /** At least this long, so that the time an e-mail takes doesn't tell whether there is an account. */
 const steady = async <R>(work: Promise<R>): Promise<R> => (await Promise.all([work, new Promise((done) => setTimeout(done, 2000))]))[0]
 
+/**
+ * Notes for the site's owner that Supabase did not do what was asked, as visitors are not always told. No addresses.
+ * True when it refused before looking at any account, so that saying so gives nothing away.
+ */
+function trouble(what: string, error: { code?: string; status?: number } | null): boolean {
+  if (!error || sentJustNow(error)) return false
+  const refused = !error.status || error.status === 401 || error.status === 403
+  if (refused || error.status! >= 500) console.error(`Supabase Auth: ${what} failed`, { status: error.status, code: error.code })
+  return refused && !error.code?.startsWith("user_")
+}
+
 const confirmUrl = (next: string) => `${SITE_URL}/auth/confirm?next=${encodeURIComponent(next)}`
 
 function notConfigured(): AuthFormState | null {
@@ -81,6 +92,7 @@ export async function signUpAction(_prev: AuthFormState, form: FormData): Promis
     },
   }))
   if (error) {
+    trouble("sign-up", error)
     // Password problems are about the input, not the account, so they are safe to show.
     if (error.code === "weak_password") return { ok: false, fieldErrors: { password: MSG.weakPassword } }
     if (!sentJustNow(error)) return { ok: false, message: messageForAuthError(error) }
@@ -99,7 +111,8 @@ async function startSession(form: FormData): Promise<{ failed: AuthFormState } |
   const auth = await createRequestAuthClient()
   const { data, error } = await auth.signInWithPassword({ email, password, options: { captchaToken } })
   if (error || !data.user) {
-    return { failed: { ok: false, message: messageForAuthError(error, MSG.invalidCredentials), canResend: error?.code === "email_not_confirmed" } }
+    trouble("sign-in", error)
+    return { failed: { ok: false, message: messageForAuthError(error), canResend: error?.code === "email_not_confirmed" } }
   }
 
   // Suspended or pending-deletion accounts may not start a session.
@@ -134,6 +147,7 @@ export async function resendVerificationAction(_prev: AuthFormState, form: FormD
     email: parsed.data.email,
     options: { emailRedirectTo: confirmUrl(safeNextPath(form.get("next"))), captchaToken: parsed.data.captchaToken },
   }))
+  if (trouble("resend", error)) return { ok: false, message: MSG.emailUnavailable }
   // Only rate limits and delivery problems are reported; everything else looks like success.
   if (error && !sentJustNow(error) && (error.status === 429 || error.code === "captcha_failed" || error.code === "email_address_not_authorized")) return { ok: false, message: messageForAuthError(error) }
   return { ok: true, message: MSG.checkInbox }
@@ -150,6 +164,7 @@ export async function requestPasswordResetAction(_prev: AuthFormState, form: For
     redirectTo: confirmUrl("/account/update-password"),
     captchaToken: parsed.data.captchaToken,
   }))
+  if (trouble("recover", error)) return { ok: false, message: MSG.emailUnavailable }
   if (error && !sentJustNow(error) && (error.status === 429 || error.code === "captcha_failed")) return { ok: false, message: messageForAuthError(error) }
   return { ok: true, message: MSG.resetSent }
 }
