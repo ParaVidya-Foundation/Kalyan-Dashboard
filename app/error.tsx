@@ -18,7 +18,8 @@ export default function RouteError({ error, reset }: { error: Error & { digest?:
   return (
     <section role="alert" className="flex min-h-[50vh] flex-col items-center justify-center gap-4 rounded-3xl border border-gray-200/70 bg-white px-6 py-12 text-center">
       <h1 className="text-2xl font-semibold text-gray-900">{tr("Something went wrong on this page")}</h1>
-      <p className="max-w-md text-sm text-gray-600">{tr(error.message || "An unexpected error occurred.")}</p>
+      <p className="max-w-md text-sm text-gray-600">{tr("An unexpected error occurred.")}</p>
+      {error.digest && <p className="text-xs text-gray-500">{error.digest}</p>}
       <div className="flex gap-3">
         <button onClick={reset} className="rounded-full bg-gray-900 px-5 py-2 text-sm font-medium text-white hover:bg-gray-800">
           {tr("Try again")}
