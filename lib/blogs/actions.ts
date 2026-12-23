@@ -2,10 +2,11 @@
 
 import { revalidateTag } from "next/cache"
 import { after } from "next/server"
+import { fnOf, type DeskName } from "@/lib/blogs/desks"
 import { joinSchema } from "@/lib/blogs/join"
 import type { ChangeResult } from "@/lib/research/types"
 import { sweepFiles, sweepQuietly } from "@/lib/server/blog/files"
-import { BLOGS } from "@/lib/server/blog/read"
+import { AI_BLOGS, BLOGS } from "@/lib/server/blog/read"
 import { asUser, ResearchError } from "@/lib/server/research/db"
 import { CHANGES, type BlogMe, type ChangeInput, type ChangeName, type Editing, type Revision, type RevisionLine } from "./types"
 
@@ -30,8 +31,9 @@ export async function change<N extends ChangeName>(name: N, input: ChangeInput<N
   if (!parsed.success) return { ok: false, message: parsed.error.issues[0]?.message ?? "Please check the form." }
   return run(name, async () => {
     const data = await asUser(fn, parsed.data as object)
-    if (live) revalidateTag(BLOGS)
-    if (name === "submit" || name === "act") after(() => sweepQuietly())
+    const desk: DeskName = name === "aiSubmit" || name === "aiAct" ? "ai" : "blog"
+    if (live) revalidateTag(desk === "ai" ? AI_BLOGS : BLOGS)
+    if (desk === "ai" || name === "submit" || name === "act") after(() => sweepQuietly(desk))
     return data
   })
 }
@@ -43,10 +45,12 @@ export async function joinAuthors(input: { name: string; kind: string }): Promis
   return run("join", () => asUser("connect_join", { p_name: parsed.data.name, p_kind: parsed.data.kind }))
 }
 
+/** Only two names can come out of what a browser sends. */
+const deskOf = (desk: unknown): DeskName => (desk === "ai" ? "ai" : "blog")
 /** The article as the database has it now, after a conflict. */
-export const latest = async (id: string): Promise<ChangeResult> => run("latest", () => asUser<Editing>("blog_editor", { p_id: String(id) }))
-export const history = async (id: string): Promise<ChangeResult> => run("history", () => asUser<RevisionLine[]>("blog_history", { p_id: String(id) }))
-export const revision = async (id: string, no: number): Promise<ChangeResult> => run("revision", () => asUser<Revision | null>("blog_revision", { p_id: String(id), p_no: Number(no) }))
+export const latest = async (id: string, desk?: DeskName): Promise<ChangeResult> => run("latest", () => asUser<Editing>(fnOf(deskOf(desk), "editor"), { p_id: String(id) }))
+export const history = async (id: string, desk?: DeskName): Promise<ChangeResult> => run("history", () => asUser<RevisionLine[]>(fnOf(deskOf(desk), "history"), { p_id: String(id) }))
+export const revision = async (id: string, no: number, desk?: DeskName): Promise<ChangeResult> => run("revision", () => asUser<Revision | null>(fnOf(deskOf(desk), "revision"), { p_id: String(id), p_no: Number(no) }))
 
 /** For administrators: delete stored files nothing refers to. The permission is asked of the database first. */
 export async function cleanFiles(): Promise<ChangeResult> {

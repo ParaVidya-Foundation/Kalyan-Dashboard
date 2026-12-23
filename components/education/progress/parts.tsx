@@ -27,7 +27,7 @@ export function Roadmap({ stages, next }: { stages: StageProgress[]; next: strin
     <div className="space-y-12">
       {SECTIONS.map((section) => (
         <section key={section.id} className="grid gap-x-10 gap-y-5 lg:grid-cols-[11rem_minmax(0,1fr)]">
-          <div className="lg:sticky lg:top-24 lg:self-start"><h3 className="font-playfair text-2xl font-semibold text-stone-900">{section.label}</h3><p className="mt-1 text-sm text-stone-600">{section.subtitle}</p></div>
+          <div className="lg:sticky lg:top-24 lg:self-start"><h3 className="font-playfair text-2xl font-semibold text-stone-900"><T>{section.label}</T></h3><p className="mt-1 text-sm text-stone-600"><T>{section.subtitle}</T></p></div>
           <ol className="relative space-y-4 before:absolute before:bottom-6 before:left-[1.1875rem] before:top-6 before:w-px before:bg-stone-300">
             {stages.filter((s) => s.section === section.id).map((s) => (
               <li key={s.id} className="relative pl-14">
@@ -36,11 +36,11 @@ export function Roadmap({ stages, next }: { stages: StageProgress[]; next: strin
                   <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
                     <div className="min-w-0">
                       <p className="text-xs text-stone-600"><T v={{ step: s.step }}>{"Step {step}"}</T>{s.id === next && <b className="ml-2 font-semibold text-amber-900"><T>Recommended next</T></b>}</p>
-                      <h4 className="mt-0.5 text-lg font-semibold text-stone-900"><Link href={stageHref(s.id)} className="outline-none after:absolute after:inset-0 after:rounded-2xl">{s.title}</Link></h4>
+                      <h4 className="mt-0.5 text-lg font-semibold text-stone-900"><Link href={stageHref(s.id)} className="outline-none after:absolute after:inset-0 after:rounded-2xl"><T>{s.title}</T></Link></h4>
                     </div>
                     <StatePill state={s.state} />
                   </div>
-                  <p className="mt-1 text-sm text-stone-600">{s.description}</p>
+                  <p className="mt-1 text-sm text-stone-600"><T>{s.description}</T></p>
                   <dl className="mt-4 grid gap-x-8 gap-y-3 text-sm sm:grid-cols-2">
                     <div><dt className="text-stone-600"><T>Material</T></dt><dd className="mt-1 space-y-1.5 font-medium tabular-nums text-stone-900"><T v={{ n: s.read.length, total: s.lessons.length }}>{"{n} of {total} read"}</T><Bar value={s.read.length} max={s.lessons.length} /></dd></div>
                     <div><dt className="text-stone-600"><T>Test</T></dt><dd className="mt-1 font-medium text-stone-900">
@@ -72,7 +72,7 @@ export function Attempts({ items, name = true }: { items: Attempt[]; name?: bool
         <tbody className="divide-y divide-stone-200 tabular-nums text-stone-900">
           {items.map((a) => (
             <tr key={a.id}>
-              {name && <td className={cell}><Link href={stageHref(a.stage)} className="font-medium underline-offset-4 hover:text-amber-800 hover:underline">{stageById(a.stage)?.title ?? a.stage}</Link></td>}
+              {name && <td className={cell}><Link href={stageHref(a.stage)} className="font-medium underline-offset-4 hover:text-amber-800 hover:underline"><T>{stageById(a.stage)?.title ?? a.stage}</T></Link></td>}
               <td className={cell}><When at={a.at} /></td><td className={cell}>{a.score}/{a.max}</td><td className={cell}>{percentOf(a)}%</td><td className={cell}><Result attempt={a} /></td>
             </tr>
           ))}

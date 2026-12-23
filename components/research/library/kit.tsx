@@ -44,7 +44,7 @@ export function Field({ label, hint, children, className }: { label: ReactNode; 
     <div className={cn("space-y-1.5", className)}>
       <label htmlFor={id} className="block text-sm font-medium text-stone-800">{tr(label)}</label>
       {children(id, hint ? `${id}h` : undefined)}
-      {hint && <p id={`${id}h`} className="text-xs text-stone-600">{hint}</p>}
+      {hint && <p id={`${id}h`} className="text-xs text-stone-600">{tr(hint)}</p>}
     </div>
   )
 }
@@ -83,7 +83,10 @@ const STATUS_TONE: Record<string, string> = {
 export function Pill({ children, tone = "bg-stone-100 text-stone-800 ring-stone-200" }: { children: ReactNode; tone?: string }) {
   return <span className={cn("inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-medium ring-1 ring-inset [&_svg]:size-3.5", tone)}>{children}</span>
 }
-export const StatusPill = ({ status }: { status: string }) => <Pill tone={STATUS_TONE[status]}>{STATUS[status as PaperStatus] ?? status}</Pill>
+export function StatusPill({ status }: { status: string }) {
+  const tr = useTr()
+  return <Pill tone={STATUS_TONE[status]}>{tr(STATUS[status as PaperStatus] ?? status)}</Pill>
+}
 
 export function Section({ title, children, action, id }: { title: string; children: ReactNode; action?: ReactNode; id?: string }) {
   const tr = useTr()

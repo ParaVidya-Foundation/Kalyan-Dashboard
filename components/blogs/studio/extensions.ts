@@ -27,7 +27,7 @@ export const PictureNode = Node.create<{ sizeOf: SizeOf }>({
     return [{ tag: "figure[data-asset]", getAttrs: (el) => (this.options.sizeOf(el.getAttribute("data-asset")!) ? null : false) }]
   },
   renderHTML({ HTMLAttributes, node }) {
-    return ["figure", mergeAttributes(HTMLAttributes), ["img", { "data-asset": node.attrs.asset, src: pictureSrc(node.attrs.asset, this.options.sizeOf(node.attrs.asset)?.widths[0] ?? 640), alt: node.attrs.alt }]]
+    return ["figure", mergeAttributes(HTMLAttributes), ["img", { "data-asset": node.attrs.asset, src: pictureSrc(node.attrs.asset, this.options.sizeOf(node.attrs.asset)?.widths[0] ?? 640, this.options.sizeOf(node.attrs.asset)?.ai), alt: node.attrs.alt }]]
   },
   addNodeView: () => ReactNodeViewRenderer(PictureView),
 })

@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from "react";
 import { m as motion } from "framer-motion";
+import { useTr } from "@/lib/i18n";
 
 interface SearchBarProps {
   placeholder?: string;
@@ -16,6 +17,7 @@ export const SearchBar: React.FC<SearchBarProps> = ({
   debounceMs = 300,
   className = "",
 }) => {
+  const tr = useTr();
   const [query, setQuery] = useState("");
 
   // Debounced search effect
@@ -52,9 +54,9 @@ export const SearchBar: React.FC<SearchBarProps> = ({
         type="text"
         value={query}
         onChange={(e) => setQuery(e.target.value)}
-        placeholder={placeholder}
+        placeholder={tr(placeholder)}
         className="peer w-full flex-1 bg-transparent px-2 py-3 text-base text-gray-800 placeholder-gray-400 outline-none sm:text-lg"
-        aria-label="Search field"
+        aria-label={tr("Search field")}
       />
 
       {/* Clear Button */}
@@ -65,7 +67,7 @@ export const SearchBar: React.FC<SearchBarProps> = ({
           exit={{ opacity: 0, scale: 0.8 }}
           onClick={() => setQuery("")}
           className="mr-2 flex h-8 w-8 items-center justify-center rounded-lg bg-gray-100 text-gray-500 transition-all hover:bg-gray-200 hover:text-gray-700"
-          aria-label="Clear search"
+          aria-label={tr("Clear search")}
         >
           <svg
             width="16"

@@ -2,6 +2,7 @@ import type { Metadata } from "next"
 import { Empty } from "@/components/research/library/kit"
 import { MAIN } from "@/components/research/library/styles"
 import { Tabs } from "@/components/research/library/tabs"
+import { T } from "@/lib/i18n"
 import { can } from "@/lib/research/types"
 import { getMe } from "@/lib/server/research/db"
 
@@ -19,7 +20,7 @@ export default async function MyLayout({ children }: { children: React.ReactNode
           {children}
         </>
       ) : (
-        <Empty title="Paper submission opens soon">The editorial desk isn't connected yet. Please come back later.</Empty>
+        <Empty title="Paper submission opens soon"><T>{"The editorial desk isn't connected yet. Please come back later."}</T></Empty>
       )}
     </div>
   )

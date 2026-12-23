@@ -134,10 +134,11 @@ export type Database = {
           dasha_year: string
           sunrise: string | null
           summary: Json
+          tags: string[]
           created_at: string
           updated_at: string
         }
-        Insert: Omit<Database["public"]["Tables"]["birth_charts"]["Row"], "id" | "created_at" | "updated_at">
+        Insert: Omit<Database["public"]["Tables"]["birth_charts"]["Row"], "id" | "created_at" | "updated_at" | "tags"> & { tags?: string[] }
         Update: Partial<Omit<Database["public"]["Tables"]["birth_charts"]["Insert"], "user_id" | "is_self">>
         Relationships: []
       }
@@ -282,6 +283,13 @@ export type Database = {
         Row: { id: string; user_id: string; label: string; birth_date: string; method_id: string; method_version: number; content_version: string; report: Json; share_token: string | null; share_date: boolean; created_at: string }
         Insert: { user_id: string; label: string; birth_date: string; method_id: string; method_version: number; content_version: string; report: Json }
         Update: { label?: string; share_token?: string | null; share_date?: boolean }
+        Relationships: []
+      }
+      // ---- Birth time rectification (20270102100000). Written by the server, read and deleted by their owner.
+      rectification_reports: {
+        Row: { id: string; user_id: string; label: string; request: Json; result: Json; engine_version: string; rules_version: string; consent_at: string; confirmed_date: string | null; confirmed_time: string | null; confirmed_at: string | null; created_at: string }
+        Insert: { user_id: string; label: string; request: Json; result: Json; engine_version: string; rules_version: string }
+        Update: { confirmed_date?: string | null; confirmed_time?: string | null; confirmed_at?: string | null }
         Relationships: []
       }
     }

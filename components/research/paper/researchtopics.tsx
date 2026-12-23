@@ -56,7 +56,7 @@ export const ResearchTopics: React.FC<ResearchTopicsProps> = ({
                 )}
                 aria-label={tr("Filter by {topic}", { topic })}
               >
-                {topic}
+                {tr(topic)}
               </motion.button>
             );
           })}
@@ -84,7 +84,7 @@ export const ResearchTopics: React.FC<ResearchTopicsProps> = ({
                 )}
                 aria-label={tr("Filter by {topic}", { topic })}
               >
-                {topic}
+                {tr(topic)}
               </motion.button>
             );
           })}
@@ -112,7 +112,7 @@ export const ResearchTopics: React.FC<ResearchTopicsProps> = ({
                 )}
                 aria-label={tr("Filter by {topic}", { topic })}
               >
-                {topic}
+                {tr(topic)}
               </motion.button>
             );
           })}

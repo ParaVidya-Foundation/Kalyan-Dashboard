@@ -1,7 +1,7 @@
 import "server-only"
 import { randomUUID } from "node:crypto"
 import sharp from "sharp"
-import { BIRTH_CONSENT_VERSION, EXPERIENCE_LEVELS, INTERESTS, PERSONAS, type AccountChart, type AccountChartInput, type ChartSummary, type Interest, type ProfileDetails, detailsUpdateSchema } from "@/lib/account/details"
+import { BIRTH_CONSENT_VERSION, EXPERIENCE_LEVELS, INTERESTS, PERSONAS, type AccountChart, type AccountChartInput, type ChartSummary, type Interest, type ProfileDetails, detailsUpdateSchema, ownBirthSchema } from "@/lib/account/details"
 import type { BirthChart, ChartOptions } from "@/lib/astro/types"
 import type { z } from "zod"
 import type { Database } from "./database.types"
@@ -15,7 +15,7 @@ import { createSupabaseServerClient } from "./supabase"
  */
 const BUCKET = "avatars"
 type DetailsRow = Database["public"]["Tables"]["profile_details"]
-type ChartRow = Database["public"]["Tables"]["birth_charts"]["Row"]
+export type ChartRow = Database["public"]["Tables"]["birth_charts"]["Row"]
 
 /** The active user and a client acting as them, or null for guests and suspended accounts. */
 async function asUser() {
@@ -63,11 +63,13 @@ function summaryOf(chart: BirthChart): ChartSummary {
   return { lagna: chart.ascendant.signName, moonSign: moon.signName, sunSign: sun.signName, nakshatra: moon.nakshatra, pada: moon.pada, engine: chart.meta.engine }
 }
 
-function toChart(r: ChartRow): AccountChart {
+export function toChart(r: ChartRow): AccountChart {
   return {
     id: r.id,
     isSelf: r.is_self,
     savedAt: r.updated_at,
+    // Absent until migration 20270103100000 is applied.
+    ...(r.tags && { tags: r.tags }),
     summary: r.summary && typeof r.summary === "object" && "lagna" in r.summary ? (r.summary as ChartSummary) : null,
     input: {
       name: r.name,
@@ -126,6 +128,48 @@ export async function saveAccountChart(item: AccountChartInput, chart: BirthChar
   if (!error) return "saved"
   if (error.code === "54000") return "limit"
   return error.code === "23505" ? (isSelf ? "failed" : "exists") : "failed"
+}
+
+/**
+ * Kundli Cloud: keep a kundli, or bring the one already there to the top of the list. Consent is recorded first
+ * (the form says so above its button); RLS refuses the row without it.
+ */
+export async function keepChart(item: AccountChartInput, chart: BirthChart, tags?: string[]): Promise<AccountChart | "limit" | "failed"> {
+  const ctx = await asUser()
+  if (!ctx || !(await recordBirthConsent())) return "failed"
+  const row = toRow(item, chart)
+  const table = () => ctx.db.from("birth_charts")
+  const known = async () => {
+    const { data } = await table().select("*").eq("user_id", ctx.user.id).eq("birth_date", row.birth_date).eq("birth_time", row.birth_time)
+    return data?.find((r) => r.name.toLowerCase() === row.name.toLowerCase() && r.latitude === row.latitude && r.longitude === row.longitude && r.ayanamsa === row.ayanamsa && r.node_type === row.node_type && r.dasha_year === row.dasha_year)
+  }
+  const touch = async (id: string) => {
+    const { data } = await table().update({ summary: row.summary, ...(tags?.length && { tags }) }).eq("id", id).eq("user_id", ctx.user.id).select("*").maybeSingle()
+    return data ? toChart(data) : "failed"
+  }
+  const here = await known()
+  if (here) return touch(here.id)
+  const { data, error } = await table().insert({ ...row, user_id: ctx.user.id, is_self: false, ...(tags?.length && { tags }) }).select("*").maybeSingle()
+  if (data) return toChart(data)
+  if (error?.code === "54000") return "limit"
+  // The same kundli arrived from another tab or device in between.
+  const other = error?.code === "23505" ? await known() : undefined
+  return other ? touch(other.id) : "failed"
+}
+
+/** Change a kept kundli in place, so every device sees the change instead of a second copy. */
+export async function changeChart(id: string, change: { item: AccountChartInput; chart: BirthChart } | null, tags?: string[]): Promise<AccountChart | "missing" | "duplicate" | "own-date" | "failed"> {
+  const ctx = await asUser()
+  if (!ctx) return "failed"
+  const table = () => ctx.db.from("birth_charts")
+  if (change) {
+    const { data } = await table().select("is_self").eq("id", id).eq("user_id", ctx.user.id).maybeSingle()
+    if (!data) return "missing"
+    if (data.is_self && !ownBirthSchema.safeParse(change.item.input).success) return "own-date"
+  }
+  const { data, error } = await table().update({ ...(change && toRow(change.item, change.chart)), ...(tags && { tags }) }).eq("id", id).eq("user_id", ctx.user.id).select("*").maybeSingle()
+  if (error) return error.code === "23505" ? "duplicate" : "failed"
+  return data ? toChart(data) : "missing"
 }
 
 export async function deleteAccountChart(id: string): Promise<boolean> {

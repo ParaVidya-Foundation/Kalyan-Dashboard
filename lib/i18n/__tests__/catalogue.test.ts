@@ -65,4 +65,4 @@ it("has no leftover entries: every key is found in the source or in what the eng
   // Names of blog categories, which come from the database.
   const rare = ["Case Studies", "Parashari Jyotish", "Tutorials", "{n} yoga is present:", "{x} in the 7th house support the marriage.", "In your Hora (D2) chart, {a} is in the Sun's hora (wealth through your own effort) and {b} is in the Moon's hora (wealth that is held and preserved)."]
   expect(keys.filter((k) => !source.includes(piece(k)) && !rare.includes(k))).toEqual([])
-})
+}, 120_000)

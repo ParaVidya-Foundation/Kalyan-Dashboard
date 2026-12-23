@@ -186,7 +186,7 @@ export const BlogCard: React.FC<BlogCardProps> = ({
               : undefined,
             description: excerpt,
             url: blogUrl,
-          }),
+          }).replace(/</g, "\\u003c"),
         }}
       />
     </motion.article>

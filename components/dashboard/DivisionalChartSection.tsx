@@ -11,7 +11,7 @@ export function DivisionalChartSection({ chart }: { chart: BirthChart }) {
   const tr = useTr()
   return (
     <div className="@container">
-      <ul className="grid grid-cols-2 gap-3 @2xl:grid-cols-3 @2xl:gap-4 @4xl:grid-cols-4">
+      <ul className="grid grid-cols-2 gap-3 @2xl:grid-cols-3 @2xl:gap-4 @[52rem]:grid-cols-4">
         {VARGA_DIVISIONS.map((d) => (
           <li key={d} className="reveal">
             <Link

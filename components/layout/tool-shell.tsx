@@ -10,8 +10,8 @@ import ChartAssistant from "@/components/Chatbot/ChartAssistant"
 import { useAssistantStore } from "@/lib/assistant-store"
 import { useTr } from "@/lib/i18n"
 
-/** Pages the chart chatbot can't answer questions about: it reads birth charts only. */
-const NO_CHAT: string[] = ["/numerology"]
+/** Pages without the side chatbot: it reads birth charts only, and /ai/chat is the chatbot itself. */
+const NO_CHAT: string[] = ["/numerology", "/birth-time-rectification", "/ai/chat"]
 
 /**
  * Layout for every dashboard tool (dashboard, charts, dashas, calculations, advanced, AI tools):
@@ -40,14 +40,14 @@ export function ToolShell({ children }: { children: React.ReactNode }) {
   }, [])
 
   return (
-    <div className="relative flex w-full bg-gradient-to-br from-white via-gray-50/50 to-white">
+    <div className="font-app relative flex w-full bg-gradient-to-br from-white via-gray-50/50 to-white">
       <Sidebar />
 
       <div className="flex min-w-0 flex-1 gap-5 px-3 py-5 sm:px-5 xl:gap-6 xl:px-6">
         <div className="min-w-0 flex-1">{children}</div>
 
         {chatOpen && (
-          <aside className="hidden w-[300px] shrink-0 xl:block 2xl:w-[22.5rem]" aria-label={tr("Chat")}>
+          <aside className="hidden w-[340px] shrink-0 xl:block min-[1680px]:w-[25rem]" aria-label={tr("Chat")}>
             <div className="sticky top-[calc(var(--header-h,64px)+1.25rem)] h-[calc(100dvh-var(--header-h,64px)-2.5rem)] max-h-[860px] min-h-[420px]">
               <ChartAssistant onClose={() => setOpen(false)} />
             </div>

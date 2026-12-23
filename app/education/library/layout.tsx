@@ -1,4 +1,4 @@
-import { Suspense, type ReactNode } from "react"
+import type { ReactNode } from "react"
 import { LibraryProvider } from "@/components/education/library/library-context"
 import { LibraryShell } from "@/components/education/library/library-shell"
 import { publishedOverrides } from "@/lib/server/library"
@@ -11,9 +11,8 @@ export default async function LibraryLayout({ children }: { children: ReactNode 
   return (
     <LibraryProvider published={overrides}>
       <div className="min-h-screen bg-stone-50/60 px-4 py-6 sm:px-6 sm:py-8">
-        <Suspense>
-          <LibraryShell>{children}</LibraryShell>
-        </Suspense>
+        {/* No Suspense around this: an entry that doesn't exist would answer 200 instead of 404. */}
+        <LibraryShell>{children}</LibraryShell>
       </div>
     </LibraryProvider>
   )

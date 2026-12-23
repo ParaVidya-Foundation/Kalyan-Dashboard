@@ -13,6 +13,9 @@ vi.mock("next/headers", () => ({
   headers: async () => new Headers(),
 }))
 
+/** There is no request for work to follow here; planning has its own tests (lib/server/__tests__/notices.test.ts). */
+vi.mock("next/server", async (original) => ({ ...(await original<typeof import("next/server")>()), after: () => {} }))
+
 type Member = User & { slug: string }
 let lab: Lab
 let owner: Member, friend: Member, stranger: Member, blocked: Member

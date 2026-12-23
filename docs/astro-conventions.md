@@ -341,6 +341,10 @@ API: `POST /api/predictive {kind: "predictions", input, options, from?, to?, cat
 
 Validation: tests construct charts for each natal rule, recompute every transit claim in every window from the ephemeris, check that period claims name the window's own dasha lords, and check that each score equals the sum of its components. No outcome data was used: the weights and the ranking are untested against real lives (K23).
 
+## Birth time rectification (`rectification/`)
+
+Built on the same ephemeris, houses, divisional charts and Dashas; KP cusps (Placidus, Krishnamurti ayanamsa) exist only here. Rules, sources, limits and results on known birth times: [birth-time-rectification.md](birth-time-rectification.md).
+
 ## Known issues
 
 Found in the Phase 0 audit. The regression snapshots record the output, so each fix

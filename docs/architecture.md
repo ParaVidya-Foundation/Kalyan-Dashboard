@@ -94,7 +94,7 @@ docs/                audit + architecture
 - `lib/nav/modules.ts` is the one list of astrology modules: label, category, icon, search aliases and a `soon` flag for pages whose feature isn't built. The sidebar, the compact rail and the search all read it. Store, research, education and account links live in the site header, the account menu and the footer.
 - `lib/nav/search.ts` searches that list in the browser (spelling variants, typos, aliases). It makes no requests and takes a few milliseconds at most, so it isn't debounced.
 - `lib/nav/nav-store.ts` keeps the collapsed state, open sections, recent searches and visit counts in this browser (`kalyan-nav`). Nothing is sent to the server.
-- `components/layout/sidebar.tsx`: full sidebar from 1440px, compact rail from 768px, drawer below that. A visitor's own choice wins from 1024px up.
+- `components/layout/sidebar.tsx`: full sidebar from 1536px, compact rail from 768px, drawer below that. A visitor's own choice wins from 1024px up.
 
 ## Vedic Astrology Library
 

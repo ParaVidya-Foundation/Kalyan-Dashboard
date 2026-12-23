@@ -9,12 +9,14 @@ import { Btn, Pill, useSignIn, When } from "@/components/research/library/kit"
 import { LINK } from "@/components/research/library/styles"
 import { change, latest } from "@/lib/blogs/actions"
 import { Saver, type SaveAnswer, type SaveState } from "@/lib/blogs/autosave"
+import { copiesOf, DESKS, type DeskName } from "@/lib/blogs/desks"
 import { cleanDoc, countWords, EMPTY_DOC, type Doc } from "@/lib/blogs/doc"
 import { preparePaste } from "@/lib/blogs/paste"
 import { dropCopy, keepCopy, readCopy, type Copy } from "@/lib/blogs/recovery"
-import { articleHref, editHref, EDITABLE, MINE_HREF, STATUS, type Article, type BlogMe, type Choices, type Editing, type Picture, type Pictures, type Revision, type State } from "@/lib/blogs/types"
+import { EDITABLE, STATUS, type Article, type BlogMe, type Choices, type Editing, type Picture, type Pictures, type Revision, type State } from "@/lib/blogs/types"
 import { cn } from "@/lib/utils"
-import { ArticleView } from "../article-view"
+import { AiArticle } from "@/components/research/aiblogs/published"
+import { ArticleView, type Shown } from "../article-view"
 import { Dialog } from "../dialog"
 import { extensions } from "./extensions"
 import { History } from "./history"
@@ -23,7 +25,7 @@ import { Submit } from "./submit"
 import { Toolbar, type Panel } from "./toolbar"
 import { uploadPicture } from "./upload"
 
-type Props = { me: BlogMe; choices: Choices; article: Editing | null }
+type Props = { me: BlogMe; choices: Choices; article: Editing | null; desk?: DeskName }
 /** The newest version this window knows of. Going "back" shows a page as it was loaded, which may be older. */
 const newest = new Map<string, number>()
 
@@ -32,10 +34,10 @@ const metaOf = (a: (Omit<Article, "slug"> & { slug?: string | null; slugAuto?: b
   a ? { title: a.title, subtitle: a.subtitle, excerpt: a.excerpt, cover: a.cover, coverAlt: a.coverAlt, category: a.category, tags: a.tags, references: a.references, seoTitle: a.seoTitle, seoDescription: a.seoDescription, slug: a.slugAuto ? null : (a.slug ?? null) } : NOTHING
 const STAFF: State["status"][] = ["submitted", "review", "revision", "approved", "published", "unpublished"]
 
-async function send(request: object, leaving: boolean): Promise<SaveAnswer> {
+async function send(api: string, request: object, leaving: boolean): Promise<SaveAnswer> {
   const body = JSON.stringify(request)
   // Browsers let a page finish a request after it is gone only up to 64 KB; the copy on this device covers the rest.
-  const response = await fetch("/api/blogs/save", { method: "POST", headers: { "content-type": "application/json" }, body, keepalive: leaving && body.length < 60_000, signal: leaving ? undefined : AbortSignal.timeout(20_000) })
+  const response = await fetch(`${api}/save`, { method: "POST", headers: { "content-type": "application/json" }, body, keepalive: leaving && body.length < 60_000, signal: leaving ? undefined : AbortSignal.timeout(20_000) })
   const data = await response.json().catch(() => ({}))
   if (response.ok) return { ok: true, state: data as State }
   const message = (data as { error?: string }).error ?? "The server didn't answer. Your text is kept on this device."
@@ -45,7 +47,7 @@ async function send(request: object, leaving: boolean): Promise<SaveAnswer> {
 export function Studio(props: Props) {
   const router = useRouter()
   const { article } = props
-  const [wait, setWait] = useState(() => (article ? (newest.get(article.id) ?? 0) > article.version : location.pathname.startsWith("/blogs/edit/")))
+  const [wait, setWait] = useState(() => (article ? (newest.get(article.id) ?? 0) > article.version : location.pathname !== DESKS[props.desk ?? "blog"].write && location.pathname.startsWith(DESKS[props.desk ?? "blog"].edit(""))))
   useEffect(() => {
     if (!wait) return
     if (!article) return location.reload()
@@ -56,7 +58,8 @@ export function Studio(props: Props) {
   return <Desk key={article?.id ?? "new"} {...props} />
 }
 
-function Desk({ me, choices, article }: Props) {
+function Desk({ me, choices, article, desk = "blog" }: Props) {
+  const at = DESKS[desk], copies = copiesOf(desk, me.id)
   const router = useRouter()
   const own = article?.own ?? true
   const [state, setState] = useState<State | null>(article)
@@ -64,7 +67,7 @@ function Desk({ me, choices, article }: Props) {
   const [pictures, setPictures] = useState<Pictures>(article?.pictures ?? {})
   const [save, setSave] = useState<SaveState>({ phase: "idle" })
   const [counts, setCounts] = useState({ words: article?.wordCount ?? 0, characters: 0, missingAlt: 0 })
-  const [copy, setCopy] = useState<Copy | null>(() => readCopy(me.id, article?.id ?? null))
+  const [copy, setCopy] = useState<Copy | null>(() => readCopy(copies, article?.id ?? null))
   const [panel, setPanel] = useState<Panel>(null)
   const [mode, setMode] = useState<"edit" | "preview">("edit")
   const [settings, setSettings] = useState(false)
@@ -95,7 +98,7 @@ function Desk({ me, choices, article }: Props) {
   const saver = useRef<Saver>(null)
   if (!saver.current) {
     saver.current = new Saver({
-      id: article?.id ?? null, version: article?.version ?? 0, snapshot, send,
+      id: article?.id ?? null, version: article?.version ?? 0, snapshot, send: (request, leaving) => send(at.api, request, leaving),
       onState: (s) => setSave(s),
       onSaved: (next, clean) => {
         const first = !location.pathname.includes(next.id)
@@ -105,10 +108,10 @@ function Desk({ me, choices, article }: Props) {
         setState((old) => ({ ...old, ...next }))
         if (first && own) {
           // The article has a number now. The address follows without loading anything again.
-          dropCopy(me.id, null)
-          if (location.pathname === "/blogs/write") window.history.replaceState(null, "", editHref(next.id))
+          dropCopy(copies, null)
+          if (location.pathname === at.write) window.history.replaceState(null, "", at.edit(next.id))
         }
-        if (clean) dropCopy(me.id, next.id)
+        if (clean) dropCopy(copies, next.id)
       },
     })
     saver.current.manualOnly = !own
@@ -116,8 +119,8 @@ function Desk({ me, choices, article }: Props) {
   const s = saver.current
 
   const keep = useCallback(() => {
-    if (s.dirty) keepCopy(me.id, s.id, { at: Date.now(), version: s.version, article: snapshot() })
-  }, [me.id, s, snapshot])
+    if (s.dirty) keepCopy(copies, s.id, { at: Date.now(), version: s.version, article: snapshot() })
+  }, [copies, s, snapshot])
   const touch = useCallback(() => {
     s.touch()
     if (latestCopy.current) clearTimeout(latestCopy.current)
@@ -142,9 +145,9 @@ function Desk({ me, choices, article }: Props) {
     for (const file of files) {
       setUploads((n) => n + 1)
       try {
-        const picture = await uploadPicture(await ensureId(), file)
-        const { id, width, height, widths } = picture
-        now.current.pictures = { ...now.current.pictures, [id]: { width, height, widths } }
+        const picture = await uploadPicture(await ensureId(), file, desk)
+        const { id, width, height, widths, ai } = picture
+        now.current.pictures = { ...now.current.pictures, [id]: { width, height, widths, ai } }
         setPictures(now.current.pictures)
         place(picture)
       } catch (error) {
@@ -286,7 +289,7 @@ function Desk({ me, choices, article }: Props) {
     if (await s.flush()) setOpen("submit")
   }
   const act = async (action: "withdraw") => {
-    const result = await change("act", { p_id: s.id!, p_action: action }).catch(() => null)
+    const result = await change(desk === "ai" ? "aiAct" : "act", { p_id: s.id!, p_action: action }).catch(() => null)
     if (!result?.ok) return setNote({ tone: "bad", text: result?.message ?? "Couldn't reach the server. Please try again." })
     arrived(result.data as State, "It is yours again. Nobody else can see it until you send it in.")
   }
@@ -298,13 +301,13 @@ function Desk({ me, choices, article }: Props) {
   }
 
   const conflict = async (choice: "mine" | "theirs") => {
-    const result = await latest(s.id!).catch(() => null)
+    const result = await latest(s.id!, desk).catch(() => null)
     if (!result?.ok) return setNote({ tone: "bad", text: result?.message ?? "Couldn't reach the server. Please try again." })
     const theirs = result.data as Editing
     if (choice === "theirs") {
       // Mine stays on this device and is offered once the page shows the newer text.
       keep()
-      setCopy(readCopy(me.id, s.id))
+      setCopy(readCopy(copies, s.id))
       load(theirs, theirs.pictures, theirs.slugAuto ? null : theirs.slug)
       s.discard(theirs.version)
     } else {
@@ -335,12 +338,14 @@ function Desk({ me, choices, article }: Props) {
   const category = choices.categories.find((c) => c.id === meta.category)
   const author = own ? { name: me.profile?.name ?? me.name ?? "", slug: me.profile?.slug ?? null } : { name: article!.author.name, slug: article!.author.slug }
 
+  const shown = (): Shown => ({ ...meta, cover, category: category ? { slug: category.slug, name: category.name } : null, author: { ...author, headline: null, photo: null, verified: false }, title: meta.title || "Untitled", publishedAt: state?.live?.at ?? null, updatedAt: null, readingTime: Math.max(1, Math.round(counts.words / 200)), content: written.current, pictures })
+
   return (
     <div className={cn("bg-white font-inter", full ? "fixed inset-0 z-[60] overflow-y-auto" : "min-h-[calc(100dvh-4rem)]")}>
       <div className={cn("sticky z-30", full ? "top-0" : "top-16")}>
         <div className="border-b border-stone-200 bg-white">
           <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-2 px-3 py-2 sm:px-4">
-            <Link href={own ? MINE_HREF : `/admin/blogs/${article!.id}`} className="inline-flex min-h-11 items-center px-2 text-sm font-medium text-stone-700 hover:underline">{own ? "My articles" : "Back to the review"}</Link>
+            <Link href={own ? at.mine : `/admin/blogs/${article!.id}`} className="inline-flex min-h-11 items-center px-2 text-sm font-medium text-stone-700 hover:underline">{own ? at.mineLabel : "Back to the review"}</Link>
             {state && <Pill>{STATUS[state.status]}</Pill>}
             <SaveLine save={save} dirty={s.dirty} manual={!own} />
             <div className="ml-auto flex flex-wrap items-center gap-1.5">
@@ -358,12 +363,12 @@ function Desk({ me, choices, article }: Props) {
 
       <div className="mx-auto max-w-3xl space-y-3 px-4 pt-4 empty:hidden sm:px-6">
         {uploads > 0 && <p role="status" className="flex items-center gap-2 text-sm text-stone-600"><Loader2 className="size-4 animate-spin" aria-hidden />Adding {uploads === 1 ? "a picture" : `${uploads} pictures`}…</p>}
-        {note && <p role={note.tone === "bad" ? "alert" : "status"} className={cn("rounded-xl border px-4 py-3 text-sm", note.tone === "bad" ? "border-red-200 bg-red-50 text-red-900" : "border-emerald-200 bg-emerald-50 text-emerald-950")}>{note.text}{note.tone === "ok" && state?.live && state.status === "published" && <> <Link className={LINK} href={articleHref(state.live.slug)}>See the article</Link></>}</p>}
+        {note && <p role={note.tone === "bad" ? "alert" : "status"} className={cn("rounded-xl border px-4 py-3 text-sm", note.tone === "bad" ? "border-red-200 bg-red-50 text-red-900" : "border-emerald-200 bg-emerald-50 text-emerald-950")}>{note.text}{note.tone === "ok" && state?.live && state.status === "published" && <> <Link className={LINK} href={at.article(state.live.slug)}>See the article</Link></>}</p>}
         {!own && <Notice>You are changing an article by {article!.author.name}. Nothing is saved until you press Save; the author&apos;s own text stays in the list of versions and the author is told.</Notice>}
         {copy && canEdit && (
           <Notice>
             <p>This device has text from <When at={new Date(copy.at).toISOString()} time /> that didn&apos;t reach the server{copy.article.title ? <> (“{copy.article.title}”)</> : null}.{state && copy.version < state.version ? " The article was changed after that; its present text stays in the list of versions." : ""}</p>
-            <div className="mt-3 flex flex-wrap gap-2"><Btn onClick={restoreCopy}>Bring it back</Btn><Btn tone="plain" onClick={() => (dropCopy(me.id, s.id), setCopy(null))}>Forget it</Btn></div>
+            <div className="mt-3 flex flex-wrap gap-2"><Btn onClick={restoreCopy}>Bring it back</Btn><Btn tone="plain" onClick={() => (dropCopy(copies, s.id), setCopy(null))}>Forget it</Btn></div>
           </Notice>
         )}
         {own && article?.reviews[0]?.feedback && ["revision", "rejected", "unpublished"].includes(state!.status) && <Notice><p className="font-semibold">From the editors, <When at={article.reviews[0].at} /></p><p className="mt-1 whitespace-pre-wrap">{article.reviews[0].feedback}</p></Notice>}
@@ -373,14 +378,12 @@ function Desk({ me, choices, article }: Props) {
             {["submitted", "review", "approved", "scheduled"].includes(state.status) && <Btn tone="plain" className="mt-3" onClick={() => void act("withdraw")}>Take it back to change it</Btn>}
           </Notice>
         )}
-        {own && changed && canEdit && state!.live && <p className="text-sm text-stone-600">Readers still see the <Link href={articleHref(state!.live.slug)} className={LINK}>published version</Link>. Your changes stay private until you publish them.</p>}
+        {own && changed && canEdit && state!.live && <p className="text-sm text-stone-600">Readers still see the <Link href={at.article(state!.live.slug)} className={LINK}>published version</Link>. Your changes stay private until you publish them.</p>}
       </div>
 
       <div className="mx-auto flex max-w-6xl justify-center">
         <div className="w-full min-w-0 max-w-3xl px-4 pb-24 pt-8 sm:px-6">
-          {mode === "preview" && (
-            <ArticleView article={{ ...meta, cover, category: category ? { slug: category.slug, name: category.name } : null, author: { ...author, headline: null, photo: null, verified: false }, title: meta.title || "Untitled", publishedAt: state?.live?.at ?? null, updatedAt: null, readingTime: Math.max(1, Math.round(counts.words / 200)), content: written.current, pictures }} />
-          )}
+          {mode === "preview" && (desk === "ai" ? <AiArticle preview article={shown()} /> : <ArticleView article={shown()} />)}
           {/* The editor stays alive behind the preview, with its undo steps. */}
           <div hidden={mode === "preview"}>
             <Line label="Title" value={meta.title} max={200} disabled={!canEdit} onChange={(title) => set({ title })} onEnter={() => document.getElementById("blog-subtitle")?.focus()} className="font-playfair text-4xl font-semibold leading-tight tracking-tight text-stone-900 sm:text-5xl" />
@@ -391,7 +394,7 @@ function Desk({ me, choices, article }: Props) {
         {settings && (
           <aside aria-label="Settings of the article" className={cn("z-20 bg-white max-lg:fixed max-lg:inset-0 max-lg:overflow-y-auto lg:sticky lg:w-80 lg:shrink-0 lg:self-start lg:overflow-y-auto lg:overflow-x-hidden lg:border-l lg:border-stone-200", full ? "max-lg:z-[70] lg:top-28 lg:max-h-[calc(100dvh-7rem)]" : "max-lg:z-[70] lg:top-56 lg:max-h-[calc(100dvh-14rem)] xl:top-44 xl:max-h-[calc(100dvh-11rem)]")}>
             <div className="flex items-center justify-between px-5 py-3"><h2 className="font-playfair text-lg font-semibold">Settings</h2><Btn tone="plain" className="min-h-10 px-4" onClick={() => setSettings(false)}>Done</Btn></div>
-            <fieldset disabled={!canEdit} className="min-w-0"><Settings meta={meta} set={set} choices={choices} address={state?.slug ?? ""} taken={taken} cover={cover} busy={uploads > 0} onCover={(f) => void addFiles([f], (p) => set({ cover: p.id, coverAlt: "" }))} /></fieldset>
+            <fieldset disabled={!canEdit} className="min-w-0"><Settings desk={desk} meta={meta} set={set} choices={choices} address={state?.slug ?? ""} taken={taken} cover={cover} busy={uploads > 0} onCover={(f) => void addFiles([f], (p) => set({ cover: p.id, coverAlt: "" }))} /></fieldset>
           </aside>
         )}
       </div>
@@ -403,10 +406,10 @@ function Desk({ me, choices, article }: Props) {
       )}
 
       {signIn}
-      {open === "history" && <History id={s.id!} onClose={() => setOpen(null)} onRestore={canEdit ? restore : undefined} />}
+      {open === "history" && <History id={s.id!} desk={desk} onClose={() => setOpen(null)} onRestore={canEdit ? restore : undefined} />}
       {open === "submit" && (
-        <Submit meta={meta} words={counts.words} missingAlt={counts.missingAlt} id={s.id!} version={() => s.version} direct={direct} approved={state?.status === "approved"} live={!!state?.live && Date.parse(state.live.at) <= Date.now()} onClose={() => setOpen(null)}
-          onDone={(next) => (setOpen(null), arrived(next, next.status === "published" ? "Published. Everyone can read it now." : next.status === "scheduled" ? "The date is set." : "Sent. The editors will look at it."), router.prefetch(MINE_HREF))} />
+        <Submit desk={desk} meta={meta} words={counts.words} missingAlt={counts.missingAlt} id={s.id!} version={() => s.version} direct={direct} approved={state?.status === "approved"} live={!!state?.live && Date.parse(state.live.at) <= Date.now()} onClose={() => setOpen(null)}
+          onDone={(next) => (setOpen(null), arrived(next, next.status === "published" ? "Published. Everyone can read it now." : next.status === "scheduled" ? "The date is set." : "Sent. The editors will look at it."), router.prefetch(at.mine))} />
       )}
       {open === "note" && <StaffNote onClose={() => setOpen(null)} onSave={(text) => (setOpen(null), void saveNow(text))} />}
       {save.phase === "conflict" && (

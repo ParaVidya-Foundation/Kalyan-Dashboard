@@ -2,6 +2,7 @@ import { NextResponse } from "next/server"
 import { jsonError, parseJson } from "@/lib/api-helpers"
 import { bookUploadSchema } from "@/lib/books/types"
 import { auditBook, getBookManager, listLibrary, signUpload, startUpload } from "@/lib/server/books/library"
+import { fromThisSite } from "@/lib/server/origin"
 
 export const runtime = "nodejs"
 export const dynamic = "force-dynamic"
@@ -24,6 +25,7 @@ export async function GET() {
  * PUT the file there, then POST {action: "process", ingestionId} to /api/admin/books/{bookId}.
  */
 export async function POST(request: Request) {
+  if (!fromThisSite(request)) return jsonError("Not allowed.", 403)
   const manager = await getBookManager().catch(() => null)
   if (!manager) return jsonError("Not found.", 404)
   const parsed = await parseJson(request, bookUploadSchema)

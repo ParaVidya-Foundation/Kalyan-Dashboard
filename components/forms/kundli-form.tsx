@@ -2,6 +2,7 @@
 
 import { track } from "@/components/tracking/tracking"
 import { useCallback, useEffect, useRef, useState } from "react"
+import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { ChevronDown } from "lucide-react"
 import { useAuth, usePreferences } from "@/components/auth/auth-provider"
@@ -17,16 +18,16 @@ import type { GenerateRequest } from "@/lib/astro/schema"
 import { EMPTY_MANUAL, emptyBirth, parseManualPlace, requestErrorMessage, toBirthInput, validateBirth, type BirthFormErrors, type BirthFormValue, type ManualPlace } from "@/lib/birth-form"
 import { RESUME_PATH, dropDraft, isResumeUrl, keepDraft, takeDraft } from "@/lib/kundli-draft"
 import { ApiError } from "@/lib/services/http"
-import { useKundliStore } from "@/lib/store"
+import { openAndKeep } from "@/lib/kundli-sync"
 import { cn } from "@/lib/utils"
-import { useTr } from "@/lib/i18n"
+import { Tx, useTr } from "@/lib/i18n"
 
+const TERMS = "font-medium text-stone-800 underline underline-offset-2"
 const DASHA_YEAR_OPTIONS = Object.fromEntries(Object.entries(DASHA_YEARS).map(([id, y]) => [id, y.label]))
 
 export function KundliForm({ title = "Generate your Kundli" }: { title?: string }) {
   const tr = useTr()
   const router = useRouter()
-  const setCurrentKundli = useKundliStore((s) => s.setCurrentKundli)
   const formRef = useRef<HTMLFormElement>(null)
 
   const [birth, setBirth] = useState<BirthFormValue>(() => emptyBirth())
@@ -38,8 +39,11 @@ export function KundliForm({ title = "Generate your Kundli" }: { title?: string 
   const [busy, setBusy] = useState(false)
   const sending = useRef(false)
   // A checked request that is waiting for its owner to sign in.
-  const { status, refresh } = useAuth()
+  const { status, user, refresh } = useAuth()
   const [waiting, setWaiting] = useState<GenerateRequest | null>(null)
+  // Read when the Kundli arrives: its owner may have signed in on this page a moment before.
+  const owner = useRef<string | null>(null)
+  useEffect(() => void (owner.current = user?.id ?? null), [user])
 
   // Null until the user picks one here; the defaults come from their settings.
   const prefs = usePreferences()
@@ -69,7 +73,8 @@ export function KundliForm({ title = "Generate your Kundli" }: { title?: string 
       setBusy(true)
       setSubmitError(null)
       try {
-        setCurrentKundli(await astroAPI.generateChart(input, options))
+        const chart = await astroAPI.generateChart(input, options)
+        openAndKeep(chart, owner.current)
         track("generate_kundli")
         dropDraft()
         // Stay busy until the dashboard replaces this page, so a second press can't send again.
@@ -84,7 +89,7 @@ export function KundliForm({ title = "Generate your Kundli" }: { title?: string 
         } else setSubmitError(requestErrorMessage(err, "The Kundli couldn't be generated. Please try again."))
       }
     },
-    [refresh, router, setCurrentKundli],
+    [refresh, router],
   )
 
   const closeSignIn = useCallback(() => {
@@ -216,6 +221,9 @@ export function KundliForm({ title = "Generate your Kundli" }: { title?: string 
           <PrimaryButton busy={busy} busyLabel="Calculating your chart…">
             {tr("Generate Kundli")}
           </PrimaryButton>
+          <p className="text-center text-xs text-stone-600">
+            <Tx k="Saved to your private Kundli Cloud. By generating, you agree to our {terms} and {privacy}." v={{ terms: <Link href="/terms" target="_blank" className={TERMS}>{tr("Terms")}</Link>, privacy: <Link href="/privacy" target="_blank" className={TERMS}>{tr("Privacy Policy")}</Link> }} />
+          </p>
         </div>
       </form>
       <SignInDialog open={!!waiting} next={RESUME_PATH} onClose={closeSignIn} onSignedIn={signedIn} onConfirmSent={() => waiting && keepDraft(waiting)} />

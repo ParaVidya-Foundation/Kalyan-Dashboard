@@ -2,6 +2,7 @@ import { NextResponse } from "next/server"
 import { z } from "zod"
 import { jsonError } from "@/lib/api-helpers"
 import { deleteConversation, readConversation } from "@/lib/server/books/store"
+import { fromThisSite } from "@/lib/server/origin"
 import { getSessionUser } from "@/lib/server/session"
 
 export const runtime = "nodejs"
@@ -30,7 +31,8 @@ export async function GET(_request: Request, context: Context) {
   }
 }
 
-export async function DELETE(_request: Request, context: Context) {
+export async function DELETE(request: Request, context: Context) {
+  if (!fromThisSite(request)) return jsonError("Not allowed.", 403)
   const opened = await open(context)
   if ("response" in opened) return opened.response
   try {

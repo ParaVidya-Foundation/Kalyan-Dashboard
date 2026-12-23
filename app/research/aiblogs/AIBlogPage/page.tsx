@@ -21,7 +21,7 @@ const featuredPost: AIBlogPostData = {
   id: "future-of-vedic-wisdom",
   title: "AI in Astrology",
   image:
-    "/Blogs/AIBlogs/AIAstro.jpg",
+    "/Blogs/AIBlogs/AIASTRO.jpg",
   imageAlt: "AI in Astrology",
   date: "2025-11-18",
   author: "Soham Vashist",
@@ -30,7 +30,7 @@ const featuredPost: AIBlogPostData = {
     "How AI can be used in Astrology to improve the accuracy of predictions.",
   content: {
     heroImage:
-      "/Blogs/AIBlogs/AIAstro.jpg",
+      "/Blogs/AIBlogs/AIASTRO.jpg",
     heroImageAlt: "Celestial digital art representing Vedic knowledge",
     sections: [
       {
@@ -86,11 +86,11 @@ const recentPosts: AIBlogCardProps[] = [
     id: "3",
     title: "AI in Astrology",
     image:
-      "/Blogs/AIBlogs/AIAstro.jpg",
+      "/Blogs/AIBlogs/AIASTRO.jpg",
     imageAlt: "AI in Astrology",
     date: "2025-10-28",
     category: "Educational",
-    href: "/research/blogs/ai-astrology",
+    href: "/research/aiblogs/AIBlogPage",
   },
   {
     id: "4",
@@ -100,7 +100,7 @@ const recentPosts: AIBlogCardProps[] = [
     imageAlt: "Machine Learning in Astrology",
     date: "2025-10-28",
     category: "Educational",
-    href: "/research/blogs/machine-learning-in-astrology",
+    href: "/research/aiblogs/AIBlogPage",
   },
 ];
 
@@ -132,11 +132,11 @@ const moreArticles: AIBlogCardProps[] = [
     id: "3",
     title: "AI in Astrology",
     image:
-      "/Blogs/AIBlogs/AIAstro.jpg",
+      "/Blogs/AIBlogs/AIASTRO.jpg",
     imageAlt: "AI in Astrology",
     date: "2025-10-28",
     category: "Educational",
-    href: "/research/blogs/ai-astrology",
+    href: "/research/aiblogs/AIBlogPage",
   },
   {
     id: "4",
@@ -146,7 +146,7 @@ const moreArticles: AIBlogCardProps[] = [
     imageAlt: "Machine Learning in Astrology",
     date: "2025-10-28",
     category: "Educational",
-    href: "/research/blogs/machine-learning-in-astrology",
+    href: "/research/aiblogs/AIBlogPage",
   },
 ];
 
@@ -156,12 +156,12 @@ const moreArticles: AIBlogCardProps[] = [
 export default function AIBlogPage() {
   const tr = useTr()
   return (
-    <main className="bg-white text-black antialiased">
-      <section className="px-6 sm:px-10 lg:px-20 py-10">
+    <div className="bg-white text-black antialiased">
+      <section className="px-4 sm:px-10 lg:px-12 xl:px-20 py-10">
         <div
           className="
             mx-auto max-w-7xl 
-            grid grid-cols-1 lg:grid-cols-[2fr_1fr]
+            grid grid-cols-1 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]
             gap-12
           "
         >
@@ -171,7 +171,7 @@ export default function AIBlogPage() {
           </div>
 
           {/* RIGHT — SIDEBAR (Visible from start) */}
-          <aside className="lg:sticky lg:top-24 space-y-8">
+          <aside className="min-w-0 space-y-8 lg:sticky lg:top-24 lg:self-start">
 
             {/* RECENT POSTS */}
             <motion.div
@@ -201,6 +201,6 @@ export default function AIBlogPage() {
       <footer className="py-14 text-center text-sm tracking-wide text-[#666]">
         {tr("© 2025 Soham Vashist • All rights reserved")}
       </footer>
-    </main>
+    </div>
   );
 }

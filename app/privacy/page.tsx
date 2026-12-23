@@ -293,6 +293,14 @@ export default function PrivacyPolicyPage() {
                     enable seamless access across devices.
                   </li>
                   <li>
+                    <strong>Notices:</strong> To work out your daily
+                    summary, Dasha changes and transits from your birth details
+                    and place, and to deliver the reminders you set. You can
+                    switch each kind off in your settings. We remember the
+                    browsers you sign in with, such as &quot;Chrome,
+                    Windows&quot;, to tell you about a new one.
+                  </li>
+                  <li>
                     <strong>Payment Processing:</strong> To process
                     transactions, manage subscriptions, handle refunds, and
                     comply with financial regulations.

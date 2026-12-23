@@ -1,11 +1,9 @@
 "use client";
 
 import React from "react";
-import Image from "next/image";
 import Link from "next/link";
 import { m as motion } from "framer-motion";
-import { format } from "date-fns";
-import type { AIBlogCardProps } from "@/components/research/aiblogs/AIBlogCard";
+import { AIBlogImage, type AIBlogCardProps } from "@/components/research/aiblogs/AIBlogCard";
 import { useTr } from "@/lib/i18n"
 
 const mono =
@@ -28,9 +26,7 @@ export default function AIRecentPosts({ posts }: { posts: AIBlogCardProps[] }) {
 
       <ul className="space-y-7">
         {posts.map((post, i) => {
-          const d = post.date ?? new Date();
-          const formatted =
-            typeof d === "string" ? d : format(new Date(d), "d MMM yyyy");
+          const formatted = post.date;
 
           return (
             <motion.li
@@ -44,12 +40,10 @@ export default function AIRecentPosts({ posts }: { posts: AIBlogCardProps[] }) {
                 className="flex gap-4 group"
               >
                 {/* THUMBNAIL */}
-                <div className="relative w-20 h-20 sm:w-24 sm:h-24 overflow-hidden rounded-xl bg-gray-100 border border-black/5">
-                  <Image
+                <div className="relative shrink-0 w-20 h-20 sm:w-24 sm:h-24 overflow-hidden rounded-xl bg-gray-100 border border-black/5">
+                  <AIBlogImage
                     sizes="96px"
-                    src={post.image}
-                    alt={post.imageAlt}
-                    fill
+                    post={post}
                     className="object-cover transition-transform duration-[900ms] ease-out group-hover:scale-[1.1]"
                   />
                 </div>

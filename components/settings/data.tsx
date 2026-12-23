@@ -1,6 +1,7 @@
 "use client"
 
 import { useActionState, useState, useTransition } from "react"
+import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { Field, FormMessage, SubmitButton } from "@/components/auth/form-parts"
 import { Btn } from "@/components/research/library/kit"
@@ -12,7 +13,7 @@ import { useTr } from "@/lib/i18n"
 import { deleteSaved, type SavedReport } from "@/lib/numerology/client"
 import { showDate } from "@/lib/numerology/report"
 import type { Account } from "@/lib/server/account"
-import { forgetAccountCharts, useKundliStore, useStoreHydrated } from "@/lib/store"
+import { withdrawAccountCharts, useKundliStore, useStoreHydrated } from "@/lib/store"
 import { Proof } from "./account"
 import { Dialog, Group, offline, Outcome, PageTitle, Row } from "./kit"
 
@@ -25,10 +26,15 @@ export function DataSettings({ account, reports, hasPassword, providers }: Props
       <PageTitle title="Your data">What Kalyan keeps for you. Take a copy, or delete it.</PageTitle>
       <div data-plain className="rounded-2xl border border-stone-200 bg-white p-4 sm:p-6 [&_h2]:text-base"><SavedCharts account={account} /></div>
       <Reports reports={reports} />
+      <Group title="Birth time reports">
+        <Row label="Birth time rectification" desc="Reports you saved, with the life events in them. Open one to delete it." inline>
+          <Link href="/birth-time-rectification" className="inline-flex min-h-11 items-center rounded-lg px-2 text-sm font-medium text-amber-800 underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-amber-600">{tr("Open")}</Link>
+        </Row>
+      </Group>
       <Export />
       <Group title="Delete" danger id="delete">
         <BirthData stored={!!account.details?.birthConsentAt} />
-        <Row label="Delete account" desc="Deletes your account, photo, birth details and saved charts for good. Kundlis you made in this browser stay here.">
+        <Row label="Delete account" desc="Deletes your account, photo, birth details and saved charts for good. Kundlis kept only in this browser stay here.">
           <Btn tone="danger" onClick={() => setDeleting(true)}>{tr("Delete account…")}</Btn>
         </Row>
       </Group>
@@ -116,18 +122,18 @@ function BirthData({ stored }: { stored: boolean }) {
       setResult(r)
       setAsking(false)
       if (!r.ok) return
-      await forgetAccountCharts(null)
+      await withdrawAccountCharts()
       router.refresh()
     })
   return (
     <>
-      <Row label="Delete birth data" desc={stored ? "Removes your birth details and every chart saved in your account. Your account stays." : "No birth data is stored in your account."}>
+      <Row label="Delete birth data" desc={stored ? "Removes your birth details, saved charts and birth time reports. Your account stays." : "No birth data is stored in your account."}>
         {stored && <Btn tone="danger" onClick={() => setAsking(true)}>{tr("Delete birth data…")}</Btn>}
       </Row>
       {result && <div className="px-4 py-4 sm:px-6"><Outcome result={result} /></div>}
       {asking && (
         <Dialog title="Delete birth data?" onClose={() => setAsking(false)}>
-          <p className="text-sm text-stone-700">{tr("Your birth details and all charts saved in your account are deleted for good.")}</p>
+          <p className="text-sm text-stone-700">{tr("Your birth details, saved charts and birth time reports are deleted for good.")}</p>
           <div className="mt-5 flex flex-wrap gap-2">
             <Btn tone="danger" busy={pending} onClick={remove}>{tr("Delete")}</Btn>
             <Btn tone="plain" disabled={pending} onClick={() => setAsking(false)}>{tr("Cancel")}</Btn>

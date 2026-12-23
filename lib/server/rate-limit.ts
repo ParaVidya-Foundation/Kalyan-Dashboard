@@ -13,6 +13,8 @@ import { clientIpFrom } from "@/lib/auth/client-ip"
 export const LIMITS = {
   /** Charts, matching, transits, predictions, Panchang. */
   calculation: { limit: 90, windowMs: 60_000 },
+  /** Birth time rectification: several seconds of work each. */
+  rectification: { limit: 12, windowMs: 60_000 },
   /** Birthplace search: one request per pause in typing. */
   search: { limit: 240, windowMs: 60_000 },
   /** Research papers: pages (text and picture) while reading. */
@@ -56,6 +58,7 @@ export class RateLimiter {
 
 const limiters = {
   calculation: new RateLimiter(LIMITS.calculation.limit, LIMITS.calculation.windowMs),
+  rectification: new RateLimiter(LIMITS.rectification.limit, LIMITS.rectification.windowMs),
   search: new RateLimiter(LIMITS.search.limit, LIMITS.search.windowMs),
   reading: new RateLimiter(LIMITS.reading.limit, LIMITS.reading.windowMs),
   files: new RateLimiter(LIMITS.files.limit, LIMITS.files.windowMs),

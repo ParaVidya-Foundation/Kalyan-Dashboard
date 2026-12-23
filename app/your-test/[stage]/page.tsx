@@ -38,8 +38,8 @@ export default async function StagePage({ params }: Props) {
     <div {...(signedIn ? { "data-own-profile": true } : {})} className="mx-auto max-w-4xl space-y-12 px-4 py-10 font-inter sm:px-6">
       <header>
         <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-1 text-sm text-stone-600"><Link href={PATH_HREF} className={LINK}><T>Your learning path</T></Link><ChevronRight className="size-4" aria-hidden /><T v={{ step: stage.step }}>{"Step {step}"}</T></nav>
-        <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2"><h1 className="font-playfair text-3xl font-semibold tracking-tight text-stone-900 sm:text-4xl">{stage.title}</h1>{mine && <StatePill state={mine.state} />}</div>
-        <p className="mt-2 text-stone-600">{stage.description}</p>
+        <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2"><h1 className="font-playfair text-3xl font-semibold tracking-tight text-stone-900 sm:text-4xl"><T>{stage.title}</T></h1>{mine && <StatePill state={mine.state} />}</div>
+        <p className="mt-2 text-stone-600"><T>{stage.description}</T></p>
       </header>
 
       <section aria-labelledby="material">
@@ -55,7 +55,7 @@ export default async function StagePage({ params }: Props) {
         {open ? (
           <StageTest stage={stage.id} questions={questionsOf(stage.id)} pass={PASS} signedIn={signedIn} next={after ? { href: stageHref(after.id), title: after.title } : null} />
         ) : (
-          <div className="flex flex-wrap items-center gap-4 rounded-2xl border border-stone-200 bg-stone-50 p-6"><LockKeyhole className="size-5 text-stone-600" aria-hidden /><p className="min-w-0 flex-1 text-stone-800">{signedIn ? <T>Pass the test of the stage before this one first.</T> : <T>Sign in and pass the earlier tests to open this one.</T>}</p><Link href={stageHref(before.id)} className={btn("plain")}>{before.title}</Link></div>
+          <div className="flex flex-wrap items-center gap-4 rounded-2xl border border-stone-200 bg-stone-50 p-6"><LockKeyhole className="size-5 text-stone-600" aria-hidden /><p className="min-w-0 flex-1 text-stone-800">{signedIn ? <T>Pass the test of the stage before this one first.</T> : <T>Sign in and pass the earlier tests to open this one.</T>}</p><Link href={stageHref(before.id)} className={btn("plain")}><T>{before.title}</T></Link></div>
         )}
       </section>
 

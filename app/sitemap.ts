@@ -1,5 +1,7 @@
 import type { MetadataRoute } from "next"
+import { DESKS } from "@/lib/blogs/desks"
 import { articleHref } from "@/lib/blogs/types"
+import { aiArticles } from "@/lib/server/blog/read"
 import { STAGES, stageHref } from "@/lib/education/course"
 import { SITE_URL } from "@/lib/site"
 import { paperHref, personHref } from "@/lib/research/types"
@@ -41,6 +43,7 @@ const ROUTES = [
   "/panchang",
   "/muhurta",
   "/numerology/lo-shu-grid",
+  "/birth-time-rectification",
   "/dasha",
   "/dasha/vimshottari",
   "/dasha/yogini",
@@ -58,6 +61,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const research = await asServer<{ papers: Listed; people: Listed; posts: Listed }>("research_sitemap").catch(() => ({ papers: [], people: [], posts: [] }))
   const listed = (items: Listed, href: (slug: string) => string): MetadataRoute.Sitemap => items.map(({ slug, at }) => ({ url: `${SITE_URL}${href(slug)}`, lastModified: new Date(at) }))
   const articles = await asServer<Listed>("blog_sitemap").catch((): Listed => [])
+  const aiBlogs = await aiArticles().catch(() => [])
   const library = await publishedEntries()
   return [
     ...ROUTES.map((route) => ({
@@ -69,6 +73,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...listed(research.papers, paperHref),
     ...listed(research.people, personHref),
     ...listed(articles, articleHref),
+    ...aiBlogs.map((a) => ({ url: `${SITE_URL}${DESKS.ai.article(a.slug)}`, lastModified: new Date(a.publishedAt) })),
     ...listed(research.posts, (slug) => `/research/posts/${slug}`),
   ]
 }

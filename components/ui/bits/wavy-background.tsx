@@ -62,26 +62,27 @@ export const WavyBackground = ({
     let prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
     const shouldReduceMotion = prefersReducedMotion.matches;
 
-    let w = (ctx.canvas.width = window.innerWidth);
-    let h = (ctx.canvas.height = window.innerHeight);
-    ctx.filter = `blur(${blur}px)`;
+    // As large as the banner, not the window: the waves then stay whole in its lower third on every screen, below the text.
+    const box = canvas.parentElement ?? canvas;
+    let w = 0;
+    let h = 0;
     let nt = 0;
-
-    const handleResize = () => {
-      w = ctx.canvas.width = window.innerWidth;
-      h = ctx.canvas.height = window.innerHeight;
+    const measure = () => {
+      w = ctx.canvas.width = Math.max(1, box.clientWidth);
+      h = ctx.canvas.height = Math.max(1, box.clientHeight);
       ctx.filter = `blur(${blur}px)`;
     };
+    measure();
 
     const drawWave = (n: number) => {
       nt += speedIncrement;
       for (let i = 0; i < n; i++) {
         ctx.beginPath();
-        ctx.lineWidth = waveWidth || 50;
+        ctx.lineWidth = waveWidth || Math.min(50, h * 0.09);
         ctx.strokeStyle = waveColors[i % waveColors.length];
         for (let x = 0; x < w; x += 5) {
-          const y = noise(x / 800, 0.3 * i, nt) * 100;
-          ctx.lineTo(x, y + h * 0.5);
+          const y = noise(x / 800, 0.3 * i, nt) * Math.min(100, h * 0.09);
+          ctx.lineTo(x, y + h * 0.8);
         }
         ctx.stroke();
         ctx.closePath();
@@ -89,23 +90,25 @@ export const WavyBackground = ({
     };
 
     let isMounted = true;
+    let still = shouldReduceMotion;
+    let inView = true;
 
-    const render = () => {
-      if (!isMounted) return;
+    const paint = () => {
       ctx.fillStyle = backgroundFill || "white";
       ctx.globalAlpha = waveOpacity || 0.5;
       ctx.fillRect(0, 0, w, h);
       drawWave(5);
+    };
+    const render = () => {
+      if (!isMounted) return;
+      paint();
       animationIdRef.current = requestAnimationFrame(render);
     };
-
-    window.addEventListener("resize", handleResize);
 
     const start = () => {
       if (animationIdRef.current !== null) {
         cancelAnimationFrame(animationIdRef.current);
       }
-      nt = 0;
       render();
     };
 
@@ -114,23 +117,37 @@ export const WavyBackground = ({
         cancelAnimationFrame(animationIdRef.current);
         animationIdRef.current = null;
       }
-      ctx.fillStyle = backgroundFill || "white";
-      ctx.globalAlpha = waveOpacity || 0.5;
-      ctx.fillRect(0, 0, w, h);
     };
+    /** Waves that don't move, for people who asked for less motion. Each layer is faint, so it takes several. */
+    const picture = () => {
+      for (let i = 0; i < 30; i++) paint();
+    };
+    const update = () => {
+      if (still) {
+        stop();
+        picture();
+      } else if (inView) start();
+      else stop();
+    };
+    update();
 
-    if (shouldReduceMotion) {
-      stop();
-    } else {
-      start();
-    }
+    const resized = new ResizeObserver(() => {
+      if (box.clientWidth === w && box.clientHeight === h) return;
+      measure();
+      if (still) picture();
+    });
+    resized.observe(box);
+    // Nothing is drawn while the banner is out of sight.
+    const seen = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting === inView) return;
+      inView = entry.isIntersecting;
+      if (!still) update();
+    });
+    seen.observe(box);
 
     const handlePrefChange = (event: MediaQueryListEvent) => {
-      if (event.matches) {
-        stop();
-      } else {
-        start();
-      }
+      still = event.matches;
+      update();
     };
 
     if (typeof prefersReducedMotion.addEventListener === "function") {
@@ -144,7 +161,8 @@ export const WavyBackground = ({
       if (animationIdRef.current !== null) {
         cancelAnimationFrame(animationIdRef.current);
       }
-      window.removeEventListener("resize", handleResize);
+      resized.disconnect();
+      seen.disconnect();
       if (typeof prefersReducedMotion.removeEventListener === "function") {
         prefersReducedMotion.removeEventListener("change", handlePrefChange);
       } else if (typeof prefersReducedMotion.removeListener === "function") {
@@ -171,9 +189,9 @@ export const WavyBackground = ({
       )}
     >
       <canvas
-        className="absolute inset-0 z-0"
+        aria-hidden
+        className="absolute inset-0 z-0 h-full w-full"
         ref={canvasRef}
-        id="canvas"
         style={{
           ...(isSafari ? { filter: `blur(${blur}px)` } : {}),
         }}

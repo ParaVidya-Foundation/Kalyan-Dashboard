@@ -28,7 +28,7 @@ export type Interest = keyof typeof INTERESTS
 const keys = <T extends Record<string, string>>(o: T) => Object.keys(o) as [keyof T & string, ...(keyof T & string)[]]
 
 /** Version of the terms line (TermsNote) shown where birth details are saved. Change it when the wording changes. */
-export const BIRTH_CONSENT_VERSION = "2026-12-13"
+export const BIRTH_CONSENT_VERSION = "2026-12-23"
 
 /** Trim, and drop control and text-direction characters that could disguise what others see. */
 export const cleanText = (s: string) => s.replace(/[\u0000-\u0009\u000b-\u001f\u007f\u200e\u200f\u202a-\u202e\u2066-\u2069]/g, "").trim()
@@ -57,8 +57,16 @@ export const ownBirthSchema = birthInputSchema
 export const accountChartSchema = z.object({ input: birthInputSchema, options: chartOptionsSchema })
 export type AccountChartInput = z.infer<typeof accountChartSchema>
 
+/** The person's own folders for a kundli. */
+export const MAX_TAGS = 10
+export const cleanTags = (tags: readonly string[]) => Array.from(new Set(tags.map((t) => cleanText(t).slice(0, 40).trim()).filter(Boolean))).slice(0, MAX_TAGS)
+const tagsSchema = z.array(z.string().max(200)).max(50).transform(cleanTags)
+/** What Kundli Cloud saves: a new kundli, or a change to one. */
+export const cloudSaveSchema = accountChartSchema.extend({ tags: tagsSchema.optional() })
+export const cloudChangeSchema = z.object({ chart: accountChartSchema.optional(), tags: tagsSchema.optional() }).refine((c) => c.chart || c.tags)
+
 export type ChartSummary = { lagna: string; moonSign: string; sunSign: string; nakshatra: string; pada: number; engine: string }
-export type AccountChart = AccountChartInput & { id: string; isSelf: boolean; summary: ChartSummary | null; savedAt: string }
+export type AccountChart = AccountChartInput & { id: string; isSelf: boolean; summary: ChartSummary | null; savedAt: string; tags?: string[] }
 
 export type ProfileDetails = {
   persona: Persona | null

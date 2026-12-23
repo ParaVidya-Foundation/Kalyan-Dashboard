@@ -6,6 +6,7 @@ import { questionEmbedder } from "@/lib/server/books/embed"
 import { createBookModel } from "@/lib/server/books/llm"
 import { embedderId, ProviderError, selectEmbedder } from "@/lib/server/books/providers"
 import { createBookStore } from "@/lib/server/books/store"
+import { fromThisSite } from "@/lib/server/origin"
 import { getSessionUser } from "@/lib/server/session"
 
 export const runtime = "nodejs"
@@ -22,6 +23,7 @@ const PROBLEM: Record<ProviderError["kind"], string> = {
 
 /** POST /api/books/chat: answer a question from the books, with sources. Signed-in users only. */
 export async function POST(request: Request) {
+  if (!fromThisSite(request)) return jsonError("Not allowed.", 403)
   const user = await getSessionUser().catch(() => null)
   if (user?.status !== "active") return jsonError("Please sign in to ask the books.", 401)
   const parsed = await parseJson(request, bookChatRequestSchema)

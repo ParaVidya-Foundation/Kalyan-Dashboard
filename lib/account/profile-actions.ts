@@ -42,7 +42,7 @@ export async function saveOwnBirthAction(item: AccountChartInput): Promise<Accou
   if ("ok" in chart) return chart
   if (!(await recordBirthConsent())) return { ok: false, message: FAILED }
   const result = await saveAccountChart({ input: input.data, options: options.data }, chart, true)
-  if (result === "limit") return { ok: false, message: "Your account already holds 100 charts. Delete one first." }
+  if (result === "limit") return { ok: false, message: "Your account is full. Delete a kundli you no longer need first." }
   return result === "saved" ? { ok: true, message: "Saved.", chart } : { ok: false, message: FAILED }
 }
 
@@ -55,7 +55,7 @@ export async function saveChartAction(item: AccountChartInput): Promise<AccountR
   if ("ok" in chart) return chart
   if (!(await recordBirthConsent())) return { ok: false, message: FAILED }
   const result = await saveAccountChart(parsed.data, chart, false)
-  if (result === "limit") return { ok: false, message: "Your account already holds 100 charts. Delete one first." }
+  if (result === "limit") return { ok: false, message: "Your account is full. Delete a kundli you no longer need first." }
   return result === "failed" ? { ok: false, message: FAILED } : { ok: true, message: result === "exists" ? "Already in your account." : "Saved to your account." }
 }
 

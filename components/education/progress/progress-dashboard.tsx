@@ -36,7 +36,7 @@ export function ProgressDashboard({ progress: p }: { progress: Progress & { atte
 
         {p.next ? (
           <section className="flex flex-wrap items-center justify-between gap-5 rounded-2xl bg-stone-900 p-6 text-white sm:p-8">
-            <div className="min-w-0 max-w-xl"><p className="text-sm text-stone-300"><T>Recommended next</T></p><h2 className="mt-1 font-playfair text-2xl font-semibold">{p.next.title}</h2><p className="mt-1 text-stone-300">{p.next.description}</p></div>
+            <div className="min-w-0 max-w-xl"><p className="text-sm text-stone-300"><T>Recommended next</T></p><h2 className="mt-1 font-playfair text-2xl font-semibold"><T>{p.next.title}</T></h2><p className="mt-1 text-stone-300"><T>{p.next.description}</T></p></div>
             <Link href={stageHref(p.next.id)} className={btn("plain")}>{p.next.state === "in-progress" ? <T>Continue</T> : <T>Start</T>}<ArrowRight aria-hidden /></Link>
           </section>
         ) : <p className="rounded-2xl border border-emerald-300 bg-emerald-50 p-6 font-medium text-emerald-950"><T>You have completed the whole course.</T></p>}

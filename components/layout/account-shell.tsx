@@ -2,11 +2,12 @@
 
 import { useState, type ReactNode } from "react"
 import Link from "next/link"
-import { usePathname } from "next/navigation"
+import { usePathname, useSelectedLayoutSegment } from "next/navigation"
 import { BookMarked, Layers, Menu, ScrollText, Settings, ShoppingBag, User } from "lucide-react"
 import { useAuth } from "@/components/auth/auth-provider"
 import { dashboardNavLinks } from "@/lib/dashboard-data"
 import { useTr } from "@/lib/i18n"
+import { NO_PAGE } from "@/lib/tool-sections"
 import { isProfilePath } from "@/lib/usernames"
 import { cn } from "@/lib/utils"
 
@@ -26,9 +27,10 @@ const under = (path: string, sections: string[]) => sections.some((s) => path ==
  */
 export function AccountShellGate({ children }: { children: ReactNode }) {
   const path = usePathname() || ""
+  const missing = useSelectedLayoutSegment() === NO_PAGE
   const profile = isProfilePath(path)
   const learning = under(path, [LEARNING])
-  if (!profile && !learning && !under(path, SECTIONS)) return <>{children}</>
+  if (missing || (!profile && !learning && !under(path, SECTIONS))) return <>{children}</>
   return <AccountShell path={path} profile={profile} learning={learning}>{children}</AccountShell>
 }
 

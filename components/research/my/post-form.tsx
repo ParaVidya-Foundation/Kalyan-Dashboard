@@ -3,9 +3,11 @@
 import { useState } from "react"
 import { useRouter } from "next/navigation"
 import { AreaField, Btn, Problem, Section, StatusPill, TextField, useChange } from "@/components/research/library/kit"
+import { useTr } from "@/lib/i18n"
 import type { MyPost } from "@/lib/research/types"
 
 export function PostForm({ post }: { post: MyPost | null }) {
+  const tr = useTr()
   const router = useRouter()
   const { run, busy, error } = useChange()
   const [p, setP] = useState({ title: post?.title ?? "", summary: post?.summary ?? "", body: post?.body ?? "" })
@@ -16,7 +18,7 @@ export function PostForm({ post }: { post: MyPost | null }) {
   }
   return (
     <form className="space-y-6" onSubmit={(e) => (e.preventDefault(), void save(false))}>
-      {post && <div className="flex items-center gap-3"><StatusPill status={post.status} />{post.staffNote && <p className="text-sm text-stone-800">Editors: {post.staffNote}</p>}</div>}
+      {post && <div className="flex items-center gap-3"><StatusPill status={post.status} />{post.staffNote && <p className="text-sm text-stone-800">{tr("Editors: {rawNote}", { rawNote: post.staffNote })}</p>}</div>}
       <fieldset disabled={!open} className="space-y-6">
         <Section title="Text">
           <div className="space-y-5">
@@ -28,8 +30,8 @@ export function PostForm({ post }: { post: MyPost | null }) {
         <Problem error={error} />
         {open && (
           <div className="flex flex-wrap gap-3">
-            <Btn type="submit" tone="plain" busy={busy === "false"}>Save draft</Btn>
-            <Btn busy={busy === "true"} onClick={() => void save(true)}>Send to the editors</Btn>
+            <Btn type="submit" tone="plain" busy={busy === "false"}>{tr("Save draft")}</Btn>
+            <Btn busy={busy === "true"} onClick={() => void save(true)}>{tr("Send to the editors")}</Btn>
           </div>
         )}
       </fieldset>

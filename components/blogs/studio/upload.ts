@@ -1,3 +1,4 @@
+import { DESKS, type DeskName } from "@/lib/blogs/desks"
 import { MAX_PICTURE_BYTES, type Picture } from "@/lib/blogs/types"
 
 const TYPES = ["image/jpeg", "image/png", "image/webp"]
@@ -16,12 +17,12 @@ async function shrink(file: File): Promise<Blob> {
   return new Promise((done, fail) => canvas.toBlob((b) => (b ? done(b) : fail(new Error())), "image/webp", 0.88))
 }
 
-export async function uploadPicture(blog: string, file: File): Promise<Picture> {
+export async function uploadPicture(blog: string, file: File, desk: DeskName = "blog"): Promise<Picture> {
   if (!TYPES.includes(file.type)) throw new Error("Choose a JPEG, PNG or WebP picture.")
   const body = await shrink(file).catch(() => {
     throw new Error("This picture can't be read. Please try another file.")
   })
-  const response = await fetch(`/api/blogs/${blog}/pictures`, { method: "POST", headers: { "content-type": "application/octet-stream" }, body }).catch(() => {
+  const response = await fetch(`${DESKS[desk].api}/${blog}/pictures`, { method: "POST", headers: { "content-type": "application/octet-stream" }, body }).catch(() => {
     throw new Error("Couldn't reach the server. Please try again.")
   })
   const data = await response.json().catch(() => ({ error: "Something went wrong. Please try again." }))

@@ -34,7 +34,8 @@ answering. Nothing hidden is sent to the browser, so it can't be in the page sou
 A viewer is the owner, a follower, a member, a guest, or somebody who is blocked (in either direction), suspended
 or restricted and sees nothing. A profile has an audience (everyone, members, only me) and each section can be
 narrower, down to "my followers". A new profile, and the photo on it, starts at "everyone"
-(`20261225100000_public_by_default.sql`); birth details and the lists of followers start private.
+(`20261225100000_public_by_default.sql`); birth details start private, and the lists of
+followers are for signed-in members (`20261231110000_lists_for_members.sql`).
 Every account gets one, as "Member", as soon as its e-mail address is confirmed and it has a name; a name that is an
 e-mail address doesn't count. Anyone who may see a profile can follow it, so
 "my followers" protects only a little more than "members"; owners can remove a follower or block them.

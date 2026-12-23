@@ -6,6 +6,7 @@ import { FileManager } from "@/components/research/my/file-manager"
 import { SubmissionForm } from "@/components/research/my/submission-form"
 import { SubmitPanel, WithdrawPanel } from "@/components/research/my/submit-panel"
 import { Progress, Reports, Summary, Timeline } from "@/components/research/shared/submission"
+import { T } from "@/lib/i18n"
 import { paperHref, type Facets, type Submission } from "@/lib/research/types"
 import { asUser, getMe } from "@/lib/server/research/db"
 
@@ -16,7 +17,7 @@ export default async function SubmissionPage({ params }: { params: Promise<{ id:
   if (id === "new")
     return (
       <>
-        <Heading title="New paper">Fill in what you have and save. Nobody else sees a draft.</Heading>
+        <Heading title="New paper"><T>Fill in what you have and save. Nobody else sees a draft.</T></Heading>
         <SubmissionForm submission={null} facets={facets} me={me.profile} />
       </>
     )
@@ -26,10 +27,10 @@ export default async function SubmissionPage({ params }: { params: Promise<{ id:
   const last = s.events.find((e) => e.byStaff && e.message)
   return (
     <>
-      <Heading title={<>{s.title}</>} action={s.status === "published" && <Link href={paperHref(s.slug)} className={btn("plain")}>Open the published paper</Link>}><StatusPill status={s.status} /></Heading>
+      <Heading title={<>{s.title}</>} action={s.status === "published" && <Link href={paperHref(s.slug)} className={btn("plain")}><T>Open the published paper</T></Link>}><StatusPill status={s.status} /></Heading>
       <Progress status={s.status} events={s.events} />
       {s.status === "revision" && last && (
-        <div className="rounded-2xl border border-amber-300 bg-amber-50 p-5 text-amber-950"><h2 className="font-semibold">The editors ask for changes</h2><p className="mt-1 whitespace-pre-line">{last.message}</p></div>
+        <div className="rounded-2xl border border-amber-300 bg-amber-50 p-5 text-amber-950"><h2 className="font-semibold"><T>The editors ask for changes</T></h2><p className="mt-1 whitespace-pre-line">{last.message}</p></div>
       )}
       {s.reviews.length > 0 && <Section title="Reports"><Reports reviews={s.reviews} /></Section>}
       {editable ? <SubmissionForm key={s.status} submission={s} facets={facets} me={me.profile} /> : <Summary s={s} facets={facets} />}

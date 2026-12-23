@@ -13,7 +13,7 @@ import { ModuleGrid } from "./module-grid";
 import { ChartGlance } from "@/components/viz/glance";
 import { useTr } from "@/lib/i18n"
 
-const ADVANCED = ["/advanced/life-prediction", "/advanced/cosmic-dna", "/advanced/rectification", "/advanced/celebrity-compare"];
+const ADVANCED = ["/advanced/life-prediction", "/advanced/cosmic-dna", "/birth-time-rectification", "/advanced/celebrity-compare"];
 const DASHA = ["/dasha", "/dasha/vimshottari", "/dasha/chara", "/dasha/yogini", "/dasha/varshphal"];
 const AI = ["/ai/dasha", "/ai/remedies", "/ai/chat", "/ai/pdf"];
 const CALCULATIONS = ["/calculations/saptavarga", "/calculations/ashtakavarga", "/calculations/shadbala", "/calculations/shadow-planets", "/calculations/transits"];
@@ -48,7 +48,7 @@ export function DashboardOverview() {
       "
     >
       {/* PROFILE */}
-      <section className="px-6 py-8 sm:px-8 sm:py-10">
+      <section className="px-6 py-8 sm:px-8 sm:py-10 lg:max-[1679px]:px-6 lg:max-[1679px]:py-8">
       <KundliProfile
         name={currentKundli.input.name}
         dateOfBirth={currentKundli.input.date}
@@ -111,7 +111,7 @@ function Divider() {
 function SectionWrapper({ title, children }: SectionWrapperProps) {
   const tr = useTr()
   return (
-    <section className="space-y-5 px-4 py-8 sm:px-8 sm:py-10">
+    <section className="space-y-5 px-4 py-8 sm:px-8 sm:py-10 lg:max-[1679px]:px-6 lg:max-[1679px]:py-8">
       <motion.h2
         initial={{ opacity: 0, y: 8 }}
         whileInView={{ opacity: 1, y: 0 }}
