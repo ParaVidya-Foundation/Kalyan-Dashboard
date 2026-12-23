@@ -34,6 +34,12 @@ const through = (p: Page) => p.evaluate(async () => {
   for (let y = 0; y < document.documentElement.scrollHeight; y += 400) { scrollTo(0, y); await new Promise((r) => setTimeout(r, 80)) }
   scrollTo(0, 0)
   await new Promise((r) => setTimeout(r, 900))
+  // Cards slide in once they are seen, later on a busy computer: look at each until it stands still.
+  for (const e of document.querySelectorAll("article")) {
+    e.scrollIntoView({ block: "center" })
+    for (let i = 0; i < 40 && getComputedStyle(e).transform !== "none"; i++) await new Promise((r) => setTimeout(r, 100))
+  }
+  scrollTo(0, 0)
 })
 const accessible = async (p: Page) => {
   const { violations } = await new AxeBuilder({ page: p }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).include("main").analyze()

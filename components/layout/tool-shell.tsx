@@ -47,7 +47,7 @@ export function ToolShell({ children }: { children: React.ReactNode }) {
         <div className="min-w-0 flex-1">{children}</div>
 
         {chatOpen && (
-          <aside className="hidden w-[340px] shrink-0 xl:block min-[1680px]:w-[25rem]" aria-label={tr("Chat")}>
+          <aside className="hidden w-[300px] shrink-0 xl:block min-[1360px]:w-[340px] min-[1680px]:w-[25rem]" aria-label={tr("Chat")}>
             <div className="sticky top-[calc(var(--header-h,64px)+1.25rem)] h-[calc(100dvh-var(--header-h,64px)-2.5rem)] max-h-[860px] min-h-[420px]">
               <ChartAssistant onClose={() => setOpen(false)} />
             </div>

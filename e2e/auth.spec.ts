@@ -103,6 +103,8 @@ for (const [name, label] of [["google", "Google"], ["facebook", "Facebook"]] as 
     await page.getByRole("button", { name: /^Account menu for/ }).click()
     await page.getByRole("menuitem", { name: /(log|sign) ?out/i }).click()
     await expect.poll(async () => (await session(page)).user).toBeNull()
+    // Signing out opens the home page by itself.
+    await page.waitForURL((u) => u.pathname === "/")
     await enter("Mira")
     expect((await session(page)).user).toMatchObject({ username: `mira-${name}` })
   })
@@ -138,9 +140,9 @@ test("a forgotten password: the link works once, on any device, and signs the ot
   await fill(other, PASSWORD)
   await expect(other.getByText("Your new password must be different from the current one.")).toBeVisible()
   await fill(other, NEW)
-  await expect(other.getByText("Your password is changed")).toBeVisible()
+  await expect(other.getByRole("heading", { name: "Your password is changed" })).toBeVisible()
   await other.reload()
-  await expect(other.getByText("Your password is changed")).toBeVisible()
+  await expect(other.getByRole("heading", { name: "Your password is changed" })).toBeVisible()
 
   // Used: the link now offers a new one, and the first device is signed out once its token is renewed.
   await phone.goto(href)
@@ -167,6 +169,6 @@ test("a forgotten password: the link works once, on any device, and signs the ot
   await expect(other.getByText("That password is incorrect.")).toBeVisible()
   await other.getByLabel("Current password").fill(NEW)
   await fill(other, PASSWORD)
-  await expect(other.getByText("Your password is changed")).toBeVisible()
+  await expect(other.getByRole("heading", { name: "Your password is changed" })).toBeVisible()
   await other.context().close()
 })

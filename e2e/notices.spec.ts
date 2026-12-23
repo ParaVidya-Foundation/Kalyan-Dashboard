@@ -57,6 +57,11 @@ test("the daily summary arrives by itself, once, in parts that say what is tradi
   await page.reload()
   await expect(page.getByText(/^तिथि: /)).toBeVisible()
   await shot(page, "history-hindi")
+  // The account remembers the language; the next tests expect English.
+  await page.getByRole("button", { name: /हिन्दी/ }).click()
+  await page.getByRole("menuitemradio", { name: /English/ }).click()
+  await expect(page.getByText(/^Tithi: /)).toBeVisible()
+  await page.waitForLoadState("networkidle")
 })
 
 test("choices stay, and reminders come when asked for", async ({ page }) => {
@@ -116,5 +121,5 @@ test("choices stay, and reminders come when asked for", async ({ page }) => {
   await expect(page.getByText("Reminder set, 10 minutes before")).toBeVisible()
   await shot(page, "muhurta")
   await page.goto("/notifications/reminders")
-  await expect(page.getByText("Good hours")).toBeVisible()
+  await expect(page.getByRole("main").getByText("Good hours")).toBeVisible()
 })
