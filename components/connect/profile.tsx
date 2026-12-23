@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react"
 import Link from "next/link"
-import { Check, Ellipsis, ThumbsUp, UserPlus, X } from "lucide-react"
+import { CalendarDays, Check, Clock, Ellipsis, MapPin, ThumbsUp, UserPlus, X } from "lucide-react"
 import { NorthIndianChart } from "@/components/charts/north/NorthIndianChart"
 import { SouthIndianChart } from "@/components/charts/south/SouthIndianChart"
 import { useChartStyle } from "@/components/i18n/i18n-sync"
@@ -12,8 +12,10 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 import { PLANET_ABBR, SIGNS, type PlanetId } from "@/lib/astro/constants"
 import { change } from "@/lib/connect/actions"
 import { BODIES, type Birth, type Body, type FollowState, type Person } from "@/lib/connect/types"
+import { formatBirthTime } from "@/lib/format-birth"
 import { useTr } from "@/lib/i18n"
 import { personHref } from "@/lib/research/types"
+import { cn } from "@/lib/utils"
 import { Trouble, useConnect } from "./kit"
 import { announce } from "./live"
 
@@ -105,23 +107,37 @@ export function BirthDetails({ birth: b }: { birth: Birth }) {
   const tr = useTr()
   const [style] = useChartStyle()
   const Chart = style === "north" ? NorthIndianChart : SouthIndianChart
-  const facts = [["Date of birth", b.date && <When key="d" at={`${b.date}T00:00:00Z`} />], ["Exact time of birth", b.time], ["Place of birth", b.place]] as const
+  const facts = [["Date of birth", CalendarDays, b.date && <When key="d" at={`${b.date}T00:00:00Z`} />], ["Exact time of birth", Clock, b.time && formatBirthTime(b.time)], ["Place of birth", MapPin, b.place]] as const
   const signs = (Object.keys(b.placements ?? {}) as Body[]).sort((x, y) => BODIES.indexOf(x) - BODIES.indexOf(y))
+  const told = facts.some(([, , v]) => v)
+  const text = told || signs.length > 0
   return (
-    <div data-nosnippet className="grid gap-8 md:grid-cols-[repeat(auto-fit,minmax(14rem,1fr))]">
-      {(b.placements || facts.some(([, v]) => v)) && <div className="space-y-5">
-        {facts.some(([, v]) => v) && (
-          <dl className="space-y-3">
-            {facts.map(([label, v]) => v && <div key={label}><dt className="text-sm text-stone-600">{tr(label)}</dt><dd className="font-medium text-stone-900">{v}</dd></div>)}
-          </dl>
-        )}
-        {b.placements && (
-          <dl className="divide-y divide-stone-200">
-            {signs.map((k) => <div key={k} className="flex justify-between gap-4 py-2.5 text-sm"><dt className="text-stone-600">{tr(k)}</dt><dd className="font-medium text-stone-900">{tr(SIGNS[b.placements![k]!].name)}</dd></div>)}
-          </dl>
-        )}
-      </div>}
-      {b.chart && <div className="mx-auto w-full max-w-sm"><Chart title={tr("Rashi")} ascendantSign={b.chart.Ascendant} planets={(Object.keys(PLANET_ABBR) as PlanetId[]).map((id) => ({ id, abbr: tr(PLANET_ABBR[id]), sign: b.chart![id] }))} /></div>}
+    <div data-nosnippet className={cn("overflow-hidden rounded-2xl border border-stone-200 bg-white", text && b.chart ? "lg:grid lg:grid-cols-[minmax(0,1fr)_24rem]" : "max-w-xl")}>
+      {text && (
+        <div className="divide-y divide-stone-200">
+          {told && (
+            <dl className="divide-y divide-stone-200">
+              {facts.map(([label, Icon, v]) => v && (
+                <div key={label} className="flex items-center gap-4 px-5 py-4 sm:px-6">
+                  <span className="grid size-10 shrink-0 place-items-center rounded-full bg-amber-50 text-amber-800"><Icon className="size-5" aria-hidden /></span>
+                  <div className="min-w-0"><dt className="text-sm text-stone-600">{tr(label)}</dt><dd className="break-words font-semibold text-stone-900">{v}</dd></div>
+                </div>
+              ))}
+            </dl>
+          )}
+          {signs.length > 0 && (
+            <dl className="grid gap-x-8 px-5 py-3 sm:grid-cols-2 sm:px-6">
+              {signs.map((k) => <div key={k} className="flex justify-between gap-4 py-2 text-sm"><dt className="text-stone-600">{tr(k)}</dt><dd className="font-medium text-stone-900">{tr(SIGNS[b.placements![k]!].name)}</dd></div>)}
+            </dl>
+          )}
+        </div>
+      )}
+      {b.chart && (
+        <figure className={cn("bg-stone-50 p-5 sm:p-6", text && "border-t border-stone-200 lg:border-l lg:border-t-0")}>
+          <figcaption className="mb-4 text-center text-sm font-semibold text-stone-900">{tr("Birth chart")}</figcaption>
+          <div className="mx-auto w-full max-w-xs"><Chart title={tr("Rashi")} ascendantSign={b.chart.Ascendant} planets={(Object.keys(PLANET_ABBR) as PlanetId[]).map((id) => ({ id, abbr: tr(PLANET_ABBR[id]), sign: b.chart![id] }))} /></div>
+        </figure>
+      )}
     </div>
   )
 }

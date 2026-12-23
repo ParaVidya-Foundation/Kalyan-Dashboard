@@ -14,7 +14,7 @@ const ITEM = "flex min-h-12 items-center gap-4 rounded-lg px-3 text-base max-lg:
 const ICONS = { User, ShoppingBag, Settings, ScrollText, BookMarked, Layers } as const
 
 /** Pages with the account menu beside them. */
-const SECTIONS = ["/profile", "/Cart", "/settings", "/KundliCloud"]
+const SECTIONS = ["/profile", "/Cart", "/settings", "/KundliCloud", "/research/my", "/account/professional"]
 /** The learning path: with the menu for signed-in people only, because guests can open its stages too. */
 const LEARNING = "/your-test"
 const under = (path: string, sections: string[]) => sections.some((s) => path === s || path.startsWith(`${s}/`))
@@ -55,7 +55,7 @@ function AccountShell({ path, profile, learning, children }: { path: string; pro
         {dashboardNavLinks.map((link) => {
           const Icon = ICONS[link.icon] ?? Menu
           const href = link.href === "/profile" ? mine : link.href
-          const active = path === href || (link.href === "/profile" && profile) || (link.href !== "/profile" && path.startsWith(`${href}/`))
+          const active = path === href || (link.href === "/profile" ? profile || under(path, ["/account/professional"]) : under(path, [link.href === "/research/my/library" ? "/research/my" : href]))
           return (
             <Link key={link.href} href={href} aria-current={active ? "page" : undefined} title={tr(link.label)} className={cn(ITEM, active ? "font-semibold text-stone-950" : "text-stone-700")}>
               <Icon className="size-6 shrink-0" strokeWidth={active ? 2.4 : 1.7} aria-hidden />

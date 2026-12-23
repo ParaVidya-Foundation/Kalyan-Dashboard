@@ -1,9 +1,9 @@
 "use client";
 
-import Image from "next/image";
 import React, { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useTr } from "@/lib/i18n"
+import { QuizWheel } from "./quiz-wheel"
 
 type Props = {
   onSubmitEmail?: (email: string) => void;
@@ -22,12 +22,6 @@ const TestSection: React.FC<Props> = ({ onSubmitEmail }) => {
     onSubmitEmail?.(email);
     router.push("/education/test/Roadmap");
   };
-
-  // 1x1 transparent PNG as data URI to avoid next/image errors for missing local files
-  const transparentPng =
-    "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR4nGNgYAAAAAMAASsJTYQAAAAASUVORK5CYII=";
-
-  const [heroSrc, setHeroSrc] = useState<string>("/indian-man-profile.webp");
 
   return (
     <section
@@ -105,40 +99,9 @@ const TestSection: React.FC<Props> = ({ onSubmitEmail }) => {
 
         </div>
 
-        {/* --- Right Image --- */}
-        <div className="relative w-full h-[300px] sm:h-[400px] md:h-[450px] animate-float">
-          <Image
-            src={heroSrc || transparentPng}
-            alt={tr("Astrology AI Learning")}
-            fill
-            quality={90}
-            sizes="(max-width: 640px) 100vw, (max-width: 1024px) 80vw, 50vw"
-            className="object-contain drop-shadow-xl"
-            priority
-            loading="eager"
-            placeholder="blur"
-            blurDataURL={transparentPng}
-            onError={() => setHeroSrc(transparentPng)}
-          />
-        </div>
+        <QuizWheel label={tr("Astrology AI Learning")} />
       </div>
 
-      <style jsx>{`
-        @keyframes float {
-          0% {
-            transform: translateY(0);
-          }
-          50% {
-            transform: translateY(-10px);
-          }
-          100% {
-            transform: translateY(0);
-          }
-        }
-        .animate-float {
-          animation: float 6s ease-in-out infinite;
-        }
-      `}</style>
     </section>
   );
 };

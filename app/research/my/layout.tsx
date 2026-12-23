@@ -15,7 +15,7 @@ export default async function MyLayout({ children }: { children: React.ReactNode
     <div className={MAIN}>
       {me ? (
         <>
-          <Tabs label="My research" items={[["/research/my", "Overview"], ["/research/my/library", "Saved and history"], ["/account/professional", "Profile"], ...(can(me, "research.moderate") ? [["/admin/research", "Editorial desk"] as [string, string]] : [])]} />
+          <Tabs label="My research" items={[["/research/my", "Overview"], ["/research/my/library", "Saved and history"], ...(can(me, "research.moderate") ? [["/admin/research", "Editorial desk"] as [string, string]] : [])]} />
           {children}
         </>
       ) : (

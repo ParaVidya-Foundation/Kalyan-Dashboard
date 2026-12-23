@@ -3,7 +3,7 @@
 import { useCallback, useState, type ReactNode } from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
-import { BadgeCheck, Building2, GraduationCap, MailCheck, Plus, Trash2 } from "lucide-react"
+import { BadgeCheck, Building2, GraduationCap, MailCheck, MapPin, Plus, Trash2 } from "lucide-react"
 import { Btn, Pill, SelectField } from "@/components/research/library/kit"
 import { CARD } from "@/components/research/library/styles"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
@@ -60,6 +60,9 @@ export function Face({ person, size = "size-14 text-lg" }: { person: { name: str
     </Avatar>
   )
 }
+
+/** Where somebody is, under their bio. */
+export const LocationTag = ({ children }: { children: ReactNode }) => <span className="flex w-fit max-w-full items-center gap-1.5 rounded-full bg-stone-100 px-3 py-1 text-sm text-stone-700"><MapPin className="size-4 shrink-0 text-amber-700" aria-hidden /><span className="min-w-0 break-words">{children}</span></span>
 
 const CHECKED = "bg-emerald-50 text-emerald-900 ring-emerald-200"
 /** Green: checked by staff. Grey: confirmed by the account itself. Nothing a person merely says about themselves gets a mark. */

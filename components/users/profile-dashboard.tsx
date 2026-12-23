@@ -3,10 +3,11 @@
 import Image from "next/image"
 import Link from "next/link"
 import { useState, type ReactNode } from "react"
-import { Camera, ChevronRight, FolderOpen, Link2, MapPin, Orbit, ShieldCheck, UserRound } from "lucide-react"
+import { Camera, ChevronRight, FolderOpen, Link2, Orbit, ShieldCheck, UserRound } from "lucide-react"
 import { SignInPrompt } from "@/components/account/parts"
 import { PhotoDialog } from "@/components/account/photo-dialog"
 import { FormMessage } from "@/components/auth/form-parts"
+import { LocationTag } from "@/components/connect/kit"
 import { ViewTabs, type ViewTab } from "@/components/connect/view-tabs"
 import { DashboardShell } from "@/components/dashboard/dashboard-shell"
 import { BirthSection } from "@/components/users/birth-section"
@@ -38,6 +39,7 @@ export function ProfileDashboard({ account, socialCounts, person, sections }: { 
 
   const { details, preferences } = account
   const name = account.name || account.email || tr("Your profile")
+  const place = [person?.city, person?.region, person?.country].filter(Boolean).join(", ") || preferences.location
   const list = (items: string[]) => items.map((x) => tr(x)).join(", ")
   const edit = details ? () => setEditing(true) : undefined
   const stats: [string, number | null, string | null][] = [
@@ -81,6 +83,7 @@ export function ProfileDashboard({ account, socialCounts, person, sections }: { 
             <div className="min-w-0"><h1 className="break-words text-xl font-semibold tracking-tight sm:text-2xl">{name}</h1>{account.username && <p className="break-all text-sm text-stone-600">@{account.username}</p>}</div>
             <div className="flex flex-wrap gap-2">
               {edit && <button type="button" onClick={edit} className={BUTTON}>{tr("Edit profile")}</button>}
+              <Link href="/account/professional" className={BUTTON}>{tr("Professional profile")}</Link>
               <Link href="/blogs/write" className={BUTTON}>{tr("Write a Blog")}</Link>
               {person && <Link href="/account/professional/preview" className={BUTTON}>{tr("Preview")}</Link>}
             </div>
@@ -101,7 +104,7 @@ export function ProfileDashboard({ account, socialCounts, person, sections }: { 
             ) : (
               edit && <button type="button" onClick={edit} className="text-left text-stone-500 hover:text-stone-900">{tr("Add a bio to tell people about yourself.")}</button>
             )}
-            {preferences.location && <p className="flex items-center gap-1.5 text-sm text-stone-600"><MapPin className="size-4 shrink-0" aria-hidden />{preferences.location}</p>}
+            {place ? <LocationTag>{place}</LocationTag> : <Link href="/account/professional" className="block w-fit rounded-full hover:opacity-80"><LocationTag>{`${tr("Location")}: ${tr("Add")}`}</LocationTag></Link>}
             {!!person?.links.length && <p className="flex flex-wrap items-center gap-x-3 text-sm"><Link2 className="size-4 shrink-0 text-stone-600" aria-hidden />{person.links.map((l) => <a key={l.url} href={l.url} rel="nofollow ugc noopener" className="break-words font-medium text-amber-800 hover:underline">{l.label}</a>)}</p>}
           </div>
         </header>

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import Link from "next/link";
 import { AnimatePresence, m as motion } from "framer-motion";
 import { ArrowRight, Sparkles } from "lucide-react";
 
@@ -188,8 +189,8 @@ export function CartDashboard({ initialItems }: CartDashboardProps) {
             <p className="mt-2 text-sm text-gray-600">
               Add products to continue shopping.
             </p>
-            <Button className="mt-4 rounded-full bg-gray-900 text-white hover:bg-gray-800">
-              Browse Store
+            <Button asChild className="mt-4 rounded-full bg-gray-900 text-white hover:bg-gray-800">
+              <Link href="/store">Browse Store</Link>
             </Button>
           </motion.div>
         )}

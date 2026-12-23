@@ -31,31 +31,6 @@ export type CartItem = {
   accent: string
 }
 
-export const cartItems: CartItem[] = [
-  {
-    id: "poster_d9",
-    name: "Custom D9 Cosmic Poster",
-    description: "Archival matte print, silver foil zodiac ring",
-    category: "Poster",
-    deliveryEstimate: "Ships in 48h",
-    thumbnail: "/Poster/Bento/D9-Poster.webp",
-    price: 129,
-    quantity: 1,
-    accent: "from-indigo-200/80 to-indigo-100/20",
-  },
-  {
-    id: "gem_moonstone",
-    name: "Moonstone Meditation Bracelet",
-    description: "Ethically sourced Sri Lankan moonstone",
-    category: "Gem",
-    deliveryEstimate: "Appraised & ready",
-    thumbnail: "/Gems/Moonstone.webp",
-    price: 210,
-    quantity: 1,
-    accent: "from-blue-100/80 to-blue-50/40",
-  },
-]
-
 export type TestSummary = {
   id: string
   title: string
