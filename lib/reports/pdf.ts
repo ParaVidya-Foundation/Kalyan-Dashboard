@@ -47,7 +47,7 @@ export async function loadReportAssets(text: string): Promise<ReportAssets> {
     return new Uint8Array(await r.arrayBuffer())
   }
   const font = (name: string) => get(`/fonts/report/${name}`)
-  const [body, bold, serif, logo, cover, ...scripts] = await Promise.all([font("inter-regular.ttf"), font("inter-semibold.ttf"), font("lora-semibold.ttf"), font("logo-small.png"), get("/Report/Kalyaan_starting_page.pdf"), ...scriptsIn(text).map(async (k) => [k, await font(`noto-${k}.ttf`)] as const)])
+  const [body, bold, serif, logo, cover, ...scripts] = await Promise.all([font("inter-regular.ttf"), font("inter-semibold.ttf"), font("lora-semibold.ttf"), font("logo-small.png"), get("/images/report-cover.jpg"), ...scriptsIn(text).map(async (k) => [k, await font(`noto-${k}.ttf`)] as const)])
   return { body, bold, serif, logo, cover, scripts: Object.fromEntries(scripts) }
 }
 
@@ -460,8 +460,8 @@ export async function drawReport(report: ReportDoc, assets: ReportAssets, onProg
 
   // ---- Cover
   // The Kalyan cover, exactly as it was designed: its picture is taken over as it is, and nothing is written on it.
-  const [art] = await pdf.embedPdf(assets.cover)
-  page.drawPage(art, { x: 0, y: 0, width: W, height: H })
+  const art = await pdf.embedJpg(assets.cover)
+  page.drawImage(art, { x: 0, y: 0, width: W, height: H })
   // ---- Title page
   page = pdf.addPage([W, H])
   {
