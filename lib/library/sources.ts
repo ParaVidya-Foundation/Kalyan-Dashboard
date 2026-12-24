@@ -3,7 +3,7 @@ import type { Source } from "./types"
 /**
  * The bibliography every reference points into. Dates are given with the uncertainty scholars
  * give them; where they disagree, the note says so. Chapter numbers in references follow the
- * edition named here, and stay marked "not yet checked" until someone compares them with a copy.
+ * edition named here, and are marked "not yet checked" unless the locator was compared with a copy of that edition.
  */
 export const SOURCES: Source[] = [
   {
@@ -12,7 +12,7 @@ export const SOURCES: Source[] = [
     author: "Attributed to the sage Parashara",
     period: "Date disputed; the text as printed today was compiled from manuscripts in the 19th–20th centuries",
     kind: "classical",
-    edition: "R. Santhanam's English translation (2 vols., Ranjan Publications). Other editions number the chapters differently.",
+    edition: "Ranjan Publications, 2 vols.: chapters 1–45 translated by R. Santhanam, 46–97 by G. S. Kapoor. Other editions number the chapters differently.",
     note: "The foundational text of Parashari astrology. Manuscripts differ, and some chapters found in printed editions are absent from older ones.",
     entry: "bphs",
   },
@@ -22,7 +22,7 @@ export const SOURCES: Source[] = [
     author: "Varahamihira",
     period: "6th century CE",
     kind: "classical",
-    edition: "Translations by V. Subrahmanya Sastri and by B. Suryanarain Rao",
+    edition: "N. Chidambaram Iyer's translation. Chapter and verse numbers follow it.",
     entry: "brihat-jataka",
   },
   {
@@ -55,7 +55,7 @@ export const SOURCES: Source[] = [
     author: "Mantreshwara",
     period: "Medieval South India; proposed dates range from the 13th to the 16th century CE",
     kind: "classical",
-    edition: "Translations by V. Subrahmanya Sastri and by G. S. Kapoor",
+    edition: "V. Subrahmanya Sastri's translation, 2nd edition (1950). Chapter and verse numbers follow it.",
     entry: "phaladeepika",
   },
   {
@@ -140,6 +140,31 @@ export const SOURCES: Source[] = [
     author: "B. V. Raman",
     period: "20th century",
     kind: "modern",
+  },
+  {
+    id: "raman-300",
+    title: "Three Hundred Important Combinations",
+    author: "B. V. Raman",
+    period: "20th century",
+    kind: "modern",
+    edition: "Part I, 1st edition (1947), combinations 1–162. The copy consulted lacks pages 68–87 and 94–95.",
+    note: "A collection of yogas with definitions, results and worked charts. The definitions sometimes differ from BPHS; entries say where.",
+  },
+  {
+    id: "rao-integrated",
+    title: "Vedic Astrology: An Integrated Approach",
+    author: "P. V. R. Narasimha Rao",
+    period: "Around 2000",
+    kind: "modern",
+    note: "A textbook that teaches Parashara and Jaimini together, following the Sanjay Rath school on points the classics leave open.",
+  },
+  {
+    id: "charak-elements",
+    title: "Elements of Vedic Astrology",
+    author: "K. S. Charak",
+    period: "1990s",
+    kind: "modern",
+    note: "A two-volume textbook of mainstream Parashari practice, with chapters on muhurta, matching, prashna and the annual chart.",
   },
   {
     id: "kp-readers",

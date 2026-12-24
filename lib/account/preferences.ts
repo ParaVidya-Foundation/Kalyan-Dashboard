@@ -2,15 +2,15 @@ import { z } from "zod"
 import { DEFAULT_CHART_OPTIONS } from "@/lib/astro/options"
 import { isValidTimeZone } from "@/lib/astro/time"
 import { LOCALES } from "@/lib/i18n/config"
-import { cleanText } from "./details"
+import { AYANAMSA_OPTIONS, NODE_OPTIONS } from "./choices"
+import { cleanText } from "./text"
 import { fullNameSchema } from "@/lib/names"
 
 /**
  * User preferences, stored in `profiles.preferences` (jsonb) plus the `locale` and `timezone`
  * columns. Client-safe: shared by the settings forms, the chart components and the server.
  */
-export const AYANAMSA_OPTIONS = { lahiri: "Lahiri (Chitrapaksha)", raman: "B.V. Raman", krishnamurti: "Krishnamurti (KP)", fagan_bradley: "Fagan/Bradley" } as const
-export const NODE_OPTIONS = { mean: "Mean node", true: "True node" } as const
+export { AYANAMSA_OPTIONS, NODE_OPTIONS } from "./choices"
 export const DASHA_YEAR_IDS = ["julian", "sidereal", "tropical", "savana"] as const
 /** "auto" follows the interface language: South Indian for Telugu and Tamil, North Indian for the others. */
 export const CHART_STYLES = { auto: "Match the language", north: "North Indian", south: "South Indian" } as const

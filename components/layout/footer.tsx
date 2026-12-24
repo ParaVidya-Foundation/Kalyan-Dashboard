@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { CookieChoicesButton } from "@/components/tracking/tracking";
 import Image from "next/image";
-import { m as motion, useMotionValue, useSpring, useTransform } from "framer-motion";
+import { m as motion, useMotionValue, useReducedMotionConfig, useSpring, useTransform } from "framer-motion";
+import { useAmbient, type Ambient } from "./ambient";
 import { useEffect, useRef } from "react";
 import {
   Facebook,
@@ -50,10 +51,28 @@ const itemVariants = {
   },
 };
 
+/* The background's slow motion. Position eases from step to step; less motion keeps the change of light only. */
+const AMBIENT: Ambient[] = [{ frames: { backgroundPosition: ["0% 0%", "100% 100%", "0% 0%"] }, seconds: 30 }];
+const drift = (x: number[], opacity: number[], seconds: number): Ambient[] => [
+  { frames: { opacity }, seconds, easing: "ease-in-out" },
+  { frames: { transform: x.map((v) => `translateX(${v}px)`), easing: "ease-in-out" }, seconds },
+];
+const LEFT = drift([0, 20, -10, 0], [0.2, 0.4, 0.3, 0.2], 20);
+const RIGHT = drift([0, -15, 10, 0], [0.15, 0.35, 0.25, 0.15], 24);
+const LEFT_STILL = LEFT.slice(0, 1);
+const RIGHT_STILL = RIGHT.slice(0, 1);
+
 export function Footer() {
   const tr = useTr()
   const currentYear = new Date().getFullYear();
   const footerRef = useRef<HTMLElement | null>(null);
+  const still = useReducedMotionConfig();
+  const ambientRef = useRef<HTMLDivElement | null>(null);
+  const leftRef = useRef<HTMLDivElement | null>(null);
+  const rightRef = useRef<HTMLDivElement | null>(null);
+  useAmbient(ambientRef, AMBIENT);
+  useAmbient(leftRef, still ? LEFT_STILL : LEFT);
+  useAmbient(rightRef, still ? RIGHT_STILL : RIGHT);
 
   // Cursor tracking
   const mouseX = useMotionValue(0);
@@ -108,17 +127,7 @@ export function Footer() {
         <div className="absolute inset-0 bg-gradient-to-b from-amber-50/30 via-transparent to-white" />
 
         {/* Smooth GPU-animated background */}
-        <motion.div
-          className="absolute inset-0 opacity-10 footer-ambient-bg"
-          animate={{
-            backgroundPosition: ["0% 0%", "100% 100%", "0% 0%"],
-          }}
-          transition={{
-            duration: 30,
-            repeat: Infinity,
-            ease: "linear",
-          }}
-        />
+        <div ref={ambientRef} className="absolute inset-0 opacity-10 footer-ambient-bg" />
 
         {/* --- Cursor-following radial glow (fixed) --- */}
         <motion.div
@@ -135,16 +144,8 @@ export function Footer() {
         />
 
         {/* Depth Orbs */}
-        <motion.div
-          className="absolute -bottom-32 -left-24 h-72 w-72 rounded-full bg-amber-300/10 blur-3xl"
-          animate={{ x: [0, 20, -10, 0], opacity: [0.2, 0.4, 0.3, 0.2] }}
-          transition={{ duration: 20, repeat: Infinity, ease: "easeInOut" }}
-        />
-        <motion.div
-          className="absolute -top-32 right-0 h-64 w-64 rounded-full bg-amber-500/8 blur-3xl"
-          animate={{ x: [0, -15, 10, 0], opacity: [0.15, 0.35, 0.25, 0.15] }}
-          transition={{ duration: 24, repeat: Infinity, ease: "easeInOut" }}
-        />
+        <div ref={leftRef} className="absolute -bottom-32 -left-24 h-72 w-72 rounded-full bg-amber-300/10 blur-3xl" />
+        <div ref={rightRef} className="absolute -top-32 right-0 h-64 w-64 rounded-full bg-amber-500/8 blur-3xl" />
       </div>
 
       {/* --- Content --- */}

@@ -16,7 +16,7 @@ import { useTr } from "@/lib/i18n"
  * Choose one of the saved kundlis for a person. Lists this browser's charts and, when signed in,
  * the account's. `taken` is the other person's kundli: it is shown but can't be chosen twice.
  */
-export function KundliPicker({ person, selected, taken, onPick, onClose }: { person: 1 | 2; selected: string | null; taken: string | null; onPick: (k: SavedKundli) => void; onClose: () => void }) {
+export function KundliPicker({ person, selected, taken, onPick, onClose, note, next = "/match-making" }: { person: 1 | 2; selected: string | null; taken: string | null; onPick: (k: SavedKundli) => void; onClose: () => void; note?: string; next?: string }) {
   const tr = useTr()
   const dialog = useRef<HTMLDialogElement>(null)
   const rows = useRef<HTMLUListElement>(null)
@@ -67,7 +67,7 @@ export function KundliPicker({ person, selected, taken, onPick, onClose }: { per
             <h2 id="picker-title" className="font-playfair text-2xl leading-tight">
               {tr("Import Kundli")}
             </h2>
-            <p className="mt-1 text-sm text-stone-700">{tr("Choose a saved kundli for Person {person}.", { person })}</p>
+            <p className="mt-1 text-sm text-stone-700">{note ?? tr("Choose a saved kundli for Person {person}.", { person })}</p>
           </div>
           <button type="button" onClick={onClose} aria-label={tr("Close")} className="-mr-1 grid h-10 w-10 shrink-0 place-items-center rounded-full text-stone-600 outline-none transition-colors hover:bg-white/80 hover:text-stone-900 focus-visible:ring-2 focus-visible:ring-amber-500">
             <X aria-hidden className="h-5 w-5" />
@@ -132,7 +132,7 @@ export function KundliPicker({ person, selected, taken, onPick, onClose }: { per
             )}
             {status === "guest" && (
               <p className="text-stone-700">
-                <Link href="/login?next=/match-making" className="rounded font-medium text-stone-900 underline underline-offset-2 outline-none focus-visible:ring-2 focus-visible:ring-amber-500">
+                <Link href={`/login?next=${next}`} className="rounded font-medium text-stone-900 underline underline-offset-2 outline-none focus-visible:ring-2 focus-visible:ring-amber-500">
                   {tr("Sign in")}
                 </Link>{" "}
                 {tr("to see your account's kundlis.")}

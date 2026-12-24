@@ -9,12 +9,12 @@ import { existsSync, readFileSync } from "node:fs"
 import ts from "typescript"
 
 /** Outside the translated interface: see docs/i18n.md for why each is in English. */
-const ENGLISH_ONLY = /^(app\/admin\/(blogs|aiblogs|numerology)|components\/numerology\/admin|app\/blogs\/(write|new|edit)|components\/blogs\/(studio|desk)|app\/(api|auth|store|Cart|privacy|terms|layout)|components\/(store|seo|ui|common|education\/Book|cards\/cart)|app\/education\/(Books|chat)|components\/(theme-provider|providers)|components\/i18n\/i18n-sync)/
+const ENGLISH_ONLY = /^(app\/admin\/(blogs|aiblogs|books|scripture|numerology)|components\/education\/library\/desk|components\/scripture\/desk|components\/numerology\/admin|app\/blogs\/(write|new|edit)|components\/blogs\/(studio|desk)|app\/(api|auth|store|Cart|privacy|terms|layout)|components\/(store|seo|ui|common|education\/Book|cards\/cart)|app\/education\/(Books|chat)|components\/(theme-provider|providers)|components\/i18n\/i18n-sync)/
 /** Articles, papers, quizzes and other sample content: only their buttons and labels are translated. */
-const CONTENT = /research|education|SavedPaper|document-card|test-card/
+const CONTENT = /research|education|SavedPaper|document-card/
 /** Shared data whose text reaches the screen. */
 const DATA = [
-  "lib/nav/modules.ts", "lib/viz/planets.ts", "lib/account/actions.ts", "lib/account/details.ts", "lib/account/preferences.ts", "lib/account/profile-actions.ts", "lib/account-charts.ts", "lib/astro/rectification/rules.ts", "lib/astro/rectification/schema.ts", "lib/rectification/client.ts",
+  "lib/nav/modules.ts", "lib/viz/planets.ts", "lib/account/actions.ts", "lib/account/details.ts", "lib/account/choices.ts", "lib/account/preferences.ts", "lib/account/profile-actions.ts", "lib/account-charts.ts", "lib/astro/rectification/rules.ts", "lib/astro/rectification/schema.ts", "lib/rectification/client.ts", "lib/reports/catalog.ts", "lib/scripture/catalog.ts",
   "lib/connect/types.ts", "lib/connect/messages.ts", "lib/education/actions.ts", "lib/auth/actions.ts", "lib/auth/messages.ts", "lib/auth/schemas.ts", "lib/birth-form.ts", "lib/api-helpers.ts", "lib/services/http.ts", "lib/server/profile-data.ts", "lib/astro/schema.ts", "lib/astro/options.ts",
   "lib/notices/types.ts", "lib/notices/plan.ts", "lib/notices/actions.ts", "lib/notices/messages.ts", "lib/astro/festivals.ts", "lib/astro/holidays.ts",
 ]

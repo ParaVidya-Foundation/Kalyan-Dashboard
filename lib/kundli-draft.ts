@@ -1,4 +1,4 @@
-import { generateRequestSchema, type GenerateRequest } from "./astro/schema"
+import type { GenerateRequest } from "./astro/schema"
 
 /**
  * A Kundli request waiting for its owner to confirm a new account. The link in that email opens a
@@ -28,12 +28,13 @@ export function dropDraft() {
   }
 }
 
-/** The waiting request, removed as it is read. Null when there is none, or it is old or damaged. */
-export function takeDraft(now = Date.now()): GenerateRequest | null {
+/** The waiting request, removed as it is read. Null when there is none, or it is old or damaged. The check is loaded only when there is one. */
+export async function takeDraft(now = Date.now()): Promise<GenerateRequest | null> {
   try {
     const saved = JSON.parse(localStorage.getItem(KEY) ?? "null") as { request?: unknown; at?: number } | null
     dropDraft()
     if (!saved || typeof saved.at !== "number" || now - saved.at > MAX_AGE || saved.at > now) return null
+    const { generateRequestSchema } = await import("./astro/schema")
     return generateRequestSchema.safeParse(saved.request).data ?? null
   } catch {
     dropDraft()

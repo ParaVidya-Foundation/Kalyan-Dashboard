@@ -71,7 +71,7 @@ export function fullAspect(from: PlanetId, fromSign: number, toSign: number): bo
   return h === 7 || (FULL_ASPECT_EXTRA[from] ?? []).includes(h)
 }
 
-interface YogaSpec {
+export interface YogaSpec {
   id: string
   name: string
   category: Yoga["category"]
@@ -85,7 +85,7 @@ interface YogaSpec {
   cancellation?: string | null
 }
 
-function yoga(s: YogaSpec): Yoga {
+export function yoga(s: YogaSpec): Yoga {
   return {
     name: s.name,
     category: s.category,

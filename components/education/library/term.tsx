@@ -7,7 +7,7 @@ import { m as motion } from "framer-motion"
 import { ArrowRight, BookOpen } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { useTr } from "@/lib/i18n"
-import { CATEGORIES } from "@/lib/library/types"
+import { CATEGORIES } from "@/lib/library/categories"
 import { CLOSED, nextTip, placeTip, type Placement, type TipEvent, type TipState } from "@/lib/library/infotip"
 import { useEntryText, useLazyLibrary } from "./library-ctx"
 

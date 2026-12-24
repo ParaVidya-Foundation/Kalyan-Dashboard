@@ -1,5 +1,8 @@
 import { z } from "zod"
 import { birthInputSchema, chartOptionsSchema } from "@/lib/astro/schema"
+import { cleanTags, cleanText } from "./text"
+
+export { cleanTags, cleanText, MAX_TAGS } from "./text"
 
 /**
  * Private profile details (table `profile_details`) and account charts (`birth_charts`).
@@ -30,9 +33,6 @@ const keys = <T extends Record<string, string>>(o: T) => Object.keys(o) as [keyo
 /** Version of the terms line (TermsNote) shown where birth details are saved. Change it when the wording changes. */
 export const BIRTH_CONSENT_VERSION = "2026-12-23"
 
-/** Trim, and drop control and text-direction characters that could disguise what others see. */
-export const cleanText = (s: string) => s.replace(/[\u0000-\u0009\u000b-\u001f\u007f\u200e\u200f\u202a-\u202e\u2066-\u2069]/g, "").trim()
-
 const phone = z
   .string()
   .transform((s) => s.replace(/[\s().-]/g, ""))
@@ -57,9 +57,6 @@ export const ownBirthSchema = birthInputSchema
 export const accountChartSchema = z.object({ input: birthInputSchema, options: chartOptionsSchema })
 export type AccountChartInput = z.infer<typeof accountChartSchema>
 
-/** The person's own folders for a kundli. */
-export const MAX_TAGS = 10
-export const cleanTags = (tags: readonly string[]) => Array.from(new Set(tags.map((t) => cleanText(t).slice(0, 40).trim()).filter(Boolean))).slice(0, MAX_TAGS)
 const tagsSchema = z.array(z.string().max(200)).max(50).transform(cleanTags)
 /** What Kundli Cloud saves: a new kundli, or a change to one. */
 export const cloudSaveSchema = accountChartSchema.extend({ tags: tagsSchema.optional() })

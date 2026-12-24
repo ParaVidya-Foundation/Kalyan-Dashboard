@@ -21,6 +21,8 @@ import { BhavaBalaGraph, ShadbalaExplorer } from "@/components/viz/shadbala"
 import { TransitWheel } from "@/components/viz/transit-wheel"
 import { WindowTimeline } from "@/components/viz/window-timeline"
 import { ZodiacWheel, planetPoint } from "@/components/viz/zodiac-wheel"
+import { YOGA_LIBRARY, isDifficult } from "@/lib/astro/yoga-library"
+import { yogasOf } from "@/lib/astro/yogas-raman"
 import { savTone } from "@/lib/viz/read"
 import { BirthSummary, ChartLoading, WithChart } from "./chart-guard"
 import { HouseTable, PanchangCard, PlanetTable, PrastarakaTable, ShodhanaTable, TableShell } from "./tables"
@@ -297,15 +299,16 @@ export function YogasView() {
     <PageFrame title="Yogas & Doshas" intro="Classical combinations detected in the birth chart.">
       <WithChart>
         {(chart) => {
-          const present = chart.yogas.filter((y) => y.present)
-          const absent = chart.yogas.filter((y) => !y.present)
+          const yogas = yogasOf(chart)
+          const present = yogas.filter((y) => y.present)
+          const absent = yogas.filter((y) => !y.present)
           const m = chart.manglik
           return (
             <>
               <BirthSummary chart={chart} />
               <YogaGroups yogas={present}>
                   {(y) => (
-                    <div className={`h-full rounded-2xl border p-4 ${y.category === "dosha" ? "border-red-200 bg-red-50/50" : "border-green-200 bg-green-50/50"}`}>
+                    <div className={`h-full rounded-2xl border p-4 ${y.category === "dosha" ? "border-red-200 bg-red-50/50" : isDifficult(y) ? "border-gray-200 bg-gray-50/60" : "border-green-200 bg-green-50/50"}`}>
                       <div className="flex items-start justify-between gap-2">
                         <p className="font-semibold text-gray-900">{tr(y.name)}</p>
                         {y.status && (
@@ -323,6 +326,11 @@ export function YogasView() {
                         </p>
                       )}
                       <YogaDetails yoga={y} />
+                      {y.id && YOGA_LIBRARY[y.id] && (
+                        <Link href={`/education/library/${YOGA_LIBRARY[y.id]}`} className="mt-3 inline-block text-xs font-medium text-amber-900 hover:underline">
+                          {tr("Read in the library")}
+                        </Link>
+                      )}
                     </div>
                   )}
               </YogaGroups>
@@ -339,7 +347,7 @@ export function YogasView() {
               </Section>
               {chart.yogas.some((y) => y.rule) ? (
                 <p className="text-xs text-gray-500">
-                  {tr("Houses are whole signs. Benefics: Jupiter, Venus, the waxing Moon and Mercury unless it shares a sign with a malefic (Phaladeepika 2.27). Sources are Phaladeepika (tr. V. Subrahmanya Sastri) chapter.verse; rules without a checked source are marked “Requires validation”. Strength and timing are not assessed.")}
+                  {tr("Houses are whole signs. Benefics: Jupiter, Venus, the waxing Moon and Mercury unless it shares a sign with a malefic (Phaladeepika 2.27). Sources are Phaladeepika (tr. V. Subrahmanya Sastri) chapter.verse and B. V. Raman’s Three Hundred Important Combinations by number; rules without a checked source are marked “Requires validation”. Strength and timing are not assessed.")}
                 </p>
               ) : (
                 <p className="text-xs text-gray-500">{tr("This chart was saved with an older engine: generate it again to see the rule, source and evidence for each yoga.")}</p>

@@ -106,7 +106,15 @@ describe("term markup", () => {
     for (const heading of ["Meaning", "Sanskrit origin", "Derivation and calculation", "Example", "Traditions and interpretations", "Related terms", "Sources"]) expect(html).toContain(`>${heading}</h2>`)
     expect(html).toContain('data-term="mahadasha"')
     expect(html).toContain("Brihat Parashara Hora Shastra")
-    expect(html).toContain("locator not yet checked")
+    expect(html).toContain("Ch. 46, verses 2–5")
+    expect(html).not.toContain("locator not yet checked")
+    // A chapter nobody has compared with the edition says so.
+    expect(render(<EntryArticle entry={LIBRARY.bySlug.get("graha-yuddha")!} preview />)).toContain("locator not yet checked")
+  })
+
+  it("shows rules and the views of different schools", () => {
+    const html = render(<EntryArticle entry={LIBRARY.bySlug.get("gajakesari-yoga")!} preview />)
+    for (const heading of ["Rules and conditions", "How the schools differ"]) expect(html).toContain(`>${heading}</h2>`)
   })
 
   it("shows the caution box for disputed entries", () => {

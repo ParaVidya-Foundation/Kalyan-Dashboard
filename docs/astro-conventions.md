@@ -232,7 +232,26 @@ Shared conventions:
 Not implemented: the Bhava yogas of 6.44–6.69 other than Harsha, Sarala, Vimala (Chamara …
 Musala, Avayoga … Daridra), whose conditions are general (occupation, aspect and lord
 placement of every house); Duryoga reversal (6.70); Kahala and Parvata (6.35, garbled OCR);
-Srikantha, Srinatha, Virinchi (6.28); Nabhasa and Sankhya yogas; Dhana yogas (not in ch. 6).
+Srikantha, Srinatha, Virinchi (6.28).
+
+### Yogas from Raman's *Three Hundred Important Combinations* (`yogas-raman.ts`, 1.9.0)
+
+Part I (1st ed. 1947), combinations 1–162. `source` gives the combination number. The copy used lacks
+pp. 68–87 and 94–95, so 49 and 50–64 aren't implemented; 69 (Go) is read from the remarks on the next page.
+Mahabhagya follows Phaladeepika 6.14–6.16, because the book omits "born by day" for men.
+
+- 37 named yogas, and one Nabhasa yoga per chart. "Strong" means own, exaltation or natural friend's sign and not
+  combust. The book leaves it open, so yogas that use it are "Requires validation", as is Amaranantha (three planets).
+- Nabhasa: the shape (Akriti) prevails; then Ashraya; then Dala; the count of signs (Sankhya) applies last, and one
+  sign is always Gola. A shape needs every named house occupied and no other. Vajra and Yava can't occur with whole signs.
+- Lord-to-lord rules are false when one planet holds both roles, and Brahma is false when the benefic is itself the lord.
+- Left out: rules needing Vaiseshikamsa, Gulika or Kala bala (134, 137, 141, 143, 144, 160, 162); ambiguous ones (47, 70, 74);
+  32, which contradicts itself; rules true of half of all charts (121, 136 first form, 112 with one planet); 135; and
+  readings on illness, build, lying and poverty (114–120, 148–157, 161). The library explains them.
+- Checked against the book: 18 of its example charts (local mean time, Raman ayanamsa) show the yoga the book names
+  (`yogas-raman.test.ts`). Five others (13, 44, 49, 85, 86) did not reproduce; the scan's dates
+  and times are hard to read, so this is unresolved. Chart 29 (Gauri) meets the book's remarks but not its printed rule.
+- Charts saved before 1.9.0 get these yogas from their stored positions (`yogasOf`).
 
 ## Matching (`matching.ts`)
 

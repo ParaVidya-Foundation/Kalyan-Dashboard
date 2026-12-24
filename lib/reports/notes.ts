@@ -1,0 +1,2 @@
+export const BODY_NOTE = "This chapter repeats what an old text says about planets and the body. It can't find, rule out or treat an illness. For any health question, please see a doctor."
+export const GEM_NOTE = "There is no scientific evidence that stones change events or health, and nobody needs one. Don't borrow for a stone, ask for an independent laboratory certificate, and be wary of anyone who frightens you into buying."

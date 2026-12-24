@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server"
 import { jsonError, parseJson } from "@/lib/api-helpers"
 import { bookUploadSchema } from "@/lib/books/types"
-import { auditBook, getBookManager, listLibrary, signUpload, startUpload } from "@/lib/server/books/library"
+import { auditBook, getBookManager, libraryStats, listLibrary, signUpload, startUpload } from "@/lib/server/books/library"
 import { fromThisSite } from "@/lib/server/origin"
 
 export const runtime = "nodejs"
@@ -9,11 +9,12 @@ export const dynamic = "force-dynamic"
 
 const headers = { "Cache-Control": "private, no-store" }
 
-/** GET /api/admin/books: every book with its recent processing jobs. Needs `books.manage`. */
+/** GET /api/admin/books: every book with its recent processing jobs, and figures about the library. Needs `books.manage`. */
 export async function GET() {
   if (!(await getBookManager().catch(() => null))) return jsonError("Not found.", 404)
   try {
-    return NextResponse.json({ books: await listLibrary() }, { headers })
+    const [books, stats] = await Promise.all([listLibrary(), libraryStats()])
+    return NextResponse.json({ books, stats }, { headers })
   } catch (error) {
     console.error("[books]", error)
     return jsonError("The library is unavailable right now.", 503)

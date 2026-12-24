@@ -18,7 +18,7 @@ const STOP = new Set(
     "pada", "sloka", "shloka", "adhyaya", "ansh", "amsa", "zodiac sign", "sidereal", "nadi", "gana", "yoni", "varna",
     "vashya", "vasya", "jaimini", "parashari", "parashara", "varahamihira", "lagadha", "mantreswara", "kalyana varma",
     "sphujidhvaja", "dasha balance", "main period", "major period", "period system", "planetary periods", "auspicious time",
-    "together", "dark half", "bright half",
+    "together", "dark half", "bright half", "quarter", "sunrise", "native", "fast", "astrologer", "significators", "dharma", "danda",
   ].map((s) => s.toLowerCase()),
 )
 

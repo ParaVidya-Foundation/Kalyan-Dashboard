@@ -36,7 +36,7 @@ export function ChartGlance({ chart }: { chart: BirthChart }) {
   const houseList = (signs: number[]) => listOf(signs.map((s) => houseIn(placement, s)))
   return (
     <div className="@container space-y-5">
-      <div className="grid gap-5 @3xl:grid-cols-2">
+      <div className="grid gap-5">
         <Panel title="House support" note={tr("House {maxAt} has the most Ashtakavarga bindus ({max}), house {minAt} the fewest ({min}).", { maxAt: houseList(x.maxAt), max: x.max, minAt: houseList(x.minAt), min: x.min })}>
           <BarGraph
             bars={order.map((s, i) => ({

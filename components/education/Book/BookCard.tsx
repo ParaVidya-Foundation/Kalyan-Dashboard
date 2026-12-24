@@ -2,7 +2,8 @@
 
 import React from "react";
 import Image from "next/image";
-import BookButton from "./BookButton";
+import Link from "next/link";
+import { useTr } from "@/lib/i18n";
 import { PLACEHOLDER_IMAGE, fallbackTo } from "@/lib/image-fallback";
 
 interface BookCardProps {
@@ -10,7 +11,8 @@ interface BookCardProps {
   title: string;
   author: string;
   description?: string;
-  onAskAI?: () => void;
+  /** The book's chat; the whole card then opens it. Leave out when the book can't be asked about. */
+  chatHref?: string;
 }
 
 const BookCard: React.FC<BookCardProps> = ({
@@ -18,11 +20,12 @@ const BookCard: React.FC<BookCardProps> = ({
   title,
   author,
   description,
-  onAskAI,
+  chatHref,
 }) => {
+  const tr = useTr();
   return (
     <div
-      className="mt-2 group flex flex-col items-center overflow-hidden hover:shadow-xl rounded-2xl transition-all duration-500 hover:-translate-y-2"
+      className="relative mt-2 group flex flex-col items-center overflow-hidden hover:shadow-xl rounded-2xl transition-all duration-500 hover:-translate-y-2"
     >
       {/* Book Image */}
       <div className="relative w-full h-[230px] sm:h-[250px] md:h-[270px] overflow-hidden">
@@ -55,9 +58,15 @@ const BookCard: React.FC<BookCardProps> = ({
         )}
 
         {/* Button */}
-        <div className="mt-2">
-          <BookButton onClick={onAskAI} label="Ask AI" />
-        </div>
+        {chatHref && (
+          <Link
+            href={chatHref}
+            aria-label={tr("Chat with {title}", { title })}
+            className="mt-2 inline-flex min-h-11 items-center rounded-full bg-gradient-to-tr from-blue-600 to-purple-600 px-6 text-sm font-semibold text-white shadow-md transition-colors after:absolute after:inset-0 after:rounded-2xl hover:from-blue-700 hover:to-purple-700 focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-blue-500"
+          >
+            {tr("Start chatting")}
+          </Link>
+        )}
       </div>
     </div>
   );

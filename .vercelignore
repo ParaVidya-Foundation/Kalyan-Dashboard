@@ -1,0 +1,18 @@
+# Never sent to Vercel. This file replaces .gitignore for uploads from this computer, so it repeats what matters.
+/library/
+/public/Report/
+*.pdf
+*.epub
+*.djvu
+*.mobi
+*.psd
+/.staging/
+/.scripture-cache/
+/VedAstro-master/
+.env*
+.vercel
+/node_modules
+/.next/
+/.next-*/
+/out/
+/build

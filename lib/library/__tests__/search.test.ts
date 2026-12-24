@@ -22,6 +22,15 @@ describe("library search", () => {
     expect(top("Vimsottari")).toBe("vimshottari-dasha")
   })
 
+  it("sends a specialised name to its own entry", () => {
+    expect(top("Ruchaka")).toBe("ruchaka-yoga")
+    expect(top("Sarvashtakavarga")).toBe("sarvashtakavarga")
+    expect(top("Ashtama Shani")).toBe("ashtama-shani")
+    expect(top("sub lord")).toBe("sub-lord")
+    expect(top("solar return")).toBe("varsha-pravesha")
+    expect(top("Amavasya")).toBe("amavasya")
+  })
+
   it("finds English names, codes and aliases", () => {
     expect(top("ascendant")).toBe("lagna")
     expect(top("D10")).toBe("dashamsha")

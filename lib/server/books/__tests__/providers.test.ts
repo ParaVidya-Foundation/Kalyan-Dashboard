@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest"
 import { bookConfig } from "../config"
 import { createBookModel } from "../llm"
 import { kindOf } from "../providers/http"
+import { cloudflareEmbedder, cloudflareModel, cloudflareReranker } from "../providers/cloudflare"
 import { ollamaModel } from "../providers/ollama"
 import { qwenEmbedder, qwenModel } from "../providers/qwen"
 
@@ -59,6 +60,42 @@ describe("qwen", () => {
     await expect(createBookModel(qwenModel(account, "m"))!.plan("q", [], null)).rejects.toMatchObject({ kind: "down" })
     stub(reply({ choices: [{ message: { content: '{"other":1}' } }] }))
     await expect(createBookModel(qwenModel(account, "m"))!.plan("q", [], null)).rejects.toMatchObject({ kind: "down" })
+  })
+})
+
+describe("cloudflare", () => {
+  const cf = { accountId: "0".repeat(32), token: key }
+  const signal = () => AbortSignal.timeout(1000)
+  it("needs both values before it is used, and a real account id", () => {
+    expect(bookConfig({ BOOK_EMBED_PROVIDER: "cloudflare", CLOUDFLARE_AI_TOKEN: key }).cloudflare).toBeNull()
+    expect(bookConfig({ BOOK_EMBED_PROVIDER: "cloudflare", CLOUDFLARE_AI_TOKEN: key, CLOUDFLARE_ACCOUNT_ID: cf.accountId })).toMatchObject({ cloudflare: cf, embed: { model: "@cf/baai/bge-m3" }, dailyNeurons: 9500 })
+    expect(() => bookConfig({ CLOUDFLARE_ACCOUNT_ID: "../../evil" })).toThrow(/CLOUDFLARE_ACCOUNT_ID/)
+  })
+  it("embeds texts and keeps their order", async () => {
+    const { fetcher, body } = stub(reply({ data: [{ index: 1, embedding: [2] }, { index: 0, embedding: [1] }], usage: { total_tokens: 9 } }))
+    expect(await cloudflareEmbedder(cf, "@cf/baai/bge-m3").embed(["a", "b"], signal())).toEqual({ vectors: [[1], [2]], usage: { input: 9, output: 0 } })
+    expect(fetcher.mock.calls[0][0]).toBe(`https://api.cloudflare.com/client/v4/accounts/${cf.accountId}/ai/v1/embeddings`)
+    expect(body()).toEqual({ model: "@cf/baai/bge-m3", input: ["a", "b"] })
+  })
+  it("reads the order of reranked passages, and ignores positions that do not exist", async () => {
+    const { body } = stub(reply({ result: { response: [{ id: 0, score: 0.1 }, { id: 2, score: 0.9 }, { id: 7, score: 1 }] }, success: true }))
+    expect((await cloudflareReranker(cf, "@cf/baai/bge-reranker-base").rank("q", ["a", "b", "c"], signal())).order).toEqual([2, 0])
+    expect(body()).toMatchObject({ query: "q", contexts: [{ text: "a" }, { text: "b" }, { text: "c" }] })
+  })
+  it("finds the JSON of a model that thinks aloud", async () => {
+    stub(reply({ choices: [{ message: { content: '<think>{maybe}</think>Here you are:\n```json\n{"question":"q","keywords":"k"}\n```' } }], usage: { prompt_tokens: 4, completion_tokens: 2 } }))
+    expect((await createBookModel(cloudflareModel(cf, "m"))!.plan("q", [], null)).plan).toEqual({ question: "q", keywords: "k" })
+  })
+  it("knows a used-up daily allowance from a busy moment, and never shows the key", async () => {
+    const fail = async (code: number, message: string, status: number) => {
+      stub(reply({ errors: [{ code, message }], success: false }, status))
+      return cloudflareEmbedder(cf, "m").embed(["a"], signal()).catch((e) => e)
+    }
+    const used = await fail(3036, "You have used up your daily free allocation of 10,000 neurons", 429)
+    expect(used).toMatchObject({ kind: "quota", retryable: false })
+    expect(String(used)).not.toContain(key)
+    expect(await fail(3040, "Capacity temporarily exceeded", 429)).toMatchObject({ kind: "busy", retryable: true })
+    expect(await fail(10000, "Authentication error", 401)).toMatchObject({ kind: "setup" })
   })
 })
 

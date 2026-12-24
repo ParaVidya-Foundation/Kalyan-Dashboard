@@ -1,12 +1,18 @@
 "use client";
 
-import React from "react";
+import React, { useRef } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { m as motion } from "framer-motion";
 import { format } from "date-fns";
 import { PLACEHOLDER_IMAGE, fallbackTo } from "@/lib/image-fallback";
 import { useTr } from "@/lib/i18n"
+import { useAmbient, type Ambient } from "@/components/layout/ambient";
+
+const GLOW: Ambient[] = [{
+  frames: { boxShadow: ["0 0 0px rgba(56,189,248,0)", "0 0 25px rgba(56,189,248,0.25)", "0 0 0px rgba(56,189,248,0)"], easing: "ease-in-out" },
+  seconds: 2,
+}];
 
 export interface BlogCardProps {
   id: string;
@@ -32,6 +38,8 @@ export const BlogCard: React.FC<BlogCardProps> = ({
   href,
 }) => {
   const tr = useTr()
+  const glowRef = useRef<HTMLDivElement>(null);
+  useAmbient(glowRef, GLOW);
   const formattedDate =
     typeof date === "string" ? date : format(new Date(date), "d MMM yyyy");
   const blogUrl = href || `/research/blogs/${id || "BlogPage"}`;
@@ -151,20 +159,9 @@ export const BlogCard: React.FC<BlogCardProps> = ({
       </div>
 
       {/* Animated Border Glow */}
-      <motion.div
+      <div
+        ref={glowRef}
         className="absolute inset-0 rounded-2xl border-2 border-transparent group-hover:border-sky-400/60 transition duration-500 pointer-events-none"
-        animate={{
-          boxShadow: [
-            "0 0 0px rgba(56,189,248,0)",
-            "0 0 25px rgba(56,189,248,0.25)",
-            "0 0 0px rgba(56,189,248,0)",
-          ],
-        }}
-        transition={{
-          duration: 2,
-          repeat: Infinity,
-          ease: "easeInOut",
-        }}
       />
 
       {/* Structured Data */}

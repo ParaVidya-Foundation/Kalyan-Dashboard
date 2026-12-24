@@ -10,7 +10,7 @@
   "sunrise": "upper-limb-refracted",
   "dashaYear": "julian",
   "houseSystem": "whole-sign",
-  "engine": "Kalyan Astro Engine 1.8.0 (astronomy-engine)"
+  "engine": "Kalyan Astro Engine 1.9.0 (astronomy-engine)"
  },
  "ascendant": {
   "longitude": 112.201924308,

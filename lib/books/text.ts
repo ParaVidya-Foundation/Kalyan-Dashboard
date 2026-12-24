@@ -222,7 +222,7 @@ function before(n: number, example: string): string {
 type Sentence = { text: string; page: Page; chapter: string | null; startsParagraph: boolean }
 
 function splitSentences(paragraph: string): string[] {
-  const parts = paragraph.split(/(?<=[.!?]["'\u2019\u201d)]?)\s+(?=["'\u2018\u201c(]?[\p{Lu}\d])/u)
+  const parts = paragraph.split(/(?<=[.!?]["'\u2019\u201d)]?)\s+(?=["'\u2018\u201c(]?[\p{Lu}\d])|(?<=[\u0964\u0965])\s+/u)
   // A sentence longer than a passage (verse, table, missing full stops) is cut at spaces.
   return parts.flatMap((s) => {
     const out: string[] = []
@@ -243,7 +243,9 @@ function toSentences(pages: Page[]): Sentence[] {
   let begun = false // a chapter has started, so a page with dotted lines is a table, not the contents
   let open = false // the previous page ended in the middle of a sentence
   pages.forEach((page, p) => {
-    if (page.heading) chapter = page.heading
+    // A chapter may start half way down its first page.
+    const start = page.heading ? page.lines.findIndex((l, i) => l.length < 100 && (chapterHeading(page.lines, i) || alike(letterPairs(shape(l)), letterPairs(shape(page.heading!))) > 0.75)) : -1
+    if (page.heading && start < 0) chapter = page.heading
     else if (chapter === CONTENTS) chapter = null
     if (isContents(found[p]) && !begun) chapter = CONTENTS
 
@@ -256,6 +258,11 @@ function toSentences(pages: Page[]): Sentence[] {
       open = false
     }
     page.lines.forEach((line, i) => {
+      if (i === start) {
+        flush()
+        chapter = page.heading
+        open = false
+      }
       const heading = found[p][i]
       // The file's own outline is more reliable than headings found in the text.
       if (heading && heading !== CONTENTS && !hasOutline) {
@@ -270,7 +277,7 @@ function toSentences(pages: Page[]): Sentence[] {
     })
     flush()
     const last = sentences[sentences.length - 1]
-    open = !!last && last.page === page && !/[.!?:]["'\u2019\u201d)]?$/.test(last.text)
+    open = !!last && last.page === page && !/[.!?:\u0964\u0965]["'\u2019\u201d)]?$/.test(last.text)
   })
   return sentences
 }

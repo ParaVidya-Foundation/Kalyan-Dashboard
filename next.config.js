@@ -12,7 +12,8 @@ const nextConfig = {
   // does not overwrite the .next that a running `next start` is serving.
   // This folder is the project root, whatever lockfiles exist in parent folders.
   outputFileTracingRoot: path.join(__dirname),
-  distDir: process.env.NEXT_DIST_DIR || ".next",
+  // `pnpm dev` keeps its files in .next-dev for the same reason.
+  distDir: process.env.NEXT_DIST_DIR || (process.env.NODE_ENV === "development" ? ".next-dev" : ".next"),
   reactStrictMode: true,
   poweredByHeader: false,
   compress: true,

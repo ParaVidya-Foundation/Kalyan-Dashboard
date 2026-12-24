@@ -2,7 +2,7 @@ import { NextResponse } from "next/server"
 import { z } from "zod"
 import { jsonError, parseJson } from "@/lib/api-helpers"
 import { bookActionSchema } from "@/lib/books/types"
-import { auditBook, getBookManager, queueIngestion, removeBook, setBookStatus } from "@/lib/server/books/library"
+import { auditBook, getBookManager, queueIngestion, removeBook, reprocessBook, retryBook, setBookStatus, updateBook } from "@/lib/server/books/library"
 import { fromThisSite } from "@/lib/server/origin"
 
 export const runtime = "nodejs"
@@ -17,7 +17,7 @@ async function open({ params }: Context) {
   return manager && id.success ? { manager, id: id.data } : null
 }
 
-/** POST: queue an uploaded file for processing, publish, or unpublish. Needs `books.manage`. */
+/** POST: queue an uploaded file, try a failed one again, rebuild the index, change details, publish, or unpublish. Needs `books.manage`. */
 export async function POST(request: Request, context: Context) {
   if (!fromThisSite(request)) return jsonError("Not allowed.", 403)
   const opened = await open(context)
@@ -31,6 +31,17 @@ export async function POST(request: Request, context: Context) {
       if (!(await queueIngestion(id, body.ingestionId))) return jsonError("The uploaded file wasn't found, or it is already being processed.", 409)
       await auditBook(manager.id, "book.queue", id)
       return NextResponse.json({ status: "queued" }, { status: 202, headers })
+    }
+    if (body.action === "retry" || body.action === "reprocess") {
+      const queued = body.action === "retry" ? await retryBook(id) : await reprocessBook(id, body.reread, manager.id)
+      if (!queued) return jsonError(body.action === "retry" ? "There is no failed file to try again." : "This book is already waiting to be processed, or it has no file yet.", 409)
+      await auditBook(manager.id, "book.reprocess", id)
+      return NextResponse.json({ status: "queued" }, { status: 202, headers })
+    }
+    if (body.action === "details") {
+      if (!(await updateBook(id, body))) return jsonError("Not found.", 404)
+      await auditBook(manager.id, "book.update", id)
+      return NextResponse.json({ status: "saved" }, { headers })
     }
     const publish = body.action === "publish"
     if (!(await setBookStatus(id, publish ? "published" : "archived"))) return jsonError(publish ? "This book has no processed text yet." : "Not found.", publish ? 409 : 404)

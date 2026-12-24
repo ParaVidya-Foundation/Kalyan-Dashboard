@@ -6,6 +6,8 @@
 import { PLANET_IDS, SIGNS, type PlanetId } from "./constants"
 import { activePeriods } from "./dasha"
 import type { BirthChart, PlanetPosition } from "./types"
+import { leadingYogas } from "./yoga-library"
+import { yogasOf } from "./yogas-raman"
 
 export interface AssistantLink {
   label: string
@@ -252,8 +254,8 @@ export function answerQuestion(question: string, chart: BirthChart | null, now: 
     }
   }
   if (/\b(yoga|yogas|raj yoga|raja yoga|dhana)\b/.test(q)) {
-    const present = chart.yogas.filter((y) => y.present && y.category !== "dosha")
-    const doshas = chart.yogas.filter((y) => y.present && y.category === "dosha")
+    const present = leadingYogas(yogasOf(chart))
+    const doshas = yogasOf(chart).filter((y) => y.present && y.category === "dosha")
     return {
       lines: [
         present.length ? `${present.length} yoga${present.length > 1 ? "s are" : " is"} present:` : "No yogas from the catalogue are present.",

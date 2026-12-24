@@ -2,29 +2,25 @@
 
 A searchable reference of Jyotisha terms inside Education, at `/education/library`. Every term can be explained in two steps: a short **infotip** on hover, tap or keyboard focus, and a full **entry page** at `/education/library/<slug>`.
 
-Status (2026-12-17): built and browser-checked, not committed. The database migration has not been applied, and no entry has been reviewed by an astrologer yet.
+Status (2026-12-24): the first version (229 entries) has been live since 2026-12-18. The expansion to 678 entries described here is in the working tree, not committed. No entry has been reviewed by an astrologer yet.
 
 ## What is in it
 
-229 entries in 21 categories:
+678 entries in 24 categories:
 
-| Category | Entries | Category | Entries |
-|---|---|---|---|
-| Foundations | 12 | Yogas | 16 |
-| Planets (Grahas) | 13 | Doshas | 5 |
-| Signs (Rashis) | 15 | Dashas | 9 |
-| Houses (Bhavas) | 22 | Panchang | 7 |
-| Nakshatras | 31 | Muhurta | 8 |
-| Dignity and relationships | 11 | Matching | 10 |
-| Aspects | 4 | Prediction | 5 |
-| Karakas | 7 | Prashna | 1 |
-| Vargas | 19 | Jaimini | 4 |
-| Strength | 15 | Classical texts | 11 |
-|  |  | Sanskrit terms | 4 |
+| Category | Entries | Category | Entries | Category | Entries |
+|---|---|---|---|---|---|
+| Foundations | 25 | Vargas | 23 | Prediction | 31 |
+| Planets (Grahas) | 31 | Strength | 43 | Tajika and annual charts | 26 |
+| Signs (Rashis) | 24 | Yogas | 124 | Prashna | 10 |
+| Houses (Bhavas) | 30 | Doshas | 5 | Jaimini | 21 |
+| Nakshatras | 31 | Dashas | 41 | KP system | 7 |
+| Dignity and relationships | 14 | Panchang | 77 | Remedies | 9 |
+| Aspects | 5 | Muhurta | 32 | Classical texts | 20 |
+| Karakas | 14 | Matching | 17 | Sanskrit terms | 18 |
 
 The 9 grahas, 12 rashis, 12 houses, 27 nakshatras and 16 vargas are generated from `lib/astro/constants.ts`, so the library and the chart engine can't disagree on lords, padas or division sizes. A test checks this, and also that Rahu Kalam and similar tables match `lib/astro/day.ts`.
 
-Matching now has an entry for each of the eight kootas. Thin areas to grow next: Prashna, aspects, Jaimini, KP, Tajika (annual charts), the remaining yogas, and more Sanskrit grammar terms.
 
 ## Files
 
@@ -32,7 +28,8 @@ Matching now has an entry for each of the eight kootas. Thin areas to grow next:
 |---|---|
 | `lib/library/types.ts` | Categories, levels, statuses, reference kinds, and the zod `entrySchema` |
 | `lib/library/sources.ts` | The bibliography. Entries cite a source id, never free text |
-| `lib/library/content/*.ts` | The entries. `families.ts` is generated from the engine; `core.ts`, `techniques.ts` and `time.ts` are written by hand |
+| `lib/library/content/*.ts` | The entries. `families.ts` is generated from the engine. By hand: `core.ts`, `techniques.ts`, `time.ts`, `yogas.ts`, `points.ts` (sub-planets, special lagnas, padas, longevity), `strengths.ts`, `dashas.ts`, `almanac.ts` (tithis, nitya yogas, karanas, muhurta), `predictive.ts` (transits, Tajika, prashna, KP, matching, remedies), `vocabulary.ts` |
+| `lib/library/content/enrich/` | Corrections and additions laid over entries written elsewhere: `core.ts`, `families.ts`, and `aliases.ts` (names taken from a general entry because a specific one owns them) |
 | `lib/library/index.ts` | Validates all entries at import and builds the lookup tables. Also: link parsing, backlinks, `mergeOverrides`, `fold` |
 | `lib/library/search.ts` | Search, filters and ranking |
 | `lib/library/infotip.ts` | Infotip state (pure reducer) and placement (pure function) |
@@ -51,7 +48,7 @@ Matching now has an entry for each of the eight kootas. Thin areas to grow next:
 
 Required: `slug`, `term`, `english`, `category`, `level` (beginner, intermediate, advanced), `status`, `short` (at most 240 characters, no links), `meaning`.
 
-Optional: `devanagari`, `iast`, `aliases` and `tags` (both searched), `etymology`, `derivation` (how it is calculated), `application`, `examples`, `traditions` (where schools differ), `caution`, `related` (slugs), `references`, `tool` (a link into the app, such as `/charts/d9`), and `facts` (label and value pairs for the "At a glance" table).
+Optional: `devanagari`, `iast`, `aliases` and `tags` (both searched), `etymology`, `derivation` (how it is calculated), `application`, `examples`, `rules` (conditions, one per line), `schools` (a named school and its view), `traditions` (other notes on differences), `caution`, `related` (slugs), `references`, `tool` (a link into the app, such as `/charts/d9`), and `facts` (label and value pairs for the "At a glance" table).
 
 `status`:
 
@@ -59,7 +56,7 @@ Optional: `devanagari`, `iast`, `aliases` and `tags` (both searched), `etymology
 - `uncertain`: sources disagree, or the rule is known only from later or modern authors. The entry must say why in `traditions` or `caution`, and the page shows a warning box.
 - `reviewed`: checked by a named reviewer. No entry has this yet, and a test stops anyone from adding it without going through the editor.
 
-References: `{ source, kind, chapter?, verse?, note?, checked }`. `kind` is one of classical, commentary, modern or tradition, and the page keeps these apart. `checked` is false until someone has read that chapter or verse in a printed edition. Unchecked locators are shown as "locator not yet checked". **No chapter or verse number in the library has been checked yet.**
+References: `{ source, kind, chapter?, verse?, note?, checked }`. `kind` is one of classical, commentary, modern or tradition, and the page keeps these apart. `checked` means the chapter, and the verse where one is given, was compared with a copy of the edition named in `sources.ts`; unchecked locators are shown as "locator not yet checked". 1,156 of 1,530 references are checked. Use the helpers in `content/helpers.ts`: `bphs()`, `at()`, `rao()`, `charak()` and `raman300()` make checked references, `ref()` and `modern()` unchecked ones. Only use the first group after opening the book. The scans of older books are hard to read in places, so a second look by a person is still worth having.
 
 ## Links between entries
 
@@ -67,7 +64,9 @@ In any text field, `[[slug]]` links to an entry using its term, and `[[slug|labe
 
 Plain text is also linked automatically (`autoLink`): an entry's term, or an alias of four letters or more, becomes a `Term` the first time it appears in a field. Generic words (sign, planet, strength, tara, nadi…) and short capitalised abbreviations are skipped, and a name shared by two entries goes to the entry whose own term it is, or to neither. Text already linked with `[[…]]` keeps its link. The page also lists "Related terms" and "Mentioned in" (backlinks, worked out automatically).
 
-Tests fail on: a link or `related` slug that doesn't exist, an entry nothing links to, a duplicate slug, an unknown source id, a `short` with a link in it, an uncertain entry with no explanation, and a `tool` link to a page that doesn't exist.
+Every name has one owner: a test fails if an alias is another entry's term or is shared by two entries.
+
+Tests also fail on: a link or `related` slug that doesn't exist, an entry nothing links to, a duplicate slug, an unknown source id, a `short` with a link in it, an uncertain entry with no explanation, and a `tool` link to a page that doesn't exist.
 
 ## Using `Term` elsewhere
 
@@ -83,7 +82,7 @@ Used now in the dashboard key facts (Lagna, Rashi, nakshatras, dasha, tithi, yog
 
 ## Layout
 
-`/education/library` has a sidebar: jump-to-term search, All entries, Bookmarks, Recently viewed, the 21 topics with counts, and the last entries opened. On phones it is a drawer opened from the "Topics" bar. Entry pages have a reading-progress bar and an "On this page" list on wide screens. The editor at `/admin` has no sidebar.
+`/education/library` has a sidebar: jump-to-term search, All entries, Bookmarks, Recently viewed, the 24 topics with counts, and the last entries opened. On phones it is a drawer opened from the "Topics" bar. Entry pages have a reading-progress bar and an "On this page" list on wide screens. The editor at `/admin` has no sidebar.
 
 ## Search
 
@@ -119,7 +118,7 @@ All library UI text, topic names, levels and statuses are in the five locales (w
 
 ## Not done yet
 
-- Review by an astrologer, and checking every chapter and verse number against a printed edition.
-- The database migration and an end-to-end test of the editor against a real database.
+- Review by an astrologer, and checking the remaining 374 references.
+- An end-to-end test of the editor against a real database.
 - Translations of the full entries, and of the summaries beyond the 61 core ones; review of the existing translations.
 - Infotips in more parts of the app (planet tables, divisional charts, chat answers).

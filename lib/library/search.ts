@@ -21,7 +21,7 @@ function indexOf(lib: Library): Indexed[] {
       names: [entry.term, ...entry.aliases, entry.iast ?? "", entry.english ?? ""].filter(Boolean).map(fold),
       tags: fold(entry.tags.join(" ")),
       short: fold(entry.short),
-      body: fold(stripLinks([entry.meaning, entry.application ?? "", entry.etymology ?? ""].join(" "))),
+      body: fold(stripLinks([entry.meaning, entry.application ?? "", entry.etymology ?? "", entry.derivation ?? "", ...entry.rules, ...entry.schools.map((s) => `${s.school} ${s.view}`)].join(" "))),
     }))
     cache.set(lib, idx)
   }
