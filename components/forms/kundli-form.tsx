@@ -6,10 +6,10 @@ import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { ChevronDown } from "lucide-react"
 import { useAuth, usePreferences } from "@/components/auth/auth-provider"
-import { SignInDialog } from "@/components/auth/sign-in-dialog"
+import { SignInDialog } from "@/components/auth/lazy-sign-in-dialog"
 import { BirthFields } from "@/components/forms/birth-fields"
 import { CONTROL, FormAlert, FormField, PrimaryButton, RequiredNote, SelectInput, focusFirstInvalid } from "@/components/forms/form-kit"
-import { AYANAMSA_OPTIONS, NODE_OPTIONS } from "@/lib/account/preferences"
+import { AYANAMSA_OPTIONS, NODE_OPTIONS } from "@/lib/account/choices"
 import { astroAPI } from "@/lib/api"
 import type { AyanamsaId } from "@/lib/astro/ayanamsa"
 import { DASHA_YEARS, type DashaYearId } from "@/lib/astro/dasha"
@@ -105,14 +105,15 @@ export function KundliForm({ title = "Generate your Kundli" }: { title?: string 
   useEffect(() => {
     if (status === "loading" || !isResumeUrl(window.location.search)) return
     window.history.replaceState(null, "", window.location.pathname)
-    const draft = takeDraft()
-    if (!draft) return
-    setBirth({ name: draft.name, date: draft.date, time: draft.time, gender: draft.gender, place: draft.place })
-    if (draft.options?.ayanamsa) setAyanamsa(draft.options.ayanamsa)
-    if (draft.options?.nodeType) setNodeType(draft.options.nodeType)
-    if (draft.options?.dashaYear) setDashaYear(draft.options.dashaYear)
-    if (status === "signed-in") void generate(draft)
-    else setWaiting(draft)
+    void takeDraft().then((draft) => {
+      if (!draft) return
+      setBirth({ name: draft.name, date: draft.date, time: draft.time, gender: draft.gender, place: draft.place })
+      if (draft.options?.ayanamsa) setAyanamsa(draft.options.ayanamsa)
+      if (draft.options?.nodeType) setNodeType(draft.options.nodeType)
+      if (draft.options?.dashaYear) setDashaYear(draft.options.dashaYear)
+      if (status === "signed-in") void generate(draft)
+      else setWaiting(draft)
+    })
   }, [status, generate])
 
   const onSubmit = (e: React.FormEvent) => {

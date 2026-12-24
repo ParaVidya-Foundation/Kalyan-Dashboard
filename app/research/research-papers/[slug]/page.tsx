@@ -3,6 +3,7 @@ import type { Metadata } from "next"
 import Link from "next/link"
 import { notFound } from "next/navigation"
 import { BadgeCheck, Download } from "lucide-react"
+import { PlexFonts } from "@/components/layout/plex-fonts"
 import { Pill, Section, Unavailable, When } from "@/components/research/library/kit"
 import { BookmarkButton, CiteButton, ReportButton, ShareButton } from "@/components/research/library/paper-actions"
 import { PaperCard, Retracted } from "@/components/research/library/paper-card"
@@ -117,6 +118,7 @@ export default async function PaperPage({ params, searchParams }: Props) {
   const year = p.publishedAt.slice(0, 4)
   return (
     <div className={`${MAIN} max-w-[1320px]`}>
+      <PlexFonts />
       <nav aria-label="Breadcrumb" className="text-sm"><Link href="/research/research-papers" className={LINK}><T>Research papers</T></Link></nav>
       {sample ? (
         <p className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-950">This is a placeholder paper by a made-up author. It shows how a published paper looks.</p>

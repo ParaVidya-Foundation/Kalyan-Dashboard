@@ -3,13 +3,22 @@ import { FAMILY_ENTRIES } from "./content/families"
 import { CORE_ENTRIES } from "./content/core"
 import { TECHNIQUE_ENTRIES } from "./content/techniques"
 import { TIME_ENTRIES } from "./content/time"
+import { RAMAN_YOGA_ENTRIES } from "./content/raman-yogas"
+import { YOGA_ENTRIES } from "./content/yogas"
+import { POINT_ENTRIES } from "./content/points"
+import { STRENGTH_ENTRIES } from "./content/strengths"
+import { DASHA_ENTRIES } from "./content/dashas"
+import { ALMANAC_ENTRIES } from "./content/almanac"
+import { PREDICTIVE_ENTRIES } from "./content/predictive"
+import { VOCABULARY_ENTRIES } from "./content/vocabulary"
+import { ENRICHMENT, enrich } from "./content/enrich"
 import { buildMatcher, type TermMatcher } from "./autolink"
 
 export * from "./types"
 export { SOURCES, sourceById } from "./sources"
 
 /** Every entry written in the repository, in no particular order. Validated in tests. */
-export const RAW_ENTRIES: EntryInput[] = [...CORE_ENTRIES, ...FAMILY_ENTRIES, ...TECHNIQUE_ENTRIES, ...TIME_ENTRIES]
+export const RAW_ENTRIES: EntryInput[] = enrich([...CORE_ENTRIES, ...FAMILY_ENTRIES, ...TECHNIQUE_ENTRIES, ...TIME_ENTRIES, ...YOGA_ENTRIES, ...RAMAN_YOGA_ENTRIES, ...POINT_ENTRIES, ...STRENGTH_ENTRIES, ...DASHA_ENTRIES, ...ALMANAC_ENTRIES, ...PREDICTIVE_ENTRIES, ...VOCABULARY_ENTRIES], ENRICHMENT)
 
 /** Parse entries, dropping (and reporting) any that fail the schema, so one bad edit can't break the page. */
 export function parseEntries(raw: unknown[], onError?: (slug: string, message: string) => void): Entry[] {
@@ -81,7 +90,7 @@ export const slugsIn = (text: string) => [...text.matchAll(LINK)].map((m) => m[1
 
 /** Every slug linked from an entry's text fields. */
 export function linkedSlugs(e: Entry): string[] {
-  const fields = [e.meaning, e.etymology, e.derivation, e.application, e.traditions, e.caution, ...e.examples]
+  const fields = [e.meaning, e.etymology, e.derivation, e.application, e.traditions, e.caution, ...e.examples, ...e.rules, ...e.schools.map((s) => s.view)]
   return [...new Set(fields.flatMap((f) => [...(f ?? "").matchAll(LINK)].map((m) => m[1])))]
 }
 
@@ -90,8 +99,16 @@ export const stripLinks = (text: string) => text.replace(LINK, (_, slug: string,
 
 /** Entries that link to or list this one as related. */
 export function backlinks(slug: string, lib: Library = LIBRARY): Entry[] {
-  return lib.entries.filter((e) => e.slug !== slug && (e.related.includes(slug) || linkedSlugs(e).includes(slug)))
+  let index = backlinkIndex.get(lib)
+  if (!index) {
+    index = new Map()
+    for (const e of lib.entries) for (const to of new Set([...e.related, ...linkedSlugs(e)])) if (to !== e.slug) index.set(to, [...(index.get(to) ?? []), e])
+    backlinkIndex.set(lib, index)
+  }
+  return index.get(slug) ?? []
 }
+/** Who links to whom, worked out once per library. */
+const backlinkIndex = new WeakMap<Library, Map<string, Entry[]>>()
 
 // ---------------------------------------------------------------- folding
 
@@ -110,7 +127,7 @@ export function fold(s: string): string {
     .replace(/aa/g, "a")
     .replace(/ee/g, "i")
     .replace(/oo/g, "u")
-    .replace(/(.)\1+/g, "$1")
+    .replace(/([^0-9])\1+/g, "$1")
     .replace(/\s+/g, " ")
     .trim()
 }

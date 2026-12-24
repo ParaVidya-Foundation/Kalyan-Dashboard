@@ -1,21 +1,26 @@
 "use client";
 
-import React, { useMemo } from "react";
-import { useRouter } from "next/navigation";
+import React, { useEffect, useMemo, useState } from "react";
 import { m as motion, AnimatePresence } from "framer-motion";
 import BookCard from "./BookCard";
 import type { CatalogBook } from "@/lib/books/catalog";
-
-/** Without a slug, "Ask AI" opens the chat about the whole library. */
-export type Book = Omit<CatalogBook, "slug"> & { slug?: string };
+import { booksService } from "@/lib/services/books-service";
 
 interface BookGridProps {
-  books: Book[];
+  books: CatalogBook[];
   searchQuery?: string;
 }
 
 const BookGrid: React.FC<BookGridProps> = ({ books, searchQuery = "" }) => {
-  const router = useRouter();
+  /** Books whose text is in the library while the chat is switched on. Only these open a chat. */
+  const [askable, setAskable] = useState<ReadonlySet<string>>(new Set());
+  useEffect(() => {
+    let on = true;
+    booksService.list().then((found) => on && setAskable(new Set(found.map((b) => b.slug))), () => {});
+    return () => {
+      on = false;
+    };
+  }, []);
 
   // Filter books based on search query
   const filteredBooks = useMemo(() => {
@@ -93,7 +98,7 @@ const BookGrid: React.FC<BookGridProps> = ({ books, searchQuery = "" }) => {
                   title={book.title}
                   author={book.author}
                   description={book.description}
-                  onAskAI={() => router.push(book.slug ? `/education/chat?book=${book.slug}` : "/education/chat")}
+                  chatHref={askable.has(book.slug) ? `/education/chat?book=${book.slug}` : undefined}
                 />
               </motion.div>
             ))}

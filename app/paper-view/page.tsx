@@ -9,6 +9,7 @@ import { ChartLoading, NoChartState } from "@/components/astro/chart-guard"
 import { activePeriods } from "@/lib/astro/dasha"
 import { formatDms } from "@/lib/astro/math"
 import { formatOffset } from "@/lib/astro/time"
+import { yogasOf } from "@/lib/astro/yogas-raman"
 import { useCurrentChart } from "@/lib/store"
 import { dateTime, useTr } from "@/lib/i18n"
 
@@ -40,7 +41,7 @@ export default function PaperViewPage() {
   const p = chart.panchang
   const dayLengthMin = p.sunrise && p.sunset ? Math.round((Date.parse(p.sunset) - Date.parse(p.sunrise)) / 60000) : null
   const current = activePeriods(chart.dashas.vimshottari.periods, new Date())
-  const yogas = chart.yogas.filter((y) => y.present)
+  const yogas = yogasOf(chart).filter((y) => y.present)
 
   const row = (label: string, value: React.ReactNode, Icon?: typeof Calendar) => (
     <div className="flex items-center justify-between gap-4">

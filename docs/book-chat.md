@@ -1,18 +1,23 @@
 # Book AI Chat
 
-Answers questions on `/education/chat` from the text of uploaded books, with the book, chapter and
-page of every quote. If the books do not answer, it says so.
+Answers questions on `/education/chat` from the text of the books, with the book, chapter and page
+of every quote. If the books do not answer, it says so. Other parts of the app can use the same
+search, and administrators manage the books on `/admin/books`.
 
 ## How it works
 
 ```
 file → text per page (OCR for scans) → clean → chapters → passages → vectors + words → Postgres
-question → limits → cache → search → (rewrite, search again if weak) → answer → check quotes → save
+question → limits → cache → search → (rewrite, search again if weak) → rerank → answer → check quotes → save
 ```
 
 | Part | Where |
 | --- | --- |
-| Schema, search, job queue, limits | `supabase/migrations/20261214100000_book_library.sql` |
+| Schema, search, job queue, limits | `supabase/migrations/20261214100000_book_library.sql`, `20270106100000_book_library_sync.sql` |
+| Library folder and sync | `library/` (never committed), `lib/server/books/ingest/{files,sync}.ts` |
+| Search service for every module | `lib/server/books/knowledge.ts` |
+| Subjects, health note | `lib/books/subjects.ts` |
+| Admin page | `app/admin/books/`, `components/education/library/desk.tsx` |
 | Reading files (PDF, EPUB, DOCX, TXT), OCR, background worker | `lib/server/books/ingest/` |
 | Cleaning, chapters, passages, keywords, quote checking (pure) | `lib/books/` |
 | Question to answer | `lib/server/books/chat.ts`, prompts in `llm.ts` |
@@ -37,21 +42,44 @@ printed page number needs the agreement of nearby pages; without it the citation
 **Isolation.** Book tables are closed to browsers. Conversations are read and written with the
 signed-in user's id, and limits are counted in the database before any AI call.
 
+**Two kinds of text.** The chat labels the AI's explanation as such, and shows the exact words of the
+books under it. Answers about health carry a note that this is tradition, not medical advice.
+
+**Who can find a book.** `staff` books are found only by administrators who used two-step sign-in;
+`public` books by everyone who is signed in. New books start as `staff`. The database applies this
+rule inside the search. No route returns a file, and the folder is outside `public/`.
+
+## Using the search in another module
+
+On the server, `searchBooks({ question, subjects, limit, staff })` returns passages with book, chapter
+and page, and `askLibrary()` returns a checked answer. Pass `staff: true` only after `getBookManager()`.
+On a page, `<AskBooks subject="numerology" question="..." />` links to the chat with that subject
+chosen; it shows only when a public book covers the subject. A new subject is one line in
+`lib/books/subjects.ts`.
+
 ## Providers
 
 The language model and the embedding model are chosen separately, by environment variables only.
 
 | Variable | Values |
 | --- | --- |
-| `BOOK_LLM_PROVIDER`, `BOOK_LLM_MODEL` | `anthropic` (claude-opus-5-5, default), `qwen` (qwen3.8-flash), `ollama` (qwen3:4b) |
-| `BOOK_EMBED_PROVIDER`, `BOOK_EMBED_MODEL` | `none` (default), `qwen` (text-embedding-v4), `ollama` (bge-m3) |
-| `ANTHROPIC_API_KEY`; `QWEN_API_KEY` + `QWEN_BASE_URL`; `OLLAMA_BASE_URL` | Server only. Qwen's address must be on aliyuncs.com |
+| `BOOK_LLM_PROVIDER`, `BOOK_LLM_MODEL` | `anthropic` (claude-opus-5-5, default), `cloudflare` (@cf/google/gemma-4-26b-a4b-it), `qwen` (qwen3.8-flash), `ollama` (qwen3:4b) |
+| `BOOK_EMBED_PROVIDER`, `BOOK_EMBED_MODEL` | `none` (default), `cloudflare` (@cf/baai/bge-m3), `qwen` (text-embedding-v4), `ollama` (bge-m3) |
+| `BOOK_RERANK_PROVIDER`, `BOOK_RERANK_MODEL` | `none` (default), `cloudflare` (@cf/baai/bge-reranker-base) |
+| `CLOUDFLARE_ACCOUNT_ID` + `CLOUDFLARE_AI_TOKEN`; `ANTHROPIC_API_KEY`; `QWEN_API_KEY` + `QWEN_BASE_URL`; `OLLAMA_BASE_URL` | Server only. Qwen's address must be on aliyuncs.com |
+| `BOOK_AI_DAILY_NEURONS` | Stop calling Cloudflare for the day after this many neurons (estimated); 9500 by default |
+| `BOOK_OCR_WORKERS` | Pages read by OCR at the same time |
 | `BOOK_AI_TOKEN_BUDGET` | Stop calling a model after this many tokens in total; 0 = no limit |
 | `BOOK_CHAT_PER_MINUTE`, `_PER_DAY`, `_SITE_PER_DAY` | 6, 40 per person; 500 for the site |
 
+- **Cloudflare Workers AI** gives 10,000 neurons a day free, new at midnight UTC. Stay on the Workers
+  *Free* plan: it refuses calls beyond that instead of billing them. The app also stops by itself at
+  `BOOK_AI_DAILY_NEURONS`. Staging and live count separately. When it runs out, book processing waits
+  until the next day without failing, and the chat says it is not available. Prices are in
+  `lib/books/usage.ts`; a model that is not listed there is refused.
 - A wrong value stops the chat with an error instead of falling back to another provider.
-- **Changing the embedding model means processing the books again** (upload a new file version or
-  queue it again). Until then those books are found by keywords only; vectors of different models
+- **Changing the embedding model means processing the books again** (`pnpm books
+  reprocess all`; the files are not read again). Until then those books are found by keywords only; vectors of different models
   are never compared. Embeddings must have 1024 numbers.
 - `levels` in each embedding adapter (similarity that counts as strong or weak) are starting
   values. Calibrate them with `eval`.
@@ -67,6 +95,9 @@ start over.
 
 1. Copy `.env.staging.example` to `.env.staging.local`.
 2. Choose a provider:
+   - **Cloudflare free allowance** (recommended). In the Cloudflare dashboard: *Workers AI* → *Use REST
+     API* → *Create a Workers AI API Token*. Put the token and the account ID in the file. Book
+     passages and questions are sent to Cloudflare.
    - **Qwen free quota.** In Alibaba Cloud Model Studio, **Singapore** region, check that
      `qwen3.8-flash` and `text-embedding-v4` show a free quota (usually 1,000,000 tokens each, for
      90 days). On the Free quota page turn on **Free Quota Only** for both; it is off by default,
@@ -82,7 +113,27 @@ start over.
 For online staging, create a **second** Supabase project, apply the migrations, and set its values and
 the staging provider for Vercel's *Preview* environment only. Production variables stay untouched.
 
-## Managing books
+## The library folder
+
+Put book files in `library/` (PDF, EPUB, DOCX or TXT; PDFs can be larger than the 50 MB of the
+upload form). `library/books.json` holds title, author, subjects, rights, visibility, OCR language and,
+where a book has no usable contents page, its chapters. Then:
+
+```
+pnpm books sync --dry-run    # what would change
+pnpm books sync --work       # register new, changed and moved files, and process them
+pnpm books work --watch      # keep processing whatever is queued, also from the admin page
+pnpm books reprocess my-book [--reread]
+pnpm books stats
+```
+
+Files are compared by content, so a copy under another name is reported and not indexed twice, and a
+renamed file is not read again. A changed file gets a new version; the old one stays searchable until
+it is ready. A book whose file is gone is hidden, not deleted (`--prune` deletes). Every file appears
+in the report with a reason, also when it is skipped. A job gets three attempts with growing pauses;
+after that `sync --retry` or the admin page starts it again, and pages already read are kept.
+
+## Managing books by command
 
 ```
 pnpm books add book.pdf --slug my-book --title "..." --author "..." --rights "permission from ..."
@@ -98,6 +149,12 @@ For an old book, prefer the plain scan to an automatic EPUB, which has no page n
 text layer of a "searchable" PDF is used as it is, and can be worse than our own OCR.
 "Page 12" is the number printed in the book; "file page 12" is the position in the file, used when
 no printed number was found.
+
+## Measured on 2026-12-24 (Cloudflare, Brihat Jataka PDF, 26 questions)
+
+`books eval test/support/brihat-jataka-questions.json --answers --book brihat-jataka`: 20 of 26 right, including 4 of 4 refusals. The first search alone has the right page in its ten passages for 10 of 22; the chat then rewrites weak questions and searches again, which the page score does not show. Failures: colours of the signs (refused although the book has it), planetary time spans, Adhi Yoga, Samudra Yoga and the first drekkana of Gemini (answered without the expected fact), and Nirgrantha (right, but quoted with the scan error "iiaked"). The other 14 books have no question set of their own; `bphs-questions.json` uses the page numbers of another file.
+
+The reranker's order is mixed with the search order (`fuse` in `knowledge.ts`): alone, it buried right passages.
 
 ## Measured on 2026-12-14
 
@@ -138,9 +195,10 @@ the hosted Supabase project, and OCR of anything but English.
 
 ## Going live
 
-1. Apply `20261214100000_book_library.sql` to the Supabase project.
-2. Choose the production provider and set its variables in Vercel, *Production* only. Anthropic and
-   Qwen beyond the free quota are paid. Do not use Free Quota Only in production: the chat stops
+1. Apply the migrations up to `20270106100000_book_library_sync.sql` to the Supabase project, **before**
+   deploying this code.
+2. Choose the production provider and set its variables in Vercel, *Production* only. Cloudflare stays
+   free on the Workers Free plan; Anthropic and Qwen beyond the free quota are paid. Do not use Free Quota Only in production: the chat stops
    when the quota is used up.
 3. Set the same variables in `.env.local` on the computer that processes books.
 4. Add, process and publish the books.

@@ -1,17 +1,29 @@
 import "server-only"
-import type { Embedder } from "./providers"
+import { setTimeout as wait } from "node:timers/promises"
+import { ProviderError, type Embedder } from "./providers"
 
 const toVector = (values: number[]) => {
   const length = Math.hypot(...values) || 1
   return `[${values.map((v) => (v / length).toFixed(5)).join(",")}]`
 }
 
-/** Vectors for book passages, in batches the provider accepts. */
-export async function embedPassages(embedder: Embedder, texts: string[]): Promise<string[]> {
+/** Seconds to wait after each failure that may pass by itself. */
+const WAITS = [5, 20, 60]
+
+/** Vectors for book passages, in batches the provider accepts. A busy provider is tried again after a while. */
+export async function embedPassages(embedder: Embedder, texts: string[], stop?: AbortSignal): Promise<string[]> {
   const vectors: string[] = []
   for (let i = 0; i < texts.length; i += embedder.batch) {
-    const signal = AbortSignal.timeout(embedder.provider === "ollama" ? 10 * 60_000 : 60_000)
-    vectors.push(...(await embedder.embed(texts.slice(i, i + embedder.batch), signal)).vectors.map(toVector))
+    for (let attempt = 0; ; attempt++) {
+      try {
+        const signal = AbortSignal.timeout(embedder.provider === "ollama" ? 10 * 60_000 : 60_000)
+        vectors.push(...(await embedder.embed(texts.slice(i, i + embedder.batch), signal)).vectors.map(toVector))
+        break
+      } catch (error) {
+        if (!(error instanceof ProviderError) || !error.retryable || attempt >= WAITS.length) throw error
+        await wait(WAITS[attempt] * 1000, undefined, { signal: stop })
+      }
+    }
   }
   return vectors
 }

@@ -1,0 +1,308 @@
+[
+  {
+    "id": "ref-1",
+    "topic": "verse number",
+    "question": "What does Gita 2.47 say?",
+    "verses": [
+      "2.47"
+    ]
+  },
+  {
+    "id": "ref-2",
+    "topic": "verse number",
+    "question": "Explain Bhagavad Gita chapter 18 verse 66",
+    "verses": [
+      "18.66"
+    ]
+  },
+  {
+    "id": "ref-3",
+    "topic": "verse number in Hindi",
+    "question": "गीता अध्याय २ श्लोक ४७ का अर्थ क्या है?",
+    "verses": [
+      "2.47"
+    ]
+  },
+  {
+    "id": "ref-4",
+    "topic": "verse number",
+    "question": "BG 4.7-8 meaning",
+    "verses": [
+      "4.7",
+      "4.8"
+    ]
+  },
+  {
+    "id": "typed-1",
+    "topic": "typed verse",
+    "question": "karmanye vadhikaraste ma phaleshu kadachana",
+    "verses": [
+      "2.47"
+    ]
+  },
+  {
+    "id": "typed-2",
+    "topic": "typed verse",
+    "question": "यदा यदा हि धर्मस्य ग्लानिर्भवति भारत",
+    "verses": [
+      "4.7"
+    ]
+  },
+  {
+    "id": "typed-3",
+    "topic": "typed verse",
+    "question": "sarva dharman parityajya mam ekam sharanam vraja",
+    "verses": [
+      "18.66"
+    ]
+  },
+  {
+    "id": "typed-4",
+    "topic": "typed verse",
+    "question": "नैनं छिन्दन्ति शस्त्राणि नैनं दहति पावकः",
+    "verses": [
+      "2.23"
+    ]
+  },
+  {
+    "id": "typed-5",
+    "topic": "typed verse",
+    "question": "patram pushpam phalam toyam yo me bhaktya prayacchati",
+    "verses": [
+      "9.26"
+    ]
+  },
+  {
+    "id": "topic-1",
+    "topic": "subject",
+    "question": "What happens to the soul when the body dies, like changing worn-out clothes?",
+    "verses": [
+      "2.22"
+    ]
+  },
+  {
+    "id": "topic-2",
+    "topic": "subject",
+    "question": "How does anger lead to ruin, through delusion and loss of memory?",
+    "verses": [
+      "2.62",
+      "2.63"
+    ]
+  },
+  {
+    "id": "topic-3",
+    "topic": "subject",
+    "question": "What are the three gates of hell?",
+    "verses": [
+      "16.21"
+    ]
+  },
+  {
+    "id": "topic-4",
+    "topic": "subject",
+    "question": "Who is dear to the Lord, free from hatred and friendly to all beings?",
+    "verses": [
+      "12.13",
+      "12.14"
+    ]
+  },
+  {
+    "id": "topic-5",
+    "topic": "subject",
+    "question": "Is it better to do one's own duty imperfectly than the duty of another?",
+    "verses": [
+      "3.35",
+      "18.47"
+    ]
+  },
+  {
+    "id": "topic-6",
+    "topic": "subject",
+    "question": "What are sattva, rajas and tamas and how do they bind?",
+    "verses": [
+      "14.5",
+      "14.6",
+      "14.7",
+      "14.8"
+    ]
+  },
+  {
+    "id": "topic-7",
+    "topic": "subject",
+    "question": "How should a yogi sit and where should the seat be placed?",
+    "verses": [
+      "6.11",
+      "6.12",
+      "6.13"
+    ]
+  },
+  {
+    "id": "topic-8",
+    "topic": "subject",
+    "question": "The mind is restless like the wind. How can it be controlled?",
+    "verses": [
+      "6.34",
+      "6.35"
+    ]
+  },
+  {
+    "id": "topic-9",
+    "topic": "subject",
+    "question": "What does offering a leaf, a flower, fruit or water with devotion mean?",
+    "verses": [
+      "9.26"
+    ]
+  },
+  {
+    "id": "topic-10",
+    "topic": "subject",
+    "question": "Why does the Lord take birth age after age?",
+    "verses": [
+      "4.7",
+      "4.8"
+    ]
+  },
+  {
+    "id": "topic-11",
+    "topic": "subject",
+    "question": "What is a person of steady wisdom like?",
+    "verses": [
+      "2.55",
+      "2.56",
+      "2.57",
+      "2.58"
+    ]
+  },
+  {
+    "id": "topic-12",
+    "topic": "subject",
+    "question": "What does the text say about the ashvattha tree with roots above?",
+    "verses": [
+      "15.1",
+      "15.2"
+    ]
+  },
+  {
+    "id": "topic-13",
+    "topic": "subject",
+    "question": "Food that is dear to the sattvic person",
+    "verses": [
+      "17.8"
+    ]
+  },
+  {
+    "id": "topic-14",
+    "topic": "subject",
+    "question": "Seeing inaction in action and action in inaction",
+    "verses": [
+      "4.18"
+    ]
+  },
+  {
+    "id": "topic-15",
+    "topic": "subject",
+    "question": "A lamp in a windless place does not flicker",
+    "verses": [
+      "6.19"
+    ]
+  },
+  {
+    "id": "topic-16",
+    "topic": "subject",
+    "question": "What happens to a person who fails in yoga? Is he lost like a torn cloud?",
+    "verses": [
+      "6.37",
+      "6.38",
+      "6.40",
+      "6.41"
+    ]
+  },
+  {
+    "id": "short-1",
+    "topic": "subject",
+    "question": "How can a restless mind be controlled?",
+    "verses": [
+      "6.34",
+      "6.35"
+    ]
+  },
+  {
+    "id": "short-2",
+    "topic": "subject",
+    "question": "How do I control my anger?",
+    "verses": [
+      "2.62",
+      "2.63",
+      "5.23",
+      "5.26",
+      "16.21"
+    ]
+  },
+  {
+    "id": "short-3",
+    "topic": "subject",
+    "question": "Is it better to do my own duty or someone else's?",
+    "verses": [
+      "3.35",
+      "18.47"
+    ]
+  },
+  {
+    "id": "short-4",
+    "topic": "subject",
+    "question": "Can bad people be saved by devotion?",
+    "verses": [
+      "9.30",
+      "9.31"
+    ]
+  },
+  {
+    "id": "short-5",
+    "topic": "subject",
+    "question": "What food should I eat?",
+    "verses": [
+      "17.8",
+      "17.7",
+      "17.9",
+      "17.10",
+      "6.16",
+      "6.17"
+    ]
+  },
+  {
+    "id": "compare-1",
+    "topic": "schools",
+    "question": "How do Shankara and Ramanuja differ on abandoning all dharmas in Gita 18.66?",
+    "verses": [
+      "18.66"
+    ],
+    "schools": [
+      "advaita",
+      "vishishtadvaita"
+    ]
+  },
+  {
+    "id": "none-1",
+    "topic": "no such verse",
+    "question": "What does Gita 2.99 say?",
+    "none": true
+  },
+  {
+    "id": "none-2",
+    "topic": "no such chapter",
+    "question": "Explain Gita 19.5",
+    "none": true
+  },
+  {
+    "id": "none-3",
+    "topic": "text not loaded",
+    "question": "What does the Garuda Purana say about the soul after death?",
+    "none": true
+  },
+  {
+    "id": "none-4",
+    "topic": "outside the texts",
+    "question": "What is the best phone to buy this year?",
+    "none": true
+  }
+]

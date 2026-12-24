@@ -5,6 +5,7 @@
  *   db              start the staging database; leave it running
  *   dev             start the app on http://localhost:3003; leave it running
  *   books <...>     `pnpm books <...>` against staging (add, work, publish, search, eval, ...)
+ *   scripture <...> `pnpm scripture <...>` against staging (sync, status, search, ask, eval)
  *   check           show the settings in use and call both AI models once
  *
  * Settings come from .env.staging.local only (copy .env.staging.example). Nothing is inherited
@@ -40,7 +41,7 @@ export function stagingEnv(live: Record<string, string | undefined>, staging: Re
 
 function run(args: string[], env: Record<string, string>, after = () => {}) {
   // Model settings in this terminal must not leak in either.
-  const base = Object.fromEntries(Object.entries(process.env).filter(([name]) => !/^(BOOK_|QWEN_|OLLAMA_BASE|ANTHROPIC_|SUPABASE_)/.test(name)))
+  const base = Object.fromEntries(Object.entries(process.env).filter(([name]) => !/^(BOOK_|QWEN_|CLOUDFLARE_|OLLAMA_BASE|ANTHROPIC_|SUPABASE_)/.test(name)))
   const child = spawn(process.execPath, args, { stdio: "inherit", env: { ...base, ...env } as unknown as NodeJS.ProcessEnv })
   process.on("SIGINT", () => {})
   child.on("exit", (code) => {
@@ -74,8 +75,10 @@ async function main() {
     case "books":
     case "check":
       return run([...tsx, "scripts/books.ts", ...(command === "check" ? ["check"] : rest)], env)
+    case "scripture":
+      return run([...tsx, "scripts/scripture.ts", ...rest], env)
     default:
-      throw new Error("Commands: db, dev, books <command>, check")
+      throw new Error("Commands: db, dev, books <command>, scripture <command>, check")
   }
 }
 

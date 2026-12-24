@@ -1,4 +1,5 @@
 
+import { AskBooks } from "@/components/education/library/ask-books"
 import { T } from "@/lib/i18n"
 
 export default function AIRemediesPage() {
@@ -7,6 +8,7 @@ export default function AIRemediesPage() {
       <div className="mx-auto max-w-3xl">
         <h1 className="text-3xl font-bold text-gray-900"><T>{"AI Remedies & Solutions"}</T></h1>
         <p className="mt-3 text-gray-600"><T>AI-powered remedies and solutions coming soon.</T></p>
+        <AskBooks subject="remedies" className="mt-6" />
       </div>
     </section>
   )

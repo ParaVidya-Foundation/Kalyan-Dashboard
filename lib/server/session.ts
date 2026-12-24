@@ -34,12 +34,10 @@ export const getSessionUser = cache(async (): Promise<SessionUser | null> => {
   const claims = data?.claims
   if (error || !claims?.sub) return null
 
-  const [profile, roles, details, username] = await Promise.all([
-    supabase.from("profiles").select("display_name, avatar_url, status, locale, timezone, preferences").eq("id", claims.sub).maybeSingle(),
+  const [profile, roles, details] = await Promise.all([
+    supabase.from("profiles").select("display_name, username, avatar_url, status, locale, timezone, preferences").eq("id", claims.sub).maybeSingle(),
     supabase.from("user_roles").select("role").eq("user_id", claims.sub),
     supabase.from("profile_details").select("avatar_path, onboarded_at").eq("user_id", claims.sub).maybeSingle(),
-    // On its own: before the migration this one fails, and only this one.
-    supabase.from("profiles").select("username").eq("id", claims.sub).maybeSingle(),
   ])
   if (!profile.data) return null
   // An uploaded photo is served by our own route; the file name only busts the browser cache.
@@ -49,7 +47,7 @@ export const getSessionUser = cache(async (): Promise<SessionUser | null> => {
     id: claims.sub,
     email: typeof claims.email === "string" ? claims.email : null,
     name: profile.data.display_name,
-    username: username.data?.username ?? null,
+    username: profile.data.username ?? null,
     avatarUrl: photo ? `/api/account/photo?v=${photo}` : profile.data.avatar_url,
     status: profile.data.status,
     roles: (roles.data ?? []).map((r) => r.role),

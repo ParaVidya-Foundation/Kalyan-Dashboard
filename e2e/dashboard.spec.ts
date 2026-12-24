@@ -29,13 +29,13 @@ test("the dashboard fits every screen", async ({ page: p }) => {
         const columns = (link: string) => { const first = page.querySelector(`ul a[href="${link}"]`)!; const ul = first.closest("ul")!; return getComputedStyle(ul).gridTemplateColumns.split(" ").length }
         const cut = (e: Element) => e.scrollWidth > e.clientWidth + 1 && !/absolute|inline/.test(getComputedStyle(e).position + getComputedStyle(e).display) && !/truncate|overflow-x-auto/.test(e.className.toString())
         const panels = ["House support", "Planet strength"].map((t) => [...page.querySelectorAll("h2,h3,p")].find((e) => e.textContent === t)!.getBoundingClientRect().y)
-        const found = { over: document.documentElement.scrollWidth - innerWidth, room: page.getBoundingClientRect().width, out: parts.filter((e) => e.getBoundingClientRect().right > right + 1).map((e) => e.textContent?.slice(0, 40)), cut: parts.filter(cut).map((e) => `${e.className.toString().slice(0, 60)}|${e.textContent?.slice(0, 40)}`), tiles: columns("/dasha"), beside: panels[0] === panels[1] }
+        const found = { over: document.documentElement.scrollWidth - innerWidth, room: page.getBoundingClientRect().width, out: parts.filter((e) => e.getBoundingClientRect().right > right + 1).map((e) => e.textContent?.slice(0, 40)), cut: parts.filter(cut).map((e) => `${e.className.toString().slice(0, 60)}|${e.textContent?.slice(0, 40)}`), tiles: columns("/dasha"), stacked: panels[1] > panels[0] }
         scrollTo(0, 0)
         return found
       })
       if (process.env.E2E_SHOTS) await p.screenshot({ path: `${process.env.E2E_SHOTS}/dash-${w}.png`, fullPage: true })
       expect.soft(at.over, "sideways scrolling").toBeLessThanOrEqual(0)
       expect.soft([at.out, at.cut]).toEqual([[], []])
-      if (w >= 1024) expect.soft([at.room > 800, at.tiles, at.beside]).toEqual([true, 5, true])
+      if (w >= 1024) expect.soft([at.room > 800, at.tiles, at.stacked]).toEqual([true, 5, true])
     })
 })

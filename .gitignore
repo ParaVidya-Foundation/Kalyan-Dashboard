@@ -32,3 +32,17 @@ next-env.d.ts
 /VedAstro-master/
 # local staging: database, uploaded books and build
 /.staging/
+# books and artwork: whole copyrighted works, never published (docs/book-chat.md)
+/library/
+# downloaded scripture sources, fetched again when needed
+/.scripture-cache/
+/public/**/*.psd
+/public/books/*.pdf
+/public/books/*.epub
+/public/books/*.docx
+# personal reports, and any book file wherever it lands
+/public/Report/
+*.pdf
+*.epub
+*.djvu
+*.mobi

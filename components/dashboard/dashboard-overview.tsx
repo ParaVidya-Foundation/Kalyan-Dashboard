@@ -11,6 +11,7 @@ import { ChartSection } from "@/components/dashboard/MainChartSection";
 import { DivisionalChartSection } from "@/components/dashboard/DivisionalChartSection";
 import { ModuleGrid } from "./module-grid";
 import { ChartGlance } from "@/components/viz/glance";
+import { YogaGlance } from "@/components/viz/yoga-glance";
 import { useTr } from "@/lib/i18n"
 
 const ADVANCED = ["/advanced/life-prediction", "/advanced/cosmic-dna", "/birth-time-rectification", "/advanced/celebrity-compare"];
@@ -67,6 +68,10 @@ export function DashboardOverview() {
       {/* MAIN CHARTS */}
       <SectionWrapper title="Main Charts">
         <ChartSection chart={currentKundli} />
+      </SectionWrapper>
+
+      <SectionWrapper title="Yogas in your chart">
+        <YogaGlance chart={currentKundli} />
       </SectionWrapper>
 
       <SectionWrapper title="Strengths and timing">

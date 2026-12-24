@@ -27,6 +27,14 @@ export type Embedder = {
   levels: { strong: number; weak: number }
 }
 
+/** A model that reads a question and passages together, and puts the passages in order. */
+export type Reranker = {
+  provider: string
+  model: string
+  /** Positions in `texts`, most relevant first. */
+  rank(query: string, texts: string[], signal: AbortSignal): Promise<{ order: number[]; usage: Usage }>
+}
+
 /**
  * setup: wrong key, address or model. quota: the free quota, budget or credit is used up.
  * busy: too many requests. declined: the provider's content check. down: no usable reply.

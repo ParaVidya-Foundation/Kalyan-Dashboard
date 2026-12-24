@@ -1,5 +1,6 @@
 import { create } from "zustand"
-import { cleanTags, type AccountChart, type AccountChartInput } from "./account/details"
+import type { AccountChart, AccountChartInput } from "./account/details"
+import { cleanTags } from "./account/text"
 import type { BirthChart } from "./astro/types"
 import { ApiError, request } from "./services/http"
 import { birthKey, chartKey, hasWaitingKundlis, useKundliStore, type SavedChart } from "./store"

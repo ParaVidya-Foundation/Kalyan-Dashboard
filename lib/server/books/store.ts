@@ -20,7 +20,7 @@ export type CachedAnswer = Pick<BookAnswer, "status" | "answer" | "sources" | "f
 
 export type BookStore = {
   books(): Promise<Book[]>
-  search(input: { embedding: string | null; keywords: string; bookId: string | null; limit: number }): Promise<Hit[]>
+  search(input: { embedding: string | null; keywords: string; bookId: string | null; subjects?: readonly string[]; limit: number }): Promise<Hit[]>
   take(userId: string): Promise<LimitHit | null>
   /** Recent turns of the user's own conversation, or null if it is not theirs. */
   history(conversationId: string): Promise<{ turns: Turn[]; bookId: string | null } | null>
@@ -40,17 +40,22 @@ export class BookStoreError extends Error {
 const CACHE_DAYS = 30
 const HISTORY_TURNS = 6
 
-/** `embeddingModel` names the model that made the question's vector (see `embedderId`). */
-export function createBookStore(embeddingModel: string | null = null): BookStore {
+/**
+ * `embeddingModel` names the model that made the question's vector (see `embedderId`). `staff` includes
+ * books that only administrators may use; the caller has checked that this is one (`getBookManager`).
+ */
+export function createBookStore(embeddingModel: string | null = null, staff = false): BookStore {
   const db = createSupabaseAdminClient()
   return {
     async books() {
-      const { data, error } = await db.from("books").select("id, slug, title, author, page_count, active_ingestion_id").eq("status", "published").order("title")
+      let query = db.from("books").select("id, slug, title, author, subjects, page_count, active_ingestion_id").eq("status", "published").is("missing_since", null)
+      if (!staff) query = query.eq("visibility", "public")
+      const { data, error } = await query.order("title")
       if (error) throw new BookStoreError("list", error)
-      return data.flatMap((b) => (b.active_ingestion_id ? [{ id: b.id, slug: b.slug, title: b.title, author: b.author, pages: b.page_count, version: b.active_ingestion_id }] : []))
+      return data.flatMap((b) => (b.active_ingestion_id ? [{ id: b.id, slug: b.slug, title: b.title, author: b.author, subjects: b.subjects, pages: b.page_count, version: b.active_ingestion_id }] : []))
     },
-    async search({ embedding, keywords, bookId, limit }) {
-      const { data, error } = await db.rpc("book_search", { p_embedding: embedding ?? "", p_embedding_model: embeddingModel ?? "", p_keywords: keywords, p_book: bookId, p_limit: limit })
+    async search({ embedding, keywords, bookId, subjects = [], limit }) {
+      const { data, error } = await db.rpc("book_search", { p_embedding: embedding ?? "", p_embedding_model: embeddingModel ?? "", p_keywords: keywords, p_book: bookId, p_limit: limit, p_subjects: [...subjects], p_staff: staff })
       if (error) throw new BookStoreError("search", error)
       return data.map(toHit)
     },
@@ -62,7 +67,7 @@ export function createBookStore(embeddingModel: string | null = null): BookStore
     },
     async history(conversationId) {
       const mine = await createSupabaseServerClient()
-      const { data: conversation, error } = await mine.from("book_conversations").select("id, book_id").eq("id", conversationId).maybeSingle()
+      const { data: conversation, error } = await mine.from("book_conversations").select("id, book_id").eq("id", conversationId).eq("library", "books").maybeSingle()
       if (error) throw new BookStoreError("conversation", error)
       if (!conversation) return null
       const messages = await mine.from("book_messages").select("role, content").eq("conversation_id", conversationId).order("id", { ascending: false }).limit(HISTORY_TURNS)
@@ -104,7 +109,7 @@ function toHit(r: BookSearchRow): Hit {
 /** The user's own conversation for display, or null. Read through RLS. */
 export async function readConversation(id: string): Promise<{ book: string | null; messages: BookMessage[] } | null> {
   const mine = await createSupabaseServerClient()
-  const { data: conversation, error } = await mine.from("book_conversations").select("book_id").eq("id", id).maybeSingle()
+  const { data: conversation, error } = await mine.from("book_conversations").select("book_id").eq("id", id).eq("library", "books").maybeSingle()
   if (error) throw new BookStoreError("conversation", error)
   if (!conversation) return null
   const { data, error: failed } = await mine.from("book_messages").select("role, content, details").eq("conversation_id", id).order("id", { ascending: false }).limit(100)

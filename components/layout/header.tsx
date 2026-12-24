@@ -43,9 +43,12 @@ import {
   ScrollText,
 } from "lucide-react";
 import { useAuth } from "@/components/auth/auth-provider";
-import { Bell } from "@/components/connect/notifications";
+import dynamic from "next/dynamic";
 import { LanguageMenu } from "@/components/i18n/language-menu";
 import { useLocale, useTr } from "@/lib/i18n"
+
+/** Only signed-in people have a bell, so nobody else loads it. */
+const Bell = dynamic(() => import("@/components/connect/notifications").then((m) => m.Bell), { ssr: false });
 
 type NavItem = {
   name: string;
@@ -232,7 +235,7 @@ export function Header(): JSX.Element {
           {/* Profile + Mobile Menu */}
           <div className="flex items-center gap-2">
             <LanguageMenu />
-            <Bell />
+            {status === "signed-in" && <Bell />}
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <Button variant="ghost" className="h-8 w-8 p-0 rounded-full hover:scale-105 transition-transform" aria-label={user ? tr("Account menu for {name}", { name: displayName }) : tr("Account menu")}>

@@ -47,6 +47,7 @@ import { computeBhavaBala, computeShadbala, type ShadbalaInput } from "./shadbal
 import { resolveChartOptions } from "./options"
 import { ENGINE_VERSION } from "./version"
 import { detectYogas, manglik } from "./yogas"
+import { detectBookYogas } from "./yogas-raman"
 import { arudhaPadas } from "./traditional"
 
 /** Display label stored in `meta.engine`. The version used for caching is {@link ENGINE_VERSION}. */
@@ -398,7 +399,7 @@ export function computeBirthChart(input: BirthInput, options: ChartOptions = {})
     },
     ashtakavarga: computeAshtakavarga(avSigns),
     aspects: computeAspects(ascSign, planets),
-    yogas: detectYogas(ascSign, planets),
+    yogas: [...detectYogas(ascSign, planets), ...detectBookYogas(ascSign, planets, { ascendant: ang.ascendant, gender: input.gender })],
     upagrahas: computeUpagrahas(sunLon, ascSign, utc, latitude, longitude, timezone, ayanamsa, sunrise),
     manglik: manglik(ascSign, planets),
     arudhas: arudhaPadas(ascSign, signs),

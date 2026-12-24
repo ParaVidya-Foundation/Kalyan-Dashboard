@@ -5,6 +5,7 @@ import { m as motion } from "framer-motion";
 import dynamic from "next/dynamic";
 import ChatBox from "./chatbox";
 import { SignInDialog } from "@/components/auth/sign-in-dialog";
+import { SUBJECT_IDS, SUBJECTS, type Subject } from "@/lib/books/subjects";
 import type { BookSource } from "@/lib/books/types";
 import { booksService } from "@/lib/services/books-service";
 import { ApiError } from "@/lib/services/http";
@@ -25,12 +26,14 @@ type ChatProps = {
   /** The book to ask. Left out, every book in the library is searched. */
   book?: { slug: string; title: string };
   initialQuestion?: string;
+  /** Search only books on this subject at first. */
+  initialSubject?: Subject;
 };
 
 /** The open conversation is remembered for this tab, so a reload does not lose it. */
 const storageKey = (slug: string | undefined) => `kalyan:book-chat:${slug ?? "all"}`;
 
-const Chat: React.FC<ChatProps> = ({ book, initialQuestion }) => {
+const Chat: React.FC<ChatProps> = ({ book, initialQuestion, initialSubject }) => {
   const [messages, setMessages] = useState<Message[]>([
     {
       id: "intro",
@@ -46,6 +49,20 @@ const Chat: React.FC<ChatProps> = ({ book, initialQuestion }) => {
   const conversationId = useRef<string | null>(null);
   const abort = useRef<AbortController | null>(null);
   const slug = book?.slug;
+  const [subject, setSubject] = useState<Subject | "">(book ? "" : (initialSubject ?? ""));
+  /** Subjects that at least one book covers. */
+  const [subjects, setSubjects] = useState<Subject[]>([]);
+  useEffect(() => {
+    if (book) return;
+    let on = true;
+    booksService.list().then(
+      (books) => on && setSubjects(SUBJECT_IDS.filter((id) => books.some((b) => b.subjects.includes(id)))),
+      () => {},
+    );
+    return () => {
+      on = false;
+    };
+  }, [book]);
 
   const add = (message: Omit<Message, "id">) => setMessages((prev) => [...prev, { id: crypto.randomUUID(), ...message }]);
 
@@ -85,7 +102,7 @@ const Chat: React.FC<ChatProps> = ({ book, initialQuestion }) => {
       abort.current = controller;
       setBusy(true);
       try {
-        const answer = await booksService.ask({ question, book: slug, conversationId: conversationId.current }, controller.signal);
+        const answer = await booksService.ask({ question, book: slug, subject: subject || null, conversationId: conversationId.current }, controller.signal);
         conversationId.current = answer.conversationId;
         if (answer.conversationId) sessionStorage.setItem(storageKey(slug), answer.conversationId);
         add({ role: "assistant", content: answer.answer, sources: answer.sources, followUps: answer.followUps });
@@ -102,7 +119,7 @@ const Chat: React.FC<ChatProps> = ({ book, initialQuestion }) => {
         if (!controller.signal.aborted) setBusy(false);
       }
     },
-    [slug],
+    [slug, subject],
   );
 
   const handleSend = (newMessage: string) => {
@@ -184,16 +201,19 @@ const Chat: React.FC<ChatProps> = ({ book, initialQuestion }) => {
                   {msg.content}
                 </ReactMarkdown>
                 {!!msg.sources?.length && (
-                  <ol aria-label="Sources" className="mt-3 space-y-2 whitespace-normal border-t border-black/5 pt-3 text-[13px] text-gray-600">
-                    {msg.sources.map((s) => (
-                      <li key={s.n}>
-                        <span className="font-medium text-gray-800">
-                          [{s.n}] {[s.title, s.chapter, s.page].filter(Boolean).join(", ")}
-                        </span>
-                        <q className="block italic">{s.excerpt}</q>
-                      </li>
-                    ))}
-                  </ol>
+                  <div className="mt-3 whitespace-normal border-t border-black/5 pt-3 text-[13px] text-gray-600">
+                    <p className="mb-2">The text above is an AI explanation. These are the words of the books:</p>
+                    <ol aria-label="Sources" className="space-y-2">
+                      {msg.sources.map((s) => (
+                        <li key={s.n}>
+                          <span className="font-medium text-gray-800">
+                            [{s.n}] {[s.title, s.chapter, s.page].filter(Boolean).join(", ")}
+                          </span>
+                          <q className="block italic">{s.excerpt}</q>
+                        </li>
+                      ))}
+                    </ol>
+                  </div>
                 )}
                 {!busy && index === messages.length - 1 && !!msg.followUps?.length && (
                   <div className="mt-3 flex flex-wrap gap-2 whitespace-normal">
@@ -228,6 +248,15 @@ const Chat: React.FC<ChatProps> = ({ book, initialQuestion }) => {
           transition={{ delay: 0.2 }}
           className="mt-5"
         >
+          {(subjects.length > 1 || subject) && (
+            <label className="mb-3 flex flex-wrap items-center gap-2 text-sm text-gray-800">
+              Search books on
+              <select value={subject} onChange={(e) => setSubject(e.target.value as Subject | "")} className="min-h-11 rounded-xl border border-gray-300 bg-white px-3 text-base sm:text-sm">
+                <option value="">every subject</option>
+                {SUBJECT_IDS.filter((id) => subjects.includes(id) || id === subject).map((id) => <option key={id} value={id}>{SUBJECTS[id]}</option>)}
+              </select>
+            </label>
+          )}
           <ChatBox onSend={handleSend} disabled={busy} initialValue={initialQuestion} placeholder={book ? "Ask a question about this book" : undefined} />
         </motion.div>
       </div>

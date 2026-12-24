@@ -1,28 +1,35 @@
 import "server-only"
 import { randomUUID } from "node:crypto"
-import { BOOK_FILE_TYPES, type BookUpload } from "@/lib/books/types"
+import { BOOK_FILE_TYPES, type BookAction, type BookUpload } from "@/lib/books/types"
 import { createSupabaseAdminClient } from "../admin"
-import type { BookStatus } from "../database.types"
+import type { BookIngestionStatus, BookStatus } from "../database.types"
 import { getSessionUser, type SessionUser } from "../session"
-import { createSupabaseServerClient } from "../supabase"
+import { asUser } from "../research/db"
 import { BOOK_BUCKET } from "./config"
 import { BookStoreError } from "./store"
 
 /** Managing the library: upload, queue, publish, remove. Used by the admin API and `pnpm books`. */
 
-/** The signed-in user if their role carries `books.manage`, else null. */
-export async function getBookManager(): Promise<SessionUser | null> {
+/** The signed-in user if their role carries `books.manage`, and whether two-step sign-in is still missing. */
+export async function getBookAccess(): Promise<{ user: SessionUser; needsMfa: boolean } | null> {
   const user = await getSessionUser()
-  if (user?.status !== "active") return null
-  const { data } = await (await createSupabaseServerClient()).from("role_permissions").select("role").eq("permission", "books.manage")
-  return data?.some((p) => user.roles.includes(p.role)) ? user : null
+  // Most people have no role at all, so they cost no question to the database.
+  if (user?.status !== "active" || !user.roles.length) return null
+  const access = await asUser<{ manage: boolean; needsMfa: boolean }>("book_manager")
+  return access.manage ? { user, needsMfa: access.needsMfa } : null
+}
+
+/** Somebody who may manage the library right now, else null. */
+export async function getBookManager(): Promise<SessionUser | null> {
+  const access = await getBookAccess()
+  return access && !access.needsMfa ? access.user : null
 }
 
 export async function listLibrary() {
   const db = createSupabaseAdminClient()
   const [books, jobs] = await Promise.all([
-    db.from("books").select("id, slug, title, author, rights, status, page_count, chunk_count, active_ingestion_id, updated_at").order("title"),
-    db.from("book_ingestions").select("id, book_id, status, file_kind, pages_total, pages_done, attempts, error, stats, created_at, updated_at").order("created_at", { ascending: false }).limit(500),
+    db.from("books").select("id, slug, title, author, rights, status, visibility, subjects, source_path, missing_since, ocr_language, force_ocr, page_count, chunk_count, active_ingestion_id, updated_at").order("title"),
+    db.from("book_ingestions").select("id, book_id, status, file_kind, file_size, file_sha256, embedding_model, pages_total, pages_done, attempts, run_after, error, stats, created_at, updated_at").order("created_at", { ascending: false }).limit(500),
   ])
   if (books.error || jobs.error) throw new BookStoreError("list", books.error ?? jobs.error)
   return books.data.map((b) => ({ ...b, ingestions: jobs.data.filter((j) => j.book_id === b.id).slice(0, 5) }))
@@ -62,9 +69,9 @@ export async function queueIngestion(bookId: string, ingestionId: string): Promi
   const { data: job, error } = await db.from("book_ingestions").select("id, storage_path").eq("id", ingestionId).eq("book_id", bookId).in("status", ["uploading", "failed"]).maybeSingle()
   if (error) throw new BookStoreError("read job", error)
   if (!job) return false
-  const uploaded = await db.storage.from(BOOK_BUCKET).exists(job.storage_path)
-  if (!uploaded.data) return false
-  const queued = await db.from("book_ingestions").update({ status: "queued", attempts: 0, error: null }).eq("id", job.id).in("status", ["uploading", "failed"]).select("id")
+  // Files of the library folder are checked by the worker, which runs where the folder is.
+  if (!job.storage_path.startsWith("library/") && !(await db.storage.from(BOOK_BUCKET).exists(job.storage_path)).data) return false
+  const queued = await db.from("book_ingestions").update({ status: "queued", attempts: 0, error: null, run_after: null }).eq("id", job.id).in("status", ["uploading", "failed"]).select("id")
   if (queued.error) throw new BookStoreError("queue", queued.error)
   return queued.data.length === 1
 }
@@ -78,13 +85,48 @@ export async function setBookStatus(bookId: string, status: BookStatus): Promise
   return data.length === 1
 }
 
+/** Queue the newest failed file of a book again. False when there is none. */
+export async function retryBook(bookId: string): Promise<boolean> {
+  const { data, error } = await createSupabaseAdminClient().from("book_ingestions").select("id, status").eq("book_id", bookId).neq("status", "uploading").order("created_at", { ascending: false }).limit(1)
+  if (error) throw new BookStoreError("read jobs", error)
+  return data[0]?.status === "failed" && queueIngestion(bookId, data[0].id)
+}
+
+/** Build a book's index again, from the pages already read or (`reread`) from the file. False when a job is waiting or there is nothing to work from. */
+export async function reprocessBook(bookId: string, reread: boolean, userId: string | null): Promise<boolean> {
+  const { data, error } = await createSupabaseAdminClient().rpc("book_reprocess", { p_book: bookId, p_reread: reread, p_user: userId })
+  if (error) throw new BookStoreError("reprocess", error)
+  return data !== null
+}
+
+export async function updateBook(bookId: string, { title, author, rights, subjects, visibility }: Omit<Extract<BookAction, { action: "details" }>, "action">): Promise<boolean> {
+  const { data, error } = await createSupabaseAdminClient().from("books").update({ title, author, rights, subjects, visibility }).eq("id", bookId).select("id")
+  if (error) throw new BookStoreError("update", error)
+  return data.length === 1
+}
+
+type Usage = { day: string; provider: string; model: string; purpose: string; calls: number; failed: number; input: number; output: number }
+export type LibraryStats = {
+  databaseBytes: number; libraryBytes: number; pages: number; passages: number; vectors: number; questionsToday: number
+  jobs: Partial<Record<BookIngestionStatus, number>>
+  lastSync: { at: string; finished: string | null; report: { file: string; outcome: string; note?: string }[] } | null
+  usage: Usage[]
+}
+export async function libraryStats(): Promise<LibraryStats> {
+  const { data, error } = await createSupabaseAdminClient().rpc("book_library_stats", {})
+  if (error) throw new BookStoreError("figures", error)
+  return data as unknown as LibraryStats
+}
+
 /** Delete a book with its files, text and search index. Conversations about it stay with their owners. */
 export async function removeBook(bookId: string): Promise<boolean> {
   const db = createSupabaseAdminClient()
   const { data: jobs, error } = await db.from("book_ingestions").select("storage_path").eq("book_id", bookId)
   if (error) throw new BookStoreError("read jobs", error)
-  if (jobs.length) {
-    const files = await db.storage.from(BOOK_BUCKET).remove(jobs.map((j) => j.storage_path))
+  // Originals in the library folder are never touched; remove the file there too, or the next sync adds the book again.
+  const uploaded = jobs.map((j) => j.storage_path).filter((p) => !p.startsWith("library/"))
+  if (uploaded.length) {
+    const files = await db.storage.from(BOOK_BUCKET).remove(uploaded)
     if (files.error) throw new BookStoreError("delete files", files.error)
   }
   const deleted = await db.from("books").delete().eq("id", bookId).select("id")
@@ -92,7 +134,7 @@ export async function removeBook(bookId: string): Promise<boolean> {
   return deleted.data.length === 1
 }
 
-export async function auditBook(actorId: string, action: "book.upload" | "book.queue" | "book.publish" | "book.unpublish" | "book.delete", bookId: string) {
+export async function auditBook(actorId: string, action: "book.upload" | "book.queue" | "book.publish" | "book.unpublish" | "book.delete" | "book.reprocess" | "book.update", bookId: string) {
   const { error } = await createSupabaseAdminClient().from("audit_logs").insert({ actor_id: actorId, action, target_type: "book", target_id: bookId })
   if (error) console.error("[books] audit entry not written", error.code)
 }

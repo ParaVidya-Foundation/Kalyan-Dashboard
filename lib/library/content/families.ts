@@ -290,7 +290,7 @@ function bhavaEntry(i: number): EntryInput {
     tags: ["house", ...h.groups],
     short: `The ${ordinal(n)} house (${h.names.split(",")[0]}): ${h.covers}.`,
     meaning: `The ${ordinal(n)} [[bhava]], called ${h.names}. It covers ${h.covers}. It is a ${list(h.groups.map((g) => GROUP_LINK[g]))} house.`,
-    application: `Judge the ${ordinal(n)} house from its lord (where it sits, its strength), the grahas in it, the aspects on it and its [[bhava-karaka|karaka]]. Count it also from the Moon ([[chandra-lagna]]) and, for its subtler matters, look at the relevant [[varga]]. [[bhavat-bhavam|Bhavat bhavam]] reads the ${ordinal(n)} from the ${ordinal(n)} as a second view of the same matters.`,
+    application: `Judge the ${ordinal(n)} house from its lord (where it sits, its strength), the grahas in it, the aspects on it and its [[bhava-karaka|karaka]]. Count it also from the Moon ([[chandra-lagna]]) and, for its subtler matters, look at the relevant [[varga]].${n > 1 ? ` By [[bhavat-bhavam|Bhavat bhavam]], look also at the ${ordinal(((2 * n - 2) % 12) + 1)} house, which is the ${ordinal(n)} from the ${ordinal(n)}.` : ""}`,
     examples: [`In an Aries-rising chart with whole-sign houses, the ${ordinal(n)} house is ${SIGNS[i].sanskrit} (${SIGNS[i].name}) and its lord is ${SIGNS[i].lord}.`],
     related: ["bhava", "lagna", ...h.groups, "bhava-karaka", ...(n > 1 ? [`house-${n - 1}`] : []), ...(n < 12 ? [`house-${n + 1}`] : [])],
     references: [
@@ -398,7 +398,7 @@ function nakshatraEntry(i: number): EntryInput {
       ["Gana", n.gana],
       ["Yoni", n.yoni],
       ["Nadi", NADI_NAMES[n.nadi]],
-      ["Padas", padas.map((p) => p.split(":")[0] + ":" + p.split(",")[1]).join(";")],
+      ["Padas", padas.map((p) => p.split(":")[0] + ":" + p.split(",")[1]).join("; ")],
     ],
   }
 }
@@ -492,6 +492,10 @@ const VARGA_CONCEPTS: EntryInput[] = [
   },
 ]
 
+/** English says "the Sun" and "the Moon" but plain "Mars"; the templates above don't know which they got. */
+const article = (t: string) => t.replace(/(?<=ruled by |lord is |Judge |wherever |, |and |of |by |with |its lord )(\[\[[a-z-]+\|)?(Sun|Moon)\b(?= |'s|\]\]|\.|,)(?! sign| in | at )/g, "the $&")
+const polish = (e: EntryInput): EntryInput => ({ ...e, short: article(e.short), meaning: article(e.meaning), application: e.application && article(e.application), examples: e.examples?.map(article) })
+
 export const FAMILY_ENTRIES: EntryInput[] = [
   ...VARGA_CONCEPTS,
   ...PLANET_IDS.map(grahaEntry),
@@ -499,4 +503,4 @@ export const FAMILY_ENTRIES: EntryInput[] = [
   ...HOUSES.map((_, i) => bhavaEntry(i)),
   ...NAKSHATRAS.map((n) => nakshatraEntry(n.index)),
   ...VARGAS.map(vargaEntry),
-]
+].map(polish)

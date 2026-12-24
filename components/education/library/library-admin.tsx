@@ -24,6 +24,8 @@ const TEMPLATE: EntryInput = {
   short: "One or two plain sentences for a beginner. No links here.",
   meaning: "What it is. Link other entries like [[lagna]] or [[house-7|the 7th house]].",
   examples: [],
+  rules: [],
+  schools: [],
   related: [],
   references: [{ source: "bphs", kind: "classical", note: "What the source says, in your own words.", checked: false }],
   facts: [],

@@ -11,20 +11,20 @@ beforeEach(() => {
 })
 
 describe("kundli draft", () => {
-  it("gives the request back once, unchanged", () => {
+  it("gives the request back once, unchanged", async () => {
     keepDraft(request)
-    expect(takeDraft()).toEqual(request)
-    expect(takeDraft()).toBeNull()
+    expect(await takeDraft()).toEqual(request)
+    expect(await takeDraft()).toBeNull()
   })
-  it("ignores and removes old, damaged or invalid drafts", () => {
+  it("ignores and removes old, damaged or invalid drafts", async () => {
     keepDraft(request, 0)
-    expect(takeDraft(60 * 60 * 1000 + 1)).toBeNull()
+    expect(await takeDraft(60 * 60 * 1000 + 1)).toBeNull()
     expect(store.size).toBe(0)
     store.set("kalyan-kundli-draft", "{oops")
-    expect(takeDraft()).toBeNull()
+    expect(await takeDraft()).toBeNull()
     expect(store.size).toBe(0)
     store.set("kalyan-kundli-draft", JSON.stringify({ request: { ...request, date: "17 March" }, at: Date.now() }))
-    expect(takeDraft()).toBeNull()
+    expect(await takeDraft()).toBeNull()
   })
   it("comes back through the email link's redirect", () => {
     expect(safeNextPath(RESUME_PATH)).toBe(RESUME_PATH)

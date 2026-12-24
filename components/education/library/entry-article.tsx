@@ -121,15 +121,18 @@ export function EntryArticle({ entry, preview = false }: { entry: Entry; preview
   }
 
   const Icon = CATEGORY_ICON[entry.category]
+  const cautionTitle = entry.status === "uncertain" ? tr("Uncertain or disputed") : tr("Keep in mind")
   const contents: [string, string][] = [
     ["meaning", tr("Meaning")],
     ...(entry.facts.length ? ([["facts", tr("At a glance")]] as [string, string][]) : []),
     ...(entry.etymology ? ([["etymology", tr("Sanskrit origin")]] as [string, string][]) : []),
     ...(entry.derivation ? ([["derivation", tr("Derivation and calculation")]] as [string, string][]) : []),
+    ...(entry.rules.length ? ([["rules", tr("Rules and conditions")]] as [string, string][]) : []),
     ...(entry.application ? ([["application", tr("In practice")]] as [string, string][]) : []),
     ...(entry.examples.length ? ([["examples", entry.examples.length > 1 ? tr("Examples") : tr("Example")]] as [string, string][]) : []),
+    ...(entry.schools.length ? ([["schools", tr("How the schools differ")]] as [string, string][]) : []),
     ...(entry.traditions ? ([["traditions", tr("Traditions and interpretations")]] as [string, string][]) : []),
-    ...(entry.caution ? ([["caution", tr("Uncertain or disputed")]] as [string, string][]) : []),
+    ...(entry.caution ? ([["caution", cautionTitle]] as [string, string][]) : []),
     ...(related.length ? ([["related", tr("Related terms")]] as [string, string][]) : []),
     ["sources", tr("Sources")],
   ]
@@ -225,6 +228,17 @@ export function EntryArticle({ entry, preview = false }: { entry: Entry; preview
             <RichText text={entry.derivation} self={entry.slug} />
           </Section>
         )}
+        {entry.rules.length > 0 && (
+          <Section id="rules" title={tr("Rules and conditions")}>
+            <ol className="list-decimal space-y-2 pl-5 marker:font-semibold marker:text-amber-600">
+              {entry.rules.map((x, i) => (
+                <li key={i} className="pl-1">
+                  <RichText text={x} self={entry.slug} className="inline" />
+                </li>
+              ))}
+            </ol>
+          </Section>
+        )}
         {entry.application && (
           <Section id="application" title={tr("In practice")}>
             <RichText text={entry.application} self={entry.slug} />
@@ -242,13 +256,27 @@ export function EntryArticle({ entry, preview = false }: { entry: Entry; preview
             <p className="text-xs text-stone-500">{tr("Examples use illustrative positions, not any real person's chart.")}</p>
           </Section>
         )}
+        {entry.schools.length > 0 && (
+          <Section id="schools" title={tr("How the schools differ")}>
+            <dl className="divide-y divide-stone-200 overflow-hidden rounded-2xl border border-stone-200 bg-white text-[15px]">
+              {entry.schools.map((s) => (
+                <div key={s.school} className="gap-4 px-4 py-3 sm:grid sm:grid-cols-[minmax(0,10rem)_minmax(0,1fr)]">
+                  <dt className="font-semibold text-stone-900">{s.school}</dt>
+                  <dd className="mt-1 text-stone-700 sm:mt-0">
+                    <RichText text={s.view} self={entry.slug} className="inline" />
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          </Section>
+        )}
         {entry.traditions && (
           <Section id="traditions" title={tr("Traditions and interpretations")}>
             <RichText text={entry.traditions} self={entry.slug} />
           </Section>
         )}
         {entry.caution && (
-          <Section id="caution" title={tr("Uncertain or disputed")} tone="caution">
+          <Section id="caution" title={cautionTitle} tone="caution">
             <RichText text={entry.caution} self={entry.slug} />
           </Section>
         )}
@@ -278,7 +306,7 @@ export function EntryArticle({ entry, preview = false }: { entry: Entry; preview
                   </div>
                   {(r.chapter || r.verse) && (
                     <p className="mt-1.5">
-                      {[r.chapter, r.verse && `verse ${r.verse}`].filter(Boolean).join(", ")}
+                      {[r.chapter, r.verse && `${/[–,]/.test(r.verse) ? "verses" : "verse"} ${r.verse}`].filter(Boolean).join(", ")}
                       {!r.checked && <span className="ml-2 rounded bg-stone-100 px-1.5 py-0.5 text-[11px] text-stone-600" title={tr("This chapter or verse number has not yet been compared with a copy of the edition named below.")}>{tr("locator not yet checked")}</span>}
                     </p>
                   )}

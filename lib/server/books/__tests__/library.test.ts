@@ -60,6 +60,8 @@ async function publish(slug: string, title: string, file: Uint8Array, fileKind: 
   const result = await runNextJob()
   if (!result?.ok) throw new Error(result?.message)
   expect((await one.POST(json({ action: "publish" }), at(bookId))).status).toBe(200)
+  // New books are for administrators only until somebody clears them.
+  expect((await one.POST(json({ action: "details", title, author: "Test Author", rights: "written for tests", subjects: [], visibility: "public" }), at(bookId))).status).toBe(200)
   return bookId as string
 }
 
@@ -70,6 +72,7 @@ beforeAll(async () => {
   for (const [name, value] of Object.entries({ ...local.env, BOOK_EMBED_PROVIDER: "ollama", OLLAMA_BASE_URL: ollama.url })) vi.stubEnv(name, value)
   ;[reader, other] = [await local.createUser("reader@kalyan.test"), await local.createUser("other@kalyan.test")]
   editor = await local.createUser("editor@kalyan.test", { role: "admin" })
+  await local.pg.exec("update public.research_settings set require_staff_mfa = false")
   lantern = await publish("lantern-primer", "The Lantern Primer", textPdf(LANTERN_BOOK), "pdf")
 }, 120_000)
 afterAll(async () => {
@@ -209,9 +212,45 @@ describe("isolation", () => {
     await signIn(editor)
     expect((await (await books.GET()).json()).books[0]).toMatchObject({ slug: "lantern-primer", status: "published", page_count: 10 })
   })
+  it("asks administrators for two-step sign-in while the site requires it", async () => {
+    const books = await import("@/app/api/admin/books/route")
+    await local.pg.exec("update public.research_settings set require_staff_mfa = true")
+    await signIn(editor)
+    expect((await books.GET()).status).toBe(404)
+    await local.pg.exec("update public.research_settings set require_staff_mfa = false")
+    expect((await books.GET()).status).toBe(200)
+  })
+  it("keeps a book that is not cleared to administrators, everywhere", async () => {
+    const one = await import("@/app/api/admin/books/[id]/route")
+    const search = await import("@/app/api/admin/books/search/route")
+    const details = (visibility: string) => json({ action: "details", title: "The Lantern Primer", author: "Test Author", rights: "written for tests", subjects: ["remedies"], visibility })
+    await signIn(editor)
+    expect((await one.POST(details("staff"), at(lantern))).status).toBe(200)
+    expect((await ask({ question: "When must the blue lantern be lit?" })).body.status).toBe("answered")
+    const found = await (await search.POST(json({ question: "When must the blue lantern be lit?", subject: "remedies" }))).json()
+    expect(found.passages[0]).toMatchObject({ title: "The Lantern Primer", chapter: "CHAPTER I: The Blue Lantern", page: expect.stringMatching(/^p\. /) })
+    expect((await (await search.POST(json({ question: "When must the blue lantern be lit?", subject: "vastu" }))).json()).passages).toEqual([])
+    await signIn(reader)
+    // Also not from the cache an administrator has filled.
+    for (const book of [undefined, "lantern-primer"]) expect((await ask({ question: "When must the blue lantern be lit?", book })).body).toMatchObject({ status: "not_available", sources: [] })
+    expect((await search.POST(json({ question: "When must the blue lantern be lit?" }))).status).toBe(404)
+    const { GET } = await import("@/app/api/books/route")
+    expect(await (await GET()).json()).toEqual({ books: [] })
+    await signIn(editor)
+    await one.POST(details("public"), at(lantern))
+    await signIn(reader)
+    expect((await ask({ question: "When must the blue lantern be lit?", subject: "remedies" })).body.status).toBe("answered")
+    const none = (await ask({ question: "When must the blue lantern be lit?", subject: "gemstones" })).body
+    expect(none).toMatchObject({ status: "not_available", sources: [] })
+    expect(none.answer).toMatch(/no books on gemstones/)
+  })
   it("lists only published books, and no text, to the public", async () => {
     const { GET } = await import("@/app/api/books/route")
-    expect(await (await GET()).json()).toEqual({ books: [{ slug: "lantern-primer", title: "The Lantern Primer", author: "Test Author", pages: 10 }] })
+    // Without a language model there is no chat, so no book can be asked.
+    expect(await (await GET()).json()).toEqual({ books: [] })
+    vi.stubEnv("BOOK_LLM_PROVIDER", "ollama")
+    expect(await (await GET()).json()).toEqual({ books: [{ slug: "lantern-primer", title: "The Lantern Primer", author: "Test Author", pages: 10, subjects: ["remedies"] }] })
+    vi.stubEnv("BOOK_LLM_PROVIDER", "")
   })
 })
 
@@ -267,6 +306,87 @@ describe("AI usage", () => {
     expect((await search("ollama/bge-m3"))[0].similarity).toBeGreaterThan(0)
     expect((await search("ollama/another-model")).map((h) => h.similarity)).toEqual(expect.arrayContaining([0]))
     vi.stubEnv("BOOK_EMBED_MODEL", "")
+  })
+})
+
+describe("Cloudflare's free allowance", () => {
+  const settings = () => {
+    for (const [name, value] of Object.entries({ BOOK_EMBED_PROVIDER: "cloudflare", BOOK_RERANK_PROVIDER: "cloudflare", CLOUDFLARE_ACCOUNT_ID: "0".repeat(32), CLOUDFLARE_AI_TOKEN: "test-token-that-is-long" })) vi.stubEnv(name, value)
+  }
+  const reset = () => {
+    for (const name of ["BOOK_RERANK_PROVIDER", "CLOUDFLARE_ACCOUNT_ID", "CLOUDFLARE_AI_TOKEN"]) vi.stubEnv(name, "")
+    vi.stubEnv("BOOK_EMBED_PROVIDER", "ollama")
+  }
+  /** Answers for Cloudflare, everything else goes to the local servers. */
+  const cloudflare = (answer: (url: string, body: { input?: string[]; contexts?: unknown[] }) => Response) => {
+    const real = globalThis.fetch
+    const calls: string[] = []
+    vi.stubGlobal("fetch", async (url: string | URL | Request, init?: RequestInit) => {
+      if (!String(url).startsWith("https://api.cloudflare.com/")) return real(url, init)
+      calls.push(String(url))
+      return answer(String(url), JSON.parse(String(init?.body)))
+    })
+    return { calls, restore: () => vi.stubGlobal("fetch", real) }
+  }
+
+  it("is never exceeded: the app stops by itself, before a call that could cost money", async () => {
+    settings()
+    const { calls, restore } = cloudflare(() => Response.json({}))
+    const { selectEmbedder } = await import("../providers")
+    await local.pg.query("insert into public.book_ai_usage (provider, model, purpose, input_tokens, output_tokens, duration_ms, outcome) values ('cloudflare', '@cf/baai/bge-m3', 'embed', 9000000, 0, 1, 'ok')")
+    await expect(selectEmbedder()!.embed(["a"], AbortSignal.timeout(5000))).rejects.toMatchObject({ kind: "quota" })
+    expect(calls).toEqual([])
+    // Yesterday's use does not count.
+    await local.pg.query("update public.book_ai_usage set created_at = now() - interval '25 hours' where provider = 'cloudflare'")
+    await expect(selectEmbedder()!.embed(["a"], AbortSignal.timeout(5000))).rejects.not.toMatchObject({ kind: "quota" })
+    expect(calls.length).toBeGreaterThan(0)
+    await local.pg.query("delete from public.book_ai_usage where provider = 'cloudflare'")
+    restore()
+    reset()
+  })
+  it("puts a book aside until the next day when it runs out, and then goes on where it stopped", async () => {
+    const { nextRun, runNextJob } = await import("../ingest/worker")
+    const { queueIngestion, removeBook, startUpload } = await import("../library")
+    const { fakeEmbedding } = await import("@/test/support/book-fakes")
+    settings()
+    const file = textPdf(LANTERN_BOOK)
+    const job = await startUpload({ slug: "patient", title: "Patient", author: "T", rights: "written for tests", fileKind: "pdf", fileSize: file.length }, null)
+    local.files.set(`book-files/${job.storagePath}`, file)
+    await queueIngestion(job.bookId, job.ingestionId)
+    let empty = true
+    const { restore } = cloudflare((_, body) => (empty ? Response.json({ errors: [{ code: 3036, message: "used up your daily free allocation" }] }, { status: 429 }) : Response.json({ data: body.input!.map((t, index) => ({ index, embedding: fakeEmbedding(t) })) })))
+    expect(await runNextJob()).toMatchObject({ ok: false })
+    const state = async () => (await local.pg.query<{ status: string; attempts: number; pages_done: number }>("select status, attempts, pages_done from public.book_ingestions where id = $1", [job.ingestionId])).rows[0]
+    expect(await state()).toEqual({ status: "queued", attempts: 0, pages_done: 10 })
+    expect((await nextRun())!.getTime()).toBeGreaterThan(Date.now())
+    expect(await runNextJob()).toBeNull()
+    empty = false
+    await local.pg.query("update public.book_ingestions set run_after = now() - interval '1 second' where id = $1", [job.ingestionId])
+    expect(await runNextJob()).toMatchObject({ ok: true })
+    expect(await state()).toMatchObject({ status: "done" })
+    await removeBook(job.bookId)
+    restore()
+    reset()
+  })
+  it("asks the reranker, and keeps the search order when it fails", async () => {
+    const { searchBooks } = await import("../knowledge")
+    const { fakeEmbedding } = await import("@/test/support/book-fakes")
+    settings()
+    let broken = false
+    let asked = 0
+    const { restore } = cloudflare((url, body) =>
+      url.includes("reranker") ? (asked++, broken ? Response.json({ errors: [{ code: 5007, message: "No such model" }] }, { status: 400 }) : Response.json({ result: { response: body.contexts!.map((_, id) => ({ id, score: id })) } })) : Response.json({ data: body.input!.map((t, index) => ({ index, embedding: fakeEmbedding(t) })) }),
+    )
+    const ask = async () => (await searchBooks({ question: "blue lantern copper bell", limit: 24 })).map((p) => p.text)
+    const mixed = await ask()
+    expect(asked).toBe(1)
+    broken = true
+    const plain = await ask()
+    expect(plain.length).toBeGreaterThan(1)
+    // How the two orders are mixed is tested in ranking.test.ts.
+    expect(mixed.toSorted()).toEqual(plain.toSorted())
+    restore()
+    reset()
   })
 })
 

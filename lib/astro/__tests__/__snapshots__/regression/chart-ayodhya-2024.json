@@ -23,7 +23,7 @@
   "sunrise": "upper-limb-refracted",
   "dashaYear": "julian",
   "houseSystem": "whole-sign",
-  "engine": "Kalyan Astro Engine 1.8.0 (astronomy-engine)"
+  "engine": "Kalyan Astro Engine 1.9.0 (astronomy-engine)"
  },
  "ascendant": {
   "longitude": 25.899810072,
@@ -5915,6 +5915,776 @@
    "source": null,
    "status": "requires-validation",
    "evidence": [],
+   "cancellation": null
+  },
+  {
+   "name": "Chatussagara",
+   "category": "other",
+   "present": false,
+   "description": "Traditionally read for fame, long life, wealth.",
+   "planets": [
+    "Jupiter",
+    "Sun"
+   ],
+   "id": "chatussagara",
+   "rule": "All four kendras (1, 4, 7, 10) occupied, counting the seven planets",
+   "source": "Three Hundred Important Combinations, no. 8",
+   "status": "checked",
+   "evidence": [
+    "Jupiter in Aries (house 1)",
+    "Sun in Capricorn (house 10)"
+   ],
+   "cancellation": null
+  },
+  {
+   "name": "Vasumathi",
+   "category": "dhana",
+   "present": false,
+   "description": "Traditionally read for wealth, independence.",
+   "planets": [
+    "Mercury",
+    "Jupiter",
+    "Venus"
+   ],
+   "id": "vasumathi",
+   "rule": "Mercury, Jupiter and Venus all in the 3rd, 6th, 10th or 11th from the Lagna, or all from the Moon",
+   "source": "Three Hundred Important Combinations, no. 9",
+   "status": "checked",
+   "evidence": [
+    "Mercury in Sagittarius (house 9)",
+    "Jupiter in Aries (house 1)",
+    "Venus in Sagittarius (house 9)"
+   ],
+   "cancellation": null
+  },
+  {
+   "name": "Rajalakshana",
+   "category": "raja",
+   "present": false,
+   "description": "Traditionally read for charm, good character, respect.",
+   "planets": [
+    "Mercury",
+    "Jupiter",
+    "Venus",
+    "Moon"
+   ],
+   "id": "rajalakshana",
+   "rule": "Jupiter, Venus, Mercury and the Moon all in kendras from the Lagna",
+   "source": "Three Hundred Important Combinations, no. 10",
+   "status": "checked",
+   "evidence": [
+    "Mercury in Sagittarius (house 9)",
+    "Jupiter in Aries (house 1)",
+    "Venus in Sagittarius (house 9)",
+    "Moon in Taurus (house 2)"
+   ],
+   "cancellation": null
+  },
+  {
+   "name": "Parvata",
+   "category": "raja",
+   "present": false,
+   "description": "Traditionally read for wealth, generosity, good humour, leadership.",
+   "planets": [
+    "Mercury",
+    "Jupiter",
+    "Venus"
+   ],
+   "id": "parvata",
+   "rule": "Mercury, Jupiter and Venus in kendras, with no malefic in the 6th or 8th",
+   "source": "Three Hundred Important Combinations, no. 14",
+   "status": "checked",
+   "evidence": [
+    "Mercury in Sagittarius (house 9)",
+    "Jupiter in Aries (house 1)",
+    "Venus in Sagittarius (house 9)"
+   ],
+   "cancellation": null
+  },
+  {
+   "name": "Kahala",
+   "category": "raja",
+   "present": false,
+   "description": "Traditionally read for courage, determination, command.",
+   "planets": [
+    "Moon",
+    "Jupiter",
+    "Mars"
+   ],
+   "id": "kahala",
+   "rule": "Lords of the 4th and 9th in kendras from each other, and the Lagna lord strong (own, exaltation or friendly sign, not combust)",
+   "source": "Three Hundred Important Combinations, no. 15",
+   "status": "requires-validation",
+   "evidence": [
+    "Moon in Taurus (house 2)",
+    "Jupiter in Aries (house 1)",
+    "Mars in Sagittarius (house 9)"
+   ],
+   "cancellation": null
+  },
+  {
+   "name": "Mahabhagya",
+   "category": "raja",
+   "present": false,
+   "description": "Traditionally read for good character, generosity, fame, long life.",
+   "planets": [
+    "Sun",
+    "Moon"
+   ],
+   "id": "mahabhagya",
+   "rule": "For a man born by day, the Lagna, Sun and Moon all in odd signs; for a woman born by night, all in even signs",
+   "source": "Phaladeepika 6.14–6.16",
+   "status": "checked",
+   "evidence": [
+    "Sun in Capricorn (house 10)",
+    "Moon in Taurus (house 2)"
+   ],
+   "cancellation": null
+  },
+  {
+   "name": "Pushkala",
+   "category": "dhana",
+   "present": false,
+   "description": "Traditionally read for wealth, pleasant speech, fame, respect.",
+   "planets": [
+    "Moon",
+    "Mars",
+    "Venus",
+    "Jupiter"
+   ],
+   "id": "pushkala",
+   "rule": "The Moon with the Lagna lord; the lord of the Moon's sign in a kendra or a friendly sign and aspecting the Lagna; a strong planet in the Lagna",
+   "source": "Three Hundred Important Combinations, no. 26",
+   "status": "requires-validation",
+   "evidence": [
+    "Moon in Taurus (house 2)",
+    "Mars in Sagittarius (house 9)",
+    "Venus in Sagittarius (house 9)",
+    "Jupiter in Aries (house 1)"
+   ],
+   "cancellation": null
+  },
+  {
+   "name": "Gauri",
+   "category": "raja",
+   "present": false,
+   "description": "Traditionally read for a respected family, land, charity.",
+   "planets": [
+    "Saturn",
+    "Mars"
+   ],
+   "id": "gauri",
+   "rule": "The lord of the navamsa held by the 10th lord is exalted in the 10th together with the Lagna lord",
+   "source": "Three Hundred Important Combinations, no. 28",
+   "status": "checked",
+   "evidence": [
+    "Saturn in Aquarius (house 11)",
+    "Mars in Sagittarius (house 9)"
+   ],
+   "cancellation": null
+  },
+  {
+   "name": "Bharathi",
+   "category": "other",
+   "present": false,
+   "description": "Traditionally read for learning, fame, love of music, religious merit.",
+   "planets": [
+    "Jupiter"
+   ],
+   "id": "bharathi",
+   "rule": "The lord of the navamsa held by the 2nd, 5th or 11th lord is exalted and joined with the 9th lord",
+   "source": "Three Hundred Important Combinations, no. 29",
+   "status": "checked",
+   "evidence": [
+    "Jupiter in Aries (house 1)"
+   ],
+   "cancellation": null
+  },
+  {
+   "name": "Kusuma",
+   "category": "raja",
+   "present": false,
+   "description": "Traditionally read for high position, helpfulness to others.",
+   "planets": [
+    "Jupiter",
+    "Moon",
+    "Sun"
+   ],
+   "id": "kusuma",
+   "rule": "Jupiter in the Lagna, the Moon in the 7th and the Sun in the 2nd",
+   "source": "Three Hundred Important Combinations, no. 30",
+   "status": "checked",
+   "evidence": [
+    "Jupiter in Aries (house 1)",
+    "Moon in Taurus (house 2)",
+    "Sun in Capricorn (house 10)"
+   ],
+   "cancellation": null
+  },
+  {
+   "name": "Chapa",
+   "category": "raja",
+   "present": false,
+   "description": "Traditionally read for care of public or other people's money, wealth.",
+   "planets": [
+    "Mars",
+    "Moon",
+    "Saturn"
+   ],
+   "id": "chapa",
+   "rule": "The Lagna lord exalted, and the lords of the 4th and 10th in each other's signs",
+   "source": "Three Hundred Important Combinations, no. 31",
+   "status": "checked",
+   "evidence": [
+    "Mars in Sagittarius (house 9)",
+    "Moon in Taurus (house 2)",
+    "Saturn in Aquarius (house 11)"
+   ],
+   "cancellation": null
+  },
+  {
+   "name": "Malika",
+   "category": "raja",
+   "present": false,
+   "description": "Traditionally read for leadership, wealth.",
+   "planets": [],
+   "id": "malika",
+   "rule": "The seven planets one in each of seven houses in a row; the house it starts from colours the result",
+   "source": "Three Hundred Important Combinations, no. 33–44",
+   "status": "checked",
+   "evidence": [],
+   "cancellation": null
+  },
+  {
+   "name": "Sankha",
+   "category": "other",
+   "present": false,
+   "description": "Traditionally read for comfort, generosity, land, long life.",
+   "planets": [
+    "Sun",
+    "Mercury",
+    "Mars"
+   ],
+   "id": "sankha",
+   "rule": "Lords of the 5th and 6th in kendras from each other, and the Lagna lord strong (own, exaltation or friendly sign, not combust)",
+   "source": "Three Hundred Important Combinations, no. 45",
+   "status": "requires-validation",
+   "evidence": [
+    "Sun in Capricorn (house 10)",
+    "Mercury in Sagittarius (house 9)",
+    "Mars in Sagittarius (house 9)"
+   ],
+   "cancellation": null
+  },
+  {
+   "name": "Bheri",
+   "category": "raja",
+   "present": false,
+   "description": "Traditionally read for good health, several sources of income, happiness.",
+   "planets": [
+    "Venus",
+    "Jupiter",
+    "Mars"
+   ],
+   "id": "bheri",
+   "rule": "Venus, Jupiter and the Lagna lord in kendras from each other, and the 9th lord strong (own, exaltation or friendly sign, not combust)",
+   "source": "Three Hundred Important Combinations, no. 46",
+   "status": "requires-validation",
+   "evidence": [
+    "Venus in Sagittarius (house 9)",
+    "Jupiter in Aries (house 1)",
+    "Mars in Sagittarius (house 9)"
+   ],
+   "cancellation": null
+  },
+  {
+   "name": "Mridanga",
+   "category": "raja",
+   "present": false,
+   "description": "Traditionally read for respect from people in power, fame, influence.",
+   "planets": [
+    "Mars"
+   ],
+   "id": "mridanga",
+   "rule": "The lord of the navamsa held by an exalted planet is in a kendra or trikona in its own, exaltation or friendly sign, and the Lagna lord is strong",
+   "source": "Three Hundred Important Combinations, no. 48",
+   "status": "requires-validation",
+   "evidence": [
+    "Mars in Sagittarius (house 9)"
+   ],
+   "cancellation": null
+  },
+  {
+   "name": "Brahma",
+   "category": "other",
+   "present": false,
+   "description": "Traditionally read for learning, respect, charity, long life.",
+   "planets": [
+    "Jupiter",
+    "Venus",
+    "Saturn",
+    "Mercury",
+    "Mars"
+   ],
+   "id": "brahma",
+   "rule": "Jupiter in a kendra from the 9th lord, Venus in a kendra from the 11th lord, and Mercury in a kendra from the lord of the Lagna or the 10th",
+   "source": "Three Hundred Important Combinations, no. 65",
+   "status": "checked",
+   "evidence": [
+    "Jupiter in Aries (house 1)",
+    "Venus in Sagittarius (house 9)",
+    "Saturn in Aquarius (house 11)",
+    "Mercury in Sagittarius (house 9)",
+    "Mars in Sagittarius (house 9)"
+   ],
+   "cancellation": null
+  },
+  {
+   "name": "Indra",
+   "category": "raja",
+   "present": false,
+   "description": "Traditionally read for courage, lasting fame.",
+   "planets": [
+    "Sun",
+    "Saturn",
+    "Moon"
+   ],
+   "id": "indra",
+   "rule": "Lords of the 5th and 11th in each other's signs, with the Moon in the 5th",
+   "source": "Three Hundred Important Combinations, no. 66",
+   "status": "checked",
+   "evidence": [
+    "Sun in Capricorn (house 10)",
+    "Saturn in Aquarius (house 11)",
+    "Moon in Taurus (house 2)"
+   ],
+   "cancellation": null
+  },
+  {
+   "name": "Ravi",
+   "category": "raja",
+   "present": false,
+   "description": "Traditionally read for learning, fame, respect from people in power.",
+   "planets": [
+    "Sun",
+    "Saturn"
+   ],
+   "id": "ravi",
+   "rule": "The Sun in the 10th, and the 10th lord with Saturn in the 3rd",
+   "source": "Three Hundred Important Combinations, no. 67",
+   "status": "checked",
+   "evidence": [
+    "Sun in Capricorn (house 10)",
+    "Saturn in Aquarius (house 11)"
+   ],
+   "cancellation": null
+  },
+  {
+   "name": "Go Yoga",
+   "category": "dhana",
+   "present": false,
+   "description": "Traditionally read for wealth, a respected family.",
+   "planets": [
+    "Jupiter",
+    "Venus",
+    "Mars"
+   ],
+   "id": "go",
+   "rule": "Jupiter in the first 13° of Sagittarius (its moolatrikona) with the 2nd lord, and the Lagna lord exalted",
+   "source": "Three Hundred Important Combinations, no. 69",
+   "status": "checked",
+   "evidence": [
+    "Jupiter in Aries (house 1)",
+    "Venus in Sagittarius (house 9)",
+    "Mars in Sagittarius (house 9)"
+   ],
+   "cancellation": null
+  },
+  {
+   "name": "Trilochana",
+   "category": "raja",
+   "present": false,
+   "description": "Traditionally read for great wealth, intelligence, success over opponents.",
+   "planets": [
+    "Sun",
+    "Moon",
+    "Mars"
+   ],
+   "id": "trilochana",
+   "rule": "The Sun, the Moon and Mars in the 5th or 9th from each other",
+   "source": "Three Hundred Important Combinations, no. 71",
+   "status": "checked",
+   "evidence": [
+    "Sun in Capricorn (house 10)",
+    "Moon in Taurus (house 2)",
+    "Mars in Sagittarius (house 9)"
+   ],
+   "cancellation": null
+  },
+  {
+   "name": "Jaya",
+   "category": "raja",
+   "present": false,
+   "description": "Traditionally read for success, happiness, long life.",
+   "planets": [
+    "Mercury",
+    "Saturn"
+   ],
+   "id": "jaya",
+   "rule": "The 6th lord debilitated and the 10th lord exalted",
+   "source": "Three Hundred Important Combinations, no. 73",
+   "status": "checked",
+   "evidence": [
+    "Mercury in Sagittarius (house 9)",
+    "Saturn in Aquarius (house 11)"
+   ],
+   "cancellation": null
+  },
+  {
+   "name": "Pasa (Nabhasa)",
+   "category": "other",
+   "present": true,
+   "description": "Traditionally read for wealth, many friends.",
+   "planets": [
+    "Sun",
+    "Moon",
+    "Mars",
+    "Mercury",
+    "Jupiter",
+    "Venus",
+    "Saturn"
+   ],
+   "id": "nabhasa-pasa",
+   "rule": "The seven planets spread over 5 signs, with no other Nabhasa yoga formed",
+   "source": "Three Hundred Important Combinations, no. 97",
+   "status": "checked",
+   "evidence": [
+    "Sun in Capricorn (house 10)",
+    "Moon in Taurus (house 2)",
+    "Mars in Sagittarius (house 9)",
+    "Mercury in Sagittarius (house 9)",
+    "Jupiter in Aries (house 1)",
+    "Venus in Sagittarius (house 9)",
+    "Saturn in Aquarius (house 11)"
+   ],
+   "cancellation": null
+  },
+  {
+   "name": "Duryoga",
+   "category": "dosha",
+   "present": false,
+   "description": "Traditionally read for effort that is slow to be rewarded, work away from home.",
+   "planets": [
+    "Saturn"
+   ],
+   "id": "duryoga",
+   "rule": "The 10th lord in the 6th, 8th or 12th",
+   "source": "Three Hundred Important Combinations, no. 107",
+   "status": "checked",
+   "evidence": [
+    "Saturn in Aquarius (house 11)"
+   ],
+   "cancellation": null
+  },
+  {
+   "name": "Daridra",
+   "category": "dosha",
+   "present": false,
+   "description": "Traditionally read for strain over money.",
+   "planets": [
+    "Saturn"
+   ],
+   "id": "daridra",
+   "rule": "The 11th lord in the 6th, 8th or 12th",
+   "source": "Three Hundred Important Combinations, no. 108",
+   "status": "checked",
+   "evidence": [
+    "Saturn in Aquarius (house 11)"
+   ],
+   "cancellation": null
+  },
+  {
+   "name": "Sareera Soukhya",
+   "category": "other",
+   "present": false,
+   "description": "Traditionally read for long life, wealth, good health.",
+   "planets": [
+    "Mars",
+    "Jupiter",
+    "Venus"
+   ],
+   "id": "sareera-soukhya",
+   "rule": "The Lagna lord, Jupiter and Venus all in kendras",
+   "source": "Three Hundred Important Combinations, no. 112",
+   "status": "checked",
+   "evidence": [
+    "Mars in Sagittarius (house 9)",
+    "Jupiter in Aries (house 1)",
+    "Venus in Sagittarius (house 9)"
+   ],
+   "cancellation": null
+  },
+  {
+   "name": "Dehapushti",
+   "category": "other",
+   "present": false,
+   "description": "Traditionally read for a well-built body, happiness, wealth.",
+   "planets": [
+    "Mars",
+    "Jupiter"
+   ],
+   "id": "dehapushti",
+   "rule": "The Lagna lord in a movable sign, aspected by Mercury, Jupiter or Venus",
+   "source": "Three Hundred Important Combinations, no. 113",
+   "status": "checked",
+   "evidence": [
+    "Mars in Sagittarius (house 9)",
+    "Jupiter in Aries (house 1)"
+   ],
+   "cancellation": null
+  },
+  {
+   "name": "Dhana (5th and 11th)",
+   "category": "dhana",
+   "present": false,
+   "description": "Traditionally read for great wealth.",
+   "planets": [
+    "Sun",
+    "Jupiter",
+    "Moon"
+   ],
+   "id": "dhana-fifth",
+   "rule": "The 5th lord in its own sign in the 5th, and its set partners in the 11th: Jupiter, Moon",
+   "source": "Three Hundred Important Combinations, no. 125",
+   "status": "checked",
+   "evidence": [
+    "Sun in Capricorn (house 10)",
+    "Jupiter in Aries (house 1)",
+    "Moon in Taurus (house 2)"
+   ],
+   "cancellation": null
+  },
+  {
+   "name": "Dhana (Lagna lord)",
+   "category": "dhana",
+   "present": false,
+   "description": "Traditionally read for great wealth.",
+   "planets": [
+    "Mars",
+    "Moon",
+    "Venus",
+    "Saturn"
+   ],
+   "id": "dhana-lagna",
+   "rule": "The Lagna lord in the Lagna, joined or aspected by its set partners: Moon, Venus, Saturn",
+   "source": "Three Hundred Important Combinations, no. 129",
+   "status": "checked",
+   "evidence": [
+    "Mars in Sagittarius (house 9)",
+    "Moon in Taurus (house 2)",
+    "Venus in Sagittarius (house 9)",
+    "Saturn in Aquarius (house 11)"
+   ],
+   "cancellation": null
+  },
+  {
+   "name": "Bahudravyarjana",
+   "category": "dhana",
+   "present": false,
+   "description": "Traditionally read for large earnings, savings.",
+   "planets": [
+    "Mars",
+    "Venus",
+    "Saturn"
+   ],
+   "id": "bahudravyarjana",
+   "rule": "The Lagna lord in the 2nd, the 2nd lord in the 11th and the 11th lord in the Lagna",
+   "source": "Three Hundred Important Combinations, no. 133",
+   "status": "checked",
+   "evidence": [
+    "Mars in Sagittarius (house 9)",
+    "Venus in Sagittarius (house 9)",
+    "Saturn in Aquarius (house 11)"
+   ],
+   "cancellation": null
+  },
+  {
+   "name": "Swaveeryaddhana",
+   "category": "dhana",
+   "present": false,
+   "description": "Traditionally read for wealth by one's own effort.",
+   "planets": [
+    "Venus"
+   ],
+   "id": "swaveeryaddhana",
+   "rule": "The 2nd lord a natural benefic (Mercury, Jupiter or Venus), in its exaltation sign or joined with an exalted planet",
+   "source": "Three Hundred Important Combinations, no. 136",
+   "status": "requires-validation",
+   "evidence": [
+    "Venus in Sagittarius (house 9)"
+   ],
+   "cancellation": null
+  },
+  {
+   "name": "Anthyavayasi Dhana",
+   "category": "dhana",
+   "present": true,
+   "description": "Traditionally read for wealth later in life.",
+   "planets": [
+    "Mars",
+    "Venus",
+    "Mercury",
+    "Jupiter"
+   ],
+   "id": "anthyavayasi-dhana",
+   "rule": "The lords of the Lagna and the 2nd together with a natural benefic, and the lord of that sign strong in the Lagna",
+   "source": "Three Hundred Important Combinations, no. 138",
+   "status": "requires-validation",
+   "evidence": [
+    "Mars in Sagittarius (house 9)",
+    "Venus in Sagittarius (house 9)",
+    "Mercury in Sagittarius (house 9)",
+    "Jupiter in Aries (house 1)"
+   ],
+   "cancellation": null
+  },
+  {
+   "name": "Balya Dhana",
+   "category": "dhana",
+   "present": false,
+   "description": "Traditionally read for wealth early in life.",
+   "planets": [
+    "Venus",
+    "Saturn",
+    "Mercury"
+   ],
+   "id": "balya-dhana",
+   "rule": "The 2nd and 10th lords together in a kendra, aspected by the lord of the navamsa held by the Lagna lord",
+   "source": "Three Hundred Important Combinations, no. 139",
+   "status": "checked",
+   "evidence": [
+    "Venus in Sagittarius (house 9)",
+    "Saturn in Aquarius (house 11)",
+    "Mercury in Sagittarius (house 9)"
+   ],
+   "cancellation": null
+  },
+  {
+   "name": "Bhratrumooladdhana",
+   "category": "dhana",
+   "present": false,
+   "description": "Traditionally read for wealth through brothers and sisters.",
+   "planets": [
+    "Mars",
+    "Venus",
+    "Jupiter"
+   ],
+   "id": "bhratru-dhana",
+   "rule": "The lords of the Lagna and the 2nd in the 3rd, aspected by a benefic",
+   "source": "Three Hundred Important Combinations, no. 140",
+   "status": "checked",
+   "evidence": [
+    "Mars in Sagittarius (house 9)",
+    "Venus in Sagittarius (house 9)",
+    "Jupiter in Aries (house 1)"
+   ],
+   "cancellation": null
+  },
+  {
+   "name": "Matrumooladdhana",
+   "category": "dhana",
+   "present": false,
+   "description": "Traditionally read for wealth through the mother or land.",
+   "planets": [
+    "Venus",
+    "Moon"
+   ],
+   "id": "matru-dhana",
+   "rule": "The 2nd lord joined or aspected by the 4th lord",
+   "source": "Three Hundred Important Combinations, no. 142",
+   "status": "checked",
+   "evidence": [
+    "Venus in Sagittarius (house 9)",
+    "Moon in Taurus (house 2)"
+   ],
+   "cancellation": null
+  },
+  {
+   "name": "Kalatramooladdhana",
+   "category": "dhana",
+   "present": false,
+   "description": "Traditionally read for wealth through marriage.",
+   "planets": [
+    "Venus",
+    "Mars"
+   ],
+   "id": "kalatra-dhana",
+   "rule": "The 2nd lord strong and joined or aspected by the 7th lord and Venus, with the Lagna lord strong",
+   "source": "Three Hundred Important Combinations, no. 145",
+   "status": "requires-validation",
+   "evidence": [
+    "Venus in Sagittarius (house 9)",
+    "Mars in Sagittarius (house 9)"
+   ],
+   "cancellation": null
+  },
+  {
+   "name": "Amaranantha Dhana",
+   "category": "dhana",
+   "present": false,
+   "description": "Traditionally read for wealth that lasts through life.",
+   "planets": [
+    "Moon",
+    "Venus",
+    "Jupiter"
+   ],
+   "id": "amaranantha-dhana",
+   "rule": "Three or more of the seven planets in the 2nd, with the 2nd lord and Jupiter in their own or exaltation signs",
+   "source": "Three Hundred Important Combinations, no. 146",
+   "status": "requires-validation",
+   "evidence": [
+    "Moon in Taurus (house 2)",
+    "Venus in Sagittarius (house 9)",
+    "Jupiter in Aries (house 1)"
+   ],
+   "cancellation": null
+  },
+  {
+   "name": "Ayatnaddhanalabha",
+   "category": "dhana",
+   "present": false,
+   "description": "Traditionally read for wealth that comes easily.",
+   "planets": [
+    "Mars",
+    "Venus"
+   ],
+   "id": "ayatna-dhana",
+   "rule": "The lords of the Lagna and the 2nd in each other's signs",
+   "source": "Three Hundred Important Combinations, no. 147",
+   "status": "checked",
+   "evidence": [
+    "Mars in Sagittarius (house 9)",
+    "Venus in Sagittarius (house 9)"
+   ],
+   "cancellation": null
+  },
+  {
+   "name": "Vagmi",
+   "category": "other",
+   "present": true,
+   "description": "Traditionally read for eloquence.",
+   "planets": [
+    "Venus",
+    "Mercury"
+   ],
+   "id": "vagmi",
+   "rule": "The 2nd lord with a natural benefic in a kendra or trikona, or exalted and joined with Jupiter",
+   "source": "Three Hundred Important Combinations, no. 158",
+   "status": "checked",
+   "evidence": [
+    "Venus in Sagittarius (house 9)",
+    "Mercury in Sagittarius (house 9)"
+   ],
    "cancellation": null
   }
  ],

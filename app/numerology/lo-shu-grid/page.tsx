@@ -1,3 +1,4 @@
+import { AskBooks } from "@/components/education/library/ask-books"
 import { LoShuView } from "@/components/numerology/lo-shu-view"
 import { pageMetadata } from "@/lib/seo"
 
@@ -9,5 +10,10 @@ export const metadata = pageMetadata({
 })
 
 export default function Page() {
-  return <LoShuView />
+  return (
+    <>
+      <LoShuView />
+      <AskBooks subject="numerology" />
+    </>
+  )
 }

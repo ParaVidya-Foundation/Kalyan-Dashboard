@@ -3,12 +3,13 @@ import { createHash, randomUUID } from "node:crypto"
 import { hostname } from "node:os"
 import { chunkPages, cleanPages, looksReadable, searchableText, searchForm, type Chunk } from "@/lib/books/text"
 import { createSupabaseAdminClient } from "../../admin"
-import type { BookIngestionRow, Json } from "../../database.types"
+import type { BookIngestionRow, BookOcrLanguage, Json } from "../../database.types"
 import { BOOK_BUCKET, bookConfig } from "../config"
 import { embedPassages } from "../embed"
 import { embedderId, ProviderError, selectEmbedder } from "../providers"
 import { BookStoreError } from "../store"
 import { openBook, UnreadableBookError } from "./document"
+import { isLibraryFile, readLibraryFile } from "./files"
 import { OCR_WORKERS, startOcr, type Ocr } from "./ocr"
 
 /**
@@ -31,7 +32,7 @@ export async function runNextJob(log: Log = () => {}): Promise<JobResult | null>
   if (claimed.error) throw new BookStoreError("claim", claimed.error)
   const job = claimed.data[0]
   if (!job) return null
-  const { data: book } = await db.from("books").select("title").eq("id", job.book_id).single()
+  const { data: book } = await db.from("books").select("title, ocr_language, force_ocr, outline").eq("id", job.book_id).single()
   const title = book?.title ?? "Unknown book"
   log(`${title}: started (attempt ${job.attempts})`)
 
@@ -44,14 +45,21 @@ export async function runNextJob(log: Log = () => {}): Promise<JobResult | null>
   }, (LEASE_SECONDS * 1000) / 4)
 
   try {
-    const message = await processJob(job, title, lost.signal, log)
+    const message = await processJob(job, { title, language: book?.ocr_language ?? "eng", forceOcr: book?.force_ocr ?? false, outline: book?.outline ?? [] }, lost.signal, log)
     return { ingestionId: job.id, title, ok: true, message }
   } catch (error) {
     const message = (error instanceof Error ? error.message : "Unknown error").slice(0, 900)
     if (!lost.signal.aborted) {
+      // A used-up daily allowance is nobody's fault: wait for the next one, and do not count the attempt.
+      const quota = error instanceof ProviderError && error.kind === "quota" && bookConfig().embed.provider === "cloudflare"
       const final = error instanceof UnreadableBookError || (error instanceof ProviderError && !error.retryable)
-      const retry = !final && job.attempts < 3
-      await db.from("book_ingestions").update({ status: retry ? "queued" : "failed", locked_until: null, error: message }).eq("id", job.id).eq("worker", worker)
+      const retry = quota || (!final && job.attempts < 3)
+      const at = quota ? nextDay() : Date.now() + 30_000 * 4 ** (job.attempts - 1)
+      await db
+        .from("book_ingestions")
+        .update({ status: retry ? "queued" : "failed", locked_until: null, error: message, run_after: retry ? new Date(at).toISOString() : null, ...(quota ? { attempts: job.attempts - 1 } : {}) })
+        .eq("id", job.id)
+        .eq("worker", worker)
     }
     return { ingestionId: job.id, title, ok: false, message }
   } finally {
@@ -59,7 +67,30 @@ export async function runNextJob(log: Log = () => {}): Promise<JobResult | null>
   }
 }
 
-async function processJob(job: BookIngestionRow, title: string, signal: AbortSignal, log: Log): Promise<string> {
+/** Free allowances start again at midnight UTC; a few minutes later is safe. */
+const nextDay = () => new Date().setUTCHours(24, 5, 0, 0)
+
+/** When the next waiting job may run, or null when nothing waits. */
+export async function nextRun(): Promise<Date | null> {
+  const { data, error } = await createSupabaseAdminClient().from("book_ingestions").select("run_after").eq("status", "queued").not("run_after", "is", null).order("run_after").limit(1)
+  if (error) throw new BookStoreError("read queue", error)
+  return data[0]?.run_after ? new Date(data[0].run_after) : null
+}
+
+async function readFile(job: BookIngestionRow): Promise<Uint8Array> {
+  if (isLibraryFile(job.storage_path)) {
+    const file = await readLibraryFile(job.storage_path)
+    if (!file) throw new UnreadableBookError("The file is not in the library folder of this computer.")
+    return new Uint8Array(file)
+  }
+  const file = await createSupabaseAdminClient().storage.from(BOOK_BUCKET).download(job.storage_path)
+  if (file.error) throw new BookStoreError("download", { message: file.error.message })
+  return new Uint8Array(await file.data.arrayBuffer())
+}
+
+type Reading = { title: string; language: BookOcrLanguage; forceOcr: boolean; outline: { page: number; title: string }[] }
+
+async function processJob(job: BookIngestionRow, { title, language, forceOcr, outline }: Reading, signal: AbortSignal, log: Log): Promise<string> {
   const db = createSupabaseAdminClient()
   const started = Date.now()
   const embedder = selectEmbedder()
@@ -67,57 +98,63 @@ async function processJob(job: BookIngestionRow, title: string, signal: AbortSig
   if (!embedder && provider !== "none") throw new ProviderError("setup", `BOOK_EMBED_PROVIDER is ${provider}, but its key or address is missing.`)
   // With BOOK_EMBED_PROVIDER=none the book is found by its words only.
   const embeddingModel = embedder ? embedderId(embedder) : "none"
-  const file = await db.storage.from(BOOK_BUCKET).download(job.storage_path)
-  if (file.error) throw new BookStoreError("download", { message: file.error.message })
-  const bytes = new Uint8Array(await file.data.arrayBuffer())
-  const sha256 = createHash("sha256").update(bytes).digest("hex")
+  const saved = new Set((await readPages(job.id)).map((p) => p.page_no))
+  // Only the search index is being rebuilt: every page is here already, so the file is not needed.
+  if (!job.pages_total || saved.size < job.pages_total) await readBook()
 
-  const document = await openBook(bytes, job.file_kind)
-  let ocr: Promise<Ocr> | undefined
-  const getOcr = () => (ocr ??= startOcr())
-  try {
-    const saved = new Set((await readPages(job.id)).map((p) => p.page_no))
-    await db.from("book_ingestions").update({ file_sha256: sha256, pages_total: document.pageCount, pages_done: saved.size }).eq("id", job.id)
-    const todo = Array.from({ length: document.pageCount }, (_, i) => i + 1).filter((n) => !saved.has(n))
-    log(`${title}: ${document.pageCount} pages, ${todo.length} to read`)
+  async function readBook() {
+    const bytes = await readFile(job)
+    const sha256 = createHash("sha256").update(bytes).digest("hex")
+    // Pages of two different files must never end up in one book.
+    if (job.file_sha256 && job.file_sha256 !== sha256) throw new UnreadableBookError("The file changed after it was queued. Sync the library again.")
+    const document = await openBook(bytes, job.file_kind)
+    let ocr: Promise<Ocr> | undefined
+    const getOcr = () => (ocr ??= startOcr(language))
+    try {
+      await db.from("book_ingestions").update({ file_sha256: sha256, file_size: bytes.length, pages_total: document.pageCount, pages_done: saved.size }).eq("id", job.id)
+      const todo = Array.from({ length: document.pageCount }, (_, i) => i + 1).filter((n) => !saved.has(n))
+      log(`${title}: ${document.pageCount} pages, ${todo.length} to read`)
 
-    const readPage = async (n: number) => {
-      const page = await document.page(n)
-      const row = { ingestion_id: job.id, page_no: n, text: withoutNul(page.text), method: "text" as "text" | "ocr", confidence: null as number | null, heading: page.heading }
-      // A page with little or scrambled text is a scan (or blank, which OCR shows too).
-      if (page.images && !looksReadable(page.text)) {
-        const engine = await getOcr()
-        const leaves = await Promise.all((await page.images()).map((image) => engine.read(image)))
-        // A form feed separates the two pages of an open book.
-        const result = { text: leaves.map((l) => l.text).join("\f"), confidence: leaves.reduce((n, l) => n + l.confidence, 0) / leaves.length }
-        if (looksReadable(result.text) || result.text.trim().length > row.text.trim().length) Object.assign(row, { text: withoutNul(result.text), method: "ocr", confidence: result.confidence })
-      }
-      const { error } = await db.from("book_pages").insert(row)
-      if (error && error.code !== "23505") throw new BookStoreError("save page", error)
-      saved.add(n)
-      if (saved.size % 25 === 0 || saved.size === document.pageCount) {
-        await db.from("book_ingestions").update({ pages_done: saved.size }).eq("id", job.id)
-        log(`${title}: read ${saved.size} of ${document.pageCount} pages`)
-      }
-    }
-    await Promise.all(
-      Array.from({ length: OCR_WORKERS + 1 }, async () => {
-        for (let n = todo.shift(); n !== undefined; n = todo.shift()) {
-          signal.throwIfAborted()
-          await readPage(n)
+      const readPage = async (n: number) => {
+        const page = await document.page(n)
+        const row = { ingestion_id: job.id, page_no: n, text: withoutNul(page.text), method: "text" as "text" | "ocr", confidence: null as number | null, heading: page.heading }
+        // A page with little or scrambled text is a scan (or blank, which OCR shows too).
+        if (page.images && (forceOcr || !looksReadable(page.text))) {
+          const engine = await getOcr()
+          const leaves = await Promise.all((await page.images()).map((image) => engine.read(image)))
+          // A form feed separates the two pages of an open book.
+          const result = { text: leaves.map((l) => l.text).join("\f"), confidence: leaves.reduce((n, l) => n + l.confidence, 0) / leaves.length }
+          if (looksReadable(result.text) || result.text.trim().length > row.text.trim().length) Object.assign(row, { text: withoutNul(result.text), method: "ocr", confidence: result.confidence })
         }
-      }),
-    )
-  } finally {
-    await document.close()
-    if (ocr) await ocr.then((o) => o.close(), () => {})
+        const { error } = await db.from("book_pages").insert(row)
+        if (error && error.code !== "23505") throw new BookStoreError("save page", error)
+        saved.add(n)
+        if (saved.size % 25 === 0 || saved.size === document.pageCount) {
+          await db.from("book_ingestions").update({ pages_done: saved.size }).eq("id", job.id)
+          log(`${title}: read ${saved.size} of ${document.pageCount} pages`)
+        }
+      }
+      await Promise.all(
+        Array.from({ length: OCR_WORKERS + 1 }, async () => {
+          for (let n = todo.shift(); n !== undefined; n = todo.shift()) {
+            signal.throwIfAborted()
+            await readPage(n)
+          }
+        }),
+      )
+    } finally {
+      await document.close()
+      if (ocr) await ocr.then((o) => o.close(), () => {})
+    }
   }
 
   const rows = await readPages(job.id)
-  const chunks = chunkPages(cleanPages(rows.map((p) => ({ no: p.page_no, text: p.text, heading: p.heading }))))
+  // A chapter list made by hand is better than anything found in the file.
+  const chapters = new Map(outline.map((o) => [o.page, o.title]))
+  const chunks = chunkPages(cleanPages(rows.map((p) => ({ no: p.page_no, text: p.text, heading: chapters.size ? (chapters.get(p.page_no) ?? null) : p.heading }))))
   if (!chunks.length) throw new UnreadableBookError("No readable text was found in this file.")
   // Page positions mean nothing in files without pages.
-  if (!document.paged) for (const c of chunks) Object.assign(c, { pageStart: null, pageEnd: null, labelStart: null, labelEnd: null, pages: [] })
+  if (job.file_kind !== "pdf") for (const c of chunks) Object.assign(c, { pageStart: null, pageEnd: null, labelStart: null, labelEnd: null, pages: [] })
 
   // Embedding may cost quota, so passages from an earlier attempt with the same model are kept.
   if (job.embedding_model !== embeddingModel) {
@@ -130,24 +167,27 @@ async function processJob(job: BookIngestionRow, title: string, signal: AbortSig
   for (let i = 0; i < missing.length; i += SAVE_BATCH) {
     signal.throwIfAborted()
     const batch = missing.slice(i, i + SAVE_BATCH)
-    const vectors = embedder ? await embedPassages(embedder, batch.map((c) => searchableText(c, title))) : []
+    const vectors = embedder ? await embedPassages(embedder, batch.map((c) => searchableText(c, title)), signal) : []
     const { data, error } = await db.rpc("book_chunks_add", { p_ingestion: job.id, p_chunks: batch.map((c, j) => toRow(c, vectors[j] ?? null)) })
     if (error || data !== batch.length) throw new BookStoreError("save passages", error)
     if ((i / SAVE_BATCH) % 5 === 4) log(`${title}: indexed ${indexed.size + i + batch.length} of ${chunks.length} passages`)
   }
 
   const scanned = rows.filter((p) => p.method === "ocr")
+  // Blank pages, pictures and charts, or scans too poor to read. Listed, so nobody has to guess.
+  const unread = rows.filter((p) => !looksReadable(p.text)).map((p) => p.page_no)
   const stats = {
     pages: rows.length,
     ocrPages: scanned.length,
     ocrConfidence: scanned.length ? Math.round(scanned.reduce((n, p) => n + (p.confidence ?? 0), 0) / scanned.length) : null,
+    unreadPages: unread.length,
     passages: chunks.length,
     withChapter: chunks.filter((c) => c.chapter).length,
     withPrintedPage: chunks.filter((c) => c.labelStart).length,
     embeddingModel,
     seconds: Math.round((Date.now() - started) / 1000),
   }
-  const done = await db.rpc("book_ingestion_activate", { p_ingestion: job.id, p_stats: stats })
+  const done = await db.rpc("book_ingestion_activate", { p_ingestion: job.id, p_stats: { ...stats, unread: unread.slice(0, 200) } })
   if (done.error) throw new BookStoreError("finish", done.error)
   return Object.entries(stats).map(([k, v]) => `${k} ${v}`).join(", ")
 }

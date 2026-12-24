@@ -2,7 +2,7 @@
 
 import Link from "next/link"
 import { ArrowRight, LibraryBig } from "lucide-react"
-import { CATEGORIES } from "@/lib/library/types"
+import { CATEGORIES } from "@/lib/library/categories"
 import { useTr } from "@/lib/i18n"
 import { CATEGORY_ICON } from "./category-icons"
 import { Term } from "./term"

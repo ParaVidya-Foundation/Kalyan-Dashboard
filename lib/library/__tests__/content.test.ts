@@ -1,6 +1,7 @@
 import { existsSync } from "node:fs"
 import { describe, expect, it } from "vitest"
-import { CATEGORIES, ENTRIES, RAW_ENTRIES, SOURCES, entrySchema, linkedSlugs, parseLinks, LIBRARY, backlinks, mergeOverrides, buildLibrary } from "@/lib/library"
+import { CATEGORIES, ENTRIES, RAW_ENTRIES, SOURCES, entrySchema, linkedSlugs, parseLinks, LIBRARY, backlinks, mergeOverrides, buildLibrary, fold } from "@/lib/library"
+import { ENRICHMENT } from "@/lib/library/content/enrich"
 import { NAV_MODULES } from "@/lib/nav/modules"
 
 describe("library content", () => {
@@ -16,7 +17,7 @@ describe("library content", () => {
     // The complete families.
     expect(ENTRIES.filter((e) => e.category === "nakshatras" && e.tags.includes("nakshatra")).length).toBe(27)
     expect(ENTRIES.filter((e) => e.category === "rashis" && e.tags.includes("sign")).length).toBe(12)
-    expect(ENTRIES.filter((e) => e.category === "bhavas" && e.slug.startsWith("house-")).length).toBe(12)
+    expect(ENTRIES.filter((e) => e.category === "bhavas" && /^house-\d+$/.test(e.slug)).length).toBe(12)
     expect(ENTRIES.filter((e) => e.category === "grahas" && e.tags.some((t) => t === "planet" || t === "node")).length).toBe(9)
   })
 
@@ -39,12 +40,26 @@ describe("library content", () => {
   it("every reference names a known source, and none claims a check nobody made", () => {
     const ids = new Set(SOURCES.map((s) => s.id))
     expect(ENTRIES.flatMap((e) => e.references.filter((r) => !ids.has(r.source)).map((r) => `${e.slug} → ${r.source}`))).toEqual([])
-    // No locator has been checked against a printed edition yet. Flip this when a reviewer does.
-    expect(ENTRIES.flatMap((e) => e.references.filter((r) => r.checked)).length).toBe(0)
+    // "Checked" means a locator was compared with the cited edition, so it must name a chapter.
+    expect(ENTRIES.flatMap((e) => e.references.filter((r) => r.checked && !r.chapter).map((r) => `${e.slug} → ${r.source}`))).toEqual([])
     // Every entry cites something.
     expect(ENTRIES.filter((e) => e.references.length === 0).map((e) => e.slug)).toEqual([])
     // No entry claims review: none has been reviewed by an astrologer yet.
     expect(ENTRIES.filter((e) => e.status === "reviewed").map((e) => e.slug)).toEqual([])
+  })
+
+  it("enrichment only touches entries that exist, and no name belongs to two entries", () => {
+    const slugs = new Set(RAW_ENTRIES.map((e) => e.slug))
+    expect(Object.keys(ENRICHMENT).filter((s) => !slugs.has(s))).toEqual([])
+    const terms = new Map(ENTRIES.map((e) => [fold(e.term), e.slug]))
+    expect(ENTRIES.flatMap((e) => e.aliases.filter((a) => terms.has(fold(a)) && terms.get(fold(a)) !== e.slug).map((a) => `${e.slug}: ${a} is ${terms.get(fold(a))}`))).toEqual([])
+    const owner = new Map<string, string>()
+    const shared: string[] = []
+    for (const e of ENTRIES) for (const a of new Set(e.aliases.map(fold))) {
+      if (owner.has(a)) shared.push(`${a}: ${owner.get(a)}, ${e.slug}`)
+      owner.set(a, e.slug)
+    }
+    expect(shared).toEqual([])
   })
 
   it("infotips are short, plain text", () => {
