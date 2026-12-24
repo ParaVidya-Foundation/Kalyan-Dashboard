@@ -20,8 +20,12 @@ const at = (local: string, zone = "Asia/Kolkata") => new Date(instant(local.slic
 const text = (n: { data: { lines?: any[]; tz: string; date?: string } }) => (n.data.lines ?? []).map((l) => writeText(l, n.data.tz, undefined, undefined, n.data.date))
 
 describe("what is planned", () => {
-  it("nothing without a place, and nothing personal without birth details", () => {
-    expect(plan(who({}, null), "2027-06-22T20:00:00Z")).toEqual([])
+  it("the calendar of New Delhi without a place, and nothing personal without birth details", () => {
+    const general = plan(who({}, null), "2027-06-22T20:00:00Z")
+    expect(general.map((n) => n.key)).toEqual(plan(who({ place }, null), "2027-06-22T20:00:00Z").map((n) => n.key))
+    const summary = general.find((n) => n.kind === "cal_summary")!
+    expect(summary.data.place).toBe("New Delhi, India")
+    expect(summary.data.lines!.at(-1)!.k).toBe("Times are for New Delhi until you choose where you live.")
     const kinds = new Set(plan(who({ place }, null), "2027-06-22T20:00:00Z").map((n) => n.kind))
     expect([...kinds].sort()).toEqual(["cal_summary", "own_transit"])
     const [transit] = plan(who({ place }, null), "2027-06-22T20:00:00Z").filter((n) => n.kind === "own_transit")

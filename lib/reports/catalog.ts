@@ -3,7 +3,7 @@ export const REPORT_KINDS = ["full", "career", "wealth", "health", "marriage", "
 export type ReportKind = (typeof REPORT_KINDS)[number]
 export const isReportKind = (x: unknown): x is ReportKind => REPORT_KINDS.includes(x as ReportKind)
 /** Raised whenever the wording or the rules of the reports change. */
-export const REPORTS_VERSION = "1.0"
+export const REPORTS_VERSION = "1.1"
 
 export type ReportInfo = { id: ReportKind; name: string; summary: string; includes: string[] }
 export const REPORTS: ReportInfo[] = [

@@ -9,6 +9,9 @@ interface EduSearchBoxProps {
   buttonText?: string;
   redirectTo?: string;
   enableRealtimeSearch?: boolean;
+  /** The button then opens this chat with the text as its question; Enter only searches. */
+  chatPath?: string;
+  onEnter?: () => void;
 }
 
 const EduSearchBox: React.FC<EduSearchBoxProps> = ({
@@ -17,6 +20,8 @@ const EduSearchBox: React.FC<EduSearchBoxProps> = ({
   buttonText = "Start with AI",
   redirectTo = "/education/chat",
   enableRealtimeSearch = false,
+  chatPath,
+  onEnter,
 }) => {
   const [value, setValue] = useState("");
   const router = useRouter();
@@ -38,6 +43,7 @@ const EduSearchBox: React.FC<EduSearchBoxProps> = ({
     e.preventDefault();
     const query = value.trim();
     if (!query) return;
+    onEnter?.();
     if (onSearch && !enableRealtimeSearch) onSearch(query);
     if (redirectTo) {
       router.push(`${redirectTo}?q=${encodeURIComponent(query)}`);
@@ -75,7 +81,8 @@ const EduSearchBox: React.FC<EduSearchBoxProps> = ({
 
       {/* Animated Gradient Button */}
       <button
-        type="submit"
+        type={chatPath ? "button" : "submit"}
+        onClick={chatPath ? () => router.push(value.trim() ? `${chatPath}?q=${encodeURIComponent(value.trim())}` : chatPath) : undefined}
         className="relative inline-flex shrink-0 items-center gap-2 overflow-hidden rounded-xl bg-gradient-to-r from-blue-500 via-purple-500 to-pink-500 px-4 py-3 text-sm font-semibold text-white shadow-md transition-all hover:scale-[1.02] sm:px-6 sm:py-3 sm:text-base"
       >
         {/* Gradient Animation Layer */}

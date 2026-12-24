@@ -91,3 +91,22 @@ export function splitText(text: string, max = 1300): string[] {
   }
   return parts
 }
+
+/** Cut a poem into parts of at most `max` characters, at the end of a line and if possible of a sentence. */
+export function splitVerse(text: string, max = 1300): string[] {
+  const parts: string[] = []
+  let lines: string[] = []
+  let size = 0
+  for (const line of text.split("\n")) {
+    if (size + line.length + 1 > max && lines.length) {
+      const stop = lines.findLastIndex((l) => /[.!?]["'’”)\]]*$/.test(l))
+      const keep = stop >= lines.length / 2 ? stop + 1 : lines.length
+      parts.push(lines.slice(0, keep).join("\n"))
+      lines = lines.slice(keep)
+      size = lines.reduce((n, l) => n + l.length + 1, 0)
+    }
+    lines.push(line)
+    size += line.length + 1
+  }
+  return lines.length ? [...parts, lines.join("\n")] : parts
+}

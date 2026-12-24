@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, useTransition, type FormEvent, type ReactN
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { ArrowLeft, ArrowRight, Compass, GraduationCap, Loader2, ScrollText, Sparkles } from "lucide-react"
-import { type BirthDraft, ExperienceField, InterestsField, WhenFields, WhereFields, birthDraftFrom, whenErrors, whereErrors } from "@/components/account/profile-fields"
+import { type BirthDraft, ExperienceField, InterestsField, WhenFields, HomeField, WhereFields, birthDraftFrom, whenErrors, whereErrors } from "@/components/account/profile-fields"
 import { useFocusFirstError } from "@/components/account/parts"
 import { useAuth } from "@/components/auth/auth-provider"
 import { Field, FormMessage } from "@/components/auth/form-parts"
@@ -15,7 +15,8 @@ import { change, showcaseBirth } from "@/lib/connect/actions"
 import { BIRTH_AUDIENCES, BIRTH_PARTS, BODIES, PROFILE_AUDIENCES, type BirthAudience, type BirthInput, type BirthPart, type Kind, type ProfileAudience } from "@/lib/connect/types"
 import { PERSONAS, type Persona, type ProfileDetails } from "@/lib/account/details"
 import { finishOnboardingAction, saveDetailsAction, saveOwnBirthAction } from "@/lib/account/profile-actions"
-import type { BirthChart } from "@/lib/astro/types"
+import { saveHomePlace } from "@/lib/notices/actions"
+import type { BirthChart, BirthPlace } from "@/lib/astro/types"
 import type { Account } from "@/lib/server/account"
 import { useKundliStore, useStoreHydrated } from "@/lib/store"
 import { cn } from "@/lib/utils"
@@ -37,6 +38,8 @@ const COPY: Record<(typeof STEPS)[number], { title: string; why: string }> = {
   showcase: { title: "Would you like to showcase your astrology details on your profile?", why: "Optional. Your saved charts are never shown on their own. Each detail has its own setting, everything starts private, and you can take it back at any time." },
   interests: { title: "A little about your interests", why: "These go on your private profile. You can change them whenever you like." },
 }
+/** The step for the place, for somebody who leaves their birth details for later. */
+const HOME = { title: "Where do you live?", why: "Sunrise, the Panchang and your notifications follow your place. Only you see it, and you can change it in the settings." }
 const PERSONA_ICONS: Record<Persona, typeof Compass> = { student: GraduationCap, enthusiast: Sparkles, professional: ScrollText, other: Compass }
 
 /** Errors shown beside their field; any other goes above the buttons. */
@@ -45,13 +48,13 @@ const SHOWN = ["name", "last", "username", "date", "time", "place"]
 const offline = (): AccountResult => ({ ok: false, message: "Couldn't reach the server. Check your connection and try again." })
 
 /** Start at the first thing not answered yet, so leaving halfway never means starting over. */
-function firstOpenStep(account: Account, details: ProfileDetails): Step {
+function firstOpenStep(account: Account, details: ProfileDetails, home: BirthPlace | null): Step {
   if (!details.persona) return "name"
-  return account.charts?.some((c) => c.isSelf) ? "interests" : "when"
+  return home || account.charts?.some((c) => c.isSelf) ? "interests" : "when"
 }
 
-/** Short first-run setup. Each step saves on its own; everything but the name can be skipped. */
-export function Onboarding({ account, details, next }: { account: Account; details: ProfileDetails; next: string }) {
+/** Short first-run setup. Each step saves on its own; everything but the name and a place (of birth, or where they live) can be skipped. */
+export function Onboarding({ account, details, home, next }: { account: Account; details: ProfileDetails; home: BirthPlace | null; next: string }) {
   const tr = useTr()
   const router = useRouter()
   const { refresh } = useAuth()
@@ -59,7 +62,7 @@ export function Onboarding({ account, details, next }: { account: Account; detai
   const openChart = useKundliStore((s) => s.openAccountChart)
   const own = account.charts?.find((c) => c.isSelf)
 
-  const [step, setStep] = useState<Step>(() => firstOpenStep(account, details))
+  const [step, setStep] = useState<Step>(() => firstOpenStep(account, details, home))
   const [parts, setParts] = useState(() => splitName(account.name))
   const name = joinName(parts)
   // The username they chose at sign-up, or was made from their name; a placeholder gives way to a suggestion.
@@ -67,6 +70,10 @@ export function Onboarding({ account, details, next }: { account: Account; detai
   const { username, status, ideas, setUsername } = useUsername(parts, ownUsername)
   const [persona, setPersona] = useState(details.persona)
   const [birth, setBirth] = useState<BirthDraft>(() => birthDraftFrom(own))
+  // Without birth details, the place asked for is the one they live in.
+  const [living, setLiving] = useState(false)
+  const [place, setPlace] = useState(home)
+  const [placed, setPlaced] = useState(!!home || !!own)
   const [experience, setExperience] = useState(details.experience)
   const [interests, setInterests] = useState(details.interests)
   const [chart, setChart] = useState<BirthChart | null>(null)
@@ -135,7 +142,16 @@ export function Onboarding({ account, details, next }: { account: Account; detai
     if (step === "persona") return persona ? save(() => saveDetailsAction({ persona }), "when") : go("when")
     if (step === "when") {
       const fieldErrors = whenErrors(birth)
-      return Object.keys(fieldErrors).length ? setResult({ ok: false, fieldErrors }) : go("where")
+      return Object.keys(fieldErrors).length ? setResult({ ok: false, fieldErrors }) : (setLiving(false), go("where"))
+    }
+    if (step === "where" && living) {
+      if (!place) return setResult({ ok: false, fieldErrors: { place: "Choose your town or city from the list." } })
+      return save(async () => {
+        const r = await saveHomePlace(place)
+        if (!r.ok) return { ok: false, message: r.message }
+        setPlaced(true)
+        return { ok: true }
+      }, "interests")
     }
     if (step === "where") {
       const fieldErrors = whereErrors(birth)
@@ -150,6 +166,7 @@ export function Onboarding({ account, details, next }: { account: Account; detai
         }
         openChart(r.chart, account.id)
         setChart(r.chart)
+        setPlaced(true)
         go("showcase")
       })
     }
@@ -168,7 +185,7 @@ export function Onboarding({ account, details, next }: { account: Account; detai
     })
   }
 
-  const skip = step === "persona" ? () => go("when") : step === "when" || step === "where" || step === "showcase" ? () => go("interests") : step === "interests" ? () => start(finish) : null
+  const skip = step === "persona" ? () => go("when") : step === "when" ? () => (setLiving(true), go("where")) : step === "showcase" ? () => go("interests") : step === "interests" ? () => start(finish) : null
   const moon = chart?.planets.find((p) => p.id === "Moon")
   const errors = result?.fieldErrors
 
@@ -200,7 +217,7 @@ export function Onboarding({ account, details, next }: { account: Account; detai
                   {tr("Step {value} of {count}", { value: index + 1, count: STEPS.length })}
                 </p>
               </div>
-              {(step !== "name" || splitName(account.name).last) && (
+              {placed && (step !== "name" || splitName(account.name).last) && (
                 <button type="button" onClick={leave} disabled={pending} className="rounded-full px-3 py-2 text-stone-600 underline-offset-4 hover:text-stone-900 hover:underline">
                   {tr("Finish later")}
                 </button>
@@ -215,9 +232,9 @@ export function Onboarding({ account, details, next }: { account: Account; detai
           ) : (
             <form onSubmit={submit} noValidate>
               <h1 ref={heading} tabIndex={-1} className="text-balance font-playfair text-4xl leading-tight text-stone-900 outline-none sm:text-5xl">
-                {tr(COPY[step].title)}
+                {tr((step === "where" && living ? HOME : COPY[step]).title)}
               </h1>
-              <p className="mt-4 max-w-prose text-base leading-relaxed text-stone-600">{tr(COPY[step].why)}</p>
+              <p className="mt-4 max-w-prose text-base leading-relaxed text-stone-600">{tr((step === "where" && living ? HOME : COPY[step]).why)}</p>
 
               <div className="mt-8 space-y-7">
                 {step === "name" && (
@@ -227,6 +244,7 @@ export function Onboarding({ account, details, next }: { account: Account; detai
                       <Field label="Last name" name="lastName" autoComplete="family-name" maxLength={40} className="h-12 text-base" value={parts.last} onChange={(e) => setParts({ ...parts, last: e.target.value })} error={errors?.last} />
                     </div>
                     <Field label="Middle name (optional)" name="middleName" autoComplete="additional-name" maxLength={40} className="h-12 text-base" value={parts.middle} onChange={(e) => setParts({ ...parts, middle: e.target.value })} />
+                    <Field label="Email" name="email" type="email" value={account.email ?? ""} readOnly className="h-12 bg-stone-100 text-base text-stone-600" hint={tr("The address you sign in with. Only you see it.")} />
                     {account.username && (
                       <div className="space-y-1.5">
                         <Field label="Username" name="username" autoComplete="off" autoCapitalize="none" spellCheck={false} maxLength={30} className="h-12 text-base" value={username} onChange={(e) => (setUsername(e.target.value.toLowerCase()), setResult(null))} error={errors?.username}
@@ -238,7 +256,8 @@ export function Onboarding({ account, details, next }: { account: Account; detai
                 )}
                 {step === "persona" && <PersonaCards value={persona} onChange={setPersona} />}
                 {step === "when" && <WhenFields value={birth} onChange={(p) => setBirth((b) => ({ ...b, ...p }))} errors={errors} />}
-                {step === "where" && <WhereFields value={birth} onChange={(p) => setBirth((b) => ({ ...b, ...p }))} errors={errors} />}
+                {step === "where" && living && <HomeField value={place} onChange={setPlace} error={errors?.place} />}
+                {step === "where" && !living && <WhereFields value={birth} onChange={(p) => setBirth((b) => ({ ...b, ...p }))} errors={errors} />}
                 {step === "showcase" && <Showcase value={show} onChange={setShow} audience={audience} onAudience={setAudience} />}
                 {step === "interests" && (
                   <>
@@ -256,7 +275,7 @@ export function Onboarding({ account, details, next }: { account: Account; detai
               <div className="mt-9 flex flex-wrap items-center gap-x-5 gap-y-3">
                 <Button type="submit" disabled={pending} className="h-12 rounded-full bg-yellow-500 px-8 text-base text-gray-900 hover:bg-yellow-400 max-sm:w-full">
                   {pending ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : null}
-                  {step === "where" ? (pending ? tr("Calculating…") : tr("Create my chart")) : step === "interests" ? tr("Finish") : step === "showcase" && !show ? tr("No, keep them private") : tr("Continue")}
+                  {step === "where" && !living ? (pending ? tr("Calculating…") : tr("Create my chart")) : step === "interests" ? tr("Finish") : step === "showcase" && !show ? tr("No, keep them private") : tr("Continue")}
                   {!pending && <ArrowRight className="h-4 w-4" aria-hidden />}
                 </Button>
                 {skip && (

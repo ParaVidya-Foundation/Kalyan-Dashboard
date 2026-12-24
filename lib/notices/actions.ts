@@ -2,7 +2,9 @@
 
 import { after } from "next/server"
 import type { ChangeResult } from "@/lib/research/types"
-import { planMine } from "@/lib/server/notices"
+import { placeSchema } from "@/lib/astro/schema"
+import type { BirthPlace } from "@/lib/astro/types"
+import { getNoticeCentre, planMine } from "@/lib/server/notices"
 import { asUser, ResearchError } from "@/lib/server/research/db"
 import { z } from "zod"
 import { reminderSchema, settingsSchema, type NoticeSettings, type ReminderInput } from "./types"
@@ -25,6 +27,15 @@ export async function saveNoticeSettings(input: NoticeSettings): Promise<ChangeR
     await asUser("notices_settings_save", { p: parsed.data })
     after(() => planMine().catch((e) => console.error("[notices] plan", e instanceof Error ? e.message : "failed")))
   })
+}
+
+/** Where somebody lives, from the welcome steps. Their other choices stay as they are. */
+export async function saveHomePlace(input: BirthPlace): Promise<ChangeResult> {
+  const place = placeSchema.safeParse(input)
+  if (!place.success) return { ok: false, message: "Choose your town or city from the list." }
+  const centre = await getNoticeCentre().catch(() => null)
+  if (!centre) return { ok: false, message: "Something went wrong. Please try again." }
+  return saveNoticeSettings({ ...centre.settings, place: place.data })
 }
 
 export async function saveReminder(input: ReminderInput): Promise<ChangeResult> {

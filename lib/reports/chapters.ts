@@ -115,7 +115,8 @@ function birth(c: Ctx): Part {
   const { input, meta, panchang: p } = c.chart
   const tz = input.place.timezone
   const moon = c.by.Moon
-  const nak = NAKSHATRAS[p.nakshatra.index]
+  // The Panchang counts the stars from 1.
+  const nak = NAKSHATRAS[p.nakshatra.index - 1]
   const offset = `${meta.utcOffsetMinutes < 0 ? "-" : "+"}${Math.floor(Math.abs(meta.utcOffsetMinutes) / 60)}:${String(Math.round(Math.abs(meta.utcOffsetMinutes) % 60)).padStart(2, "0")}`
   return {
     chapter: {

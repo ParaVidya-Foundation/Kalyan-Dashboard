@@ -14,7 +14,8 @@ export async function evaluate(questions: EvalQuestion[], { model, ...deps }: Re
   const lines: string[] = []
   const count = { search: 0, first: 0, found: 0, refusals: 0, refused: 0, asked: 0, failed: 0, answered: 0, quotes: 0, exact: 0, mixed: 0 }
   for (const q of questions) {
-    const scope = { question: q.question, works: [], schools: [], languages: [] }
+    // On the site every question is asked to one scripture.
+    const scope = { question: q.question, works: [q.work ?? "bhagavad-gita"], schools: [], languages: [] }
     if (q.verses) {
       const { hits, focus } = await findPassages(scope, null, deps)
       const places = focus.length ? focus.map((f) => [f.verse]) : hits.map((h) => h.verses)

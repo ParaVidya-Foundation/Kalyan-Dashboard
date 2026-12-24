@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server"
 import { jsonError } from "@/lib/api-helpers"
+import { verseTotal } from "@/lib/scripture/refs"
 import { readCatalogue } from "@/lib/server/scripture/store"
 
 export const runtime = "nodejs"
@@ -11,7 +12,7 @@ export async function GET() {
     const { works, editions } = await readCatalogue()
     const loaded = works.flatMap((w) => {
       const mine = editions.filter((e) => e.work === w.slug)
-      return mine.length ? [{ slug: w.slug, title: w.title, titleSa: w.titleSa, chapters: w.chapters.length, verses: w.chapters.reduce((a, b) => a + b, 0), editions: mine.length }] : []
+      return mine.length ? [{ slug: w.slug, title: w.title, titleSa: w.titleSa, chapters: w.chapters.length, verses: verseTotal(w.chapters), editions: mine.length }] : []
     })
     return NextResponse.json({ works: loaded }, { headers: { "Cache-Control": "public, max-age=60, s-maxage=300" } })
   } catch (error) {

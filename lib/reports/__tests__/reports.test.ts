@@ -1,56 +1,22 @@
 import { execFileSync } from "node:child_process"
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs"
 import { PDFDocument, PDFName, PDFRawStream } from "pdf-lib"
-import { getDocument } from "pdfjs-dist/legacy/build/pdf.mjs"
 import { describe, expect, it, vi } from "vitest"
 import { computeBirthChart } from "@/lib/astro/chart"
-import { compatibility } from "@/lib/astro/compatibility"
-import { PLANET_IDS } from "@/lib/astro/constants"
-import { ashtakoota } from "@/lib/astro/matching"
-import { computePredictions } from "@/lib/astro/prediction/engine"
-import { computeTransits, computeVarshaphala } from "@/lib/astro/predictive"
-import type { BirthInput } from "@/lib/astro/types"
+import { NAKSHATRAS, PLANET_IDS } from "@/lib/astro/constants"
 import { BUILT_IN } from "@/lib/numerology/content"
 import { plain } from "@/lib/numerology/pdf"
 import { buildReport } from "@/lib/numerology/report"
-import type { MatchResponse } from "@/lib/services/matching-service"
-import { buildDoc, type ReportData } from "../build"
-import { isTurned, REPORT_KINDS, REPORTS, type ReportKind } from "../catalog"
+import { buildDoc } from "../build"
+import { REPORT_KINDS, REPORTS, type ReportKind } from "../catalog"
 import { faultsOf, MAX_BYTES } from "../check"
 import type { Block, ReportDoc } from "../doc"
 import { drawReport, loadReportAssets, type ReportAssets } from "../pdf"
 import { AILMENTS, IN_HOUSE, LORD_PERIOD, PERIOD, STONES } from "../texts"
+import { ASSETS, DATA, dataFor, file, open, PEOPLE, person } from "./people"
 
-/** All people here are made up. Set REPORTS_OUT to a folder to keep the PDFs and look at them. */
-const NOW = new Date("2026-12-24T06:00:00Z")
-const PUNE = { name: "Pune, Maharashtra, India", latitude: 18.5204, longitude: 73.8567, timezone: "Asia/Kolkata" }
-const person = (name: string, date: string, time: string, over: Partial<BirthInput> = {}): BirthInput => ({ name, gender: "female", date, time, place: PUNE, ...over }) as BirthInput
-const PEOPLE = [
-  person("Example Person", "1988-06-23", "14:20"),
-  person("Second Example", "1971-11-02", "04:05", { gender: "male" }),
-  person("आशा", "2003-02-14", "21:47", { place: { name: "Tromsø", latitude: 69.6496, longitude: 18.956, timezone: "Europe/Oslo" } }),
-  person("Old Example", "1932-01-30", "11:11"),
-]
-function dataFor(input: BirthInput, other = PEOPLE[1]): ReportData {
-  const chart = computeBirthChart(input)
-  const partner = computeBirthChart(other)
-  const moon = (c: typeof chart) => c.planets.find((p) => p.id === "Moon")!
-  const who = (c: typeof chart) => ({ name: c.input.name, ascendant: c.ascendant.signName, moonSign: moon(c).signName, nakshatra: moon(c).nakshatra, pada: moon(c).pada, manglik: c.manglik })
-  const [man, woman] = isTurned(input, other) ? [partner, chart] : [chart, partner]
-  const points = ashtakoota({ moonLon: moon(man).longitude }, { moonLon: moon(woman).longitude })
-  return {
-    chart, now: NOW, partner,
-    transits: computeTransits(chart, NOW),
-    predictions: computePredictions(chart, { from: NOW, to: new Date("2046-12-24T06:00:00Z") }),
-    year: computeVarshaphala(chart, 2026),
-    numbers: buildReport(input.date, "with-driver-conductor", BUILT_IN),
-    match: { boy: who(man), girl: who(woman), match: points, analysis: compatibility(man, woman, points), manglik: { boy: false, girl: false, compatible: true, note: "Neither chart has Mangal dosha from the Lagna or the Moon." } } as MatchResponse,
-  }
-}
-const DATA = PEOPLE.map((p) => dataFor(p))
-const file = (name: string) => new Uint8Array(readFileSync(`public/${name}`))
-const ASSETS: ReportAssets = { body: file("fonts/report/inter-regular.ttf"), bold: file("fonts/report/inter-semibold.ttf"), serif: file("fonts/report/lora-semibold.ttf"), logo: file("fonts/report/logo-small.png"), cover: file("images/report-cover.jpg"), scripts: { devanagari: file("fonts/report/noto-devanagari.ttf") } }
-const open = (bytes: Uint8Array) => getDocument({ data: bytes.slice(), verbosity: 0 }).promise
+/** Set REPORTS_OUT to a folder to keep the PDFs and look at them. */
+
 
 const blocks = (d: ReportDoc) => d.chapters.flatMap((c) => c.blocks)
 const readings = (d: ReportDoc) => blocks(d).filter((b): b is Extract<Block, { type: "reading" }> => b.type === "reading")
@@ -111,6 +77,23 @@ describe("the reports", () => {
     for (const p of [a, b]) expect(pages(first).find((x) => x.includes(p.name))).toContain(computeBirthChart(p).ascendant.signName)
     expect(first.chapters.filter((c) => c.id !== "summary").map((c) => c.title)).toEqual(turned.chapters.filter((c) => c.id !== "summary").map((c) => c.title))
   })
+  it("give the birth star its own deity, gana and yoni, for all 27 stars", () => {
+    const seen = new Map<string, string[]>()
+    for (let half = 0; half < 62; half++) {
+      const born = person("Star Example", `1990-01-${String(Math.floor(half / 2) + 1).padStart(2, "0")}`, half % 2 ? "12:30" : "00:30")
+      if (seen.has(computeBirthChart(born).panchang.nakshatra.name)) continue
+      const data = dataFor(born)
+      const text = JSON.stringify(buildDoc(["full"], data))
+      const fact = (name: string) => new RegExp(`\\["${name}","([^"]+)"`).exec(text)?.[1] ?? ""
+      seen.set(data.chart.panchang.nakshatra.name, [fact("Deity"), fact("Gana"), fact("Yoni")])
+    }
+    expect(seen.size).toBe(27)
+    for (const [star, facts] of seen) {
+      const own = NAKSHATRAS.find((n) => n.name === star)!
+      expect(facts, star).toEqual([own.deity, own.gana, own.yoni])
+    }
+  })
+
   it("join several kinds without repeating a chapter", () => {
     const doc = buildDoc(["career", "wealth", "gemstone"], DATA[0])
     const ids = doc.chapters.map((c) => c.id)

@@ -68,7 +68,7 @@ test("reports are made, previewed, downloaded and kept in a private history", as
   })
 
   await test.step("the preview", async () => {
-    await panel.getByRole("button", { name: "Preview" }).click()
+    await panel.getByRole("listitem").getByRole("button", { name: "Preview" }).click()
     const dialog = p.getByRole("dialog")
     await expect(dialog.getByRole("img", { name: "Page 1", exact: true })).toHaveClass(/opacity-100/, { timeout: 30_000 })
     await shot(p, "preview")
@@ -79,6 +79,24 @@ test("reports are made, previewed, downloaded and kept in a private history", as
     expect(await dialog.locator("canvas").count()).toBeLessThan(9)
     await dialog.getByRole("button", { name: "Close" }).click()
     await expect(dialog).toBeHidden()
+  })
+
+  await test.step("another language: preview first, then create", async () => {
+    await panel.getByLabel("Report language").selectOption("hi-IN")
+    await panel.getByRole("button", { name: "Preview" }).first().click()
+    const dialog = p.getByRole("dialog")
+    await expect(dialog.getByRole("button", { name: /^ग्रह/ }).first()).toBeVisible({ timeout: 60_000 })
+    await shot(p, "preview-hindi")
+    // A preview saves nothing.
+    expect(sent).toHaveLength(1)
+    await dialog.getByLabel("Report language").selectOption("ta-IN")
+    await expect(dialog.getByRole("button", { name: /^கிரக/ }).first()).toBeVisible({ timeout: 60_000 })
+    await dialog.getByRole("button", { name: "Create report" }).click()
+    await expect(dialog).toBeHidden()
+    const file = await download(p, () => panel.getByRole("button", { name: "Download" }).click({ timeout: 60_000 }))
+    expect(file.name).toBe("Kalyan-Full-Astrology-Report-Ana-Example-Tamil.pdf")
+    expect(sent).toHaveLength(2)
+    await panel.getByLabel("Report language").selectOption("en")
   })
 
   await test.step("two reports, as separate files", async () => {
@@ -96,13 +114,13 @@ test("reports are made, previewed, downloaded and kept in a private history", as
   await test.step("the history", async () => {
     await p.reload()
     const history = p.getByRole("region", { name: "Report history" })
-    await expect(history.getByRole("listitem")).toHaveCount(3)
+    await expect(history.getByRole("listitem")).toHaveCount(4)
     const again = await download(p, () => history.getByRole("button", { name: "Download: Career Report" }).click())
     expect(again.name).toBe("Kalyan-Career-Report-Ana-Example.pdf")
     expect((await PDFDocument.load(again.bytes)).getPageCount()).toBeGreaterThan(5)
     await history.getByRole("button", { name: "Delete: Career Report" }).click()
     await history.getByRole("button", { name: "Delete", exact: true }).click()
-    await expect(history.getByRole("listitem")).toHaveCount(2)
+    await expect(history.getByRole("listitem")).toHaveCount(3)
     await shot(p, "history", true)
   })
 

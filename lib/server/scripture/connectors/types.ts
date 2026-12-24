@@ -8,6 +8,8 @@ export type SourcePassage = {
   /** Where each printed page begins in `content`, if the source has pages. */
   pages?: { at: number; page: string }[]
   content: string
+  /** A poem: its lines are kept when it is cut into parts. */
+  verse?: boolean
 }
 
 export type SourceLink = { verse: string; toWork: string; toVerse: string; basis: string }
@@ -19,5 +21,10 @@ export type SourceResult = {
 }
 
 /** A file at a fixed version. A changed file is refused, so that a text never changes unnoticed. */
-export type SourceFile = { url: string; sha256: string }
+export type SourceFile = {
+  url: string
+  sha256: string
+  /** Leaves only the text itself, for files whose frame changes although the text does not. The fingerprint is of the result. */
+  clean?: (raw: string) => string
+}
 export type ReadFile = (file: SourceFile) => Promise<string>

@@ -194,6 +194,10 @@ const nextConfig = {
       // The perfume store moved to its own site.
       { source: "/store/perfume", destination: "https://anandrasa.com", permanent: true },
       { source: "/store/perfume/:path*", destination: "https://anandrasa.com", permanent: true },
+      // Each scripture is asked from the book list now.
+      { source: "/scripture/:work/:chapter(\\d+)", destination: "/education/scriptures/:work/:chapter", permanent: false },
+      { source: "/scripture", destination: "/education/Books", permanent: false },
+      { source: "/scripture/library", destination: "/education/Books", permanent: false },
       // The stages of the learning path moved out of the public test pages. Topic is the open quiz.
       { source: "/education/test/Roadmap/:stage((?!Topic$)[^/]+)", destination: "/your-test/:stage", permanent: true },
       // Everyone has one profile now (docs/connect.md).

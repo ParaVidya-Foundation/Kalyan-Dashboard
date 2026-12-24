@@ -14,13 +14,15 @@ interface EduHeroSectionProps {
   searchPlaceholder?: string;
   searchButton?: string;
   onSearchChange?: (query: string) => void;
+  /** Where the button asks AI. Enter then only searches. */
+  chatPath?: string;
+  onEnter?: () => void;
+  /** Said under the search box, such as how much was found. */
+  note?: string;
 }
 
-const EduHeroSection: React.FC<EduHeroSectionProps> = ({ title, highlight, subtitle, searchPath, searchPlaceholder, searchButton, onSearchChange }) => {
+const EduHeroSection: React.FC<EduHeroSectionProps> = ({ title, highlight, subtitle, searchPath, searchPlaceholder, searchButton, onSearchChange, chatPath, onEnter, note }) => {
   const handleSearchSubmit = (value: string) => {
-    if (process.env.NODE_ENV === "development") {
-      console.log("Search value:", value);
-    }
     if (onSearchChange) {
       onSearchChange(value);
     }
@@ -85,7 +87,8 @@ const EduHeroSection: React.FC<EduHeroSectionProps> = ({ title, highlight, subti
 
         {/* Search box */}
         <div className="mx-auto mt-10 max-w-2xl">
-          <EduSearchBox onSearch={handleSearchSubmit} enableRealtimeSearch={!searchPath} redirectTo={searchPath ?? ""} placeholder={searchPlaceholder} buttonText={searchButton} />
+          <EduSearchBox onSearch={handleSearchSubmit} enableRealtimeSearch={!searchPath} redirectTo={searchPath ?? ""} placeholder={searchPlaceholder} buttonText={searchButton} chatPath={chatPath} onEnter={onEnter} />
+          {note !== undefined && <p role="status" className="mt-3 min-h-6 text-sm font-medium text-gray-700">{note}</p>}
         </div>
       </div>
     </section>

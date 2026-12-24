@@ -110,6 +110,22 @@ export function WhenFields({ value, onChange, errors }: BirthProps) {
 
 const GENDERS = { female: "Female", male: "Male", other: "Prefer not to say" } as const
 
+/** Where somebody lives, when their place of birth isn't known yet. */
+export function HomeField({ value, onChange, error }: { value: BirthPlace | null; onChange: (place: BirthPlace | null) => void; error?: string }) {
+  const tr = useTr()
+  const id = useId()
+  return (
+    <div className="space-y-5">
+      <div className="space-y-1.5 [&_input]:h-12 [&_input]:bg-white [&_input]:text-base">
+        <Label htmlFor={id}>{tr("Your town or city")}</Label>
+        <PlaceSearch id={id} invalid={!!error} noMatch="No match. Try a nearby larger town." value={value} onChange={onChange} placeholder="Start typing your town or city" />
+        {error ? <p role="alert" className="text-xs text-red-600">{tr(error)}</p> : <p className="text-xs text-stone-600">{tr("Can't find it? The nearest larger town works.")}</p>}
+      </div>
+      <TermsNote />
+    </div>
+  )
+}
+
 export function WhereFields({ value, onChange, errors }: BirthProps) {
   const tr = useTr()
   const id = useId()

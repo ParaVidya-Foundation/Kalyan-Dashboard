@@ -1,4 +1,5 @@
 import type { BirthChart, BirthInput, ChartOptions } from "@/lib/astro/types"
+import type { Locale } from "@/lib/i18n/config"
 import { buildReport } from "@/lib/numerology/report"
 import { chartService } from "@/lib/services/chart-service"
 import { request } from "@/lib/services/http"
@@ -6,13 +7,17 @@ import { matchingService } from "@/lib/services/matching-service"
 import { predictiveService } from "@/lib/services/predictive-service"
 import type { ReportData } from "./chapters"
 import { isTurned, type ReportKind } from "./catalog"
+import type { ReportDoc } from "./doc"
 
 /** What a report is made from. Kept in the history, so that the same report can be made again. */
 export type ReportOrder = { kinds: ReportKind[]; input: BirthInput; options?: ChartOptions; partner?: BirthInput | null }
 /** One line of the history. `current` is false when the rules or the engine have changed since. */
 export type MadeReport = Omit<ReportOrder, "partner"> & { id: string; partner: BirthInput | null; pages: number; madeAt: string; current: boolean }
-/** `checked` is false when this browser could not run the check; a file that fails it is never handed out. */
-export type FinishedReport = { bytes: Uint8Array; pages: number; checked: boolean; fileName: string; order: ReportOrder; at: Date }
+/**
+ * `checked` is false when this browser could not run the check; a file that fails it is never handed out. `doc` is the report as it
+ * was written, in English: another language is made from it without calculating again. `untranslated` counts texts that stayed English.
+ */
+export type FinishedReport = { bytes: Uint8Array; pages: number; checked: boolean; fileName: string; order: ReportOrder; at: Date; locale: Locale; untranslated: number; doc: ReportDoc }
 export type Stage = "chart" | "readings" | "pages" | "check" | "done"
 export type Progress = { stage: Stage; share: number }
 
@@ -72,20 +77,28 @@ async function check(bytes: Uint8Array, pages: number, chapters: number, onProgr
 /** Accents go, letters of every script stay. */
 const slug = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").normalize("NFC").replace(/[^\p{L}\p{M}\p{N}\s_-]/gu, "").trim().replace(/[\s_-]+/g, "-").slice(0, 60)
 
-/** Makes the PDF here in the browser. The file is not sent anywhere. */
-export async function makeReport(order: ReportOrder, { now = new Date(), chart = null, onProgress, signal }: { now?: Date; chart?: BirthChart | null; onProgress?: (p: Progress) => void; signal?: AbortSignal } = {}): Promise<FinishedReport> {
+/** The languages a report has been made in already, for as long as the report itself is kept. */
+const versions = new WeakMap<ReportDoc, Map<Locale, FinishedReport>>()
+
+type Making = { now?: Date; chart?: BirthChart | null; locale?: Locale; /** The same report, made before: only its language changes. */ from?: FinishedReport; onProgress?: (p: Progress) => void; signal?: AbortSignal }
+/** Makes the PDF here in the browser. The file is not sent anywhere, and neither is its text for the translation. */
+export async function makeReport(order: ReportOrder, { from, now = from?.at ?? new Date(), chart = null, locale = "en", onProgress, signal }: Making = {}): Promise<FinishedReport> {
+  const ready = from && versions.get(from.doc)?.get(locale)
+  if (ready) return ready
   const stop = () => signal?.throwIfAborted()
   onProgress?.({ stage: "chart", share: 0.05 })
   // The designer is large, so it is loaded only when somebody makes a report.
-  const [{ buildDoc, NEEDS }, { drawReport, loadReportAssets }] = await Promise.all([import("./build"), import("./pdf")])
+  const [{ buildDoc, NEEDS }, { drawReport, loadReportAssets }, words] = await Promise.all([import("./build"), import("./pdf"), locale === "en" ? null : import("./language").then(async (m) => (await m.loadReportLanguage(locale), m))])
   stop()
-  const art = loadReportAssets([order.input, order.partner].map((x) => (x ? `${x.name} ${x.place.name}` : "")).join(" "))
+  const names = [order.input, order.partner].flatMap((x) => (x ? [x.name, x.place.name] : []))
+  const art = loadReportAssets(names.join(" "), locale === "en" ? undefined : words?.SCRIPT_OF[locale])
   // A failed font is reported below, after the calculation.
   art.catch(() => undefined)
-  const data = await collect(order, now, chart, new Set(order.kinds.flatMap((k) => NEEDS[k])))
+  const original = from?.doc ?? buildDoc(order.kinds, await collect(order, now, chart, new Set(order.kinds.flatMap((k) => NEEDS[k]))))
   stop()
   onProgress?.({ stage: "readings", share: 0.4 })
-  const doc = buildDoc(order.kinds, data)
+  const { doc, language, untranslated } = words && locale !== "en" ? words.translateReport(original, locale, names) : { doc: original, language: undefined, untranslated: [] }
+  if (untranslated.length) console.warn("Report texts without a translation:", untranslated.length, untranslated.slice(0, 5))
   const assets = await art
   stop()
   let paused = performance.now()
@@ -99,15 +112,19 @@ export async function makeReport(order: ReportOrder, { now = new Date(), chart =
       await new Promise((r) => setTimeout(r))
       paused = performance.now()
     }
-  })
+  }, language)
   const checked = await check(bytes, pages, doc.chapters.length, async (share) => {
     stop()
     onProgress?.({ stage: "check", share: 0.8 + share * 0.2 })
   })
   stop()
   onProgress?.({ stage: "done", share: 1 })
-  const fileName = `${["Kalyan", slug(doc.title), slug(order.input.name)].filter(Boolean).join("-")}.pdf`
-  return { bytes, pages, checked, fileName, order, at: now }
+  // The file keeps its English name, which every device can store, and says the language.
+  const spoken = locale === "en" ? "" : (new Intl.DisplayNames(["en"], { type: "language" }).of(locale.split("-")[0]) ?? locale)
+  const fileName = `${["Kalyan", slug(original.title), slug(order.input.name), slug(spoken)].filter(Boolean).join("-")}.pdf`
+  const file: FinishedReport = { bytes, pages, checked, fileName, order, at: now, locale, untranslated: untranslated.length, doc: original }
+  versions.set(original, (versions.get(original) ?? new Map()).set(locale, file))
+  return file
 }
 
 const PATH = "/api/reports"
