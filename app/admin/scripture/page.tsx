@@ -25,8 +25,8 @@ export default async function AdminScripturePage() {
     )
   return (
     <div className={MAIN}>
-      <Heading title="Scriptures" action={<Link href="/scripture" className={btn("plain")}>Open Scripture AI</Link>}>
-        The texts behind Scripture AI: who wrote them, whether they may be shown, and how they were loaded.
+      <Heading title="Scriptures" action={<Link href="/education/Books" className={btn("plain")}>Open the book list</Link>}>
+        The texts behind the scripture chats: who wrote them, whether they may be shown, and how they were loaded.
       </Heading>
       <ScriptureDesk initial={await readCatalogue(true)} ai={{ answers: !!selectModel(), meaning: !!selectEmbedder() }} />
     </div>

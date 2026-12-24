@@ -27,5 +27,5 @@ export const SCHOOL_NAMES: Record<School, RegExp> = {
 /** Schools named in a text. */
 export const schoolsIn = (text: string): School[] => SCHOOL_IDS.filter((id) => SCHOOL_NAMES[id].test(text))
 
-export const KINDS = { text: "Original scripture", translation: "Translation", commentary: "Traditional commentary" } as const
+export const KINDS = { text: "Original scripture", translation: "Translation", commentary: "Commentary" } as const
 export const LANGUAGES = { sa: "Sanskrit", en: "English", hi: "Hindi" } as const

@@ -1,10 +1,9 @@
+import { NEW_DELHI } from "@/lib/astro/default-place"
 import { create } from "zustand"
 import { persist } from "zustand/middleware"
 import type { BirthPlace } from "./astro/types"
 import { getLocale } from "@/lib/i18n/store"
 import { intlTag } from "@/lib/i18n/translate"
-
-const NEW_DELHI: BirthPlace = { name: "New Delhi, India", latitude: 28.63576, longitude: 77.22445, timezone: "Asia/Kolkata" }
 
 /** Place and date shared by the Panchang and Muhurta pages. The place is remembered; the date starts at today. */
 export const useDayStore = create<{ place: BirthPlace; date: string | null; setPlace: (p: BirthPlace) => void; setDate: (d: string | null) => void }>()(

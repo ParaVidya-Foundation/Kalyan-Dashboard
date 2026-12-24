@@ -55,7 +55,7 @@ function Notices({ centre }: { centre: NoticeCentre }) {
   return (
     <>
       <Group title="Place and time" desc="Sunrise, Tithis and good hours depend on the place." state={state}>
-        <Row label="Your place" desc={place ? tr(s.place ? "{place}, {zone}" : "{place}, {zone}. This is your place of birth: choose where you live now, if it is another one.", { place: place.name, zone: place.timezone }) : "Choose where you live, so that calendar notices can be worked out."}>
+        <Row label="Your place" desc={place ? tr(s.place ? "{place}, {zone}" : "{place}, {zone}. This is your place of birth: choose where you live now, if it is another one.", { place: place.name, zone: place.timezone }) : "Times are for New Delhi until you choose where you live."}>
           <div className="w-full sm:w-60"><PlaceSearch value={s.place} onChange={(p) => (p || s.place) && put({ place: p })} placeholder="Search for a city" /></div>
         </Row>
         <ToggleRow label="Daily summary" desc="Everything about the day in one notice. Without it you hear of festivals and special days only." checked={s.summary} disabled={busy} onChange={(summary) => put({ summary })} />

@@ -31,8 +31,8 @@ void i18n.init({
   interpolation: { prefix: "{", suffix: "}", escapeValue: false, skipOnVariables: true },
 })
 
-type Template = { key: string; names: string[]; re: RegExp; weight: number; head: string }
-type Index = { dict: Dictionary; lower: Map<string, string>; templates: Template[]; cache: Map<string, string | null> }
+type Template = { key: string; names: string[]; re: RegExp; weight: number; head: string; tail: boolean; counts: boolean[] }
+type Index = { dict: Dictionary; lower: Map<string, string>; templates: Template[]; strict: boolean; cache: Map<string, string | null> }
 const indexes = new Map<Locale, Index>()
 
 const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
@@ -40,7 +40,11 @@ const HOLE = /\{(\w+)\}/g
 /** Values put in as they are: people's and places' names. */
 const VERBATIM = /^(name|place|raw)/
 
-export function addDictionary(locale: Locale, dict: Dictionary) {
+/**
+ * `strict` is for long texts of many sentences (the PDF reports). A value may then not run on into the next sentence, a full stop
+ * after the last value stays at the end, and {n} and the numbers of houses stand for numbers only.
+ */
+export function addDictionary(locale: Locale, dict: Dictionary, strict = false) {
   i18n.addResourceBundle(locale, NS, dict, true, true)
   const templates: Template[] = []
   const lower = new Map<string, string>()
@@ -62,13 +66,16 @@ export function addDictionary(locale: Locale, dict: Dictionary) {
       .join("")
     // A name fits any text, so a pattern such as "{name} to {name2}" would match every sentence with "to" in it.
     if (names.some((n) => VERBATIM.test(n)) && key.replace(HOLE, "").length < 8) continue
-    templates.push({ key, names, re: new RegExp(`^${body}$`, "s"), weight: key.replace(HOLE, "").length, head: key.split("{")[0] })
+    // "lord of {h}", "house {m}" and "the {k} house": without this, "lord of 6: Jupiter" reads as the lord of "6: Jupiter".
+    const counts = names.map((n) => n === "n" || new RegExp(`\\b(?:lord of (?:the )?|house )\\{${n}\\}(?! [Ll]agna)|\\{${n}\\} house\\b`, "i").test(key))
+    templates.push({ key, names, counts, re: new RegExp(`^${body}$`, "s"), weight: key.replace(HOLE, "").length, head: key.split("{")[0], tail: key.endsWith("}") && dict[key].endsWith(key.slice(key.lastIndexOf("{"))) })
   }
   templates.sort((a, b) => b.weight - a.weight)
-  indexes.set(locale, { dict, lower, templates, cache: new Map() })
+  indexes.set(locale, { dict, lower, templates, strict, cache: new Map() })
 }
 
 export const hasDictionary = (locale: Locale) => locale === "en" || indexes.has(locale)
+export const dictionaryOf = (locale: Locale): Dictionary => indexes.get(locale)?.dict ?? {}
 
 const missed = new Set<string>()
 /** English text shown to readers of another language because the catalogue lacks it (for the tests and the browser checks). */
@@ -81,6 +88,12 @@ const ORDINAL = /^(\d+)(?:st|nd|rd|th)$/
 const NEUTRAL = /^(?:[^A-Za-z]|\b(?:D\d+|A\d+|AM|PM|UTC|GMT|LMT|KP|AI|ID|PDF|JSON|R)\b)*$/
 
 const PLANET = /^(?:Sun|Moon|Mars|Mercury|Jupiter|Venus|Saturn|Rahu|Ketu)$/
+
+/** "8th", "1st, 5th and 9th", "15.1-5, 8.12 and 8.18" */
+const COUNT = /^[+-]?\d[\d.-]*(?:st|nd|rd|th)?(?:(?:, | and )\d[\d.-]*(?:st|nd|rd|th)?)*$/
+/** The end of a sentence inside a value. In brackets, "a, b; c, d" is a list. */
+const BREAK = /[.?!;]\s/
+const FULL_STOP = /[.?!]\s/
 
 /** Splits at the commas outside brackets. */
 function splitOutside(text: string): string[] {
@@ -133,18 +146,34 @@ function build(locale: Locale, ix: Index, text: string, depth: number): string |
     const m = t.re.exec(text)
     if (!m) continue
     const values: Params = {}
+    let stop = ""
+    if (ix.strict && !t.tail) {
+      if (m.slice(1).some((v, i) => (t.key.includes(`({${t.names[i]}})`) ? FULL_STOP : BREAK).test(v))) continue
+      if (t.key.endsWith("}") && m[m.length - 1].endsWith(".")) (m[m.length - 1] = m[m.length - 1].slice(0, -1)), (stop = ix.dict["."] ?? ".")
+    }
+    if (ix.strict && t.tail && /^\d[\d.-]*\.$/.test(m[m.length - 1])) (m[m.length - 1] = m[m.length - 1].slice(0, -1)), (stop = ix.dict["."] ?? ".")
+    if (ix.strict && t.counts.some((count, i) => count && !COUNT.test(m[i + 1]))) continue
     const known = t.names.every((name, i) => {
       const value = VERBATIM.test(name) ? m[i + 1] : rebuild(locale, ix, m[i + 1], depth + 1)
       values[name] = value
       return value !== null
     })
-    if (known) return fill(locale, t.key, values)
+    if (known) return fill(locale, t.key, values) + stop
   }
 
   const join = (parts: string[], glue: string) => {
     if (parts.length < 2) return null
     const done = parts.map((p) => rebuild(locale, ix, p, depth + 1))
     return done.every((p) => p !== null) ? done.join(glue) : null
+  }
+  /** "initiative and self-expression and imagination and expression": the "and" that joins two known texts. */
+  const pairs = () => {
+    if (!ix.strict) return null
+    for (let i = text.indexOf(" and "); i >= 0; i = text.indexOf(" and ", i + 1)) {
+      const both = join([text.slice(0, i), text.slice(i + 5)], ` ${ix.dict["and"] ?? "&"} `)
+      if (both) return both
+    }
+    return null
   }
   const sentences = join(text.split(/(?<=[.?!])\s+(?=[A-Z0-9"“×])/), " ")
   if (sentences) return sentences
@@ -160,7 +189,7 @@ function build(locale: Locale, ix: Index, text: string, depth: number): string |
   // "Venus Capricorn", "Krittika 3", "Leo 25°53'": a planet in a sign, a nakshatra and its pada, a position.
   const pair = /^(.+) (\d[\d.°′″'"]*|[A-Z][a-z]+)$/.exec(text)
   if (pair && look(ix, pair[1]) && (/\d/.test(pair[2]) || (PLANET.test(pair[1]) && look(ix, pair[2])))) return `${look(ix, pair[1])} ${look(ix, pair[2]) ?? pair[2]}`
-  return join(text.split("; "), "; ") ?? join(text.split(/ · /), " · ") ?? join(text.split(/ – /), " – ") ?? join(text.split(/ — /), " — ") ?? join(splitOutside(text), ", ") ?? join(text.split(" and "), ` ${ix.dict["and"] ?? "&"} `) ?? join(text.split(": "), ": ") ?? join(text.split(" / "), " / ") ?? join(text.split("/"), "/")
+  return join(text.split("; "), "; ") ?? join(text.split(/ · /), " · ") ?? join(text.split(/ – /), " – ") ?? join(text.split(/ — /), " — ") ?? join(splitOutside(text), ", ") ?? join(text.split(" and "), ` ${ix.dict["and"] ?? "&"} `) ?? pairs() ?? join(text.split(": "), ": ") ?? join(text.split(" / "), " / ") ?? join(text.split("/"), "/")
 }
 
 function fill(locale: Locale, key: string, params: Params): string {
@@ -186,6 +215,6 @@ export function translate(locale: Locale, text: string, params?: Params): string
 }
 
 /** Dates and numbers keep the digits 0–9 in every language, as the charts and tables do. */
-export const intlTag = (locale: Locale, english = "en-IN") => (locale === "en" ? english : `${locale}-u-nu-latn`)
+export const intlTag = (locale: Locale, english = "en-IN") => (locale === "en" ? english : `${locale.replace(/-x-.*/, "")}-u-nu-latn`)
 
 const formatDate = (locale: Locale, date: Date) => new Intl.DateTimeFormat(intlTag(locale), { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }).format(date)

@@ -1,12 +1,11 @@
 # Scripture AI
 
-Answers questions about Hindu scriptures from texts whose verses, translators and licences are known. Stage 1 holds the Bhagavad Gita. The plan for the other texts is in [scripture-ai-proposal.md](scripture-ai-proposal.md); the public page `/scripture/library` lists every planned text with what is missing.
+Answers questions about Hindu scriptures from texts whose verses, translators and licences are known. Ten texts can be asked; all 52 are listed on `/education/Books`, and "Ask AI" appears by itself on those with a public edition in the database. The plan for the others is in [scripture-ai-proposal.md](scripture-ai-proposal.md); `gap` in the catalogue says what each still lacks.
 
 | Page | For |
 | --- | --- |
-| `/scripture` | Questions, with history and saved answers (sign-in needed to ask) |
-| `/scripture/library` | Catalogue, editions, gaps, sources and licences |
-| `/scripture/bhagavad-gita/2` | Reading a chapter; commentaries open under each verse. Works without AI |
+| `/education/chat?scripture=bhagavad-gita` | Opened from the Scriptures list on `/education/Books`. Questions, with history and saved answers (sign-in needed to ask) |
+| `/education/scriptures/bhagavad-gita/2` | Reading a chapter; commentaries open under each verse. Works without AI |
 | `/admin/scripture` | Rights, import notes, who may see an edition, search test. Needs `books.manage` and two-step sign-in |
 
 ## What an answer consists of
@@ -22,6 +21,19 @@ A verse number that does not exist, or a text that is not loaded, is answered by
 The check proves that a quotation is real and comes from the named school. It cannot prove that the paragraph interprets it well. That is what the benchmark and human review are for.
 
 ## Texts
+
+| Work | What can be asked |
+| --- | --- |
+| Bhagavad Gita | Sanskrit, Swarupananda 1909, Shankara's commentary 1901 |
+| Isha, Kena, Katha Upanishad | Müller 1879/1884, comments by Paramananda 1919 |
+| Prashna, Mundaka, Chandogya Upanishad | Müller 1879/1884 |
+| Yoga Sutras | Sanskrit, Vivekananda 1896 (without 4.16), comments by Johnston 1912 |
+| Brahma Sutras | Thibaut 1890/1904, commentaries of Ramanuja (whole) and Shankara (1.1 to 2.2 only) |
+| Ramayana of Valmiki | Griffith 1870-1874, books 1 to 6, some cantos left out by him |
+
+The translators all died before 1941, and the English books come from Project Gutenberg and English Wikisource.
+
+Numbers: a work counts verses in one step (Isha 5), two (Gita 2.47) or three (Chandogya 6.8.7); `chapters` in the catalogue records the shape, and a book whose verses come out differently is refused. The Brahma Sutras use Ramanuja's count. Shankara's comments keep his own numbers and are placed at the sutra with the same words; nine have no counterpart there and stand with the one before.
 
 `lib/server/scripture/catalog.ts` lists sources, works and editions. Each edition names its files by address and SHA-256; a file that changed at its source is refused. To add a text, add an entry (and a reader in `connectors/` for a new format), then run:
 
@@ -49,8 +61,16 @@ Measured on 2026-12-24 with Cloudflare (gemma-4-26b, bge-m3, reranker mixed with
 
 The checks prove that quotations are genuine, not that every explanation is right; no scholar has reviewed the answers.
 
+Measured on 2026-12-24 for the nine texts added after the Gita, 24 questions:
+
+- Right verse in the first ten: 20 of 21; first: 15 of 21. The miss is `ramayana-3` (Jatayu's fight), found at place 22.
+- Answered: 21 of 21. Refused when the texts hold no answer: 3 of 3.
+- Quotations identical to the source: 49 of 49; schools mixed: 0.
+
+Two small changes came after this measurement (authors without a school, and an empty "not found" line). They have unit tests; the repeat with the model stopped because the day's free Cloudflare allowance was used up.
+
 ## Setup
 
 It uses the AI settings, limits, answer cache and free-allowance guard of Book AI Chat ([book-chat.md](book-chat.md)). Order for going live: back up, apply `20270106100000_book_library_sync.sql` and then `20270108100000_scripture.sql`, deploy, run `pnpm scripture sync`. The code needs the second migration: without it Book AI Chat cannot open old conversations.
 
-The Gita takes about 15 MB without vectors and an estimated 25 MB with them. The free Supabase plan has 500 MB for everything.
+The local test database, with all ten scriptures and the 15 books, takes 198 MB, 97 MB of it for the books. The free Supabase plan has 500 MB for everything.

@@ -5,6 +5,7 @@ import { MSG } from "@/lib/auth/messages"
 import { fieldErrorsOf } from "@/lib/auth/schemas"
 import { ChartInputError, computeBirthChart } from "@/lib/astro/chart"
 import type { BirthChart, BirthInput, ChartOptions } from "@/lib/astro/types"
+import { getNoticeCentre } from "@/lib/server/notices"
 import { getSessionUser } from "@/lib/server/session"
 import { deleteAccountChart, deleteBirthData, markOnboarded, recordBirthConsent, saveAccountChart, saveDetails } from "@/lib/server/profile-data"
 import type { AccountResult } from "./actions"
@@ -68,6 +69,13 @@ export async function deleteBirthDataAction(): Promise<AccountResult> {
   return (await deleteBirthData()) ? { ok: true, message: "Your birth data was deleted from your account." } : { ok: false, message: "That couldn't be deleted. Please try again." }
 }
 
+/** The welcome steps end only with an email address and a place: of birth, or where the person lives. */
 export async function finishOnboardingAction(): Promise<AccountResult> {
+  const user = await getSessionUser().catch(() => null)
+  if (!user) return { ok: false, message: MSG.sessionExpired }
+  if (!user.email) return { ok: false, message: "Add your email address in the settings first." }
+  // When this can't be read right now, nobody is held up.
+  const centre = await getNoticeCentre().catch(() => null)
+  if (centre && !centre.settings.place && !centre.birthPlace) return { ok: false, message: "Choose your town or city first." }
   return (await markOnboarded()) ? { ok: true } : { ok: false, message: FAILED }
 }

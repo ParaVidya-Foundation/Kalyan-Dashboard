@@ -3,7 +3,7 @@ import { createHash, randomUUID } from "node:crypto"
 import { mkdir, readFile, writeFile } from "node:fs/promises"
 import path from "node:path"
 import { setTimeout as wait } from "node:timers/promises"
-import { scriptureSearchForm, soundsOf, splitText, toIast } from "@/lib/scripture/sanskrit"
+import { scriptureSearchForm, soundsOf, splitText, splitVerse, toIast } from "@/lib/scripture/sanskrit"
 import { createSupabaseAdminClient } from "../admin"
 import { embedPassages } from "../books/embed"
 import { embedderId, ProviderError, selectEmbedder } from "../books/providers"
@@ -22,7 +22,7 @@ const MAX_FILE = 64 * 1024 * 1024
  */
 export function fileReader(folder: string): ReadFile {
   const open = new Map<string, Promise<string>>()
-  const read = async ({ url, sha256 }: SourceFile) => {
+  const read = async ({ url, sha256, clean }: SourceFile) => {
     const place = path.join(folder, sha256)
     const kept = await readFile(place).catch(() => null)
     if (kept && fingerprint(kept) === sha256) return kept.toString("utf8")
@@ -30,8 +30,9 @@ export function fileReader(folder: string): ReadFile {
       try {
         const response = await fetch(url, { signal: AbortSignal.timeout(120_000), headers: { "user-agent": "scripture-import/1.0" } })
         if (!response.ok) throw Object.assign(new Error(`${url} answered ${response.status}`), { again: response.status === 429 || response.status >= 500 })
-        const bytes = Buffer.from(await response.arrayBuffer())
-        if (bytes.length > MAX_FILE) throw Object.assign(new Error(`${url} is larger than expected`), { again: false })
+        const raw = Buffer.from(await response.arrayBuffer())
+        if (raw.length > MAX_FILE) throw Object.assign(new Error(`${url} is larger than expected`), { again: false })
+        const bytes = clean ? Buffer.from(clean(raw.toString("utf8"))) : raw
         if (fingerprint(bytes) !== sha256) throw Object.assign(new Error(`${url} has changed since it was checked. Look at the new file, then update its fingerprint in the catalogue.`), { again: false })
         await mkdir(folder, { recursive: true })
         await writeFile(place, bytes)
@@ -59,7 +60,7 @@ export function toRows(edition: Pick<Edition, "kind" | "language">, passages: So
   for (const p of passages) {
     if (seen.has(p.address)) throw new Error(`${p.address} appears twice`)
     seen.add(p.address)
-    const parts = edition.kind === "text" ? [p.content] : splitText(p.content)
+    const parts = edition.kind === "text" ? [p.content] : p.verse ? splitVerse(p.content) : splitText(p.content)
     let from = 0
     parts.forEach((content, part) => {
       const at = Math.max(from, p.content.indexOf(content.slice(0, 40), from))

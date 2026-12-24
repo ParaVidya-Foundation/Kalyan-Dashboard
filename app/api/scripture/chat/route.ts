@@ -39,7 +39,7 @@ export async function POST(request: Request) {
         if (error instanceof BookChatError) emit({ type: "error", message: error.message, status: error.status })
         else {
           console.error("[scripture]", error)
-          emit({ type: "error", message: "Scripture AI is unavailable right now. Please try again.", status: 503 })
+          emit({ type: "error", message: "The scripture chat is unavailable right now. Please try again.", status: 503 })
         }
       }
       try {

@@ -1,5 +1,6 @@
 import { shiftDate } from "@/lib/calendar"
 import { computeBirthChart } from "@/lib/astro/chart"
+import { NEW_DELHI } from "@/lib/astro/default-place"
 import { NAKSHATRA_SPAN, SIGNS, type PlanetId } from "@/lib/astro/constants"
 import { vimshottariChildren, type DashaPeriod } from "@/lib/astro/dasha"
 import { computeDay, type DayPanchang } from "@/lib/astro/day"
@@ -110,8 +111,9 @@ const SLOW: { id: PlanetId; both?: true; text: string; back: string }[] = [
 
 export function planNotices(subject: Subject, now: number, shared = new SharedDays()): PlannedNotice[] {
   const { settings: s, birth } = subject
-  const place = s.place ?? birth?.input.place
-  if (!place) return []
+  // Everybody gets the calendar: without a place of their own, that of New Delhi.
+  const own = s.place ?? birth?.input.place
+  const place = own ?? NEW_DELHI
   const tz = place.timezone
   const on = (c: Category) => !s.off.includes(c)
   const today = dateIn(now, tz)
@@ -253,7 +255,7 @@ export function planNotices(subject: Subject, now: number, shared = new SharedDa
     .flatMap(({ t, lines, withPlace, date, ...w }) => {
       const due = outsideQuiet(w.due, w.expires, s, tz, now)
       if (due === null || due >= until) return []
-      return [{ ...w, title: plainText(t, tz), data: { t, lines, tz, ...(withPlace && { place: place.name }), ...(date && { date }) }, due: iso(due), expires: iso(w.expires) }]
+      return [{ ...w, title: plainText(t, tz), data: { t, lines: withPlace && !own ? [...lines, { n: "own" as const, k: "Times are for New Delhi until you choose where you live." }] : lines, tz, ...(withPlace && { place: place.name }), ...(date && { date }) }, due: iso(due), expires: iso(w.expires) }]
     })
     .sort((a, b) => (a.due < b.due ? -1 : a.due > b.due ? 1 : a.key < b.key ? -1 : 1))
 }

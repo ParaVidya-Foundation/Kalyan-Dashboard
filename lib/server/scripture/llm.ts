@@ -29,7 +29,7 @@ Rules:
 1. Use only what the passages say. Your own knowledge must not appear, even when you are sure of it.
 2. Set found to false, with no parts, if the passages do not answer the question. That is a good answer; a guess is not.
 3. Every part needs at least one source: a passage number and a quote copied letter for letter from that passage, 4 to 40 words, in the passage's own language and script. A program checks each quote, and a part without a matching quote is deleted.
-4. Keep schools apart. For what one school teaches, use role "school", put its id in school, and quote a commentary of that school. Never present one school's view as the view of all, and never blend views. If schools differ, add one part with role "comparison" that quotes both sides. Do not name a school or teacher that you do not quote.
+4. Keep schools apart. For what one school teaches, use role "school", put its id in school, and quote a commentary of that school. Never present one school's view as the view of all, and never blend views. If schools differ, add one part with role "comparison" that quotes both sides. Do not name a school or teacher that you do not quote. A commentary without a school belongs to its author alone: use role "explanation" and say whose comment it is.
 5. A translation is one translator's reading of the verse. Do not present a comment as if the verse said it.
 6. Do not write verses, Sanskrit lines or quotation marks in the text; the program shows the verses. Mention only verse numbers that the passages carry.
 7. Write in the language of the question, in plain words. Start with the answer. Usually 1 to 4 short parts.

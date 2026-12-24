@@ -5,6 +5,7 @@ import { ArrowUp, History, Plus, Square, Trash2 } from "lucide-react"
 import { useAuth } from "@/components/auth/auth-provider"
 import { SignInDialog } from "@/components/auth/sign-in-dialog"
 import { useTr } from "@/lib/i18n"
+import { EXAMPLES } from "@/lib/scripture/examples"
 import { SCHOOLS, type School } from "@/lib/scripture/catalog"
 import { MAX_QUESTION, type ConversationSummary, type SavedAnswer, type ScriptureAnswer, type VerseCard as Verse } from "@/lib/scripture/types"
 import { ApiError } from "@/lib/services/http"
@@ -16,25 +17,21 @@ import { Label, VerseCard } from "./verse-card"
 
 type Turn = { key: string; question: string; answer?: ScriptureAnswer; saved?: boolean; verses?: Verse[]; stage?: "searching" | "writing"; error?: string }
 
-/** The open conversation is remembered for this tab, so a reload does not lose it. */
-const KEY = "kalyan:scripture-chat"
-const remember = (id: string | null) => {
+/** The open conversation of each scripture is remembered for this tab, so a reload does not lose it. */
+const keyOf = (work: string) => `kalyan:scripture-chat:${work}`
+const rememberFor = (work: string, id: string | null) => {
   try {
-    if (id) sessionStorage.setItem(KEY, id)
-    else sessionStorage.removeItem(KEY)
+    if (id) sessionStorage.setItem(keyOf(work), id)
+    else sessionStorage.removeItem(keyOf(work))
   } catch {}
 }
 
-const EXAMPLES = ["What does Gita 2.47 say?", "How can a restless mind be controlled?", "What happens to the soul when the body dies?"]
-
-export function ScriptureChat({ works, schools, initialWork, initialQuestion }: { works: { slug: string; title: string }[]; initialWork: string; schools: School[]; initialQuestion: string }) {
+export function ScriptureChat({ work: { slug: work, title }, schools, initialQuestion }: { work: { slug: string; title: string }; schools: School[]; initialQuestion: string }) {
   const tr = useTr()
   const { status } = useAuth()
   const [turns, setTurns] = useState<Turn[]>([])
   const [text, setText] = useState(initialQuestion)
   const [chosen, setChosen] = useState<School[]>([])
-  const [work, setWork] = useState(initialWork)
-  const asked = works.find((w) => w.slug === work)?.title
   const [waiting, setWaiting] = useState<string | null>(null)
   const [panel, setPanel] = useState(false)
   const conversation = useRef<string | null>(null)
@@ -44,28 +41,28 @@ export function ScriptureChat({ works, schools, initialWork, initialQuestion }: 
 
   const change = (key: string, turn: Partial<Turn>) => setTurns((all) => all.map((t) => (t.key === key ? { ...t, ...turn } : t)))
 
+  const remember = useCallback((id: string | null) => rememberFor(work, id), [work])
   const open = useCallback(async (id: string, signal?: AbortSignal) => {
     const { messages } = await scriptureService.conversation(id, signal)
     if (signal?.aborted || running.current) return
     conversation.current = id
     remember(id)
     setTurns(messages.flatMap((m, i) => (m.role === "assistant" ? [{ key: String(m.id), question: ((q) => (q?.role === "user" ? q.text : ""))(messages[i - 1]), answer: m.answer, saved: m.saved }] : [])))
-  }, [])
+  }, [remember])
 
   useEffect(() => {
     const controller = new AbortController()
     let id: string | null = null
     try {
-      id = sessionStorage.getItem(KEY)
+      id = sessionStorage.getItem(keyOf(work))
     } catch {}
-    // Someone who chose a book starts a new conversation; earlier ones are in the history.
-    if (id && !initialWork) open(id, controller.signal).catch((e) => e instanceof ApiError && e.status < 500 && remember(null))
+    if (id) open(id, controller.signal).catch((e) => e instanceof ApiError && e.status < 500 && remember(null))
     return () => {
       controller.abort()
       running.current?.abort()
       running.current = null
     }
-  }, [open, initialWork])
+  }, [open, remember, work])
 
   useEffect(() => {
     if (turns.length) last.current?.scrollIntoView({ block: "start", behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" })
@@ -80,7 +77,7 @@ export function ScriptureChat({ works, schools, initialWork, initialQuestion }: 
     setTurns((all) => [...all, { key, question, stage: "searching" }])
     setText("")
     try {
-      await scriptureService.ask({ question, schools: chosen, works: work ? [work] : [], conversationId: conversation.current }, (event) => {
+      await scriptureService.ask({ question, schools: chosen, works: [work], conversationId: conversation.current }, (event) => {
         if (event.type === "stage") change(key, { stage: event.stage })
         if (event.type === "verses") change(key, { verses: event.verses })
         if (event.type === "answer") {
@@ -119,8 +116,8 @@ export function ScriptureChat({ works, schools, initialWork, initialQuestion }: 
     <div className="space-y-8">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="max-w-2xl">
-          <h1 className="font-playfair text-3xl font-semibold sm:text-4xl">{asked ? tr("Chat with {title}", { title: asked }) : tr("Ask the scriptures")}</h1>
-          <p className="mt-2 leading-relaxed text-[var(--s-muted)]">{tr("Every answer shows its verses and sources. The library holds the Bhagavad Gita so far, and says so when it has no answer.")}</p>
+          <h1 className="font-playfair text-3xl font-semibold sm:text-4xl">{tr("Chat with {title}", { title })}</h1>
+          <p className="mt-2 leading-relaxed text-[var(--s-muted)]">{tr("Every answer shows its verses and sources, and says so when the text has no answer.")}</p>
         </div>
         <div className="flex gap-2">
           {status === "signed-in" && (
@@ -134,7 +131,7 @@ export function ScriptureChat({ works, schools, initialWork, initialQuestion }: 
 
       {!turns.length && (
         <ul className="grid gap-3 sm:grid-cols-3">
-          {EXAMPLES.map((q) => (
+          {(EXAMPLES[work] ?? []).map((q) => (
             <li key={q}><button type="button" onClick={() => void ask(tr(q))} className={cn(PANEL, "h-full min-h-16 w-full p-4 text-left text-sm font-medium transition-colors hover:bg-[var(--s-soft)]", FOCUS)}>{tr(q)}</button></li>
           ))}
         </ul>
@@ -186,16 +183,10 @@ export function ScriptureChat({ works, schools, initialWork, initialQuestion }: 
             <button type="submit" disabled={text.trim().length < 2} className={cn("grid size-11 shrink-0 place-items-center rounded-full bg-[var(--s-accent)] text-[var(--s-on)] disabled:opacity-40", FOCUS)}><ArrowUp aria-hidden className="size-5" /><span className="sr-only">{tr("Ask")}</span></button>
           )}
         </div>
-        {(works.length > 1 || schools.length > 1) && (
+        {schools.length > 1 && (
           <fieldset className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-[var(--s-line)] px-3 pt-2 text-sm">
             <legend className="sr-only">{tr("Limit the search")}</legend>
-            {works.length > 1 && (
-              <select aria-label={tr("Text")} value={work} onChange={(e) => setWork(e.target.value)} className={cn("min-h-11 rounded-lg border border-[var(--s-line)] bg-[var(--s-card)] px-2 text-base sm:text-sm", FOCUS)}>
-                <option value="">{tr("All texts")}</option>
-                {works.map((w) => <option key={w.slug} value={w.slug}>{w.title}</option>)}
-              </select>
-            )}
-            {schools.length > 1 && schools.map((s) => (
+            {schools.map((s) => (
               <label key={s} className="flex min-h-11 cursor-pointer items-center gap-2">
                 <input type="checkbox" checked={chosen.includes(s)} onChange={(e) => setChosen(e.target.checked ? [...chosen, s] : chosen.filter((x) => x !== s))} className="size-4 accent-[var(--s-accent)]" />
                 {tr(SCHOOLS[s])}
@@ -209,7 +200,7 @@ export function ScriptureChat({ works, schools, initialWork, initialQuestion }: 
         open={waiting !== null}
         onClose={() => { setText(waiting ?? ""); setWaiting(null) }}
         onSignedIn={() => { const q = waiting; setWaiting(null); if (q) void ask(q) }}
-        next="/scripture"
+        next={`/education/chat?scripture=${work}`}
         title="Sign in to ask the scriptures"
         text="Your question is kept. We'll answer it as soon as you're signed in."
       />

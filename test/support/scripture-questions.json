@@ -304,5 +304,314 @@
     "topic": "outside the texts",
     "question": "What is the best phone to buy this year?",
     "none": true
+  },
+  {
+    "id": "isha-1",
+    "topic": "other scriptures",
+    "work": "isha-upanishad",
+    "question": "What does Isha Upanishad 1 say?",
+    "verses": [
+      "1"
+    ]
+  },
+  {
+    "id": "isha-2",
+    "topic": "other scriptures",
+    "work": "isha-upanishad",
+    "question": "What does one feel who sees all beings in the Self?",
+    "verses": [
+      "6",
+      "7"
+    ]
+  },
+  {
+    "id": "kena-1",
+    "topic": "other scriptures",
+    "work": "kena-upanishad",
+    "question": "What is the ear of the ear and the mind of the mind?",
+    "verses": [
+      "1.2"
+    ]
+  },
+  {
+    "id": "kena-2",
+    "topic": "other scriptures",
+    "work": "kena-upanishad",
+    "question": "Why did the gods not recognise Brahman?",
+    "verses": [
+      "3.1",
+      "3.2",
+      "3.3",
+      "3.4",
+      "3.5",
+      "3.6",
+      "3.7",
+      "3.8",
+      "3.9",
+      "3.10",
+      "3.11",
+      "3.12",
+      "4.1"
+    ]
+  },
+  {
+    "id": "katha-1",
+    "topic": "other scriptures",
+    "work": "katha-upanishad",
+    "question": "Why is the body compared to a chariot?",
+    "verses": [
+      "1.3.3",
+      "1.3.4",
+      "1.3.9"
+    ]
+  },
+  {
+    "id": "katha-2",
+    "topic": "other scriptures",
+    "work": "katha-upanishad",
+    "question": "कठोपनिषद 1.3.14 का अर्थ क्या है?",
+    "verses": [
+      "1.3.14"
+    ]
+  },
+  {
+    "id": "katha-3",
+    "topic": "other scriptures",
+    "work": "katha-upanishad",
+    "question": "Can the Self be killed or born?",
+    "verses": [
+      "1.2.18",
+      "1.2.19"
+    ]
+  },
+  {
+    "id": "prashna-1",
+    "topic": "other scriptures",
+    "work": "prashna-upanishad",
+    "question": "What does it say about meditating on Om?",
+    "verses": [
+      "5.1",
+      "5.2",
+      "5.3",
+      "5.4",
+      "5.5",
+      "5.6",
+      "5.7"
+    ]
+  },
+  {
+    "id": "mundaka-1",
+    "topic": "other scriptures",
+    "work": "mundaka-upanishad",
+    "question": "What do the two birds on one tree mean?",
+    "verses": [
+      "3.1.1",
+      "3.1.2"
+    ]
+  },
+  {
+    "id": "mundaka-2",
+    "topic": "other scriptures",
+    "work": "mundaka-upanishad",
+    "question": "What is the higher and the lower knowledge?",
+    "verses": [
+      "1.1.4",
+      "1.1.5"
+    ]
+  },
+  {
+    "id": "chandogya-1",
+    "topic": "other scriptures",
+    "work": "chandogya-upanishad",
+    "question": "What does Chandogya Upanishad 6.8.7 say?",
+    "verses": [
+      "6.8.7"
+    ]
+  },
+  {
+    "id": "chandogya-2",
+    "topic": "other scriptures",
+    "work": "chandogya-upanishad",
+    "question": "What does the salt dissolved in water show?",
+    "verses": [
+      "6.13.1",
+      "6.13.2",
+      "6.13.3"
+    ]
+  },
+  {
+    "id": "chandogya-3",
+    "topic": "other scriptures",
+    "work": "chandogya-upanishad",
+    "question": "How did Indra and Virochana learn about the Self?",
+    "verses": [
+      "8.7.1",
+      "8.7.2",
+      "8.7.3",
+      "8.7.4",
+      "8.8.1",
+      "8.8.2",
+      "8.8.3",
+      "8.8.4",
+      "8.8.5",
+      "8.9.1",
+      "8.9.2",
+      "8.9.3"
+    ]
+  },
+  {
+    "id": "yoga-1",
+    "topic": "other scriptures",
+    "work": "yoga-sutra",
+    "question": "What are the eight limbs of yoga?",
+    "verses": [
+      "2.29"
+    ]
+  },
+  {
+    "id": "yoga-2",
+    "topic": "other scriptures",
+    "work": "yoga-sutra",
+    "question": "पतंजलि के अनुसार योग क्या है?",
+    "verses": [
+      "1.2"
+    ]
+  },
+  {
+    "id": "yoga-3",
+    "topic": "other scriptures",
+    "work": "yoga-sutra",
+    "question": "How can the mind be made calm by friendship and compassion?",
+    "verses": [
+      "1.33"
+    ]
+  },
+  {
+    "id": "brahma-1",
+    "topic": "other scriptures",
+    "work": "brahma-sutra",
+    "question": "What does Brahma Sutra 1.1.2 say?",
+    "verses": [
+      "1.1.2"
+    ]
+  },
+  {
+    "id": "brahma-2",
+    "topic": "other scriptures",
+    "work": "brahma-sutra",
+    "question": "How do Shankara and Ramanuja explain the enquiry into Brahman?",
+    "verses": [
+      "1.1.1"
+    ],
+    "schools": [
+      "advaita",
+      "vishishtadvaita"
+    ]
+  },
+  {
+    "id": "ramayana-1",
+    "topic": "other scriptures",
+    "work": "valmiki-ramayana",
+    "question": "How did Hanuman find Sita?",
+    "verses": [
+      "5.13",
+      "5.14",
+      "5.15",
+      "5.16",
+      "5.17",
+      "5.18",
+      "5.19",
+      "5.20",
+      "5.21",
+      "5.22",
+      "5.23",
+      "5.24",
+      "5.25",
+      "5.26",
+      "5.27",
+      "5.28",
+      "5.29",
+      "5.30",
+      "5.31",
+      "5.32",
+      "5.33",
+      "5.34",
+      "5.35",
+      "5.36"
+    ]
+  },
+  {
+    "id": "ramayana-2",
+    "topic": "other scriptures",
+    "work": "valmiki-ramayana",
+    "question": "Why was Rama sent to the forest?",
+    "verses": [
+      "2.7",
+      "2.8",
+      "2.9",
+      "2.10",
+      "2.11",
+      "2.12",
+      "2.13",
+      "2.14",
+      "2.15",
+      "2.16",
+      "2.17",
+      "2.18",
+      "2.19",
+      "2.20",
+      "2.21",
+      "2.22",
+      "2.23",
+      "2.24",
+      "2.25",
+      "2.26",
+      "2.27",
+      "2.28",
+      "2.29",
+      "2.30",
+      "2.31",
+      "2.32",
+      "2.33",
+      "2.34",
+      "2.35",
+      "2.36",
+      "2.37",
+      "2.38",
+      "2.39",
+      "2.40"
+    ]
+  },
+  {
+    "id": "ramayana-3",
+    "topic": "other scriptures",
+    "work": "valmiki-ramayana",
+    "question": "How did Jatayu fight Ravana?",
+    "verses": [
+      "3.50",
+      "3.51",
+      "3.52"
+    ]
+  },
+  {
+    "id": "none-yoga",
+    "topic": "no answer",
+    "work": "yoga-sutra",
+    "question": "What does Yoga Sutra 5.1 say?",
+    "none": true
+  },
+  {
+    "id": "none-isha",
+    "topic": "no answer",
+    "work": "isha-upanishad",
+    "question": "What does Isha Upanishad 25 say?",
+    "none": true
+  },
+  {
+    "id": "none-ramayana",
+    "topic": "no answer",
+    "work": "valmiki-ramayana",
+    "question": "How do I repair a bicycle tyre?",
+    "none": true
   }
 ]

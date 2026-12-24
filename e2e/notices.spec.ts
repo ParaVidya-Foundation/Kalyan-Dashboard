@@ -67,8 +67,8 @@ test("the daily summary arrives by itself, once, in parts that say what is tradi
 test("choices stay, and reminders come when asked for", async ({ page }) => {
   test.setTimeout(120_000)
   await signIn(page, PEOPLE.ben[0], "/settings/notifications")
-  // No birth details: a place is asked for, and personal notices say what they need.
-  await expect(page.getByText("Choose where you live, so that calendar notices can be worked out.")).toBeVisible()
+  // No birth details: New Delhi is used until a place is chosen, and personal notices say what they need.
+  await expect(page.getByText("Times are for New Delhi until you choose where you live.")).toBeVisible()
   await expect(page.getByRole("link", { name: "Add your birth details" })).toBeVisible()
   await page.getByPlaceholder("Search for a city").fill("Pune")
   await page.getByRole("option", { name: /Pune/ }).first().click()

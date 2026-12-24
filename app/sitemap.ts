@@ -44,8 +44,6 @@ const ROUTES = [
   "/muhurta",
   "/numerology/lo-shu-grid",
   "/birth-time-rectification",
-  "/scripture",
-  "/scripture/library",
   "/dasha",
   "/dasha/vimshottari",
   "/dasha/yogini",

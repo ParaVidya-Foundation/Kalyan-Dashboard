@@ -7,7 +7,7 @@
  *   verse <work> <verse>                             everything the library has on one verse
  *   search <question> [--staff]                      what the search finds (no language model)
  *   ask <question> [--staff]                         answer one question
- *   eval [--answers]                                 run test/support/scripture-questions.json
+ *   eval [--answers] [--only work,work]              run test/support/scripture-questions.json
  */
 import { existsSync } from "node:fs"
 import { readFile } from "node:fs/promises"
@@ -67,7 +67,8 @@ async function main() {
     }
     case "eval": {
       const questions = JSON.parse(await readFile("test/support/scripture-questions.json", "utf8")) as EvalQuestion[]
-      const report = await evaluate(questions, deps(), !!values.answers)
+      const only = values.only?.split(",")
+      const report = await evaluate(only ? questions.filter((q) => only.includes(q.work ?? "bhagavad-gita")) : questions, deps(), !!values.answers)
       for (const line of report.lines) console.info(line)
       console.info(report.summary)
       return

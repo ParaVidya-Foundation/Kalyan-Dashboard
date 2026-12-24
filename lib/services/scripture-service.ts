@@ -11,7 +11,7 @@ export const scriptureService = {
     const response = await fetch("/api/scripture/chat", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(question), signal })
     if (!response.ok || !response.body) {
       const data = (await response.json().catch(() => ({}))) as { error?: string }
-      throw new ApiError(data.error ?? "Scripture AI is unavailable right now. Please try again.", response.status)
+      throw new ApiError(data.error ?? "The scripture chat is unavailable right now. Please try again.", response.status)
     }
     const reader = response.body.pipeThrough(new TextDecoderStream()).getReader()
     let waiting = ""

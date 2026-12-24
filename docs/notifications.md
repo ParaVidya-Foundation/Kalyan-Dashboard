@@ -40,7 +40,7 @@ important ones first. A new summary replaces yesterday's while that is unread.
 ## Astronomy and tradition
 
 Every line is marked `sky` (measured, or fixed by a calendar) or `tradition`, and shown under that heading. Times are for
-the reader's place (their place of birth until they choose another) and are written in that place's time zone.
+the reader's place (their place of birth until they choose another, and New Delhi, said in the notice, when neither is known) and are written in that place's time zone.
 
 - **Panchang**: `lib/astro/day.ts`. **Good hours**: `lib/astro/muhurta.ts`; joining the traditional factors into one
   grade is Kalyan's own rule.

@@ -1,5 +1,6 @@
 import "server-only"
 import { isSchool } from "@/lib/scripture/catalog"
+import type { Chapters } from "@/lib/scripture/refs"
 import type { Attribution, ConversationSummary, SavedAnswer, ScriptureAnswer, ScriptureMessage } from "@/lib/scripture/types"
 import { createSupabaseAdminClient } from "../admin"
 import type { Turn } from "../books/llm"
@@ -13,7 +14,7 @@ import { createSupabaseServerClient } from "../supabase"
  */
 
 export type Hit = { id: number; edition: string; work: string; kind: "text" | "translation" | "commentary"; language: "sa" | "en" | "hi"; school: string | null; chapter: number; address: string; part: number; verses: string[]; page: string | null; content: string; roman: string | null; similarity: number; keywordRank: number; score: number }
-export type WorkInfo = { slug: string; title: string; titleSa: string | null; collection: string; gap: string; chapters: number[] }
+export type WorkInfo = { slug: string; title: string; titleSa: string | null; collection: string; gap: string; chapters: Chapters }
 export type EditionInfo = Attribution & { work: string; visibility: "staff" | "public"; version: string }
 export type Library = { works: WorkInfo[]; editions: EditionInfo[] }
 export type Found = { work: string; verses: string[]; address: string; found: number }
@@ -54,7 +55,7 @@ export function createScriptureStore(embeddingModel: string | null = null, staff
       if (error) throw new ScriptureStoreError("catalogue", error)
       const source = new Map(sources.data!.map((s) => [s.key, s]))
       return {
-        works: works.data!.map((w) => ({ slug: w.slug, title: w.title, titleSa: w.title_sa, collection: w.collection, gap: w.gap, chapters: w.chapters as number[] })),
+        works: works.data!.map((w) => ({ slug: w.slug, title: w.title, titleSa: w.title_sa, collection: w.collection, gap: w.gap, chapters: w.chapters as Chapters })),
         editions: editions.data!.flatMap((e) => {
           const from = source.get(e.source)
           if (!from || (!staff && e.visibility !== "public")) return []

@@ -9,3 +9,7 @@ it("every listed book has its own number and name, and a cover that exists", () 
   const covers = new Set(readdirSync("public/books").map((f) => `/books/${f}`))
   expect(BOOKS.filter((b) => !covers.has(b.image)).map((b) => b.image)).toEqual([])
 })
+
+it("has every book under a tag", () => {
+  expect(BOOKS.filter((b) => !b.shelves.length).map((b) => b.slug)).toEqual([])
+})

@@ -77,11 +77,13 @@ export function checkDraft(draft: ScriptureDraft, passages: GivenPassage[]): Che
     }
     const behind = new Set(quotes.flatMap((q) => (passages[q.passage].kind === "commentary" ? [passages[q.passage].school] : [])))
     const school = part.role === "school" && isSchool(part.school) ? part.school : null
-    if (part.role === "school" && (!school || !behind.has(school))) {
+    // Some authors belong to no school. What they say is shown as an explanation, with their name at the quotation.
+    const role = part.role === "school" && !isSchool(part.school) && ![...behind].some(Boolean) ? "explanation" : part.role
+    if (role === "school" && (!school || !behind.has(school))) {
       removed.push("a school's teaching without a quotation from that school")
       continue
     }
-    if (part.role === "comparison" && behind.size < 2) {
+    if (part.role === "comparison" && [...behind].filter(Boolean).length < 2) {
       removed.push("a comparison without quotations from two schools")
       continue
     }
@@ -89,7 +91,7 @@ export function checkDraft(draft: ScriptureDraft, passages: GivenPassage[]): Che
       removed.push("a school or teacher named without a quotation from it")
       continue
     }
-    if (refsIn(text).some((r) => versesOf(r).some((v) => !given.has(v)))) {
+    if (refsIn(text).some((r) => versesOf(r).some((v) => !given.has(v) && ![...given].some((g) => g.startsWith(`${v}.`))))) {
       removed.push("a verse number that is not in the sources")
       continue
     }
@@ -100,7 +102,7 @@ export function checkDraft(draft: ScriptureDraft, passages: GivenPassage[]): Che
     }
     // Words in quotation marks must be somebody's words. If they are not, they are only the model's own.
     text = text.replace(QUOTED, (all, inner: string) => (passages.some((p) => locate(inner, p.content, 1)) ? all : inner))
-    parts.push({ role: part.role, school, text, quotes: quotes.filter((q, i) => quotes.findIndex((o) => o.passage === q.passage && o.text === q.text) === i) })
+    parts.push({ role, school, text, quotes: quotes.filter((q, i) => quotes.findIndex((o) => o.passage === q.passage && o.text === q.text) === i) })
   }
   if (!parts.length) return null
   // Hindi only for a translation, and only Hindi: never a new "Sanskrit" verse.

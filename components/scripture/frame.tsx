@@ -2,8 +2,7 @@
 
 import { useSyncExternalStore, type ReactNode } from "react"
 import Link from "next/link"
-import { usePathname } from "next/navigation"
-import { Moon, Sun } from "lucide-react"
+import { ArrowLeft, Moon, Sun } from "lucide-react"
 import { useTr } from "@/lib/i18n"
 import { cn } from "@/lib/utils"
 
@@ -32,14 +31,8 @@ export const BUTTON = `inline-flex min-h-11 items-center justify-center gap-2 ro
 /** Sanskrit needs its own letters and more room than Latin text, in every interface language. */
 export const SANSKRIT = cn("whitespace-pre-line [font-family:var(--font-indic),serif] leading-[1.9]")
 
-const TABS = [
-  { href: "/scripture", label: "Ask" },
-  { href: "/scripture/library", label: "Library" },
-]
-
 export function ScriptureFrame({ children }: { children: ReactNode }) {
   const tr = useTr()
-  const path = usePathname()
   const night = useSyncExternalStore(subscribe, stored, () => false)
   const toggle = () => {
     try {
@@ -50,15 +43,8 @@ export function ScriptureFrame({ children }: { children: ReactNode }) {
   return (
     <div className={cn("min-h-[calc(100dvh-4rem)] bg-[var(--s-bg)] font-inter text-[var(--s-ink)] transition-colors motion-reduce:transition-none", night ? NIGHT : DAY)}>
       <div className="mx-auto w-full max-w-5xl px-4 py-6 sm:px-6 sm:py-10">
-        <nav aria-label={tr("Scripture AI")} className="mb-8 flex items-center gap-1 border-b border-[var(--s-line)]">
-          {TABS.map(({ href, label }) => {
-            const here = href === "/scripture" ? path === href : path !== "/scripture"
-            return (
-              <Link key={href} href={href} aria-current={here ? "page" : undefined} className={cn("-mb-px flex min-h-11 items-center border-b-2 px-4 text-sm font-medium", FOCUS, here ? "border-[var(--s-accent)] text-[var(--s-ink)]" : "border-transparent text-[var(--s-muted)] hover:text-[var(--s-ink)]")}>
-                {tr(label)}
-              </Link>
-            )
-          })}
+        <nav aria-label={tr("Scriptures")} className="mb-8 flex items-center gap-1 border-b border-[var(--s-line)]">
+          <Link href="/education/Books" className={cn("flex min-h-11 items-center gap-2 text-sm font-medium text-[var(--s-muted)] hover:text-[var(--s-ink)]", FOCUS)}><ArrowLeft aria-hidden className="size-4" />{tr("Books")}</Link>
           <button type="button" onClick={toggle} aria-pressed={night} className={cn("ml-auto grid size-11 place-items-center rounded-full text-[var(--s-muted)] hover:text-[var(--s-ink)]", FOCUS)}>
             {night ? <Sun aria-hidden className="size-5" /> : <Moon aria-hidden className="size-5" />}
             <span className="sr-only">{tr("Dark background")}</span>

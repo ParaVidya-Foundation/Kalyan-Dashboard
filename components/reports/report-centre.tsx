@@ -9,12 +9,14 @@ import { BookOpen, Briefcase, CalendarRange, Check, Coins, Download, Eye, FileTe
 import { useAuth } from "@/components/auth/auth-provider"
 import type { BirthChart, BirthInput, ChartOptions } from "@/lib/astro/types"
 import { formatBirthDate, formatBirthTime, formatDay } from "@/lib/format-birth"
-import { useTr } from "@/lib/i18n"
+import { useLocale, useTr } from "@/lib/i18n"
+import { LOCALES, LOCALE_NAMES, type Locale } from "@/lib/i18n/config"
 import { REPORTS, reportInfo, type ReportKind } from "@/lib/reports/catalog"
 import { keepInHistory, loadHistory, makeReport, removeFromHistory, type FinishedReport, type MadeReport, type Progress, type ReportOrder } from "@/lib/reports/client"
 import { ApiError } from "@/lib/services/http"
 import { birthKey, useCurrentChart } from "@/lib/store"
 import { cn } from "@/lib/utils"
+import { LanguageSelect } from "./language-select"
 
 const KundliPicker = dynamic(() => import("@/components/forms/kundli-picker").then((x) => x.KundliPicker), { ssr: false })
 const Preview = dynamic(() => import("./preview").then((x) => x.Preview), { ssr: false })
@@ -22,6 +24,10 @@ const Preview = dynamic(() => import("./preview").then((x) => x.Preview), { ssr:
 const ICONS: Record<ReportKind, LucideIcon> = { full: BookOpen, career: Briefcase, wealth: Coins, health: HeartPulse, marriage: Heart, gemstone: Gem, numerology: Hash, loshu: Grid3x3, dasha: Hourglass, transits: Orbit, yearly: CalendarRange, yogas: Sparkles, match: HeartHandshake }
 const STAGES: Record<Progress["stage"], string> = { chart: "Calculating the chart", readings: "Writing the readings", pages: "Setting the pages", check: "Checking the finished file", done: "Ready" }
 const HOME = "/ai/pdf"
+/** The language somebody chose for reports, on this device. Without one, reports follow the site's language. */
+const LANGUAGE_KEY = "kalyan-report-language"
+/** A draft is made again after this long, so that a report is never dated much earlier than it was asked for. */
+const FRESH_MS = 20 * 60_000
 
 type Person = { key: string; input: BirthInput; options?: ChartOptions; chart: BirthChart | null }
 type Job = { kinds: ReportKind[]; at: number; of: number; progress: Progress }
@@ -58,7 +64,13 @@ export function ReportCentre() {
   const [job, setJob] = useState<Job | null>(null)
   const [made, setMade] = useState<FinishedReport[]>([])
   const [problem, setProblem] = useState<string | null>(null)
-  const [open, setOpen] = useState<FinishedReport | null>(null)
+  /** The report in the preview. A draft has been looked at only: it isn't in the history and isn't downloaded yet. */
+  const [open, setOpen] = useState<{ file: FinishedReport; draft: boolean } | null>(null)
+  const [turning, setTurning] = useState<number | null>(null)
+  const [turnProblem, setTurnProblem] = useState<string | null>(null)
+  const site = useLocale()
+  const [wanted, setWanted] = useState<Locale | null>(null)
+  const language = wanted ?? site
   const [history, setHistory] = useState<MadeReport[] | null>(null)
   const [historyProblem, setHistoryProblem] = useState<string | null>(null)
   /** No history on this site at the moment: the page then says nothing about one. */
@@ -66,6 +78,8 @@ export function ReportCentre() {
   const work = useRef<AbortController | null>(null)
   /** Files made in this visit, by their place in the history, so that opening one again takes no time. */
   const files = useRef(new Map<string, FinishedReport>())
+  /** Reports calculated a moment ago, so that creating one after its preview, or in another language, takes no time. */
+  const drafts = useRef(new Map<string, FinishedReport>())
   const result = useRef<HTMLDivElement>(null)
   const still = useReducedMotion()
 
@@ -90,6 +104,18 @@ export function ReportCentre() {
     if (userId) void readHistory()
   }, [userId, readHistory])
   useEffect(() => () => work.current?.abort(), [])
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem(LANGUAGE_KEY)
+      setWanted(LOCALES.find((l) => l === saved) ?? null)
+    } catch {}
+  }, [])
+  const speak = (next: Locale) => {
+    setWanted(next)
+    try {
+      localStorage.setItem(LANGUAGE_KEY, next)
+    } catch {}
+  }
 
   const toggle = (kind: ReportKind) =>
     setPicked((now) => {
@@ -105,17 +131,71 @@ export function ReportCentre() {
     if (files.current.size > 8 && oldest) files.current.delete(oldest)
   }
 
+  /** One file for the chosen people, from the draft of a moment ago when there is one. */
+  async function build(kinds: ReportKind[], signal: AbortSignal, onProgress: (p: Progress) => void) {
+    const second = kinds.includes("match") ? partner : null
+    const key = JSON.stringify([kinds, person!.key, person!.input.name, second?.key, second?.input.name])
+    const last = drafts.current.get(key)
+    const from = last && Date.now() - last.at.getTime() < FRESH_MS ? last : undefined
+    const file = await makeReport({ kinds, input: person!.input, options: person!.options, partner: second?.input ?? null }, { chart: person!.chart, locale: language, from, signal, onProgress })
+    drafts.current.delete(key)
+    drafts.current.set(key, file)
+    const oldest = drafts.current.keys().next().value
+    if (drafts.current.size > 4 && oldest) drafts.current.delete(oldest)
+    return file
+  }
+  const chosenOrder = () => REPORTS.map((r) => r.id).filter((k) => picked.includes(k))
+
+  async function look() {
+    if (!canMake) return
+    const control = (work.current = new AbortController())
+    const kinds = chosenOrder()
+    setProblem(null)
+    try {
+      setOpen({ file: await build(kinds, control.signal, (progress) => setJob({ kinds, at: 0, of: 1, progress })), draft: true })
+    } catch (e) {
+      if (!stopped(e)) setProblem(problemOf(e))
+    } finally {
+      setJob(null)
+      work.current = null
+    }
+  }
+
+  /** The open report in another language. */
+  async function turn(next: Locale) {
+    if (!open || turning !== null || open.file.locale === next) return
+    const control = (work.current = new AbortController())
+    setTurnProblem(null)
+    setTurning(0)
+    try {
+      const file = await makeReport(open.file.order, { from: open.file, locale: next, signal: control.signal, onProgress: (p) => setTurning(p.share) })
+      speak(next)
+      setOpen((now) => now && { ...now, file })
+      if (!open.draft) setMade((list) => list.map((f) => (f.doc === file.doc ? file : f)))
+    } catch (e) {
+      if (!stopped(e)) setTurnProblem(problemOf(e))
+    } finally {
+      setTurning(null)
+      work.current = null
+    }
+  }
+  const closePreview = () => {
+    if (turning !== null) work.current?.abort()
+    setTurnProblem(null)
+    setOpen(null)
+  }
+
   async function make() {
     if (!person || !canMake) return
     const control = (work.current = new AbortController())
-    const order = REPORTS.map((r) => r.id).filter((k) => picked.includes(k))
+    const order = chosenOrder()
     const jobs = separate && order.length > 1 ? order.map((k) => [k]) : [order]
     setProblem(null)
     setMade([])
     let unsaved = false
     try {
       for (const [at, kinds] of jobs.entries()) {
-        const file = await makeReport({ kinds, input: person.input, options: person.options, partner: kinds.includes("match") ? partner?.input : null }, { chart: person.chart, signal: control.signal, onProgress: (progress) => setJob({ kinds, at, of: jobs.length, progress }) })
+        const file = await build(kinds, control.signal, (progress) => setJob({ kinds, at, of: jobs.length, progress }))
         setMade((list) => [...list, file])
         if (!at) requestAnimationFrame(() => result.current?.scrollIntoView({ block: "nearest", behavior: still ? "auto" : "smooth" }))
         if (userId && !without)
@@ -156,7 +236,7 @@ export function ReportCentre() {
               ))}
             </ul>
           </fieldset>
-          {(signed === "guest" || (!without && (history || historyProblem))) && <History signedIn={signed === "signed-in"} guest={signed === "guest"} list={history} problem={historyProblem} files={files.current} keep={keep} onOpen={setOpen} onRetry={readHistory} onChange={setHistory} onAgain={(x) => { setChosen({ key: birthKey(x.input, x.options), input: x.input, options: x.options, chart: null }); if (x.partner) setPartner({ key: birthKey(x.partner, x.options), input: x.partner, chart: null }); setPicked(x.kinds); window.scrollTo({ top: 0, behavior: still ? "auto" : "smooth" }) }} />}
+          {(signed === "guest" || (!without && (history || historyProblem))) && <History signedIn={signed === "signed-in"} guest={signed === "guest"} list={history} problem={historyProblem} files={files.current} language={language} keep={keep} onOpen={(file) => setOpen({ file, draft: false })} onRetry={readHistory} onChange={setHistory} onAgain={(x) => { setChosen({ key: birthKey(x.input, x.options), input: x.input, options: x.options, chart: null }); if (x.partner) setPartner({ key: birthKey(x.partner, x.options), input: x.partner, chart: null }); setPicked(x.kinds); window.scrollTo({ top: 0, behavior: still ? "auto" : "smooth" }) }} />}
         </div>
 
         <aside ref={result} className="sticky bottom-[calc(5.75rem+env(safe-area-inset-bottom))] z-10 lg:bottom-3 rounded-3xl border border-amber-200/80 bg-white/95 p-5 shadow-[0_24px_60px_-28px_rgba(120,60,10,0.45)] backdrop-blur @4xl:bottom-auto @4xl:top-[calc(var(--header-h,64px)+1rem)]" aria-label={tr("Your report")}>
@@ -184,18 +264,19 @@ export function ReportCentre() {
               <span className="min-w-0 truncate">{partner ? tr("With {name}", { name: partner.input.name }) : tr("Choose the second person")}</span>
             </button>
           )}
+          <LanguageSelect value={language} disabled={!!job} onChange={speak} className="mt-3" />
 
-          <div className="mt-4" aria-live="polite">
+          <div className="mt-3" aria-live="polite">
             <AnimatePresence mode="wait" initial={false}>
               {job ? (
                 <m.div key="job" initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} transition={{ duration: 0.2 }}>
                   <Meter job={job} onStop={() => work.current?.abort()} />
                 </m.div>
               ) : (
-                <m.button key="make" initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} transition={{ duration: 0.2 }} type="button" disabled={!canMake} onClick={make} className={cn(MAIN, "w-full")}>
-                  <FileText aria-hidden className="size-4" />
-                  {tr(separate && picked.length > 1 ? "Create reports" : "Create report")}
-                </m.button>
+                <m.div key="make" initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} transition={{ duration: 0.2 }} className="flex flex-wrap gap-2">
+                  <button type="button" disabled={!canMake} onClick={look} className={cn(PLAIN, "flex-1")}><Eye aria-hidden className="size-4" />{tr("Preview")}</button>
+                  <button type="button" disabled={!canMake} onClick={make} className={cn(MAIN, "flex-[2]")}><FileText aria-hidden className="size-4" />{tr(separate && picked.length > 1 ? "Create reports" : "Create report")}</button>
+                </m.div>
               )}
             </AnimatePresence>
           </div>
@@ -211,10 +292,10 @@ export function ReportCentre() {
                 <li key={file.order.kinds.join()} className="rounded-2xl border border-emerald-200 bg-emerald-50/60 p-3 motion-safe:animate-[rise_.4s_cubic-bezier(.16,1,.3,1)_both]">
                   <p className="flex items-start gap-2 text-sm font-semibold text-stone-900">
                     <Check aria-hidden className="mt-0.5 size-4 shrink-0 text-emerald-700" />
-                    <span>{file.order.kinds.length > 1 ? tr("Combined Report") : tr(reportInfo(file.order.kinds[0]).name)}<span className="block text-xs font-normal text-stone-600">{tr("{n} pages", { n: file.pages })}, {Math.round(file.bytes.length / 1024)} KB{file.checked && <>, {tr("checked")}</>}</span></span>
+                    <span>{file.order.kinds.length > 1 ? tr("Combined Report") : tr(reportInfo(file.order.kinds[0]).name)}<span className="block text-xs font-normal text-stone-600">{tr("{n} pages", { n: file.pages })}, {Math.round(file.bytes.length / 1024)} KB{file.checked && <>, {tr("checked")}</>}{file.locale !== "en" && <span lang={file.locale} className="block">{LOCALE_NAMES[file.locale]}</span>}</span></span>
                   </p>
                   <div className="mt-3 grid grid-cols-2 gap-2">
-                    <button type="button" onClick={() => setOpen(file)} className={PLAIN}><Eye aria-hidden className="size-4" />{tr("Preview")}</button>
+                    <button type="button" onClick={() => setOpen({ file, draft: false })} className={PLAIN}><Eye aria-hidden className="size-4" />{tr("Preview")}</button>
                     <button type="button" onClick={() => download(file)} className={MAIN}><Download aria-hidden className="size-4" />{tr("Download")}</button>
                   </div>
                 </li>
@@ -222,7 +303,8 @@ export function ReportCentre() {
             </ul>
           )}
           <p className="mt-4 hidden text-xs leading-relaxed text-stone-600 @4xl:block">
-            {tr("The PDF is made on your device and isn't uploaded. Reports are in English for now.")}{" "}
+            {tr("The PDF is made on your device and isn't uploaded.")}{" "}
+            {language !== "en" && <>{tr("Names and places stay as you typed them.")}{" "}</>}
             {userId && !without && tr("Your history keeps the birth details and the kind of report, so that you can make it again.")}
           </p>
         </aside>
@@ -236,7 +318,7 @@ export function ReportCentre() {
           onClose={() => setPicking(null)}
         />
       )}
-      {open && <Preview file={open} onDownload={() => download(open)} onClose={() => setOpen(null)} />}
+      {open && <Preview file={open.file} turning={turning} problem={turnProblem} onLanguage={turn} onCreate={open.draft ? () => { setOpen(null); void make() } : undefined} onDownload={() => download(open.file)} onClose={closePreview} />}
     </div>
   )
 }
@@ -332,7 +414,7 @@ function Meter({ job, onStop }: { job: Job; onStop: () => void }) {
   )
 }
 
-function History({ signedIn, guest, list, problem, files, keep, onOpen, onRetry, onChange, onAgain }: { signedIn: boolean; guest: boolean; list: MadeReport[] | null; problem: string | null; files: Map<string, FinishedReport>; keep: (id: string, file: FinishedReport) => void; onOpen: (f: FinishedReport) => void; onRetry: () => void; onChange: (list: MadeReport[]) => void; onAgain: (x: MadeReport) => void }) {
+function History({ signedIn, guest, list, problem, files, language, keep, onOpen, onRetry, onChange, onAgain }: { signedIn: boolean; guest: boolean; list: MadeReport[] | null; problem: string | null; files: Map<string, FinishedReport>; language: Locale; keep: (id: string, file: FinishedReport) => void; onOpen: (f: FinishedReport) => void; onRetry: () => void; onChange: (list: MadeReport[]) => void; onAgain: (x: MadeReport) => void }) {
   const tr = useTr()
   const [busy, setBusy] = useState<{ id: string; share: number } | null>(null)
   const [asking, setAsking] = useState<string | null>(null)
@@ -340,15 +422,15 @@ function History({ signedIn, guest, list, problem, files, keep, onOpen, onRetry,
   const [all, setAll] = useState(false)
   const zone = Intl.DateTimeFormat().resolvedOptions().timeZone
 
-  /** The file from this visit, or the same report built again for the day it was made. */
+  /** The file from this visit, or the same report built again for the day it was made, in the language chosen for reports. */
   async function use(x: MadeReport, then: (f: FinishedReport) => void) {
     setWrong(null)
     const here = files.get(x.id)
-    if (here) return then(here)
+    if (here?.locale === language) return then(here)
     setBusy({ id: x.id, share: 0 })
     try {
       const order: ReportOrder = { kinds: x.kinds, input: x.input, options: x.options, partner: x.partner }
-      const file = await makeReport(order, { now: new Date(x.madeAt), onProgress: (p) => setBusy({ id: x.id, share: p.share }) })
+      const file = await makeReport(order, { now: here?.at ?? new Date(x.madeAt), from: here, locale: language, onProgress: (p) => setBusy({ id: x.id, share: p.share }) })
       keep(x.id, file)
       then(file)
     } catch (e) {

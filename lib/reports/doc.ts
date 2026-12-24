@@ -7,7 +7,7 @@ import type { PlanetId } from "@/lib/astro/constants"
 export type Mark = "good" | "care" | "neutral"
 export type ChartFigure = { title: string; note?: string; ascendant: number; signs: Partial<Record<PlanetId, number>>; retrograde?: PlanetId[] }
 export type Bar = { label: string; value: number; show: string; color?: string; tone?: Mark }
-export type Span = { label: string; start: string; end: string; color: string; now?: boolean }
+export type Span = { label: string; /** For a bar too narrow for the label; its first two letters when left out. */ short?: string; start: string; end: string; color: string; now?: boolean }
 
 export type Block =
   | { type: "heading"; text: string }

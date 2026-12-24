@@ -5,12 +5,19 @@ import type { SourceLink, SourcePassage, SourceResult } from "./types"
 const lines = <T>(text: string) => text.split("\n").filter((l) => l.trim()).map((l) => JSON.parse(l) as T)
 
 export function readTranslation(jsonl: string, prefix: string): SourceResult {
-  const passages = lines<{ en: string; locus: string }>(jsonl).map(({ en, locus }): SourcePassage => {
+  const all = lines<{ en: string | null; locus: string }>(jsonl)
+  const passages = all.filter((l) => l.en?.trim()).map(({ en, locus }): SourcePassage => {
     if (!locus.startsWith(`${prefix}:`)) throw new Error(`Unexpected place ${locus}`)
     const address = locus.slice(prefix.length + 1)
-    return { chapter: Number(address.split(".")[0]), address, verses: [address], content: en.replace(/\s+/g, " ").trim() }
+    return { chapter: Number(address.split(".")[0]), address, verses: [address], content: en!.replace(/\s+/g, " ").trim() }
   })
-  return { passages, warnings: [] }
+  const left = all.filter((l) => !l.en?.trim()).map((l) => l.locus.slice(prefix.length + 1))
+  return { passages, warnings: left.length ? [`The source has nothing for ${left.join(", ")}.`] : [] }
+}
+
+/** The Sanskrit of a pack, in Devanagari. */
+export function readDevanagari(jsonl: string, prefix: string): SourceResult {
+  return readTranslation(lines<{ dev: string; locus: string }>(jsonl).map(({ dev, locus }) => JSON.stringify({ en: dev, locus })).join("\n"), prefix)
 }
 
 const PLACES: Record<string, string> = { "up:katha": "katha-upanishad", "up:shvetashvatara": "shvetashvatara-upanishad" }

@@ -46,7 +46,7 @@ export function VerseCard({ verse: v, heading: Heading = "h3", linked = true }: 
       {v.translations.map((t) => (
         <div key={t.from.edition} className="mt-5">
           <Label>Translation</Label>
-          <p lang={t.from.language} className="mt-1 leading-relaxed">{t.text}</p>
+          <p lang={t.from.language} className="mt-1 whitespace-pre-line leading-relaxed">{t.text}</p>
           <p className="mt-1"><Credit from={t.from} /></p>
         </div>
       ))}
@@ -90,7 +90,7 @@ function Commentaries({ work, verse }: { work: string; verse: string }) {
         className={cn("flex min-h-11 items-center gap-2 rounded text-sm font-medium text-[var(--s-accent)]", FOCUS)}
       >
         <ChevronDown aria-hidden className={cn("size-4 transition-transform motion-reduce:transition-none", open && "rotate-180")} />
-        {tr("Traditional commentaries")}
+        {tr("Commentaries")}
       </button>
       {open && (
         <div aria-live="polite" className="space-y-6 pb-2 pt-1">
