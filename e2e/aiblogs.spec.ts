@@ -199,8 +199,9 @@ test("published: at once on the page, before the placeholders, and nowhere in th
 test("the desk on a phone; taken down, it is gone at once", async () => {
   await ivy.setViewportSize({ width: 390, height: 844 })
   await ivy.goto("/admin/aiblogs")
+  // While the page streams in, a hidden copy exists for a moment.
+  await expect(ivy.getByRole("main").getByText("by Ivy Ink")).toBeVisible()
   await expect(ivy.getByText("by Ivy Ink")).toHaveCount(1)
-  await expect(ivy.getByText("by Ivy Ink")).toBeVisible()
   expect(await over(ivy)).toBeLessThanOrEqual(0)
   await shot(ivy, "ai-desk-390")
   await ivy.goto(`/admin/aiblogs/${id}`)
