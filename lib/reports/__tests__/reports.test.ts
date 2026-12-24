@@ -1,7 +1,8 @@
+import { execFileSync } from "node:child_process"
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs"
 import { PDFDocument, PDFName, PDFRawStream } from "pdf-lib"
 import { getDocument } from "pdfjs-dist/legacy/build/pdf.mjs"
-import { describe, expect, it } from "vitest"
+import { describe, expect, it, vi } from "vitest"
 import { computeBirthChart } from "@/lib/astro/chart"
 import { compatibility } from "@/lib/astro/compatibility"
 import { PLANET_IDS } from "@/lib/astro/constants"
@@ -17,7 +18,7 @@ import { buildDoc, type ReportData } from "../build"
 import { isTurned, REPORT_KINDS, REPORTS, type ReportKind } from "../catalog"
 import { faultsOf, MAX_BYTES } from "../check"
 import type { Block, ReportDoc } from "../doc"
-import { drawReport, type ReportAssets } from "../pdf"
+import { drawReport, loadReportAssets, type ReportAssets } from "../pdf"
 import { AILMENTS, IN_HOUSE, LORD_PERIOD, PERIOD, STONES } from "../texts"
 
 /** All people here are made up. Set REPORTS_OUT to a folder to keep the PDFs and look at them. */
@@ -48,7 +49,7 @@ function dataFor(input: BirthInput, other = PEOPLE[1]): ReportData {
 }
 const DATA = PEOPLE.map((p) => dataFor(p))
 const file = (name: string) => new Uint8Array(readFileSync(`public/${name}`))
-const ASSETS: ReportAssets = { body: file("fonts/report/inter-regular.ttf"), bold: file("fonts/report/inter-semibold.ttf"), serif: file("fonts/report/lora-semibold.ttf"), logo: file("fonts/report/logo-small.png"), cover: file("Report/Kalyaan_starting_page.pdf"), scripts: { devanagari: file("fonts/report/noto-devanagari.ttf") } }
+const ASSETS: ReportAssets = { body: file("fonts/report/inter-regular.ttf"), bold: file("fonts/report/inter-semibold.ttf"), serif: file("fonts/report/lora-semibold.ttf"), logo: file("fonts/report/logo-small.png"), cover: file("images/report-cover.jpg"), scripts: { devanagari: file("fonts/report/noto-devanagari.ttf") } }
 const open = (bytes: Uint8Array) => getDocument({ data: bytes.slice(), verbosity: 0 }).promise
 
 const blocks = (d: ReportDoc) => d.chapters.flatMap((c) => c.blocks)
@@ -145,15 +146,21 @@ describe("the PDF", () => {
       await read.loadingTask.destroy()
     }
   })
+  it("needs only files that are part of a release", async () => {
+    const asked: string[] = []
+    vi.stubGlobal("fetch", async (url: string) => (asked.push(`public${url}`), new Response("x")))
+    await loadReportAssets("आशा আশা ఆశ ஆஷா").finally(() => vi.unstubAllGlobals())
+    expect(asked).toHaveLength(9)
+    // PDFs and public/Report are ignored by git: such a file works on this computer and is missing on the site.
+    expect(execFileSync("git", ["ls-files", "--", ...asked], { encoding: "utf8" }).trim().split("\n").sort()).toEqual([...asked].sort())
+  })
   it("starts with the Kalyan cover, its picture untouched", async () => {
     const bytes = await drawReport(buildDoc(["career"], DATA[0]), ASSETS)
     const picture = async (b: Uint8Array) => {
       const pdf = await PDFDocument.load(b)
       return pdf.context.enumerateIndirectObjects().flatMap(([, o]) => (o instanceof PDFRawStream && o.dict.get(PDFName.of("Width"))?.toString() === "1240" ? [Buffer.from(o.contents).toString("base64")] : []))
     }
-    const own = await picture(ASSETS.cover)
-    expect(own).toHaveLength(1)
-    expect(await picture(bytes)).toEqual(own)
+    expect(await picture(bytes)).toEqual([Buffer.from(ASSETS.cover).toString("base64")])
     const pdf = await open(bytes)
     expect((await (await pdf.getPage(1)).getTextContent()).items).toEqual([])
     await pdf.loadingTask.destroy()

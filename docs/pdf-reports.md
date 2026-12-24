@@ -12,7 +12,7 @@ The file is never uploaded.
 
 ## The file
 
-- **Cover:** page 1 of every report is `public/Report/Kalyaan_starting_page.pdf`, taken over as it is. Nothing is written on it. Page 2 is the title page with the name and the chart.
+- **Cover:** page 1 of every report is `public/images/report-cover.jpg`, the picture of the original cover PDF, byte for byte. Nothing is written on it. Page 2 is the title page with the name and the chart.
 - **Finding the way:** contents with chapters and sections, all linked; the same as bookmarks; "Contents" at the foot of each page leads back. Page numbers count the cover, so they agree with the PDF reader.
 - **Size:** fonts hold only the letters in use, everything but the pictures is compressed without loss, the logo is stored once. The cover is already a compressed picture; packing it again would only make it blurry.
 - **Languages:** the readings are English. Names and places may be in Devanagari, Bengali, Telugu or Tamil (`shaper.ts`, fonts `noto-*.ttf`). A name in any other script is left out.
