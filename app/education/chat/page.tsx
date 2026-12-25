@@ -4,7 +4,6 @@ import BookGrid from "@/components/education/Book/BookGrid";
 import Chat from "@/components/education/Book/chat";
 import { ScriptureCards } from "@/components/education/Book/ScriptureCards";
 import { ScriptureChat } from "@/components/scripture/chat";
-import { ScriptureFrame } from "@/components/scripture/frame";
 import { BOOKS } from "@/lib/books/catalog";
 import { SUBJECTS, type Subject } from "@/lib/books/subjects";
 import { MAX_QUESTION } from "@/lib/books/types";
@@ -29,9 +28,7 @@ export default async function Page({ searchParams }: Props) {
     if (editions && !editions.length) redirect("/education/Books");
     return (
       <>
-        <ScriptureFrame>
-          <ScriptureChat key={work.slug} work={{ slug: work.slug, title: work.title }} schools={SCHOOL_IDS.filter((s) => editions?.some((e) => e.school === s))} initialQuestion={typeof q === "string" ? q.slice(0, MAX_QUESTION) : ""} />
-        </ScriptureFrame>
+        <ScriptureChat key={work.slug} work={{ slug: work.slug, title: work.title }} schools={SCHOOL_IDS.filter((s) => editions?.some((e) => e.school === s))} initialQuestion={typeof q === "string" ? q.slice(0, MAX_QUESTION) : ""} />
         <BookGrid books={[]}><ScriptureCards scriptures={SCRIPTURES} /></BookGrid>
       </>
     );
