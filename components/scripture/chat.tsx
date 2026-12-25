@@ -1,19 +1,25 @@
 "use client"
 
 import { useCallback, useEffect, useRef, useState } from "react"
-import { ArrowUp, History, Plus, Square, Trash2 } from "lucide-react"
+import { History, Plus, Trash2 } from "lucide-react"
 import { useAuth } from "@/components/auth/auth-provider"
+import { Bubble, ChatLog, ChatShell } from "@/components/education/Book/chat-shell"
+import ChatBox from "@/components/education/Book/chatbox"
 import { SignInDialog } from "@/components/auth/sign-in-dialog"
 import { useTr } from "@/lib/i18n"
 import { EXAMPLES } from "@/lib/scripture/examples"
 import { SCHOOLS, type School } from "@/lib/scripture/catalog"
-import { MAX_QUESTION, type ConversationSummary, type SavedAnswer, type ScriptureAnswer, type VerseCard as Verse } from "@/lib/scripture/types"
+import { type ConversationSummary, type SavedAnswer, type ScriptureAnswer, type VerseCard as Verse } from "@/lib/scripture/types"
 import { ApiError } from "@/lib/services/http"
 import { scriptureService } from "@/lib/services/scripture-service"
 import { cn } from "@/lib/utils"
 import { AnswerView } from "./answer"
 import { BUTTON, FOCUS, PANEL } from "./frame"
 import { Label, VerseCard } from "./verse-card"
+
+/** The colours of the gradient chat for the parts shared with the reading pages. */
+const COLOURS = cn("[--s-bg:#ffffff] [--s-card:#ffffff] [--s-soft:#faf5ff] [--s-ink:#1f2937] [--s-muted:#4b5563] [--s-line:#e5e7eb] [--s-accent:#a21caf] [--s-on:#ffffff] [color-scheme:light]")
+const CHIP = "rounded-xl bg-white px-3 py-1.5 text-left text-[13px] text-gray-700 ring-1 ring-black/10 transition-colors hover:text-fuchsia-700 hover:ring-fuchsia-300"
 
 type Turn = { key: string; question: string; answer?: ScriptureAnswer; saved?: boolean; verses?: Verse[]; stage?: "searching" | "writing"; error?: string }
 
@@ -30,13 +36,15 @@ export function ScriptureChat({ work: { slug: work, title }, schools, initialQue
   const tr = useTr()
   const { status } = useAuth()
   const [turns, setTurns] = useState<Turn[]>([])
-  const [text, setText] = useState(initialQuestion)
+  /** A question put into the input box; `n` makes a repeated one count again. */
+  const [draft, setDraft] = useState({ text: initialQuestion, n: 0 })
   const [chosen, setChosen] = useState<School[]>([])
   const [waiting, setWaiting] = useState<string | null>(null)
   const [panel, setPanel] = useState(false)
   const conversation = useRef<string | null>(null)
   const running = useRef<AbortController | null>(null)
-  const last = useRef<HTMLLIElement>(null)
+  const log = useRef<HTMLDivElement>(null)
+  const last = useRef<HTMLDivElement>(null)
   const busy = !!turns.at(-1)?.stage
 
   const change = (key: string, turn: Partial<Turn>) => setTurns((all) => all.map((t) => (t.key === key ? { ...t, ...turn } : t)))
@@ -65,8 +73,9 @@ export function ScriptureChat({ work: { slug: work, title }, schools, initialQue
   }, [open, remember, work])
 
   useEffect(() => {
-    if (turns.length) last.current?.scrollIntoView({ block: "start", behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" })
-  }, [turns.length])
+    // Only the window scrolls, to the newest question.
+    if (turns.length && last.current) log.current?.scrollTo({ top: last.current.offsetTop - 16 })
+  }, [turns.length, busy])
 
   const ask = async (question: string) => {
     question = question.trim()
@@ -75,7 +84,6 @@ export function ScriptureChat({ work: { slug: work, title }, schools, initialQue
     running.current = controller
     const key = crypto.randomUUID()
     setTurns((all) => [...all, { key, question, stage: "searching" }])
-    setText("")
     try {
       await scriptureService.ask({ question, schools: chosen, works: [work], conversationId: conversation.current }, (event) => {
         if (event.type === "stage") change(key, { stage: event.stage })
@@ -113,98 +121,63 @@ export function ScriptureChat({ work: { slug: work, title }, schools, initialQue
   }
 
   return (
-    <div className="space-y-8">
-      <div className="flex flex-wrap items-start justify-between gap-4">
-        <div className="max-w-2xl">
-          <h1 className="font-playfair text-3xl font-semibold sm:text-4xl">{tr("Chat with {title}", { title })}</h1>
-          <p className="mt-2 leading-relaxed text-[var(--s-muted)]">{tr("Every answer shows its verses and sources, and says so when the text has no answer.")}</p>
-        </div>
-        <div className="flex gap-2">
-          {status === "signed-in" && (
-            <button type="button" aria-expanded={panel} onClick={() => setPanel(!panel)} className={BUTTON}><History aria-hidden />{tr("History")}</button>
-          )}
-          {!!turns.length && <button type="button" onClick={fresh} className={BUTTON}><Plus aria-hidden />{tr("New question")}</button>}
-        </div>
-      </div>
-
-      {panel && <Past onOpen={(id) => { running.current?.abort(); running.current = null; setPanel(false); return open(id) }} onRemoved={(id) => id === conversation.current && fresh()} />}
-
-      {!turns.length && (
-        <ul className="grid gap-3 sm:grid-cols-3">
-          {(EXAMPLES[work] ?? []).map((q) => (
-            <li key={q}><button type="button" onClick={() => void ask(tr(q))} className={cn(PANEL, "h-full min-h-16 w-full p-4 text-left text-sm font-medium transition-colors hover:bg-[var(--s-soft)]", FOCUS)}>{tr(q)}</button></li>
-          ))}
-        </ul>
-      )}
-
-      <ol className="space-y-12">
-        {turns.map((t, i) => (
-          <li key={t.key} ref={i === turns.length - 1 ? last : undefined} className="scroll-mt-24 space-y-5">
-            <h2 className="font-playfair text-xl font-semibold sm:text-2xl">{t.question}</h2>
-            {t.stage && (
-              <p role="status" className="flex items-center gap-3 text-sm text-[var(--s-muted)]">
-                <span aria-hidden className="size-2 animate-pulse rounded-full bg-[var(--s-accent)] motion-reduce:animate-none" />
-                {tr(t.stage === "searching" ? "Searching the texts…" : "Writing, and checking every quotation against its source…")}
-              </p>
-            )}
-            {t.error && <p role="alert" className={cn(PANEL, "p-5")}>{tr(t.error)}</p>}
-            {t.verses?.map((v) => <VerseCard key={`${v.work}${v.verse}`} verse={v} />)}
-            {t.answer && <AnswerView answer={t.answer} saved={!!t.saved} onAsk={i === turns.length - 1 ? (q) => void ask(q) : undefined} />}
-          </li>
-        ))}
-      </ol>
-
-      <form
-        onSubmit={(e) => {
-          e.preventDefault()
-          void ask(text)
-        }}
-        className={cn(PANEL, "sticky bottom-3 z-10 p-3 shadow-lg shadow-black/5")}
-      >
-        <div className="flex items-end gap-2">
-          <textarea
-            value={text}
-            onChange={(e) => setText(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
-                e.preventDefault()
-                void ask(text)
-              }
-            }}
-            rows={2}
-            maxLength={MAX_QUESTION}
-            aria-label={tr("Your question")}
-            placeholder={tr("Ask in English or Hindi, name a verse, or type a line of it")}
-            className={cn("min-h-12 flex-1 resize-none rounded-xl bg-transparent px-3 py-2 text-base placeholder:text-[var(--s-muted)]", FOCUS)}
-          />
-          {busy ? (
-            <button type="button" onClick={() => running.current?.abort()} className={cn("grid size-11 shrink-0 place-items-center rounded-full bg-[var(--s-accent)] text-[var(--s-on)]", FOCUS)}><Square aria-hidden className="size-4" /><span className="sr-only">{tr("Stop")}</span></button>
-          ) : (
-            <button type="submit" disabled={text.trim().length < 2} className={cn("grid size-11 shrink-0 place-items-center rounded-full bg-[var(--s-accent)] text-[var(--s-on)] disabled:opacity-40", FOCUS)}><ArrowUp aria-hidden className="size-5" /><span className="sr-only">{tr("Ask")}</span></button>
-          )}
-        </div>
-        {schools.length > 1 && (
-          <fieldset className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-[var(--s-line)] px-3 pt-2 text-sm">
-            <legend className="sr-only">{tr("Limit the search")}</legend>
-            {schools.map((s) => (
-              <label key={s} className="flex min-h-11 cursor-pointer items-center gap-2">
-                <input type="checkbox" checked={chosen.includes(s)} onChange={(e) => setChosen(e.target.checked ? [...chosen, s] : chosen.filter((x) => x !== s))} className="size-4 accent-[var(--s-accent)]" />
-                {tr(SCHOOLS[s])}
-              </label>
-            ))}
-          </fieldset>
+    <>
+      <ChatShell className={COLOURS}>
+        <h1 className="sr-only">{tr("Chat with {title}", { title })}</h1>
+        {(status === "signed-in" || !!turns.length) && (
+          <div className="mb-4 flex flex-wrap justify-end gap-2">
+            {status === "signed-in" && <button type="button" aria-expanded={panel} onClick={() => setPanel(!panel)} className={BUTTON}><History aria-hidden />{tr("History")}</button>}
+            {!!turns.length && <button type="button" onClick={fresh} className={BUTTON}><Plus aria-hidden />{tr("New question")}</button>}
+          </div>
         )}
-      </form>
+        {panel && <div className="mb-4"><Past onOpen={(id) => { running.current?.abort(); running.current = null; setPanel(false); return open(id) }} onRemoved={(id) => id === conversation.current && fresh()} /></div>}
+
+        <ChatLog ref={log} busy={busy} className="h-[54dvh] lg:h-[calc(100dvh-24rem)]">
+          <Bubble role="assistant">
+            <p>{tr("Hi 👋 I'm your AI teacher for {title}. Ask any question about it. 🤔", { title })}</p>
+            <p className="mt-1 text-[13px] text-gray-600">{tr("Every answer shows its verses and sources, and says so when the text has no answer.")}</p>
+            {!turns.length && (
+              <span className="mt-3 flex flex-wrap gap-2 whitespace-normal">
+                {(EXAMPLES[work] ?? []).map((q) => <button key={q} type="button" onClick={() => void ask(tr(q))} className={cn(CHIP, FOCUS)}>{tr(q)}</button>)}
+              </span>
+            )}
+          </Bubble>
+          {turns.map((t, i) => (
+            <div key={t.key} ref={i === turns.length - 1 ? last : undefined} className="flex flex-col gap-4">
+              <Bubble role="user">{t.question}</Bubble>
+              {t.stage && <p role="status" className="w-fit animate-pulse rounded-2xl bg-white/90 px-4 py-3 text-[15px] text-gray-600 shadow-sm ring-1 ring-black/5 motion-reduce:animate-none">{tr(t.stage === "searching" ? "Searching the texts…" : "Writing, and checking every quotation against its source…")}</p>}
+              {t.error && <Bubble role="assistant"><span role="alert">{tr(t.error)}</span></Bubble>}
+              {!!t.verses?.length && <Bubble role="assistant" className="max-w-full space-y-3 whitespace-normal sm:max-w-[80%]">{t.verses.map((v) => <VerseCard key={`${v.work}${v.verse}`} verse={v} />)}</Bubble>}
+              {t.answer && <Bubble role="assistant" className="max-w-full whitespace-normal sm:max-w-[80%]"><AnswerView answer={t.answer} saved={!!t.saved} onAsk={i === turns.length - 1 ? (q) => void ask(q) : undefined} /></Bubble>}
+            </div>
+          ))}
+        </ChatLog>
+
+        <div className="mt-5">
+          {schools.length > 1 && (
+            <fieldset className="mb-3 flex flex-wrap items-center gap-x-4 text-sm">
+              <legend className="sr-only">{tr("Limit the search")}</legend>
+              {schools.map((s) => (
+                <label key={s} className="flex min-h-11 cursor-pointer items-center gap-2">
+                  <input type="checkbox" checked={chosen.includes(s)} onChange={(e) => setChosen(e.target.checked ? [...chosen, s] : chosen.filter((x) => x !== s))} className="size-4 accent-fuchsia-600" />
+                  {tr(SCHOOLS[s])}
+                </label>
+              ))}
+            </fieldset>
+          )}
+          <ChatBox key={draft.n} onSend={(q) => void ask(q)} initialValue={draft.text} disabled={busy} onStop={busy ? () => running.current?.abort() : undefined} placeholder={tr("Ask in English or Hindi, name a verse, or type a line of it")} labels={{ question: tr("Your question"), send: tr("Ask"), stop: tr("Stop") }} />
+        </div>
+      </ChatShell>
 
       <SignInDialog
         open={waiting !== null}
-        onClose={() => { setText(waiting ?? ""); setWaiting(null) }}
+        onClose={() => { setDraft((d) => ({ text: waiting ?? "", n: d.n + 1 })); setWaiting(null) }}
         onSignedIn={() => { const q = waiting; setWaiting(null); if (q) void ask(q) }}
         next={`/education/chat?scripture=${work}`}
         title="Sign in to ask the scriptures"
         text="Your question is kept. We'll answer it as soon as you're signed in."
       />
-    </div>
+    </>
   )
 }
 

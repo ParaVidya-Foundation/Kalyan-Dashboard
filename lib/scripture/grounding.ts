@@ -19,17 +19,18 @@ export const scriptureDraftSchema = z.object({
     z.object({
       role: z.enum(["explanation", "school", "comparison"]).describe("school: what one tradition teaches. comparison: how traditions differ. explanation: everything else."),
       school: z.string().describe("For role school: the school id given with the passage. Otherwise empty."),
-      text: z.string().describe("One paragraph, without verse text, quotation marks or source numbers."),
+      text: z.string().describe("One short paragraph in plain, natural words, without verse text, quotation marks or source numbers."),
       sources: z.array(z.object({ passage: z.number().describe("Number of the passage."), quote: z.string().describe("Exact words copied from that passage, 4 to 40 words.") })),
     }),
   ),
+  best: z.array(z.number()).describe("Numbers of the passages whose verse the reader should see: the one that supports the answer most directly, and a second only if the answer needs it. Empty if a verse would add nothing."),
   hindi: z.array(z.object({ passage: z.number(), text: z.string() })).describe("Only when the question is in Hindi: a Hindi rendering of the English verse translations used. Otherwise empty."),
-  missing: z.string().describe("What the question asks that the passages do not cover, in one sentence. Empty if nothing."),
-  followUps: z.array(z.string()).describe("Up to 3 short follow-up questions that these passages can answer."),
+  missing: z.string().describe("A part of the question that stays unanswered, in one short sentence. Nearly always empty. Never a remark about the passages."),
+  followUps: z.array(z.string()).describe("Up to 2 short, natural follow-up questions that these passages can answer."),
 })
 export type ScriptureDraft = z.infer<typeof scriptureDraftSchema>
 
-export type GivenPassage = { id: number; kind: "text" | "translation" | "commentary"; school: string | null; verses: string[]; content: string }
+export type GivenPassage = { id: number; kind: "text" | "translation" | "commentary"; school: string | null; verses: string[]; content: string; /** Stretches in which a commentary lets an opponent speak. */ opponent?: string[] }
 export type CheckedPart = { role: "explanation" | "school" | "comparison"; school: School | null; text: string; quotes: { passage: number; text: string }[] }
 export type Checked = { parts: CheckedPart[]; hindi: { passage: number; text: string }[]; removed: string[] }
 
@@ -53,6 +54,23 @@ export function locate(quote: string, content: string, least = 4): string | null
   return found.join(" … ")
 }
 
+/**
+ * A quotation with a slip in it: its longest unbroken stretch that does stand in the passage, if that is
+ * most of the quotation. What is printed is the library's text, so the slip itself is never shown.
+ */
+export function longestCopy(quote: string, content: string): string | null {
+  const asked = wordsOf(quote).map((w) => w.word)
+  const source = wordsOf(content)
+  let best = { at: 0, length: 0 }
+  for (let i = 0; i < asked.length; i++)
+    for (let j = 0; j < source.length; j++) {
+      let n = 0
+      while (i + n < asked.length && j + n < source.length && asked[i + n] === source[j + n].word) n++
+      if (n > best.length) best = { at: j, length: n }
+    }
+  return best.length >= Math.max(6, asked.length / 2) ? content.slice(source[best.at].at, source[best.at + best.length - 1].end) : null
+}
+
 /** Sanskrit has long words: two of them are enough for a quotation. */
 const LEAST = (quote: string) => (isDevanagari(quote) ? 2 : 4)
 
@@ -68,8 +86,11 @@ export function checkDraft(draft: ScriptureDraft, passages: GivenPassage[]): Che
     if (!text) continue
     const quotes = part.sources.flatMap(({ passage, quote }) => {
       const source = passages[passage - 1]
-      const exact = source && locate(quote, source.content, LEAST(quote))
-      return exact ? [{ passage: passage - 1, text: exact }] : []
+      const exact = source && (locate(quote, source.content, LEAST(quote)) ?? longestCopy(quote, source.content))
+      // An opponent's words are no evidence for what the commentator teaches.
+      if (exact && source.opponent?.some((o) => o.includes(exact) || exact.split(" … ").some((piece) => o.includes(piece)))) return []
+      if (exact) return [{ passage: passage - 1, text: exact }]
+      return []
     })
     if (!quotes.length) {
       removed.push("no quotation found in the sources")
@@ -115,3 +136,31 @@ export function checkDraft(draft: ScriptureDraft, passages: GivenPassage[]): Che
 
 /** For tests and reports: do two texts say the same verse? */
 export const sameText = (a: string, b: string) => foldText(toIast(a)).replace(/[^a-z]/g, "") === foldText(toIast(b)).replace(/[^a-z]/g, "")
+
+/** The plain answer first, then what the schools teach, then the comparison. Neighbouring paragraphs of one kind are one thought. */
+export function joinParts(given: CheckedPart[]): CheckedPart[] {
+  const order = ["explanation", "school", "comparison"]
+  const parts = [...given].sort((a, b) => order.indexOf(a.role) - order.indexOf(b.role))
+  const joined: CheckedPart[] = []
+  for (const part of parts) {
+    const last = joined.at(-1)
+    if (last && last.role === part.role && last.school === part.school) joined[joined.length - 1] = { ...last, text: `${last.text}\n\n${part.text}`, quotes: [...last.quotes, ...part.quotes] }
+    else joined.push(part)
+  }
+  return joined
+}
+
+/** All quoted stretches of one passage, in its own order, as one quotation. */
+export function joinQuotes(content: string, texts: string[]): string {
+  const spans = texts.flatMap((t) => t.split(" … ")).flatMap((piece) => {
+    const at = content.indexOf(piece)
+    return at < 0 ? [] : [{ at, end: at + piece.length }]
+  }).sort((a, b) => a.at - b.at)
+  const merged: { at: number; end: number }[] = []
+  for (const s of spans) {
+    const last = merged.at(-1)
+    if (last && s.at <= last.end + 1) last.end = Math.max(last.end, s.end)
+    else merged.push({ ...s })
+  }
+  return merged.map((s) => content.slice(s.at, s.end)).join(" … ")
+}

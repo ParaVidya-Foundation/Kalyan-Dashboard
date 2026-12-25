@@ -4,6 +4,7 @@ import React, { useCallback, useRef, useState, useEffect } from "react";
 import { m as motion } from "framer-motion";
 import dynamic from "next/dynamic";
 import ChatBox from "./chatbox";
+import { Bubble, ChatLog, ChatShell } from "./chat-shell";
 import { SignInDialog } from "@/components/auth/sign-in-dialog";
 import { SUBJECT_IDS, SUBJECTS, type Subject } from "@/lib/books/subjects";
 import type { BookSource } from "@/lib/books/types";
@@ -139,39 +140,10 @@ const Chat: React.FC<ChatProps> = ({ book, initialQuestion, initialSubject }) =>
   };
 
   return (
-    <section
-      className="relative mx-auto w-full bg-gradient-to-br from-[#ff8dc7] via-[#a48eff] to-[#3fcaff] p-[2px] shadow-[0_10px_40px_rgba(0,0,0,0.12)] overflow-hidden"
-      style={{
-        WebkitMaskImage:
-          "linear-gradient(to bottom, black 90%, transparent 100%)",
-        maskImage: "linear-gradient(to bottom, black 90%, transparent 100%)",
-      }}
-    >
-      {/* Glassmorphic Chat Container */}
-      <div className="bg-white/60 backdrop-blur-2xl p-5 sm:p-8 md:p-10 font-[Inter] text-gray-800">
-        <div
-          ref={containerRef}
-          role="log"
-          aria-busy={busy}
-          className="h-[70dvh] min-h-72 overflow-y-auto lg:h-[calc(100dvh-16rem)] rounded-2xl bg-white/70 p-4 sm:p-6 flex flex-col gap-4 scroll-smooth"
-        >
+    <ChatShell>
+        <ChatLog ref={containerRef} busy={busy}>
           {messages.map((msg, index) => (
-            <motion.div
-              key={msg.id}
-              initial={{ opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.3 }}
-              className={`flex ${
-                msg.role === "user" ? "justify-end" : "justify-start"
-              }`}
-            >
-              <div
-                className={`max-w-[80%] whitespace-pre-line break-words rounded-2xl px-4 py-3 text-[15px] leading-relaxed shadow-sm transition-all ${
-                  msg.role === "assistant"
-                    ? "bg-white/90 text-gray-800 ring-1 ring-black/5"
-                    : "bg-gradient-to-r from-fuchsia-600 via-pink-500 to-orange-400 text-white font-medium shadow-md"
-                }`}
-              >
+            <Bubble key={msg.id} role={msg.role}>
                 {/* Render Markdown safely */}
                 <ReactMarkdown
                   remarkPlugins={[remarkGfm]}
@@ -229,8 +201,7 @@ const Chat: React.FC<ChatProps> = ({ book, initialQuestion, initialSubject }) =>
                     ))}
                   </div>
                 )}
-              </div>
-            </motion.div>
+            </Bubble>
           ))}
           {busy && (
             <div className="flex justify-start">
@@ -239,7 +210,7 @@ const Chat: React.FC<ChatProps> = ({ book, initialQuestion, initialSubject }) =>
               </p>
             </div>
           )}
-        </div>
+        </ChatLog>
 
         {/* Input Box */}
         <motion.div
@@ -259,7 +230,6 @@ const Chat: React.FC<ChatProps> = ({ book, initialQuestion, initialSubject }) =>
           )}
           <ChatBox onSend={handleSend} disabled={busy} initialValue={initialQuestion} placeholder={book ? "Ask a question about this book" : undefined} />
         </motion.div>
-      </div>
 
       <SignInDialog
         open={waiting !== null}
@@ -269,21 +239,7 @@ const Chat: React.FC<ChatProps> = ({ book, initialQuestion, initialSubject }) =>
         title="Sign in to ask the books"
         text="Your question is kept. We'll answer it as soon as you're signed in."
       />
-
-      {/* Floating background gradient animation */}
-      <motion.div
-        className="absolute -top-20 -left-20 h-72 w-72 bg-gradient-to-tr from-[#ff9ae0] via-[#a38bff] to-[#3ccaff] rounded-full blur-3xl opacity-40"
-        animate={{
-          x: [0, 40, 0],
-          y: [0, 20, 0],
-        }}
-        transition={{
-          repeat: Infinity,
-          duration: 8,
-          ease: "easeInOut",
-        }}
-      />
-    </section>
+    </ChatShell>
   );
 };
 

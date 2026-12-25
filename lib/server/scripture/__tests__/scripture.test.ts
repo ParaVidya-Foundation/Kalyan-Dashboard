@@ -60,7 +60,7 @@ async function ask(body: object) {
 }
 const sync = async (options = {}) => (await import("../import")).syncScriptures({ folder: "node_modules/.none", ...options })
 
-const DRAFT: ScriptureDraft = { found: true, hindi: [], missing: "", followUps: ["What about 4.7?"], parts: [{ role: "explanation", school: "", text: "Act, without a claim to the results.", sources: [{ passage: 1, quote: "Thy right is to work only" }] }] }
+const DRAFT: ScriptureDraft = { found: true, best: [], hindi: [], missing: "", followUps: ["What about 4.7?"], parts: [{ role: "explanation", school: "", text: "Act, without a claim to the results.", sources: [{ passage: 1, quote: "Thy right is to work only" }] }] }
 const fake = (answer: ScriptureDraft | ((input: Parameters<ScriptureModel["answer"]>[0]) => ScriptureDraft) = DRAFT) => {
   const calls: Parameters<ScriptureModel["answer"]>[0][] = []
   const m: ScriptureModel = {
@@ -150,6 +150,22 @@ describe("answers", () => {
     expect(answer).toMatchObject({ status: "not_found", parts: [], quotes: [] })
     expect(answer!.verses).toHaveLength(1)
   })
+  it("prints only what the second reading of the sources confirms", async () => {
+    const two = [DRAFT.parts[0], { ...DRAFT.parts[0], text: "Work brings rebirth in every case." }]
+    model = Object.assign(fake({ ...DRAFT, parts: two }), { check: async () => ({ texts: ["Act, and leave the results alone.", ""], usage: { input: 1, output: 1 } }) })
+    const { answer } = await ask({ question: "Gita 2.47 in plain words" })
+    expect(answer!.parts.map((p) => p.text)).toEqual(["Act, and leave the results alone."])
+    model = Object.assign(fake(), { check: async () => ({ texts: [""], usage: { input: 1, output: 1 } }) })
+    expect((await ask({ question: "Gita 2.47 once more" })).answer).toMatchObject({ status: "not_found", parts: [], quotes: [] })
+  })
+
+  it("answers a greeting and a count of verses without the model", async () => {
+    model = fake(() => { throw new Error("the model was asked") })
+    expect((await ask({ question: "Namaste" })).answer!.message).toMatch(/^Namaste/)
+    expect((await ask({ question: "How many verses does chapter 2 have?", works: ["bhagavad-gita"] })).answer!.message).toMatch(/^Chapter 2 of the Bhagavad Gita has \d+ verses/)
+    expect((await ask({ question: "What do the Puranas say about creation?" })).answer).toMatchObject({ status: "not_available" })
+  })
+
   it("marks a Hindi rendering as made by AI, apart from the translations", async () => {
     model = fake((input) => ({ ...DRAFT, hindi: input.hindi ? [{ passage: 1, text: "तुम्हारा अधिकार केवल कर्म में है।" }] : [] }))
     expect((await ask({ question: "गीता २.४७ का अर्थ" })).answer!.verses[0]).toMatchObject({ aiHindi: "तुम्हारा अधिकार केवल कर्म में है।", translations: [{ from: { language: "en" } }] })

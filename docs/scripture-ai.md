@@ -74,3 +74,12 @@ Two small changes came after this measurement (authors without a school, and an 
 It uses the AI settings, limits, answer cache and free-allowance guard of Book AI Chat ([book-chat.md](book-chat.md)). Order for going live: back up, apply `20270106100000_book_library_sync.sql` and then `20270108100000_scripture.sql`, deploy, run `pnpm scripture sync`. The code needs the second migration: without it Book AI Chat cannot open old conversations.
 
 The local test database, with all ten scriptures and the 15 books, takes 198 MB, 97 MB of it for the books. The free Supabase plan has 500 MB for everything.
+
+## Answer quality (2026-12-25)
+
+- **Shape:** plain answer first, a short explanation, then at most two schools (more when comparing), one or two verses. One source per passage. Greetings and "how many verses" are answered without the model.
+- **Opponents' words:** commentaries first state a rival view and then refute it. `lib/scripture/voices.ts` finds these stretches by phrase, and by hand-read part numbers for the longest debates. Passages that are mostly an opponent's never reach the model, and a quotation from such a stretch is refused. If an edition's text is split differently, the part numbers in `DEBATES` must be read again.
+- **Second reading:** after the quotation check the model compares each paragraph with its passages (`check` in `llm.ts`). Paragraphs that are not confirmed are dropped. This is one more model call per answer.
+- **Comparisons** search each school separately.
+- **Measured:** about 30 real questions on staging. The Brahma Sutra questions on soul and Brahman and on the reality of the world were wrong before `voices.ts` and **have not been asked again since**: the free daily allowance had run out.
+- **Sanskrit** is only loaded for the Bhagavad Gita and the Yoga Sutras. No Veda or Purana text is loaded.

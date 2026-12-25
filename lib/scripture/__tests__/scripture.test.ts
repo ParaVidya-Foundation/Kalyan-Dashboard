@@ -64,7 +64,7 @@ const passages: GivenPassage[] = [
   { id: 3, kind: "commentary", school: "vishishtadvaita", verses: ["2.47"], content: "नित्ये नैमित्तिके काम्ये च केनचित् फलविशेषेण संबन्धितया श्रूयमाणे कर्मणि।" },
 ]
 const draft = (part: Partial<ScriptureDraft["parts"][number]>, more: Partial<ScriptureDraft> = {}): ScriptureDraft => ({
-  found: true, hindi: [], missing: "", followUps: [], ...more,
+  found: true, best: [], hindi: [], missing: "", followUps: [], ...more,
   parts: [{ role: "explanation", school: "", text: "One should act without a claim to the results.", sources: [{ passage: 1, quote: "Thy right is to work only" }], ...part }],
 })
 
@@ -96,7 +96,7 @@ describe("what the reader may see of a model's answer", () => {
   })
   it("takes quotation marks off words that nobody said", () => expect(checkDraft(draft({ text: 'It says "always work without any pause" and more.' }), passages)!.parts[0].text).toBe("It says always work without any pause and more."))
   it("allows a Hindi rendering of a translation only, never a new verse", () => {
-    const hindi = (passage: number, text: string) => checkDraft(draft({}, { hindi: [{ passage, text }] }), passages)!.hindi
+    const hindi = (passage: number, text: string) => checkDraft(draft({}, { best: [], hindi: [{ passage, text }] }), passages)!.hindi
     expect(hindi(1, "तुम्हारा अधिकार केवल कर्म में है।")).toHaveLength(1)
     expect(hindi(2, "तुम्हारा अधिकार केवल कर्म में है।")).toHaveLength(0)
     expect(hindi(1, "कर्मण्येवाधिकारस्ते॥")).toHaveLength(0)

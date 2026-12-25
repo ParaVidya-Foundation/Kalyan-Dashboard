@@ -24,14 +24,14 @@ export function AnswerView({ answer: a, saved: startSaved, onAsk }: { answer: Sc
     document.getElementById(`${id}q${n}`)?.focus()
   }
   return (
-    <div className="space-y-5">
-      {a.message && <p className={cn(PANEL, "p-5 leading-relaxed")}>{tr(a.message)}</p>}
+    <div className="space-y-4">
+      {a.message && <p>{tr(a.message)}</p>}
       {!!a.parts.length && (
-        <div className={cn(PANEL, "divide-y divide-[var(--s-line)]")}>
+        <div className="space-y-4">
           {a.parts.map((part, i) => (
-            <section key={i} className="p-5 sm:p-7">
+            <section key={i}>
               <p className="text-xs font-semibold text-[var(--s-accent)]">{part.school ? tr("{school}, explained by AI", { school: tr(SCHOOLS[part.school]) }) : tr(ROLE[part.role])}</p>
-              <p className="mt-2 whitespace-pre-line leading-relaxed">
+              <p className="mt-1 whitespace-pre-line leading-relaxed">
                 {part.text}{" "}
                 {part.quotes.map((n) => (
                   <button key={n} type="button" onClick={() => show(n)} aria-label={tr("Show source {n}", { n })} className={cn("mx-0.5 inline-grid min-h-6 min-w-6 place-items-center rounded-md bg-[var(--s-soft)] px-1.5 align-baseline text-xs font-semibold text-[var(--s-accent)]", FOCUS)}>{n}</button>
@@ -49,8 +49,8 @@ export function AnswerView({ answer: a, saved: startSaved, onAsk }: { answer: Sc
       )}
       {!!a.quotes.length && (
         <details ref={sources} className={cn(PANEL, "group")}>
-          <summary className={cn("flex min-h-12 cursor-pointer items-center rounded-2xl px-5 text-sm font-semibold sm:px-7", FOCUS)}>{tr("Sources, word for word ({n})", { n: a.quotes.length })}</summary>
-          <ol className="space-y-5 px-5 pb-6 sm:px-7">
+          <summary className={cn("flex min-h-12 cursor-pointer items-center rounded-2xl px-5 text-sm font-semibold", FOCUS)}>{tr("Sources, word for word ({n})", { n: a.quotes.length })}</summary>
+          <ol className="space-y-5 px-5 pb-6">
             {a.quotes.map((q) => (
               <li key={q.n} id={`${id}q${q.n}`} tabIndex={-1} className={cn("rounded-lg", FOCUS)}>
                 <p className="text-sm font-medium">
@@ -64,7 +64,13 @@ export function AnswerView({ answer: a, saved: startSaved, onAsk }: { answer: Sc
           </ol>
         </details>
       )}
-      {a.verses.map((v) => <VerseCard key={`${v.work}${v.verse}`} verse={v} />)}
+      {!!a.verses.length && (
+        // At most two, unless the person asked for more by number.
+        <details open={!a.parts.length || a.verses.length <= 2} className={PANEL}>
+          <summary className={cn("flex min-h-12 cursor-pointer items-center rounded-2xl px-5 text-sm font-semibold", FOCUS)}>{tr("Verses in full ({n})", { n: a.verses.length })}</summary>
+          <div className="space-y-3 px-3 pb-3">{a.verses.map((v) => <VerseCard key={`${v.work}${v.verse}`} verse={v} />)}</div>
+        </details>
+      )}
       <Actions answer={a} startSaved={startSaved} />
       {onAsk && !!a.followUps.length && (
         <div>
